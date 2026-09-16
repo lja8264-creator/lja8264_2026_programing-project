@@ -1,0 +1,44 @@
+# 작성용 양식: 실행 코드에 아직 연결되지 않았습니다.
+
+[camera]
+enabled = false
+topic = ""
+message_type = ""
+frame_id = ""
+time_source = ""
+qos_reliability = ""
+qos_durability = ""
+# 장착 위치(m), 회전(rad), 주기(Hz)는 실제 설정을 확인한 뒤 추가합니다.
+
+
+[lidar]
+enabled = false
+topic = ""
+message_type = ""
+frame_id = ""
+time_source = ""
+qos_reliability = ""
+qos_durability = ""
+# 장착 위치(m), 회전(rad), 주기(Hz)는 실제 설정을 확인한 뒤 추가합니다.
+
+
+[gps]
+enabled = false
+topic = ""
+message_type = ""
+frame_id = ""
+time_source = ""
+qos_reliability = ""
+qos_durability = ""
+# 장착 위치(m), 회전(rad), 주기(Hz)는 실제 설정을 확인한 뒤 추가합니다.
+
+
+[imu]
+enabled = false
+topic = ""
+message_type = ""
+frame_id = ""
+time_source = ""
+qos_reliability = ""
+qos_durability = ""
+# 장착 위치(m), 회전(rad), 주기(Hz)는 실제 설정을 확인한 뒤 추가합니다.

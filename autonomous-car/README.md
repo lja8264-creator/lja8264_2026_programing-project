@@ -2,6 +2,14 @@
 
 Python-only autonomous-driving workspace for MORAI SIM and ROS 2 Jazzy.
 
+## 센서 코드와 데이터
+
+[센서 폴더 안내](docs/sensors.md)를 참고하세요. 센서 수신 코드는
+`src/autonomous_car/interfaces/sensors/`, 인지는 `perception/`, 위치 추정은
+`planning/localization/`에 둡니다. 현재 센서 폴더는 구현을 위한 구조이며 수신 기능은 미구현입니다.
+`configs/sensors/example.toml`은 아직 실행 코드에 연결되지 않은 작성 양식입니다.
+원본 센서 데이터는 `data/`에 보관하며 Git 업로드에서 제외합니다.
+
 ## 단계별 시작 (한국어)
 
 [Phase 1: Python 전용 환경 점검](docs/phase-01.md)부터 진행합니다.
