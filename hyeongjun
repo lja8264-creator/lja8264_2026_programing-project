@@ -30,6 +30,8 @@ ROI_DEFAULTS = {
 # 순서: 위 왼쪽, 위 오른쪽, 아래 오른쪽, 아래 왼쪽. 화면 밖 좌표도 유효.
 BEV_CALIBRATION_X = np.array([265.2736, 480.8550, 942.4093, -35.1243]) / 639.0
 WHITE_MIN_VALUE = 95  # 야간 영상에서도 적용할 흰색 밝기 하한
+CENTER_HOLD_SECONDS = 0.30
+LANE_WIDTH_MAX_AGE_SECONDS = 1.0
 
 
 class CameraReceiver:
@@ -85,6 +87,11 @@ class LaneDetector:
         self.pending = [None, None]
         self.confirmations = [0, 0]
         self.lane_width = None
+        self.center = None
+        self.center_seen_at = None
+        self.width_curve = None
+        self.width_seen_at = None
+        self.invalid_pair = False
         self.geometry = None
         if controls:
             cv2.namedWindow("Bird Eye + Sliding Windows", cv2.WINDOW_NORMAL)
@@ -161,6 +168,33 @@ class LaneDetector:
         coef = np.polyfit(t[good], centers[good], 2)
         return coef, int(rows[good].min()), int(rows[good].max())
 
+    @staticmethod
+    def window_bounds(centers, active, width, margin):
+        """행별 실제 탐색 범위. 좌우는 같은 픽셀을 포함하지 않는다."""
+        centers = np.asarray(centers, dtype=float)
+        radii = np.full_like(centers, float(margin))
+        both = all(active)
+        if both:
+            gap = centers[1] - centers[0]
+            radii[:] = np.minimum(margin, np.maximum(0, gap * .45))
+        lower = np.ceil(centers - radii).astype(int)
+        upper = np.floor(centers + radii).astype(int)
+        if both:
+            middle = np.floor((centers[0] + centers[1]) / 2).astype(int)
+            upper[0] = np.minimum(upper[0], middle)
+            lower[1] = np.maximum(lower[1], middle + 1)
+            # 교차하거나 같은 선으로 모이는 행은 탐색하지 않는다.
+            invalid = gap < 4
+            lower[:, invalid] = 1
+            upper[:, invalid] = 0
+        lower = np.maximum(lower, 0)
+        upper = np.minimum(upper, width - 1)
+        for side in range(2):
+            if not active[side]:
+                lower[side] = 1
+                upper[side] = 0
+        return lower, upper
+
     def search(self, binary):
         h, w = binary.shape
         histogram = np.sum(binary[h // 2:] > 0, axis=0).astype(np.float32)
@@ -183,27 +217,32 @@ class LaneDetector:
         collected = [[], []]
         active = [self.previous[side] is not None or histogram[x] >= 5
                   for side, x in enumerate(starts)]
-        predicted = [None if old is None else np.polyval(old, ys / (h - 1))
-                     for old in self.previous]
         for level in range(10):
             low = h - (level + 1) * h // 10
             high = h - level * h // 10
-            distances = np.stack([np.abs(xs - (predicted[side] if predicted[side] is not None
-                                              else centers[side])) for side in range(2)])
+            rows = np.arange(low, high)
+            predicted = np.stack([np.full(len(rows), centers[side], dtype=float)
+                                  if self.previous[side] is None else
+                                  np.polyval(self.previous[side], rows / (h - 1))
+                                  for side in range(2)])
+            lower, upper = self.window_bounds(predicted, active, w, margin)
+            level_inds = np.flatnonzero((ys >= low) & (ys < high))
+            row_inds = ys[level_inds] - low
             for side in range(2):
                 if not active[side]:
                     continue
-                x = centers[side]
-                if self.previous[side] is not None:
-                    x = int(np.polyval(self.previous[side], ((low + high) / 2) / (h - 1)))
-                cv2.rectangle(debug, (max(0, x - margin), low),
-                              (min(w - 1, x + margin), high - 1), (0, 200, 0), 1)
-                mask = (ys >= low) & (ys < high) & (distances[side] < margin)
-                if active[1 - side]:
-                    # 거리가 같으면 왼쪽에만 할당한다.
-                    mask &= ((distances[side] <= distances[1 - side]) if side == 0
-                             else (distances[side] < distances[1 - side]))
-                inds = np.flatnonzero(mask)
+                # 표시에도 동일한 행별 경계를 사용해 곡선을 따라 그린다.
+                valid_rows = np.flatnonzero(lower[side] <= upper[side])
+                groups = np.split(valid_rows, np.flatnonzero(np.diff(valid_rows) > 1) + 1)
+                for group in groups:
+                    if not len(group):
+                        continue
+                    outline = np.vstack((np.column_stack((lower[side, group], rows[group])),
+                                         np.column_stack((upper[side, group[::-1]], rows[group[::-1]]))))
+                    cv2.polylines(debug, [outline.astype(np.int32)], True, (0, 200, 0), 1)
+                mask = ((xs[level_inds] >= lower[side, row_inds])
+                        & (xs[level_inds] <= upper[side, row_inds]))
+                inds = level_inds[mask]
                 collected[side].extend(inds.tolist())
                 if len(inds) >= 15:
                     centers[side] = int(np.median(xs[inds]))
@@ -220,6 +259,7 @@ class LaneDetector:
     def validate_fits(self, fits, h, w):
         """연속 프레임/좌우 기하를 확인한 현재 검출만 반환한다."""
         fits = list(fits)
+        self.invalid_pair = False
         # 이전 차선에서 갑자기 이동한 도색은 새로운 차선으로 채택하지 않는다.
         for side, fit in enumerate(fits):
             old = self.previous[side]
@@ -242,6 +282,7 @@ class LaneDetector:
                 if self.lane_width is not None:
                     valid = valid and abs(measured_width - self.lane_width) <= w * .08
             if not valid:
+                self.invalid_pair = True
                 fits = [None, None]
                 measured_width = None
         # 최초 획득은 좌우 쌍으로 확인한다. 머리가 잘린 단독 화살표 몸통을
@@ -279,6 +320,70 @@ class LaneDetector:
             self.lane_width = None
         return fits
 
+    def update_center(self, fits, h, w, now=None):
+        """현재 중앙선, 한쪽 차선 추정, 짧은 유지 중 하나를 반환한다.
+
+        유지 자체는 관측 시각을 갱신하지 않으므로 누락이 길어지면 만료된다.
+        """
+        now = time.monotonic() if now is None else now
+        if self.invalid_pair:
+            self.center = None
+            self.width_curve = None
+            return None, 'not found'
+        candidate = None
+        status = 'not found'
+        width = None
+        if all(fit is not None for fit in fits):
+            left, right = fits
+            lo, hi = max(left[1], right[1]), min(left[2], right[2])
+            if hi > lo:
+                width = right[0] - left[0]
+                t = np.linspace(lo, hi, 20) / (h - 1)
+                separation = np.polyval(width, t)
+                if (np.all((separation >= w * .35) & (separation <= w * .85))
+                        and np.ptp(separation) <= w * .16):
+                    candidate = ((left[0] + right[0]) / 2, lo, hi)
+                    status = 'detected'
+                else:
+                    self.center = None
+                    self.width_curve = None
+                    return None, 'not found'
+        elif (self.width_curve is not None and self.width_seen_at is not None
+              and now - self.width_seen_at <= LANE_WIDTH_MAX_AGE_SECONDS):
+            for side, fit in enumerate(fits):
+                if fit is not None:
+                    coef, lo, hi = fit
+                    candidate = (coef + (0.5 if side == 0 else -0.5) * self.width_curve, lo, hi)
+                    status = 'estimated'
+                    break
+        if candidate is not None:
+            coef, lo, hi = candidate
+            t = np.linspace(lo, hi, 20) / (h - 1)
+            xx = np.polyval(coef, t)
+            if np.any((xx < 0) | (xx >= w)):
+                self.center = None
+                return None, 'not found'
+            old = self.center
+            if old is not None and now - self.center_seen_at <= CENTER_HOLD_SECONDS:
+                overlap_lo, overlap_hi = max(lo, old[1]), min(hi, old[2])
+                if overlap_hi > overlap_lo:
+                    overlap = np.linspace(overlap_lo, overlap_hi, 20) / (h - 1)
+                    if np.max(np.abs(np.polyval(coef - old[0], overlap))) > w * .08:
+                        self.center = None
+                        self.width_curve = None
+                        return None, 'not found'
+                    coef = .65 * old[0] + .35 * coef
+            self.center = (coef, lo, hi)
+            self.center_seen_at = now
+            if width is not None:
+                self.width_curve = width.copy()
+                self.width_seen_at = now
+            return self.center, status
+        if self.center is not None and now - self.center_seen_at <= CENTER_HOLD_SECONDS:
+            return self.center, 'held'
+        self.center = None
+        return None, 'not found'
+
     @staticmethod
     def curve_points(fit, h, w):
         coef, lo, hi = fit
@@ -287,7 +392,7 @@ class LaneDetector:
         keep = (xx >= 0) & (xx < w)
         return np.column_stack((xx[keep], yy[keep])).astype(np.int32)
 
-    def process(self, frame):
+    def process(self, frame, *, detect=True):
         h, w = frame.shape[:2]
         settings = ROI_DEFAULTS.copy()
         crop_height = max(2, min(h, int(round(h * ROAD_HEIGHT_RATIO))))
@@ -302,6 +407,11 @@ class LaneDetector:
             self.pending = [None, None]
             self.confirmations = [0, 0]
             self.lane_width = None
+            self.center = None
+            self.center_seen_at = None
+            self.width_curve = None
+            self.width_seen_at = None
+            self.invalid_pair = False
             self.geometry = geometry
         src = np.float32([[(top_center-top_width/2)*(w-1), crop_top],
                           [(top_center+top_width/2)*(w-1), crop_top],
@@ -328,7 +438,11 @@ class LaneDetector:
         bird = np.zeros_like(frame)
         bird[(warped[0] > 0) & (binary > 0)] = (255, 255, 255)
         bird[(warped[1] > 0) & (binary > 0)] = (0, 255, 255)
-        fits, debug = self.search(binary)
+        if detect:
+            fits, debug = self.search(binary)
+        else:
+            fits = [None, None]
+            debug = cv2.cvtColor(binary, cv2.COLOR_GRAY2BGR)
         overlay = np.zeros_like(frame)
         for side, fit in enumerate(fits):
             if fit is None:
@@ -338,22 +452,13 @@ class LaneDetector:
                 color = (90, 90, 255) if side == 0 else (255, 170, 40)
                 cv2.polylines(debug, [pts], False, color, 4)
                 cv2.polylines(overlay, [pts], False, color, 6)
-        # 좌우 곡선의 같은 y 좌표에서 x 평균을 내어 차로 중앙선을 만든다.
-        # 한쪽 차선이 없거나 검출 범위가 겹치지 않으면 임의로 연장하지 않는다.
-        center_found = False
-        if all(fit is not None for fit in fits):
-            left, right = fits
-            lo, hi = max(left[1], right[1]), min(left[2], right[2])
-            if hi > lo:
-                yy = np.arange(lo, hi + 1)
-                t = yy / (h - 1)
-                lx, rx = np.polyval(left[0], t), np.polyval(right[0], t)
-                if np.all((rx > lx) & (lx >= 0) & (rx < w)):
-                    center_pts = np.column_stack(((lx + rx) / 2, yy)).astype(np.int32)
-                    for target in (bird, debug, overlay):
-                        cv2.polylines(target, [center_pts], False,
-                                      (0, 255, 0), 3, cv2.LINE_AA)
-                    center_found = True
+        center, center_status = self.update_center(fits, h, w)
+        if center is not None:
+            center_pts = self.curve_points(center, h, w)
+            if len(center_pts) > 1:
+                for target in (bird, debug, overlay):
+                    cv2.polylines(target, [center_pts], False,
+                                  (0, 255, 0), 3, cv2.LINE_AA)
         projected = cv2.warpPerspective(overlay, inverse, (w, h))
         projected[:crop_top] = 0
         result = cv2.addWeighted(frame, 1, projected, 0.85, 0)
@@ -366,7 +471,7 @@ class LaneDetector:
             label = ("LEFT" if side == 0 else "RIGHT") + (": found" if fit else ": not found")
             cv2.putText(result, label, (12, 25 + side*26), cv2.FONT_HERSHEY_SIMPLEX,
                         0.6, (0, 255, 255), 2)
-        cv2.putText(result, "CENTER: " + ("green" if center_found else "not found"),
+        cv2.putText(result, "CENTER: " + center_status,
                     (12, 77), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
         panels = []
         for title, picture in [("Bird Eye View: white / yellow", bird),
@@ -387,6 +492,9 @@ def main():
     detector = LaneDetector(controls=True)
     last_frame = time.monotonic()
     connected = False
+    displayed_frame = None
+    stale_display = False
+    last_warning = last_frame
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 * 1024 * 1024)
         try:
@@ -411,13 +519,24 @@ def main():
                               flush=True)
                         connected = True
                     last_frame = time.monotonic()
+                    displayed_frame = frame
+                    stale_display = False
                     result, diagnostic = detector.process(frame)
                     cv2.imshow("MORAI lane detection", result)
                     cv2.imshow("Bird Eye + Sliding Windows", diagnostic)
-                if time.monotonic() - last_frame > 5:
+                if (displayed_frame is not None and not stale_display
+                        and time.monotonic() - last_frame > CENTER_HOLD_SECONDS):
+                    # 수신이 끊겨도 마지막 영상 위의 녹색 선을 무한히 남기지 않는다.
+                    result, diagnostic = detector.process(displayed_frame, detect=False)
+                    cv2.putText(result, 'CAMERA: no fresh frame', (12, 105),
+                                cv2.FONT_HERSHEY_SIMPLEX, .6, (0, 180, 255), 2)
+                    cv2.imshow("MORAI lane detection", result)
+                    cv2.imshow("Bird Eye + Sliding Windows", diagnostic)
+                    stale_display = True
+                if time.monotonic() - max(last_frame, last_warning) > 5:
                     print("영상 없음: 카메라 UDP 전송, 목적지 IP/Port 및 패킷 버전을 확인하세요.",
                           flush=True)
-                    last_frame = time.monotonic()
+                    last_warning = time.monotonic()
                 if cv2.waitKey(1) & 0xFF in (ord("q"), 27):
                     break
         except KeyboardInterrupt:
