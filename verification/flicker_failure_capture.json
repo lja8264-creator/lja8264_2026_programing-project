@@ -1,0 +1,51 @@
+{
+  "states": {
+    "OK": 56,
+    "COASTING: LIDAR STALE": 28,
+    "VEHICLE STALE": 2,
+    "LIDAR STALE": 5
+  },
+  "raw_frames": 74,
+  "max_raw_gap": 0.3598339919990394,
+  "max_raw_age": 0.0070797363742675645,
+  "detections": {
+    "(True, 'OK', 38)": 8,
+    "(True, 'OK', 41)": 15,
+    "(True, 'OK', 40)": 5,
+    "(True, 'OK', 39)": 2,
+    "(True, 'OK', 42)": 2
+  },
+  "deletes": {
+    "single": 54,
+    "all": 6
+  },
+  "unique_shapes": 104,
+  "latest_scene": {
+    "objects": "0",
+    "map_id": "1",
+    "hidden_low_surface_candidates": "7",
+    "tracking": "True",
+    "coasting_frames": "283",
+    "clear_events": "106",
+    "tracks_created": "3820",
+    "tracks_expired": "240",
+    "track_matches": "7195",
+    "tracking_model": "constant_velocity_kalman",
+    "heading_policy": "evidence_stop_hysteresis",
+    "uncertain_heading_tracks": "5",
+    "stopped_tracks": "0",
+    "trajectory_heading_tracks": "0"
+  },
+  "last_lidar": {
+    "scan_age_seconds": "0.2328047752380371",
+    "input_points": "29184",
+    "processing_ms": "194.0508059997228",
+    "target_frame": "base_link",
+    "deskew": "COMPENSATED_HOST_TIME",
+    "point_time_span_seconds": "0.10632345452904701",
+    "scan_to_latest_pose_seconds": "-0.013063192367553711",
+    "clock_basis": "host_receive_time",
+    "compensated_scans": "457",
+    "pose_wait_attempts": "166"
+  }
+}

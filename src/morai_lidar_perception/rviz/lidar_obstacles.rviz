@@ -1,0 +1,75 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: base_link
+    Background Color: 25; 25; 30
+    Frame Rate: 15
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (metres)
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 80
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Raw LiDAR
+      Enabled: true
+      Topic:
+        Value: /velodyne_points
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: Intensity
+      Channel Name: intensity
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Ground removed points
+      Enabled: true
+      Topic:
+        Value: /lidar/obstacle_points
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Style: Points
+      Size (Pixels): 3
+      Color Transformer: FlatColor
+      Color: 255; 180; 50
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Estimated ground
+      Enabled: false
+      Topic:
+        Value: /lidar/ground_points
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: FlatColor
+      Color: 80; 180; 80
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Obstacle boxes and distances
+      Enabled: true
+      Topic:
+        Value: /lidar/obstacle_markers
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/TF
+      Name: Sensor frames
+      Enabled: false
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 40
+      Pitch: 0.9
+      Yaw: 0.8
+      Focal Point:
+        X: 10
+        Y: 0
+        Z: 0
+      Target Frame: base_link
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+Window Geometry:
+  Width: 1100
+  Height: 800

@@ -1,0 +1,140 @@
+{
+  "backup": "/home/a/.cache/morai_ws-before-migration-20261024-184147",
+  "sources": [
+    {
+      "source": "/home/a/morai_tools/__pycache__/camera/linedetect_opencv.py",
+      "target": "/home/a/morai_ws/src/morai_camera/morai_camera/lane_core.py",
+      "sha256": "248e47795e384600f5ec748c2610f4d8123531325431894faae85a67d02df0f8"
+    },
+    {
+      "source": "/home/a/morai_tools/mgeo_lanes/planner.py",
+      "target": "/home/a/morai_ws/src/morai_navigation/morai_navigation/planner_core.py",
+      "sha256": "0cab2468f89d150ea22456757663770dddaf64e065b74508c5f04a2b69a18713"
+    },
+    {
+      "source": "/home/a/morai_tools/mgeo_lanes/speed_profile.py",
+      "target": "/home/a/morai_ws/src/morai_navigation/morai_navigation/speed_profile.py",
+      "sha256": "84910783fcf703c32e56357000e2b39b7cb65b6691f67501c24482d0b8ebd99c"
+    },
+    {
+      "source": "/home/a/morai_tools/__pycache__/camera/linetrack1.py",
+      "target": "/home/a/morai_ws/src/morai_navigation/morai_navigation/follower_core.py",
+      "sha256": "fe3e33447d14a29b53751d3fe8cc6023d4a9d9247a81238f17c1d537099ff960"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/singlecrosswalk_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/singlecrosswalk_set.json",
+      "sha256": "89a6e6363035d46e037155c2942a6c354dc5dca134ca555e968b2a3965ae99fa"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/intersection_controller_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/intersection_controller_set.json",
+      "sha256": "76d4daa7f8a007138624d0159c3f5793e3297c8a4f2f2df00dd6927c38579ae1"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/traffic_sign_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/traffic_sign_set.json",
+      "sha256": "d3f9fe35a9c61ea3b68fabf024a592ff54a3c7453e382e9a01b9b49f7ac69035"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/node_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/node_set.json",
+      "sha256": "c7b023173b4eaaeae51d803797e5aadc4470ccd0178e04329947f389a0ce5cdf"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/junction_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/junction_set.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/crosswalk_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/crosswalk_set.json",
+      "sha256": "f4d88ec7abcc821d648d81325714cb48a41267c46f6ae44a7d535654110b1321"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/parking_space_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/parking_space_set.json",
+      "sha256": "e656c339bf1d11331d2d7e2b4b7be2c6a6ff086068e9a93b364d8da8a351d7a5"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/surface_marking_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/surface_marking_set.json",
+      "sha256": "06df737c0a3a567c334665ea1c47a72df4d0067baac1a260c304d0f84d808a13"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/global_info.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/global_info.json",
+      "sha256": "8a19c0c33c1a9648ad1208ca7b83da4f595bb254714ba3b8e454842126a75d54"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/junction_group_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/junction_group_set.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/traffic_light_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/traffic_light_set.json",
+      "sha256": "f2563667cd697b2296a93e3b0dc617323fb10c7de098871306475cd4f3fdfc40"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/link_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/link_set.json",
+      "sha256": "656c35c4fc9db53589ec74b7120fc92c485b2b13e56160b06e33ce1bacefda06"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/intersection_controller_data.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/intersection_controller_data.json",
+      "sha256": "b7945bd3ca39333eebe568ce73b27154a59d0e3cbd34d7b1e90dcf595fb0be84"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/synced_traffic_light_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/synced_traffic_light_set.json",
+      "sha256": "3f1ce71c25eabfea2691c0b9fbce8069d9be61288db225bb29dc6b2e23731c30"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/road_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/road_set.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/lane_boundary_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/lane_boundary_set.json",
+      "sha256": "b61ed0bdb50fbf4b56391143df705064a0cb01efdea9141c203fedc5049d51b2"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/lane_node_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/lane_node_set.json",
+      "sha256": "402a41b1972be4abf63580d02cda482337421123c59bf2051fe4bc7356dd3e0b"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/object_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/object_set.json",
+      "sha256": "7d6b8ac26d8e4d5ee3d5671e158a96aa85f77ef5592fb9f6c9de3b4abd6f3783"
+    },
+    {
+      "source": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ScenarioRunner/scenario_runner_v1.7.0_linux/data/openscenario/R_KR_PG_KATRI/MGeo/road_polygon_set.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/maps/katri/road_polygon_set.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "source": "/home/a/morai_tools/__pycache__/camera/route.csv",
+      "target": "/home/a/morai_ws/src/morai_navigation/routes/recorded_route.csv",
+      "sha256": "37468f43c161e6ddb4d6ff7fd233d90241f8682aada45b2cca9b1939dbd6c8e9"
+    },
+    {
+      "source": "/home/a/morai_tools/mgeo_lanes/last_plan.json",
+      "target": "/home/a/morai_ws/src/morai_navigation/routes/previous_plan.json",
+      "sha256": "792074d373ab2ad3ac49c5ed96e33cc40ae09a6f95ae33005f8e140b66760886"
+    },
+    {
+      "source": "/home/a/morai_tools/mgeo_lanes/view.rviz",
+      "target": "/home/a/morai_ws/src/morai_navigation/rviz/navigation.rviz",
+      "sha256": "c5313fd1770d8a6366cbd6efc4e463ffa8b0bc97b57dfe306c2a3ec1c1bc0617"
+    },
+    {
+      "source": "/home/a/morai_tools/__pycache__/camera/route_rviz.py",
+      "target": "/home/a/morai_ws/src/morai_navigation/morai_navigation/route_rviz.py",
+      "sha256": "f304580b2baa116a3cf355628f398484459bf442aac1473f909d34dae0f771cf"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Fixed Frame: map
+    Background Color: 30; 30; 30
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 5
+      Plane Cell Count: 40
+    - Class: rviz_default_plugins/TF
+      Name: Vehicle frames
+      Enabled: true
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Autoware Lanelet2 map
+      Enabled: true
+      Topic:
+        Value: /map/vector_map_marker
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Autoware route
+      Enabled: true
+      Topic:
+        Value: /planning/mission_planning/route_marker
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+    - Class: rviz_default_plugins/Odometry
+      Name: Autoware localization
+      Enabled: true
+      Topic:
+        Value: /localization/kinematic_state
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        Depth: 5
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Autoware pointcloud map
+      Enabled: true
+      Topic:
+        Value: /map/pointcloud_map
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Style: Points
+      Size (Pixels): 2
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 100
+      Pitch: 0.9
+      Yaw: 0.8
+      Target Frame: map
+Window Geometry:
+  Width: 1100
+  Height: 800

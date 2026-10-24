@@ -1,0 +1,28 @@
+{
+  "message": "READY: 9 links, 679 points, 271.6m; manual start required",
+  "map_id": 1,
+  "links": [
+    "A219BS010380",
+    "A219BS010670",
+    "A219BS010381",
+    "A219BS010644",
+    "A219BS010390",
+    "A219BS010635",
+    "A219BS010402",
+    "A219BS010404",
+    "A219BS010403"
+  ],
+  "waypoints": 1,
+  "append_goals": false,
+  "length_m": 271.5502053274885,
+  "lane_changes_supported": true,
+  "lane_changes": [
+    [
+      "A219BS010404",
+      "A219BS010403"
+    ]
+  ],
+  "control_active": false,
+  "points": 679,
+  "old_length_m": 347.71571602730546
+}

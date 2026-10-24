@@ -1,0 +1,7 @@
+{
+  "short_dropout_no_delete": true,
+  "identity_preserved": true,
+  "long_dropout_clears": true,
+  "map_fault_clears_immediately": true,
+  "vehicle_commands_sent": false
+}

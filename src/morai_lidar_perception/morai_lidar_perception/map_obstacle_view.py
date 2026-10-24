@@ -1,0 +1,335 @@
+"""Project LiDAR boxes into MGeo using scan-time vehicle pose, not latest pose."""
+import math
+import time
+import signal
+from pathlib import Path
+from ament_index_python.packages import get_package_share_directory
+
+import numpy as np
+from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
+from geometry_msgs.msg import Point, TransformStamped, Vector3
+from nav_msgs.msg import Odometry
+from rcl_interfaces.msg import ParameterDescriptor
+import rclpy
+from rclpy.duration import Duration
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import QoSProfile, DurabilityPolicy
+from rclpy.time import Time
+from rclpy.signals import SignalHandlerOptions
+from tf2_ros import Buffer, TransformBroadcaster, TransformException
+from vehicle_state_interface_msgs.msg import CmdAndPoseVel, LidarObstacles
+from visualization_msgs.msg import Marker, MarkerArray
+
+from morai_vehicle_interface.vehicle_state_subscriber import decode_state
+from .detection_core import apply_transform, oriented_box
+from .box_fitting import fit_observed_box
+from .obstacle_tracking import ObstacleTracker
+from .structure_outline import wall_segments
+from .road_mask import RoadMask
+
+
+def normalized_quaternion(q):
+    values=np.asarray(q,float)
+    norm=float(np.linalg.norm(values))
+    if not np.isfinite(values).all() or norm<1e-8:raise ValueError('Invalid vehicle quaternion')
+    return values/norm
+
+
+def global_box(center, size, transform, local_orientation=(0.,0.,0.,1.)):
+    """Compose an existing local OBB pose with the vehicle-to-map transform."""
+    size=np.asarray(size,float)
+    if size.shape!=(3,) or not np.isfinite(size).all() or np.any(size<0):
+        raise ValueError('Invalid obstacle box size')
+    point=np.asarray(center,float)
+    if point.shape!=(3,) or not np.isfinite(point).all():raise ValueError('Invalid obstacle center')
+    t,q=transform.transform.translation,transform.transform.rotation
+    quaternion=normalized_quaternion((q.x,q.y,q.z,q.w))
+    position=apply_transform([point],(t.x,t.y,t.z),quaternion)[0]
+    local=normalized_quaternion(local_orientation)
+    x,y,z,w=quaternion;a,b,c,d=local
+    combined=np.array([w*a+x*d+y*c-z*b,w*b-x*c+y*d+z*a,
+                       w*c+x*b-y*a+z*d,w*d-x*a-y*b-z*c])
+    return position,size,normalized_quaternion(combined)
+
+
+class MapObstacleView(Node):
+    """Reuse existing odometry/state, publishing global boxes and vehicle TF."""
+    def __init__(self):
+        super().__init__('map_obstacle_view')
+        def param(name,value):return self.declare_parameter(name,value,ParameterDescriptor(read_only=True)).value
+        self.frame=param('map_frame','mgeo_local');self.base=param('vehicle_frame','base_link')
+        self.state_timeout=param('state_timeout',.3);self.scan_timeout=param('scan_timeout',.5)
+        self.display_max_age=param('display_max_age',.8)
+        self.coasting_frames=0;self.clear_events=0;self.was_cleared=False
+        self.last_processed_key=None
+        self.processed_scans=0;self.processing_ms=0.
+        self.publish_tf=param('publish_vehicle_tf',True);self.labels=param('show_labels',False)
+        self.tracking_enabled=param('tracking_enabled',True)
+        self.outlines=param('structure_outlines',True)
+        self.suppress_low=param('suppress_low_surfaces',True)
+        self.tracker=ObstacleTracker(min_hits=param('confirmation_frames',2),
+                                    max_age=param('track_max_age',.25),gate=param('association_distance',1.8))
+        if self.tracker.min_hits<1 or self.tracker.max_age<=0 or self.tracker.gate<=0:
+            raise ValueError('Invalid tracking settings')
+        self.road_mask=None
+        if self.suppress_low:
+            try:
+                folder=param('map_path','') or str(Path(get_package_share_directory('morai_navigation'))/'maps/katri')
+                self.road_mask=RoadMask(folder)
+            except (OSError,ValueError,LookupError) as error:
+                self.get_logger().warning('Road display mask unavailable; retaining all candidates: '+str(error))
+        self.previous_keys=set();self.retired={};self.suppressed_count=0
+        if self.frame==self.base or not self.frame or not self.base:raise ValueError('Invalid map/vehicle frames')
+        if not all(math.isfinite(v) and v>0 for v in (self.state_timeout,self.scan_timeout,self.display_max_age)):
+            raise ValueError('Invalid timeout')
+        self.buffer=Buffer(cache_time=Duration(seconds=3.))
+        self.broadcaster=TransformBroadcaster(self) if self.publish_tf else None
+        self.state=None;self.state_rx=0.;self.odom=None;self.odom_rx=0.;self.last_pose_time=None
+        self.objects=None;self.objects_rx=0.;self.map_id=None;self.map_fault=False
+        self.status='WAIT VEHICLE';self.count=0
+        latch=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.boxes_pub=self.create_publisher(MarkerArray,'/map_scene/obstacles',latch)
+        self.vehicle_pub=self.create_publisher(MarkerArray,'/map_scene/vehicle',latch)
+        self.status_pub=self.create_publisher(DiagnosticArray,'/map_scene/status',10)
+        self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.on_state,1)
+        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_odom,1)
+        self.create_subscription(LidarObstacles,'/perception/lidar_obstacles',self.on_objects,1)
+        self.create_timer(.1,self.tick)
+
+    def stamp_age(self,stamp):
+        return self.get_clock().now().nanoseconds/1e9-(stamp.sec+stamp.nanosec/1e9)
+
+    def health(self):
+        if self.map_fault:return 'MAP CHANGED: restart after map alignment'
+        if self.state is None:return 'WAIT VEHICLE'
+        if self.state.status!=CmdAndPoseVel.VALID:return 'VEHICLE INVALID: '+self.state.status_message
+        if (time.monotonic()-self.state_rx>self.state_timeout
+                or abs(self.stamp_age(self.state.header.stamp))>self.state_timeout):return 'VEHICLE STALE'
+        if self.state.header.frame_id!=self.frame or self.state.child_frame_id!=self.base:
+            return 'VEHICLE FRAME MISMATCH'
+        return None
+
+    def on_state(self,msg):
+        self.state=msg;self.state_rx=time.monotonic()
+        if msg.status==CmdAndPoseVel.VALID:
+            if self.map_id is None:self.map_id=msg.map_id
+            elif self.map_id!=msg.map_id:self.map_fault=True
+        elif msg.status==CmdAndPoseVel.MAP_CHANGED:self.map_fault=True
+        if self.map_fault:self.buffer.clear()
+
+    def on_odom(self,msg):
+        if self.health() is not None:return
+        try:
+            decode_state(msg)
+            if msg.header.frame_id!=self.frame or msg.child_frame_id!=self.base:
+                raise ValueError('Odometry frame mismatch')
+            if abs(self.stamp_age(msg.header.stamp))>self.state_timeout:
+                raise ValueError('Odometry stale')
+            q=msg.pose.pose.orientation
+            quaternion=normalized_quaternion((q.x,q.y,q.z,q.w))
+            stamp=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
+            if stamp<=0:raise ValueError('Missing odometry time')
+            if self.last_pose_time is not None:
+                if stamp==self.last_pose_time:return
+                # Never interpolate across a telemetry outage or clock reset.
+                if stamp<self.last_pose_time or stamp-self.last_pose_time>self.state_timeout:self.buffer.clear()
+            transform=TransformStamped();transform.header=msg.header;transform.child_frame_id=self.base
+            p=msg.pose.pose.position;t=transform.transform.translation
+            t.x,t.y,t.z=p.x,p.y,p.z
+            r=transform.transform.rotation;r.x,r.y,r.z,r.w=map(float,quaternion)
+            self.buffer.set_transform(transform,'vehicle_state_publisher')
+            if self.broadcaster is not None:self.broadcaster.sendTransform(transform)
+            self.odom=msg;self.odom_rx=time.monotonic();self.last_pose_time=stamp
+        except ValueError:
+            return
+
+    def on_objects(self,msg):
+        self.objects=msg;self.objects_rx=time.monotonic()
+
+    def clear(self,topic):
+        array=MarkerArray();marker=Marker();marker.header.frame_id=self.frame;marker.action=Marker.DELETEALL
+        array.markers.append(marker);topic.publish(array)
+
+    def publish_vehicle(self,valid):
+        if self.odom is None:self.clear(self.vehicle_pub);return
+        array=MarkerArray();clear=Marker();clear.header.frame_id=self.frame;clear.action=Marker.DELETEALL;array.markers.append(clear)
+        marker=Marker();marker.header=self.odom.header;marker.ns='vehicle';marker.id=0;marker.type=Marker.ARROW
+        marker.pose=self.odom.pose.pose;marker.scale=Vector3(x=4.,y=1.2,z=1.2)
+        marker.color.g=1. if valid else .3;marker.color.b=1. if valid else .3;marker.color.r=0. if valid else 1.;marker.color.a=1.
+        array.markers.append(marker);self.vehicle_pub.publish(array)
+
+    def measurements(self,msg,transform):
+        measurements=[];self.suppressed_count=0
+        for obj in msg.objects:
+            world=None
+            if len(obj.support_points)>=2:
+                local=np.array([[p.x,p.y,p.z] for p in obj.support_points],float)
+                t,r=transform.transform.translation,transform.transform.rotation
+                world=apply_transform(local,(t.x,t.y,t.z),(r.x,r.y,r.z,r.w))
+                center,size,q=fit_observed_box(world)
+            else:
+                r=obj.orientation
+                center,size,q=global_box((obj.center.x,obj.center.y,obj.center.z),
+                                         (obj.size.x,obj.size.y,obj.size.z),transform,(r.x,r.y,r.z,r.w))
+            # Visualization-only: preserve any low candidate touching the road.
+            # A tall off-road wall/building is never hidden by this rule.
+            if (self.suppress_low and self.road_mask is not None and obj.low_surface_candidate
+                    and world is not None and not self.road_mask.intersects(world)):
+                self.suppressed_count+=1;continue
+            yaw=2*math.atan2(q[2],q[3])
+            structure=bool(self.outlines and world is not None and
+                           ((size[0]>=5. and size[0]/max(size[1],.1)>=3.) or size[0]*size[1]>=12.))
+            measurements.append({'center':center,'size':size,'yaw':yaw,'support_points':world,
+                                 'structure':structure,'id':int(obj.id),
+                                 'observed_box':(center.copy(),size.copy(),yaw),
+                                 'wall_segments':wall_segments(world) if structure else None})
+        return measurements
+
+    def publish_tracks(self,tracks,stamp):
+        array=MarkerArray();keys=set()
+        def marker(track,kind,slot,namespace):
+            m=Marker();m.header.frame_id=self.frame;m.header.stamp=stamp;m.ns=namespace
+            m.id=track['id']*10+slot;m.type=kind;m.action=Marker.ADD;m.pose.orientation.w=1.
+            keys.add((m.ns,m.id));array.markers.append(m);return m
+        for track in tracks:
+            center,size,yaw=track['center'],track['size'],track['yaw']
+            fade=max(.35,1-track.get('observation_age',0)/getattr(self,'display_max_age',.8)) if track.get('coasting') else 1.
+            cache=track.get('render_cache',{})
+            if track.get('coasting') and 'box' in cache and not track.get('structure'):
+                old_center,size,yaw,model_center=cache['box']
+                center=old_center+(track['center']-model_center)
+            if track.get('structure') and track.get('support_points') is not None:
+                m=marker(track,Marker.LINE_LIST,1,'structure_outlines');m.scale.x=.1
+                m.color.r=.2;m.color.g=.85;m.color.b=1.;m.color.a=.9*fade
+                segments=track.get('wall_segments')
+                if segments is None:segments=wall_segments(track['support_points'])
+                for a,b,z0,z1 in segments:
+                    z1=max(z1,z0+.1)
+                    corners=[(a[0],a[1],z0),(b[0],b[1],z0),(b[0],b[1],z1),(a[0],a[1],z1)]
+                    for i,j in ((0,1),(1,2),(2,3),(3,0)):
+                        for k in (i,j):m.points.append(Point(x=float(corners[k][0]),y=float(corners[k][1]),z=float(corners[k][2])))
+                if not segments:
+                    # Sparse structure: wire box rather than a filled fictitious volume.
+                    c,s=math.cos(yaw),math.sin(yaw)
+                    xy=np.array([[-1,-1],[1,-1],[1,1],[-1,1]])*size[:2]/2
+                    xy=xy@np.array([[c,s],[-s,c]])+center[:2]
+                    corners=np.vstack([np.column_stack([xy,np.full(4,center[2]-size[2]/2)]),
+                                       np.column_stack([xy,np.full(4,center[2]+size[2]/2)])])
+                    for i,j in ((0,1),(1,2),(2,3),(3,0),(4,5),(5,6),(6,7),(7,4),(0,4),(1,5),(2,6),(3,7)):
+                        for k in (i,j):m.points.append(Point(x=float(corners[k,0]),y=float(corners[k,1]),z=float(corners[k,2])))
+            else:
+                support=track.get('support_points')
+                if support is not None and len(support)>=4 and not track.get('coasting') and not track.get('pillar'):
+                    cached=track.get('observed_box')
+                    if cached is None:
+                        observed_center,observed_size,q=fit_observed_box(support,prior_yaw=yaw)
+                        measured_yaw=2*math.atan2(q[2],q[3])
+                    else:observed_center,observed_size,measured_yaw=cached
+                    # Complete measured footprints override stale model geometry.
+                    # Partial single faces still retain the learned full box.
+                    angle_error=abs((measured_yaw-yaw+math.pi/2)%math.pi-math.pi/2)
+                    ratio=observed_size/np.maximum(size,.15)
+                    mismatch=angle_error>math.radians(15) or np.any((ratio<.7)|(ratio>1.35))
+                    if observed_size[1]>.6 and observed_size[0]>2.5 and (track.get('heading_uncertain') or mismatch):
+                        center,size,yaw=observed_center,observed_size,measured_yaw
+                if not track.get('coasting'):cache['box']=(center.copy(),size.copy(),yaw,track['center'].copy())
+                m=marker(track,Marker.CYLINDER if track.get('pillar') else Marker.CUBE,0,'tracked_obstacles')
+                m.pose.position=Point(x=float(center[0]),y=float(center[1]),z=float(center[2]))
+                m.pose.orientation.z=0. if track.get('pillar') else math.sin(yaw/2);m.pose.orientation.w=1. if track.get('pillar') else math.cos(yaw/2)
+                m.scale=Vector3(x=max(.05,float(size[0])),y=max(.05,float(size[1])),z=max(.05,float(size[2])))
+                if track.get('pillar'):
+                    diameter=max(.1,float(np.hypot(size[0],size[1])))
+                    m.scale.x=m.scale.y=diameter
+                m.color.r=1.;m.color.g=.3;m.color.a=.65*fade
+                if track.get('heading_uncertain'):m.color.r=m.color.g=m.color.b=.6
+            if self.labels:
+                label=marker(track,Marker.TEXT_VIEW_FACING,2,'track_ids')
+                label.pose.position=Point(x=float(center[0]),y=float(center[1]),z=float(center[2]+size[2]/2+.4))
+                label.scale.z=.35;label.color.r=label.color.g=label.color.b=label.color.a=1.;label.text=f"#{track['id']}"+(' direction ?' if track.get('heading_uncertain') else '')
+        for key in self.previous_keys-keys:self.retired[key]=10
+        for key in list(self.retired):
+            if key in keys:del self.retired[key];continue
+            m=Marker();m.header.frame_id=self.frame;m.ns,m.id=key;m.action=Marker.DELETE;array.markers.append(m)
+            self.retired[key]-=1
+            if self.retired[key]<=0:del self.retired[key]
+        self.previous_keys=keys;self.boxes_pub.publish(array)
+
+    def tick(self):
+        reason=self.health()
+        if reason is None and (self.odom is None or time.monotonic()-self.odom_rx>self.state_timeout):
+            reason='WAIT/STALE VEHICLE POSE'
+        self.publish_vehicle(reason is None)
+        msg=self.objects
+        if reason is None:
+            if msg is None:reason='WAIT LIDAR'
+            elif not msg.valid:reason='LIDAR INVALID: '+msg.status
+            elif msg.header.frame_id!=self.base:reason='LIDAR FRAME MISMATCH'
+            elif (time.monotonic()-self.objects_rx>self.scan_timeout
+                  or abs(self.stamp_age(msg.header.stamp))>self.scan_timeout):reason='LIDAR STALE'
+            elif len(msg.objects)>100:reason='OBJECT OVERLOAD'
+        key=(msg.header.stamp.sec,msg.header.stamp.nanosec) if msg is not None else None
+        if reason is None and key!=self.last_processed_key:
+            processing_start=time.monotonic()
+            try:
+                transform=self.buffer.lookup_transform(self.frame,self.base,Time.from_msg(msg.header.stamp))
+                measurements=self.measurements(msg,transform)
+                when=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
+                tracks=self.tracker.update(measurements,when) if self.tracking_enabled else measurements
+                self.publish_tracks(tracks,msg.header.stamp);self.count=len(tracks)
+                self.was_cleared=False;self.last_processed_key=key
+                self.processed_scans+=1;self.processing_ms=(time.monotonic()-processing_start)*1000
+            except (TransformException,ValueError) as error:reason='POSE/TIME ALIGNMENT: '+str(error)
+        coasting=False
+        if reason is not None:
+            transient=(reason=='LIDAR STALE' or reason.startswith((
+                'POSE/TIME ALIGNMENT:','LIDAR INVALID: DESKEW_POSE',
+                'LIDAR INVALID: GROUND_UNCERTAIN','LIDAR INVALID: STALE',
+                'LIDAR INVALID: TF_UNAVAILABLE')))
+            # Only visualization may coast. Raw invalid sensor messages remain
+            # invalid, and vehicle/map/frame faults still clear immediately.
+            if transient and self.health() is None and self.tracking_enabled:
+                now=self.get_clock().now()
+                tracks=self.tracker.preview(now.nanoseconds/1e9,self.display_max_age)
+                if tracks:
+                    self.publish_tracks(tracks,now.to_msg());self.count=len(tracks)
+                    self.coasting_frames+=1;coasting=True
+            if not coasting:
+                self.count=0;self.last_processed_key=None
+                if not self.was_cleared:
+                    self.clear(self.boxes_pub);self.clear_events+=1;self.was_cleared=True
+                self.previous_keys=set();self.retired={};self.tracker.reset()
+        self.status='OK' if reason is None else ('COASTING: '+reason if coasting else reason)
+        report=DiagnosticStatus(name='map_obstacle_view',hardware_id='MORAI')
+        report.level=DiagnosticStatus.OK if reason is None else DiagnosticStatus.WARN;report.message=self.status
+        report.values=[KeyValue(key='objects',value=str(self.count)),KeyValue(key='map_id',value=str(self.map_id)),
+                       KeyValue(key='hidden_low_surface_candidates',value=str(self.suppressed_count)),
+                       KeyValue(key='tracking',value=str(self.tracking_enabled)),
+                       KeyValue(key='coasting_frames',value=str(self.coasting_frames)),
+                       KeyValue(key='clear_events',value=str(self.clear_events)),
+                       KeyValue(key='processed_scans',value=str(self.processed_scans)),
+                       KeyValue(key='scene_processing_ms',value=str(self.processing_ms)),
+                       KeyValue(key='tracks_created',value=str(self.tracker.created)),
+                       KeyValue(key='tracks_expired',value=str(self.tracker.expired)),
+                       KeyValue(key='track_matches',value=str(self.tracker.matched)),
+                       KeyValue(key='tracking_model',value='constant_velocity_kalman'),
+                       KeyValue(key='heading_policy',value='evidence_stop_hysteresis'),
+                       KeyValue(key='uncertain_heading_tracks',value=str(sum(bool(t.get('heading_uncertain')) for t in self.tracker.tracks.values()))),
+                       KeyValue(key='stopped_tracks',value=str(sum(t.get('motion_state')=='stopped' for t in self.tracker.tracks.values()))),
+                       KeyValue(key='trajectory_heading_tracks',value=str(sum(t.get('heading_source')=='shape+trajectory' for t in self.tracker.tracks.values())))]
+        output=DiagnosticArray();output.header.stamp=self.get_clock().now().to_msg();output.status=[report];self.status_pub.publish(output)
+
+
+def main(args=None):
+    rclpy.init(args=args,signal_handler_options=SignalHandlerOptions.NO);node=None
+    try:
+        stopping=[]
+        old_handler=signal.signal(signal.SIGINT,lambda *_:stopping.append(True))
+        node=MapObstacleView()
+        try:
+            while rclpy.ok() and not stopping:rclpy.spin_once(node,timeout_sec=.1)
+        finally:signal.signal(signal.SIGINT,old_handler)
+    except (KeyboardInterrupt,ExternalShutdownException):pass
+    finally:
+        if node is not None:node.destroy_node()
+        if rclpy.ok():rclpy.shutdown()

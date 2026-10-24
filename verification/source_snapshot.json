@@ -1,0 +1,1091 @@
+{
+  "source": "morai_ws + selected morai_tools historical source",
+  "date": "2026-10-25",
+  "files": [
+    {
+      "path": "docs/history/3D_MAP_OBSTACLES.md",
+      "sha256": "f22b41b245eaba0b4393044afa1b2b6d8acd4b90dfc6074ed1cf924b48e5c8f1",
+      "bytes": 5512
+    },
+    {
+      "path": "docs/history/MIGRATION.md",
+      "sha256": "e046c735c4828455576745730c456f32133b8f8769907adc7fd81b065584532f",
+      "bytes": 12950
+    },
+    {
+      "path": "docs/history/MIGRATION_SOURCES.json",
+      "sha256": "e82d5006d54893ec238bb3a682b4bd68aa9756e2b4b4a3cc12b33d7ab4dd4485",
+      "bytes": 9226
+    },
+    {
+      "path": "legacy/COLCON_IGNORE",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "legacy/autoware_runtime/README.md",
+      "sha256": "4f8657e16b62c981553ca98ef3d506598b5653134b0a5896bc1e0a1a8010af41",
+      "bytes": 2180
+    },
+    {
+      "path": "legacy/autoware_runtime/autoware.rviz",
+      "sha256": "e4d377cc3cd244348c2377b9e0999bd57f82de1e196624c0c914ee70eedf9699",
+      "bytes": 1782
+    },
+    {
+      "path": "legacy/autoware_runtime/env.sh",
+      "sha256": "165eebbc550bd51f55af7ed45c9b117201078f0e23042853070f1f9376d7ce54",
+      "bytes": 782
+    },
+    {
+      "path": "legacy/autoware_runtime/view.sh",
+      "sha256": "7fb5dedf09c8fe4ccf052a327d28071ae315c4f62ca7e28edc45e3a0aa852198",
+      "bytes": 349
+    },
+    {
+      "path": "legacy/autoware_transfer/README.md",
+      "sha256": "7a6d381ecb4b6ac3ba79cb254ff3ce53e2440134ff61dac7c1e761ee5fe757ad",
+      "bytes": 8568
+    },
+    {
+      "path": "legacy/autoware_transfer/bridge_integration_test.py",
+      "sha256": "c2923ff274cad0f61b2787fdb4060a96ae2651031127fee775e5acaa8edd980f",
+      "bytes": 4443
+    },
+    {
+      "path": "legacy/autoware_transfer/check_graph.cpp",
+      "sha256": "0929c8617802581ef9f487dab2680bb853019b084d189e6c625cdef1a7996491",
+      "bytes": 1411
+    },
+    {
+      "path": "legacy/autoware_transfer/close.sh",
+      "sha256": "e5c9639496628633f8b37f41bba5481c68e1c66ebd9f63fa48c84974eb4b32a3",
+      "bytes": 772
+    },
+    {
+      "path": "legacy/autoware_transfer/control.launch.py",
+      "sha256": "98c6eddb50e76640a7bdc013bfa82085ef81d4549321be99084e777de94471e8",
+      "bytes": 856
+    },
+    {
+      "path": "legacy/autoware_transfer/control_bridge.py",
+      "sha256": "2add3839003349413efefd68455fe02701c5a9fad49f9c148df2c5de8b588ca2",
+      "bytes": 9656
+    },
+    {
+      "path": "legacy/autoware_transfer/controller_integration_test.py",
+      "sha256": "5cf41a28e455d3232efb037d191dad80a664d56aeed35e6a40406b242bfa06a9",
+      "bytes": 3335
+    },
+    {
+      "path": "legacy/autoware_transfer/convert_pcd.py",
+      "sha256": "2c4a7c5bc433d5a5fdec7b7c085a972a72cf88a53b71cf58ef231b58fe4656d8",
+      "bytes": 2369
+    },
+    {
+      "path": "legacy/autoware_transfer/drive_start.sh",
+      "sha256": "d2f2fce217dfa218d91f9090717c99eb783838354d21eec2781fec0c2a6c6d74",
+      "bytes": 226
+    },
+    {
+      "path": "legacy/autoware_transfer/env.sh",
+      "sha256": "8bedcecc1aeefd8e173abe576bb09aa7e68d1e00f62423ecb48c9cf34dad8b65",
+      "bytes": 716
+    },
+    {
+      "path": "legacy/autoware_transfer/export.py",
+      "sha256": "dab5e844bfac2b0f3c57cdfd87d3f18899e9e7c073ebcbdf2646c9be1558e9e6",
+      "bytes": 7272
+    },
+    {
+      "path": "legacy/autoware_transfer/import_route.sh",
+      "sha256": "88f21723467826ab3d4fcb7dc4b9f6fea1106181f67b366dd19a6f07a1bac656",
+      "bytes": 198
+    },
+    {
+      "path": "legacy/autoware_transfer/install_control.py",
+      "sha256": "5810f7b2466bd7998f44c6712738ebd7307f00fb8e4ee72273f00dd64a823a5c",
+      "bytes": 1502
+    },
+    {
+      "path": "legacy/autoware_transfer/planning.launch.py",
+      "sha256": "f4c6b2ddce3935a02f3caa96c59a01ce14ea06b18af25fc160b18042c8f3f3f6",
+      "bytes": 1697
+    },
+    {
+      "path": "legacy/autoware_transfer/preview.py",
+      "sha256": "d7d353c4a025e734bd49885a20df1c330feb89209b8d305b07129656925a379b",
+      "bytes": 2708
+    },
+    {
+      "path": "legacy/autoware_transfer/preview.rviz",
+      "sha256": "3855d22824803096f5b6557f0f89c959b298fd773dccd8d86fd578dd32be3669",
+      "bytes": 1782
+    },
+    {
+      "path": "legacy/autoware_transfer/route_client.py",
+      "sha256": "5b626f41dcfb6b810b14b92c27fbb38caec58bfa83a39f5124eeeceddd40e8fa",
+      "bytes": 4615
+    },
+    {
+      "path": "legacy/autoware_transfer/start.sh",
+      "sha256": "825e38817b34d45197be70a298da15815b67775b96ff1044ceecdcb9e1ff8ad8",
+      "bytes": 1218
+    },
+    {
+      "path": "legacy/autoware_transfer/status_bridge.py",
+      "sha256": "6e352841d0366b4d0768d917f8024b36d1fa95f6919f0711f1c9b63b0eddf6e2",
+      "bytes": 3726
+    },
+    {
+      "path": "legacy/autoware_transfer/stop.sh",
+      "sha256": "4b996b16c1c39a24af31c224c9f42ffd3333d8231873c45065e862e028b5a7ba",
+      "bytes": 223
+    },
+    {
+      "path": "legacy/autoware_transfer/test_control.py",
+      "sha256": "3b62a6bf480b21aa32c66370746a2eaac4b70587e86cef1ce5ad69ca4394635b",
+      "bytes": 1919
+    },
+    {
+      "path": "legacy/camera/linedetect_opencv.py",
+      "sha256": "248e47795e384600f5ec748c2610f4d8123531325431894faae85a67d02df0f8",
+      "bytes": 29523
+    },
+    {
+      "path": "legacy/camera/linetrack1.py",
+      "sha256": "fe3e33447d14a29b53751d3fe8cc6023d4a9d9247a81238f17c1d537099ff960",
+      "bytes": 15743
+    },
+    {
+      "path": "legacy/camera/practice1.py",
+      "sha256": "32d012e72705a898e9e53bf63052e572e39a8a7347a90dac41f85545a1807fb8",
+      "bytes": 19456
+    },
+    {
+      "path": "legacy/camera/route_rviz.py",
+      "sha256": "f304580b2baa116a3cf355628f398484459bf442aac1473f909d34dae0f771cf",
+      "bytes": 3667
+    },
+    {
+      "path": "legacy/lidar/README.md",
+      "sha256": "6a5e9d24c630928daf06322518f6d5bc4aab2b2f53c4b3773bc6b2648abee87f",
+      "bytes": 6999
+    },
+    {
+      "path": "legacy/lidar/install_dependencies.py",
+      "sha256": "dbd8ced8a738fca83e3b518acf5d7f645f661804dc909dc3c2b2271a5cf3c2be",
+      "bytes": 1394
+    },
+    {
+      "path": "legacy/lidar/lidar.rviz",
+      "sha256": "e314754ef584e8b281a494f008ffe44a0d2551672e9def0189d7fbbbe6847c8f",
+      "bytes": 963
+    },
+    {
+      "path": "legacy/lidar/map.rviz",
+      "sha256": "c5f92e2732696800d7733bc31d5a8cd0734233c37b02224087c658030518f6f1",
+      "bytes": 984
+    },
+    {
+      "path": "legacy/lidar/map_record.py",
+      "sha256": "9dfdde96e695865a20b2b420a90e99b5e59a2a117e65aac2c60761a7ae071da8",
+      "bytes": 11023
+    },
+    {
+      "path": "legacy/lidar/record_lanes.sh",
+      "sha256": "2eb7db84ca48b1ed975c780f4ee13c2e25fbbe81525ea6ee9a05afefa7cb2426",
+      "bytes": 213
+    },
+    {
+      "path": "legacy/lidar/record_map.sh",
+      "sha256": "32c664fadd64f0107ef014fe8cd5e3b023e67e66057d21c6afabaf8ffd5d8aee",
+      "bytes": 1209
+    },
+    {
+      "path": "legacy/lidar/start.sh",
+      "sha256": "15d6492753a69f0566309c172634186940195b1fb22c5591a6d79097ed451c96",
+      "bytes": 188
+    },
+    {
+      "path": "legacy/lidar/view.launch.py",
+      "sha256": "672d47950e1fbf0574f18fc10287a1c908ebbe226c2597a6a610b32ed33caed8",
+      "bytes": 1405
+    },
+    {
+      "path": "legacy/mgeo_lanes/README.md",
+      "sha256": "5eb288f251a05e38c3945ab7f4a286c5e76a473bce5baf676152553f5e2788cb",
+      "bytes": 5097
+    },
+    {
+      "path": "legacy/mgeo_lanes/navigate.sh",
+      "sha256": "0aef568cb22adf0bfff5455441567334a5236561f20f8b0aa8a40484ad2bb713",
+      "bytes": 143
+    },
+    {
+      "path": "legacy/mgeo_lanes/navigation.py",
+      "sha256": "fc4b19852f9e462757e438e0577a09fedb0fb3fe2789e113f9cfed6a86c16e26",
+      "bytes": 7037
+    },
+    {
+      "path": "legacy/mgeo_lanes/planner.py",
+      "sha256": "0cab2468f89d150ea22456757663770dddaf64e065b74508c5f04a2b69a18713",
+      "bytes": 3935
+    },
+    {
+      "path": "legacy/mgeo_lanes/runtime_session.sh",
+      "sha256": "31fb961979043a814dcff1bd2b0feb5c7f2cfccbefaa5bfc2d0b255e1c16a95f",
+      "bytes": 673
+    },
+    {
+      "path": "legacy/mgeo_lanes/speed_profile.py",
+      "sha256": "84910783fcf703c32e56357000e2b39b7cb65b6691f67501c24482d0b8ebd99c",
+      "bytes": 1527
+    },
+    {
+      "path": "legacy/mgeo_lanes/start.sh",
+      "sha256": "b5936b06f5651e2ccfe09744a9df9731b8cdc2c3b01f818dff4b3b7e9e88df7b",
+      "bytes": 716
+    },
+    {
+      "path": "legacy/mgeo_lanes/vehicle.py",
+      "sha256": "7f1ba3464a63e18cb22615510eeedc80360588bb8efd9e61d15b3c238010dbe1",
+      "bytes": 5390
+    },
+    {
+      "path": "legacy/mgeo_lanes/vehicle.sh",
+      "sha256": "3cfb1cf11d8bd6ea4644ee7d958e33c4484ea97b23ef0d78e3f8363729d581a9",
+      "bytes": 179
+    },
+    {
+      "path": "legacy/mgeo_lanes/vehicle_kcity.sh",
+      "sha256": "fe532344995fc56275022636cc1694f0fb8b07b007d3ecebfbc863a41742f60e",
+      "bytes": 177
+    },
+    {
+      "path": "legacy/mgeo_lanes/view.py",
+      "sha256": "47335adc3e46102a4d1eecd543ac73065692a265d07ac1cb5f48491cde6fbffc",
+      "bytes": 5172
+    },
+    {
+      "path": "legacy/mgeo_lanes/view.rviz",
+      "sha256": "c5313fd1770d8a6366cbd6efc4e463ffa8b0bc97b57dfe306c2a3ec1c1bc0617",
+      "bytes": 2535
+    },
+    {
+      "path": "legacy/openplanner_runtime/README.md",
+      "sha256": "822b74c2b96ed65f2fbc0ecc4ec98139fd3121a7543794f072e7a0dc1b7a2473",
+      "bytes": 4387
+    },
+    {
+      "path": "legacy/openplanner_runtime/ROS1_LIDAR.md",
+      "sha256": "be45e248026b25970172b6311f8026371391d94e0ec471a54941654613592a33",
+      "bytes": 1290
+    },
+    {
+      "path": "legacy/openplanner_runtime/ROS1_NAVIGATION.md",
+      "sha256": "b60272e88e3d71996bdf43d6e4bff81d651f31c1fa164397e29228a18b343b27",
+      "bytes": 2652
+    },
+    {
+      "path": "legacy/openplanner_runtime/configure_transfer.py",
+      "sha256": "ad9cf52bd12383b8922b298dbe4afacf34c76363181caeb9647b8d8bb5e1eb1c",
+      "bytes": 2964
+    },
+    {
+      "path": "legacy/openplanner_runtime/install_runtime.py",
+      "sha256": "4b3397036c91d546aa2f723846ed7858aa91930dd3c1fea1108175c5e32809a7",
+      "bytes": 3613
+    },
+    {
+      "path": "legacy/openplanner_runtime/mgeo_runtime_command.py",
+      "sha256": "4503dfd4fcb75a35b2fe52845688b35b60643985f02146e2b23eb3d61a0135c0",
+      "bytes": 641
+    },
+    {
+      "path": "legacy/openplanner_runtime/mgeo_service.py",
+      "sha256": "b6f910c0089584c48daac4583b4de3473d3b9e9502012fc9aaf4be18f6ac2c48",
+      "bytes": 719
+    },
+    {
+      "path": "legacy/openplanner_runtime/ros1_navigation_worker.py",
+      "sha256": "721d6e80e73afa936b1d596c62c06936f0d1610fd2e64f49d05bc4c46f936a45",
+      "bytes": 7795
+    },
+    {
+      "path": "legacy/openplanner_runtime/run_ros1_lidar.sh",
+      "sha256": "c6146a8564df9a1a0da02ffe9a185a26b8edee8ea15570260fa75f49401437bc",
+      "bytes": 783
+    },
+    {
+      "path": "legacy/openplanner_runtime/run_ros1_navigation.sh",
+      "sha256": "72314d8a6814f6e62fe6b60e91f0538217a148b4bc136fc3d335fdcdec4ba11a",
+      "bytes": 4595
+    },
+    {
+      "path": "legacy/openplanner_runtime/run_ros1_obstacles.sh",
+      "sha256": "798e04a6efa88d5babf83105fa39f3465eef83dd4c54fa2d9d89f3c09164525a",
+      "bytes": 1078
+    },
+    {
+      "path": "legacy/openplanner_runtime/run_ros1_vehicle.sh",
+      "sha256": "b3be8584e8599ddeaf679dd2b0b03118c42a97aa4e37b6418ce8b184d7b5ab26",
+      "bytes": 676
+    },
+    {
+      "path": "legacy/openplanner_runtime/start.sh",
+      "sha256": "21882b74c18c7efc7df89cc43a8200971dd39fa25f2d332d0fba0b924e67d81b",
+      "bytes": 2436
+    },
+    {
+      "path": "legacy/openplanner_runtime/start_detached.py",
+      "sha256": "9783c50952bccfc308d2e43f3883446f39eb1e63ec5e09693b52feae4c947d94",
+      "bytes": 481
+    },
+    {
+      "path": "legacy/openplanner_runtime/start_morai_gpu.sh",
+      "sha256": "a53e94fb7b1f19f3083c4c9e57b3ebb4983a18a7a0473cad63c985f7dfc8baee",
+      "bytes": 436
+    },
+    {
+      "path": "legacy/openplanner_runtime/test_configure_transfer.py",
+      "sha256": "ef7341e73b05e591e99963524391e9f17ff0747191f795298fec90c5a5676fa1",
+      "bytes": 1108
+    },
+    {
+      "path": "legacy/openplanner_runtime/test_transfer_supervisor.py",
+      "sha256": "28dcacdfc01f461ef82d737276969712be3d059275027d8f796240fd3d356237",
+      "bytes": 3916
+    },
+    {
+      "path": "legacy/openplanner_runtime/transfer_supervisor.py",
+      "sha256": "0e1886e1bc098fa846b820b3a93187f449927c65348c7dd02273978517852425",
+      "bytes": 6877
+    },
+    {
+      "path": "legacy/tests/test_camera_lane_detector.py",
+      "sha256": "21f44c241159550b12a953e094f922011e8f106d692e64050fd8a90364e41c93",
+      "bytes": 12872
+    },
+    {
+      "path": "legacy/tests/test_lidar_obstacles.py",
+      "sha256": "e7f995fdc47e3849aac3c4a243050e43844c818e871787654e15233261e6e6b9",
+      "bytes": 2897
+    },
+    {
+      "path": "legacy/tests/test_mapping.py",
+      "sha256": "16b38ff1525c94da807297c652245bc7990080d6856d28e18c14ea63544cf2c1",
+      "bytes": 1899
+    },
+    {
+      "path": "legacy/tests/test_mgeo_planner.py",
+      "sha256": "c940baa404b67c18545fbb93fdab5cc7b3c8e983a8f2aa4f52f2d2cdcb7d8a0e",
+      "bytes": 2140
+    },
+    {
+      "path": "legacy/tests/test_recorded_route.py",
+      "sha256": "4b9ebfc3deef135c3abf203760d92f84c8fbf89c31323f82700f7ebfe6a400f7",
+      "bytes": 4403
+    },
+    {
+      "path": "legacy/tests/test_ros1_navigation_engine.py",
+      "sha256": "86da0b1e9cd8b55060e3c6e56dbf59826b03fe50b8d372e1b708c3b17ab1aad6",
+      "bytes": 4688
+    },
+    {
+      "path": "legacy/tests/test_speed_profile.py",
+      "sha256": "f2d15df5637c65de5fce8ecbc1d33cb4e4080eda9a55b1f9a79a5062a0c91a6f",
+      "bytes": 914
+    },
+    {
+      "path": "legacy/tests/test_vector_editor.py",
+      "sha256": "38560fdce841849969d6a64cb356176120d4e833153ba7554ae0f96587079e12",
+      "bytes": 999
+    },
+    {
+      "path": "legacy/tests/test_vector_export.py",
+      "sha256": "e4a55f8e336bb21adad1791fda21fd472b42196768cdf05c98301d9e38ebae9c",
+      "bytes": 1193
+    },
+    {
+      "path": "legacy/vector_map/README.md",
+      "sha256": "7ea83b663349fc1a7d0684c1233a4942dc4c9b423c47c75d142992142ec4d62a",
+      "bytes": 2613
+    },
+    {
+      "path": "legacy/vector_map/editor.py",
+      "sha256": "7f6b921e80df9a861ce4b7ec42aa766b113e67a64c63f140449cfd8fd8354df9",
+      "bytes": 6886
+    },
+    {
+      "path": "legacy/vector_map/export_mgeo_display.py",
+      "sha256": "5ece280cb175c92eb767d6683188d1dc4cc1bf1bd4374644f0166991006282ab",
+      "bytes": 3361
+    },
+    {
+      "path": "legacy/vector_map/export_vector_map.py",
+      "sha256": "ebea371f1869aeafe7dbb4bd4a6252edd8c358b0698ab59793dcf6ecc3428967",
+      "bytes": 2547
+    },
+    {
+      "path": "run_lidar.sh",
+      "sha256": "c4f0764398332f6cb90370576eac396c79d754bf4e1941095dc346e23f785f8f",
+      "bytes": 861
+    },
+    {
+      "path": "run_map_obstacles.sh",
+      "sha256": "c5cb1fce81d4b9de8a23584488fb99990a8d568647594d8710bf0fe8c3cfd18b",
+      "bytes": 911
+    },
+    {
+      "path": "run_navigation.sh",
+      "sha256": "6b9565a5cfe7442bdc2f0f882aaccce179cae24d8873d40291d87dfa34643b40",
+      "bytes": 1110
+    },
+    {
+      "path": "src/morai_bringup/config/vehicle.yaml",
+      "sha256": "916f3cff8b9119154e7842282d9edaba5c6edd3f48a01e8cb24b60b70d289d1a",
+      "bytes": 756
+    },
+    {
+      "path": "src/morai_bringup/launch/map_obstacles.launch.py",
+      "sha256": "c51b4039498221d74f6e04ae15470e19967063cefbf4e86bf0dd09b9b0de943b",
+      "bytes": 1648
+    },
+    {
+      "path": "src/morai_bringup/launch/navigation.launch.py",
+      "sha256": "60667fc4198f6d4d77a59f81512497b7cd7601186b10d80758f4c24d8c505b4b",
+      "bytes": 3265
+    },
+    {
+      "path": "src/morai_bringup/morai_bringup/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "src/morai_bringup/package.xml",
+      "sha256": "a67374a21453442551c57e668c646f91cbb5dbec598ba312612b103c24ba2ca0",
+      "bytes": 714
+    },
+    {
+      "path": "src/morai_bringup/resource/morai_bringup",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "src/morai_bringup/rviz/map_obstacles_3d.rviz",
+      "sha256": "a3f5e1cfc848214d350268733973f91b74b17387bb4e5bffaf20494a94983212",
+      "bytes": 2868
+    },
+    {
+      "path": "src/morai_bringup/setup.cfg",
+      "sha256": "02fa9d410e62c3fca23e84f4749e9b4a757fc162af70ff832f44ec0b128475a5",
+      "bytes": 95
+    },
+    {
+      "path": "src/morai_bringup/setup.py",
+      "sha256": "8104dbf49fe10ec25e93b56c46b85f81cf1f21374fc35441605ac3a91a92557b",
+      "bytes": 731
+    },
+    {
+      "path": "src/morai_camera/morai_camera/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "src/morai_camera/morai_camera/camera_receiver.py",
+      "sha256": "fd6bce51ba57a474230808718d76554e3b15f94c33e520095ee47df5a2b3e0ad",
+      "bytes": 2932
+    },
+    {
+      "path": "src/morai_camera/morai_camera/lane_core.py",
+      "sha256": "8dea90cec87d84d5ec75d76d9d337b34df818fd4bd50674dd3bbb3662a1f9496",
+      "bytes": 26415
+    },
+    {
+      "path": "src/morai_camera/morai_camera/lane_detector.py",
+      "sha256": "750ba1f65dd7631dc4fa9b34c25fc39e6d483af7baccec62ac76ac3c4e13a040",
+      "bytes": 3942
+    },
+    {
+      "path": "src/morai_camera/package.xml",
+      "sha256": "6af5ed4bbf7cbdd11cdebd68ae8f49f4b35d15ff57aeb77278a1fec5ceaf2c9d",
+      "bytes": 601
+    },
+    {
+      "path": "src/morai_camera/resource/morai_camera",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "src/morai_camera/setup.cfg",
+      "sha256": "8f790e416ae106c37c6f0c9afab25210f51977d113ad3161a18119d270db8163",
+      "bytes": 93
+    },
+    {
+      "path": "src/morai_camera/setup.py",
+      "sha256": "ec32c3a67aad9ee713fb09aa68c4d950cc2dd6f2690cd3a5d89df474e978c45d",
+      "bytes": 806
+    },
+    {
+      "path": "src/morai_lidar_perception/README.md",
+      "sha256": "1fb71a7ad88b648c5771a59cfffc00fd28d376a98132481351e3a1baa4c7bcd5",
+      "bytes": 25057
+    },
+    {
+      "path": "src/morai_lidar_perception/config/lidar.yaml",
+      "sha256": "88d14537361d8aa6a5dc8a1a94f4a962c616a8a35f2b8313eacfd3b9123dca39",
+      "bytes": 1507
+    },
+    {
+      "path": "src/morai_lidar_perception/launch/lidar.launch.py",
+      "sha256": "2c739ecbd1b9031bd826748a84a107013108edb967ec40ab6b95b28fadfda598",
+      "bytes": 3056
+    },
+    {
+      "path": "src/morai_lidar_perception/morai_lidar_perception/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "src/morai_lidar_perception/morai_lidar_perception/box_fitting.py",
+      "sha256": "c932724ffd25525cdb1b9a4af1394cb9c0177da6af05bc26d63d7859ee943398",
+      "bytes": 1992
+    },
+    {
+      "path": "src/morai_lidar_perception/morai_lidar_perception/detection_core.py",
+      "sha256": "a92d4331015fe7bd1541eb91963cee7eb8f693bce8290d795a478493b74b2774",
+      "bytes": 13055
+    },
+    {
+      "path": "src/morai_lidar_perception/morai_lidar_perception/heading_confidence.py",
+      "sha256": "7cce4661efd8e3e1227d06bf62dcd89bd1c9edbaa5060c103237bebb73d1eb6c",
+      "bytes": 4043
+    },
+    {
+      "path": "src/morai_lidar_perception/morai_lidar_perception/lidar_obstacle_detector.py",
+      "sha256": "eef6de4259cd9c75158102f8c1b088972bec73f586e77755d9f1ec6a0b65049f",
+      "bytes": 12942
+    },
+    {
+      "path": "src/morai_lidar_perception/morai_lidar_perception/map_obstacle_view.py",
+      "sha256": "62675807728fd051871a113bad61601b40c0cadab0f66a34c7858dbf51cc9d09",
+      "bytes": 21043
+    },
+    {
+      "path": "src/morai_lidar_perception/morai_lidar_perception/motion_compensation.py",
+      "sha256": "db1c5283bef41369827c96a62f14b776aee7e116d7e01e815a909c6e34eafe8d",
+      "bytes": 2978
+    },
+    {
+      "path": "src/morai_lidar_perception/morai_lidar_perception/obstacle_tracking.py",
+      "sha256": "0077f9fb1cb78bf4cffc4ba4967875828c63109652d306e8670b9afab990d58c",
+      "bytes": 14561
+    },
+    {
+      "path": "src/morai_lidar_perception/morai_lidar_perception/road_mask.py",
+      "sha256": "d90cba9193dfa20b7dc667ae3aa83e31fe7dd5d5c21ba3929b27b2c67e5630cd",
+      "bytes": 1531
+    },
+    {
+      "path": "src/morai_lidar_perception/morai_lidar_perception/structure_outline.py",
+      "sha256": "3f2730c558e8f752e729ba8029312d5dbdbae6ba1998e4326c97f5d4ce85c38c",
+      "bytes": 1408
+    },
+    {
+      "path": "src/morai_lidar_perception/package.xml",
+      "sha256": "5f68652e39ae1101162b547cb67d17c8b1a036e32cf66ce53220352a3e88b105",
+      "bytes": 967
+    },
+    {
+      "path": "src/morai_lidar_perception/resource/morai_lidar_perception",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "src/morai_lidar_perception/rviz/lidar_obstacles.rviz",
+      "sha256": "4f92145c10d714052977c75ccc3c63a5491de4fc06263847e39b283b3aeae9ed",
+      "bytes": 1973
+    },
+    {
+      "path": "src/morai_lidar_perception/setup.cfg",
+      "sha256": "edde8f947cc01d4b55a5e4272e7f62e9e6ffa3a6839e05dd3f2525f6a335058d",
+      "bytes": 113
+    },
+    {
+      "path": "src/morai_lidar_perception/setup.py",
+      "sha256": "77f1e57748b43988ba00dc7eb5c31a43b77d5af602b0769e07c23714bb366bd0",
+      "bytes": 864
+    },
+    {
+      "path": "src/morai_lidar_perception/test/test_box_fitting.py",
+      "sha256": "8054e94f48e48171b761683866eba97305eddae4997da7f38fb04cb4c1ab4f49",
+      "bytes": 3007
+    },
+    {
+      "path": "src/morai_lidar_perception/test/test_cluster_bridges.py",
+      "sha256": "242da8ac243691bdd2a85da836b0d516362f7ea3dc43b9f99be29dd349ef18d3",
+      "bytes": 1144
+    },
+    {
+      "path": "src/morai_lidar_perception/test/test_detection_core.py",
+      "sha256": "4cd5c2f8073d02e94d9a558bf6f838485eabe38c67cd09850f97302230d026fb",
+      "bytes": 3027
+    },
+    {
+      "path": "src/morai_lidar_perception/test/test_dynamic_tracking.py",
+      "sha256": "2d5c2491d11a1b34d094697648bdc92b3c4675db5608c12e2bb4a19bcd629e3c",
+      "bytes": 3896
+    },
+    {
+      "path": "src/morai_lidar_perception/test/test_heading_confidence.py",
+      "sha256": "069a6f51646c54be5f9d145193972b03a2587977428edd46cf37fb1f308ccfc7",
+      "bytes": 3652
+    },
+    {
+      "path": "src/morai_lidar_perception/test/test_input_latency.py",
+      "sha256": "5eddafff87b37aa1b91f93d0167bf477648f726fcf463d72b96d2a8e7c1238e3",
+      "bytes": 1287
+    },
+    {
+      "path": "src/morai_lidar_perception/test/test_motion_and_shape.py",
+      "sha256": "76dcfd510908b268edc786e81a363d4fc1a71e7c453129221b6b66745e6c8b6f",
+      "bytes": 2403
+    },
+    {
+      "path": "src/morai_lidar_perception/test/test_oriented_boxes.py",
+      "sha256": "5019567c8cb0d9703ccc018b8cd3c09d2789838f2f28d3ef5574fe1a801ea187",
+      "bytes": 2330
+    },
+    {
+      "path": "src/morai_lidar_perception/test/test_rear_coverage.py",
+      "sha256": "342b79b3c31fa3ab662e812b218872568f424b44398a6df91f4a3092118bb0ae",
+      "bytes": 787
+    },
+    {
+      "path": "src/morai_lidar_perception/test/test_tracking_display.py",
+      "sha256": "dac1b3d9a0f78ebf70c61cace49634573b4649cef8820c3cf481ebd99e412f59",
+      "bytes": 3593
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/crosswalk_set.json",
+      "sha256": "f4d88ec7abcc821d648d81325714cb48a41267c46f6ae44a7d535654110b1321",
+      "bytes": 4036
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/global_info.json",
+      "sha256": "8a19c0c33c1a9648ad1208ca7b83da4f595bb254714ba3b8e454842126a75d54",
+      "bytes": 2388
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/intersection_controller_data.json",
+      "sha256": "b7945bd3ca39333eebe568ce73b27154a59d0e3cbd34d7b1e90dcf595fb0be84",
+      "bytes": 7095
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/intersection_controller_set.json",
+      "sha256": "76d4daa7f8a007138624d0159c3f5793e3297c8a4f2f2df00dd6927c38579ae1",
+      "bytes": 2842
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/junction_group_set.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/junction_set.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/lane_boundary_set.json",
+      "sha256": "b61ed0bdb50fbf4b56391143df705064a0cb01efdea9141c203fedc5049d51b2",
+      "bytes": 2403441
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/lane_node_set.json",
+      "sha256": "402a41b1972be4abf63580d02cda482337421123c59bf2051fe4bc7356dd3e0b",
+      "bytes": 143986
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/link_set.json",
+      "sha256": "656c35c4fc9db53589ec74b7120fc92c485b2b13e56160b06e33ce1bacefda06",
+      "bytes": 4667705
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/node_set.json",
+      "sha256": "c7b023173b4eaaeae51d803797e5aadc4470ccd0178e04329947f389a0ce5cdf",
+      "bytes": 58201
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/object_set.json",
+      "sha256": "7d6b8ac26d8e4d5ee3d5671e158a96aa85f77ef5592fb9f6c9de3b4abd6f3783",
+      "bytes": 946896
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/parking_space_set.json",
+      "sha256": "e656c339bf1d11331d2d7e2b4b7be2c6a6ff086068e9a93b364d8da8a351d7a5",
+      "bytes": 35333
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/road_polygon_set.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/road_set.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/singlecrosswalk_set.json",
+      "sha256": "89a6e6363035d46e037155c2942a6c354dc5dca134ca555e968b2a3965ae99fa",
+      "bytes": 104168
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/surface_marking_set.json",
+      "sha256": "06df737c0a3a567c334665ea1c47a72df4d0067baac1a260c304d0f84d808a13",
+      "bytes": 110154
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/synced_traffic_light_set.json",
+      "sha256": "3f1ce71c25eabfea2691c0b9fbce8069d9be61288db225bb29dc6b2e23731c30",
+      "bytes": 13366
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/traffic_light_set.json",
+      "sha256": "f2563667cd697b2296a93e3b0dc617323fb10c7de098871306475cd4f3fdfc40",
+      "bytes": 50470
+    },
+    {
+      "path": "src/morai_navigation/maps/katri/traffic_sign_set.json",
+      "sha256": "d3f9fe35a9c61ea3b68fabf024a592ff54a3c7453e382e9a01b9b49f7ac69035",
+      "bytes": 50956
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/common.py",
+      "sha256": "4e014c46b1e58854167c8d90887c5cdf9658fb853da032d755124e5b334d6461",
+      "bytes": 1768
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/follower_core.py",
+      "sha256": "18346c78ad987e16ccd15dda242ef61e1eb5ddf475a923d2eddaccde03ea1358",
+      "bytes": 4405
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/global_planner.py",
+      "sha256": "e32e52ff4980e28c6baed818361b66fb69bc3c11c88b8ee4e7c744564a04df81",
+      "bytes": 8083
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/map_publisher.py",
+      "sha256": "55e02fd7260372039ed8f598cd1fb5dc01b53312b18a0f9d1312db6923c2f002",
+      "bytes": 4805
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/path_tracker.py",
+      "sha256": "f875b3abaccecb7a440976f02ada28b919093c381791a1403cdcebd91e14ac8c",
+      "bytes": 7352
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/planner_core.py",
+      "sha256": "665112539332ee1519b47a94ba52138cdd906599399806a72cddb5022d1326d0",
+      "bytes": 11140
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/road_geometry.py",
+      "sha256": "396c936875882f43f6768de3045961d49d8fa7991dd84a0d25540dd1e0c28c8e",
+      "bytes": 1182
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/route_rviz.py",
+      "sha256": "f3252fef23e4d2a2d96802bba0247d2a4600739d58685091005b483b17f476f2",
+      "bytes": 5264
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/speed_profile.py",
+      "sha256": "84910783fcf703c32e56357000e2b39b7cb65b6691f67501c24482d0b8ebd99c",
+      "bytes": 1527
+    },
+    {
+      "path": "src/morai_navigation/package.xml",
+      "sha256": "489e20c11b7e1af56b73a3a4952ead5713d9bdfc4fe5680c278320cd21b6352f",
+      "bytes": 807
+    },
+    {
+      "path": "src/morai_navigation/resource/morai_navigation",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "src/morai_navigation/routes/previous_plan.json",
+      "sha256": "792074d373ab2ad3ac49c5ed96e33cc40ae09a6f95ae33005f8e140b66760886",
+      "bytes": 214991
+    },
+    {
+      "path": "src/morai_navigation/routes/recorded_route.csv",
+      "sha256": "37468f43c161e6ddb4d6ff7fd233d90241f8682aada45b2cca9b1939dbd6c8e9",
+      "bytes": 76251
+    },
+    {
+      "path": "src/morai_navigation/rviz/navigation.rviz",
+      "sha256": "d7597e2d416c272a7f6b2bcb00d9fe43b5e9562b548843587788c3d40f35601a",
+      "bytes": 3359
+    },
+    {
+      "path": "src/morai_navigation/setup.cfg",
+      "sha256": "e9aaabc3a06c07cfd9905dafee33ef07caf734ff9b190df4231403187f011f18",
+      "bytes": 101
+    },
+    {
+      "path": "src/morai_navigation/setup.py",
+      "sha256": "127463df652ef28c8fc279203de649d1aa55d53269297e506cc86cec1addcf6c",
+      "bytes": 950
+    },
+    {
+      "path": "src/morai_vehicle_interface/README.md",
+      "sha256": "1ca35d25e93a30531f471dabeb1b6c59c78d45dd7f49026817c4d3427212b887",
+      "bytes": 5821
+    },
+    {
+      "path": "src/morai_vehicle_interface/morai_vehicle_interface/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "src/morai_vehicle_interface/morai_vehicle_interface/vehicle_command_bridge.py",
+      "sha256": "dda33348ca765eaaad5236047ab4e0f431fb49eb6695f954b4ae92e6cce32674",
+      "bytes": 5924
+    },
+    {
+      "path": "src/morai_vehicle_interface/morai_vehicle_interface/vehicle_state_node.py",
+      "sha256": "3eb545d720f9d900954929d1e381d428036356ce66097da745bb1caff4eb52e2",
+      "bytes": 408
+    },
+    {
+      "path": "src/morai_vehicle_interface/morai_vehicle_interface/vehicle_state_publisher.py",
+      "sha256": "580eb459fd02d9310801cb596034582200fb88da21dd2463afe1ad13a72460eb",
+      "bytes": 9698
+    },
+    {
+      "path": "src/morai_vehicle_interface/morai_vehicle_interface/vehicle_state_subscriber.py",
+      "sha256": "cd56a794ed9495b848d480671aa68406236bfafeb2a36d9b977845ade1156422",
+      "bytes": 4716
+    },
+    {
+      "path": "src/morai_vehicle_interface/package.xml",
+      "sha256": "4fd530e8c6937a5f30d306e986bd6e100ecf28558a5d68f4b5e77d21da5869c4",
+      "bytes": 954
+    },
+    {
+      "path": "src/morai_vehicle_interface/resource/morai_vehicle_interface",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "src/morai_vehicle_interface/setup.cfg",
+      "sha256": "95f4d07e97d0cb3e4fa8f8081ff7a6b4332e2a67432c2fd2768411662aa5a242",
+      "bytes": 115
+    },
+    {
+      "path": "src/morai_vehicle_interface/setup.py",
+      "sha256": "f0337b0de2ac6aa5020288497ad0d5b66d81bc972252742075f053d11573b7c3",
+      "bytes": 1100
+    },
+    {
+      "path": "src/morai_vehicle_interface/test/test_copyright.py",
+      "sha256": "ea71bbbc6247b5c14d176ed09f39ee274d563cc9b2ec355828ea451ceff31757",
+      "bytes": 962
+    },
+    {
+      "path": "src/morai_vehicle_interface/test/test_flake8.py",
+      "sha256": "37a813a0507f0ce51a2d0b57312d2cc078a0307a3ca85580ea801b0d2f9755d2",
+      "bytes": 884
+    },
+    {
+      "path": "src/morai_vehicle_interface/test/test_pep257.py",
+      "sha256": "e8b88d49ee296987b1b40069f81019b5fa09b1aa1bfee9a1faae45bb5cf53eda",
+      "bytes": 803
+    },
+    {
+      "path": "src/morai_vehicle_interface/test/test_vehicle_state.py",
+      "sha256": "992b06c69655d23eeef432fbc83f52eafd9af4656717121a57117d7f5ea2361a",
+      "bytes": 4309
+    },
+    {
+      "path": "src/vehicle_state_interface_msgs/CMakeLists.txt",
+      "sha256": "e9d8093812737cd09a1cb485a20f244326f7f92ee8f25a34863064f24ef1b75a",
+      "bytes": 1302
+    },
+    {
+      "path": "src/vehicle_state_interface_msgs/msg/CmdAndPoseVel.msg",
+      "sha256": "e728d9aed121cffd86306219b7cc9ebf21b74648e3467499f4f8e82dadec3f13",
+      "bytes": 947
+    },
+    {
+      "path": "src/vehicle_state_interface_msgs/msg/LidarObstacle.msg",
+      "sha256": "fdf4b1e0f09264698bb2c745d8f8b7ad76aeaa543a22360c85548475c45fd6df",
+      "bytes": 900
+    },
+    {
+      "path": "src/vehicle_state_interface_msgs/msg/LidarObstacles.msg",
+      "sha256": "fc3a6bad248305b4b855a746ac08da66f314c064d5710790b7266dae6f766224",
+      "bytes": 354
+    },
+    {
+      "path": "src/vehicle_state_interface_msgs/msg/RoutePlan.msg",
+      "sha256": "b0ebd0ef052834b420c9761ca1acb303b60b94f086ca17c9e18ceec199a3646a",
+      "bytes": 165
+    },
+    {
+      "path": "src/vehicle_state_interface_msgs/msg/VehicleControl.msg",
+      "sha256": "31c4069f9754f949ddf896ef45c1c897096fb9bf04ac83b4c5fb4b7f46c1c9d1",
+      "bytes": 253
+    },
+    {
+      "path": "src/vehicle_state_interface_msgs/package.xml",
+      "sha256": "180bdb7c582ee717fc0d4ebb2f50f2549d8313ce6ade4f411ff623402cec0532",
+      "bytes": 871
+    },
+    {
+      "path": "stop_lidar.sh",
+      "sha256": "4715c15ef25b5f16d39e9e391242c37fe71d47e5d9509cc2c828a45acc3d575e",
+      "bytes": 690
+    },
+    {
+      "path": "stop_map_obstacles.sh",
+      "sha256": "b3c4beb51cc4b15ce975ffab18f1d046cab279fca076928cdcf4f0585a19c143",
+      "bytes": 739
+    },
+    {
+      "path": "stop_navigation.sh",
+      "sha256": "e55afc5f80f282190393bc1a49b872a4e044db70babb074aa3dd5ce2e1972669",
+      "bytes": 762
+    },
+    {
+      "path": "tests/test_3d_map_scene.py",
+      "sha256": "1660262b6ad96261c07b5aa9c5c2a2719568c01b4a7682bbcd817e2809168fcf",
+      "bytes": 1327
+    },
+    {
+      "path": "tests/test_goal_replacement.py",
+      "sha256": "f562a08127f83dfe8287058fb3259724c36acfad77715c54a58857cf48e4f9ac",
+      "bytes": 2027
+    },
+    {
+      "path": "tests/test_lane_change_routing.py",
+      "sha256": "086448deecc4ed0ffb343b09fdd3f5af2173acfb8632ea2112800873958dd87e",
+      "bytes": 3129
+    },
+    {
+      "path": "tests/test_mgeo_planner.py",
+      "sha256": "d7dce4ad874991124e6b30e84b345f506ca25eeb914ec31ed6cff00a1e60f0b5",
+      "bytes": 2079
+    },
+    {
+      "path": "tests/test_migrated_lane_detector.py",
+      "sha256": "b5fe609dc26834e7034e13e0e05b5c3583c37456bb8c7b382475dbf804005817",
+      "bytes": 12675
+    },
+    {
+      "path": "tests/test_speed_profile.py",
+      "sha256": "08b22cd07d26ee3ee347e0f5eac4bda738d5091446bee3877ee83c93498c05dc",
+      "bytes": 858
+    },
+    {
+      "path": "tools/audit_obstacle_flicker.py",
+      "sha256": "0aee09b02eb32db62a81cd33ff80789bae02e08f913da8983fec66dd7aae1bb7",
+      "bytes": 2350
+    },
+    {
+      "path": "tools/verify_flicker_recovery.py",
+      "sha256": "010fa100755b526e2a241883878422901ffa853faa195242724d196cb7fd1c5f",
+      "bytes": 3641
+    },
+    {
+      "path": "tools/verify_lidar.py",
+      "sha256": "df799274942500a7f64930a4c84921a6a374f360b8eea3a54c24ebe43f663b90",
+      "bytes": 5281
+    },
+    {
+      "path": "tools/verify_map_scene.py",
+      "sha256": "5894f8f4b189608a8fdac718de6dcf3d5430d00f8aa3549f60a834a081767286",
+      "bytes": 5063
+    },
+    {
+      "path": "tools/verify_migration.py",
+      "sha256": "a1d5a8e56982c345d7d244f18e7e7ecfac9ad757ea9f07f26184f09b6b2a3e1e",
+      "bytes": 9575
+    },
+    {
+      "path": "tools/verify_stable_obstacles.py",
+      "sha256": "bcb1061de22db74aeaba34dcf4958e7890a19bdda08537ffe4d6d3f435753da7",
+      "bytes": 5917
+    },
+    {
+      "path": "vendor/COLCON_IGNORE",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "vendor/velodyne/packages.lock.json",
+      "sha256": "ef8d0a9f27666fc16b147edbff0b2959a1e122b36fa82fa1168f610b8f888987",
+      "bytes": 1613
+    },
+    {
+      "path": "verification/active_lidar_mount.json",
+      "sha256": "4205f697da637b65f688cd543d9aeb300533b4ea79639f98f7f5bda4d92ee7f7",
+      "bytes": 147
+    },
+    {
+      "path": "verification/flicker_failure_capture.json",
+      "sha256": "2b23a29c08aa2e6ff717ea9796f6e7893002dc083d213ecbebc76e2aaca781ec",
+      "bytes": 1349
+    },
+    {
+      "path": "verification/flicker_final_live.json",
+      "sha256": "d53a79a93687d300027948317df57b2c9032573d998b5cd9ebadc7dec3777edd",
+      "bytes": 1310
+    },
+    {
+      "path": "verification/flicker_latency_after.json",
+      "sha256": "08e52030d0fd46dd302a7a78494f3a2642199e8ec5d2f160b87423d562160cb5",
+      "bytes": 1596
+    },
+    {
+      "path": "verification/flicker_recovery_test.json",
+      "sha256": "4dfef0f4664d0e6657f585f062d3129222dac21955b7955205bdb7d52301eb0a",
+      "bytes": 172
+    },
+    {
+      "path": "verification/lidar_test.json",
+      "sha256": "68e35dc83de6b0c0c9efe08a654b87b54f759285d21aaa86e0c88423c8173e73",
+      "bytes": 277
+    },
+    {
+      "path": "verification/map_scene_test.json",
+      "sha256": "02f40359ee4e5d4b086b6b0b152e8c95254358ebff58fc1377b51963c65ae1b8",
+      "bytes": 317
+    },
+    {
+      "path": "verification/migration_report.json",
+      "sha256": "9e190cd0e3731c272e06d5c2d284de133507520b6571ebda0923822b3c2bd941",
+      "bytes": 803
+    },
+    {
+      "path": "verification/stable_obstacle_test.json",
+      "sha256": "07d22301a32f3ea31f68a5484072aa5efc53713497141ef9f0f9a8e1a428a03c",
+      "bytes": 369
+    },
+    {
+      "path": "verification/straight_route_fix.json",
+      "sha256": "69cb5e3e62bc870e95d891d4b336b9e17a260974a85b8c7957005aa68b260519",
+      "bytes": 560
+    }
+  ]
+}

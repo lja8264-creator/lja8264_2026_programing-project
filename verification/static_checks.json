@@ -1,0 +1,28 @@
+{
+  "date": "2026-10-25",
+  "markdown_files_checked": 15,
+  "broken_document_links": [],
+  "credential_pattern_matches": [],
+  "largest_files": [
+    [
+      4667705,
+      "src/morai_navigation/maps/katri/link_set.json"
+    ],
+    [
+      2403441,
+      "src/morai_navigation/maps/katri/lane_boundary_set.json"
+    ],
+    [
+      946896,
+      "src/morai_navigation/maps/katri/object_set.json"
+    ],
+    [
+      214991,
+      "src/morai_navigation/routes/previous_plan.json"
+    ],
+    [
+      143986,
+      "src/morai_navigation/maps/katri/lane_node_set.json"
+    ]
+  ]
+}

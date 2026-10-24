@@ -1,0 +1,131 @@
+Panels:
+- Class: rviz_common/Displays
+  Help Height: 70
+  Name: Displays
+  Property Tree Widget:
+    Expanded:
+    - /Global Options1
+    - /Status1
+    - /MGeo lane boundaries1
+    - /MGeo lane boundaries1/Status1
+    - /MGeo lane boundaries1/Topic1
+    Splitter Ratio: 0.5
+  Tree Height: 620
+Visualization Manager:
+  Class: ''
+  Displays:
+  - Class: rviz_default_plugins/MarkerArray
+    Enabled: true
+    Name: MGeo lane boundaries
+    Namespaces:
+      lane_boundaries: true
+    Topic:
+      Depth: 1
+      Durability Policy: Transient Local
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Value: /mgeo/lane_boundaries
+    Value: true
+  - Class: rviz_default_plugins/MarkerArray
+    Name: Vehicle, start, end, lookahead
+    Enabled: true
+    Value: true
+    Topic:
+      Value: /morai_demo/markers
+      Depth: 1
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+  - Class: rviz_default_plugins/Path
+    Name: Planned route
+    Enabled: true
+    Topic:
+      Value: /mgeo/planned_path
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 1
+    Color: 0; 255; 0
+    Line Style: Billboards
+    Line Width: 0.5
+  - Class: rviz_default_plugins/PoseArray
+    Name: Selected waypoints
+    Enabled: true
+    Topic:
+      Value: /mgeo/waypoints
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 1
+    Color: 255; 120; 0
+    Shape: Arrow (Flat)
+    Arrow Length: 3
+  - Class: rviz_default_plugins/MarkerArray
+    Name: Road nodes
+    Enabled: false
+    Topic:
+      Value: /mgeo/road_nodes
+      Durability Policy: Transient Local
+      Reliability Policy: Reliable
+  - Class: rviz_default_plugins/Path
+    Name: Recorded CSV (display only)
+    Enabled: false
+    Color: 220; 220; 220
+    Topic:
+      Value: /morai_demo/route
+      Durability Policy: Transient Local
+      Reliability Policy: Reliable
+  - Class: rviz_default_plugins/Image
+    Name: Lane detection overlay
+    Enabled: false
+    Topic:
+      Value: /camera/lane_overlay
+      Durability Policy: Volatile
+      Reliability Policy: Best Effort
+  - Class: rviz_default_plugins/Image
+    Name: Bird Eye View
+    Enabled: false
+    Topic:
+      Value: /camera/lane_bev
+      Durability Policy: Volatile
+      Reliability Policy: Best Effort
+  Enabled: true
+  Global Options:
+    Background Color: 30; 30; 30
+    Fixed Frame: mgeo_local
+    Frame Rate: 20
+  Name: root
+  Tools:
+  - Class: rviz_default_plugins/Interact
+    Hide Inactive Objects: true
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/SetGoal
+    Topic: /goal_pose
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Angle: 0
+      Class: rviz_default_plugins/TopDownOrtho
+      Enable Stereo Rendering:
+        Stereo Eye Separation: 0.05999999865889549
+        Stereo Focal Distance: 1
+        Swap Stereo Eyes: false
+        Value: false
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.009999999776482582
+      Scale: 1.3
+      Target Frame: mgeo_local
+      Value: TopDownOrtho (rviz_default_plugins)
+      X: 100.0
+      Y: 1250.0
+    Saved: null
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 850
+  Hide Left Dock: false
+  Hide Right Dock: false
+  Width: 1100
+  X: 116
+  Y: 82

@@ -1,0 +1,11 @@
+{
+  "domain": 93,
+  "synthetic_only": true,
+  "scan_time_pose_interpolated": true,
+  "position_and_heading_transformed": true,
+  "observed_shape_refit_in_map_frame": true,
+  "invalid_lidar_clears_boxes": true,
+  "stale_vehicle_clears_boxes": true,
+  "map_change_clears_boxes": true,
+  "vehicle_commands_sent": false
+}

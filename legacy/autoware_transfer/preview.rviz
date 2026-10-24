@@ -1,0 +1,67 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Fixed Frame: map
+    Background Color: 25; 25; 30
+    Frame Rate: 20
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 10
+      Plane Cell Count: 100
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Original MGeo markings
+      Enabled: true
+      Topic:
+        Value: /morai_transfer/original_markings
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Estimated Lanelet boundaries
+      Enabled: false
+      Topic:
+        Value: /morai_transfer/map_candidate
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/Path
+      Name: Original recorded route
+      Enabled: true
+      Color: 0; 255; 80
+      Line Style: Lines
+      Line Width: 0.3
+      Topic:
+        Value: /morai_transfer/recorded_path
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Autoware accepted route
+      Enabled: true
+      Topic:
+        Value: /planning/mission_planning/route_marker
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/Odometry
+      Name: MORAI current vehicle
+      Enabled: true
+      Shape: Arrow
+      Topic:
+        Value: /localization/kinematic_state
+        Durability Policy: Volatile
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 600
+      Pitch: 1.5
+      Yaw: 0
+      Focal Point:
+        X: 100
+        Y: 1250
+        Z: 0
+      Target Frame: map
+Window Geometry:
+  Width: 1200
+  Height: 850

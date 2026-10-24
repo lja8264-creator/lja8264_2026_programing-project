@@ -1,0 +1,49 @@
+{
+  "sample_seconds": 20.0,
+  "states": {
+    "OK": 201
+  },
+  "raw_hz": 8.65,
+  "detection_hz": 8.05,
+  "max_raw_gap": 0.333854025000619,
+  "detection_statuses": {
+    "(True, 'OK', 2)": 127,
+    "(True, 'OK', 3)": 8,
+    "(True, 'OK', 4)": 2,
+    "(True, 'OK', 1)": 24
+  },
+  "deletes": {
+    "single": 80
+  },
+  "unique_shapes": 6,
+  "latest_scene": {
+    "objects": "2",
+    "map_id": "1",
+    "hidden_low_surface_candidates": "0",
+    "tracking": "True",
+    "coasting_frames": "0",
+    "clear_events": "2",
+    "processed_scans": "155",
+    "scene_processing_ms": "4.789165002875961",
+    "tracks_created": "10",
+    "tracks_expired": "6",
+    "track_matches": "288",
+    "tracking_model": "constant_velocity_kalman",
+    "heading_policy": "evidence_stop_hysteresis",
+    "uncertain_heading_tracks": "0",
+    "stopped_tracks": "0",
+    "trajectory_heading_tracks": "1"
+  },
+  "last_lidar": {
+    "scan_age_seconds": "0.08101797103881836",
+    "input_points": "29184",
+    "processing_ms": "46.86069899980794",
+    "target_frame": "base_link",
+    "deskew": "COMPENSATED_HOST_TIME",
+    "point_time_span_seconds": "0.10313676670193672",
+    "scan_to_latest_pose_seconds": "-0.029512882232666016",
+    "clock_basis": "host_receive_time",
+    "compensated_scans": "170",
+    "pose_wait_attempts": "17"
+  }
+}

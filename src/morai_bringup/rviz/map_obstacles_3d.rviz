@@ -1,0 +1,102 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: mgeo_local
+    Background Color: 25; 28; 34
+    Frame Rate: 20
+  Displays:
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Raw LiDAR (includes sidewalks)
+      Enabled: false
+      Topic:
+        Value: /velodyne_points
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Size (Pixels): 2
+      Size (m): 0.035
+      Style: Points
+      Color Transformer: AxisColor
+      Axis: Z
+      Alpha: 0.65
+      Decay Time: 0
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Obstacle candidate points (optional)
+      Enabled: false
+      Topic:
+        Value: /lidar/obstacle_points
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Style: Points
+      Size (Pixels): 3
+      Color Transformer: FlatColor
+      Color: 255; 90; 30
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Road surface (display width)
+      Enabled: true
+      Topic:
+        Value: /mgeo/road_surface
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: MGeo XYZ lane boundaries
+      Enabled: true
+      Topic:
+        Value: /mgeo/lane_boundaries
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Road centerlines
+      Enabled: false
+      Topic:
+        Value: /mgeo/road_centerlines
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Detected obstacles (map frame)
+      Enabled: true
+      Topic:
+        Value: /map_scene/obstacles
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Current vehicle
+      Enabled: true
+      Topic:
+        Value: /map_scene/vehicle
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/Path
+      Name: Planned route (optional)
+      Enabled: false
+      Topic:
+        Value: /mgeo/planned_path
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+      Color: 0; 255; 0
+      Line Style: Billboards
+      Line Width: 0.4
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: 3D follow vehicle
+      Target Frame: base_link
+      Distance: 65
+      Pitch: 0.7
+      Yaw: 3.9
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetGoal
+      Topic: /goal_pose
+Window Geometry:
+  Width: 1280
+  Height: 850

@@ -1,0 +1,41 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: morai_mapping
+    Background Color: 30; 30; 30
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 5
+      Plane Cell Count: 40
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Accumulated map
+      Enabled: true
+      Topic:
+        Value: /morai_mapping/map
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 5
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: Intensity
+      Channel Name: intensity
+      Decay Time: 0
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 60
+      Pitch: 0.9
+      Yaw: 0.8
+      Target Frame: morai_mapping
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+Window Geometry:
+  Width: 1000
+  Height: 750

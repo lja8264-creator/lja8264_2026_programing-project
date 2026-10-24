@@ -1,0 +1,63 @@
+# 토픽·메시지·서비스
+
+아래는 코드에 정의된 인터페이스입니다. 노드를 실행하지 않은 상태에서는 `ros2 topic list`에 모두 보이지 않을 수 있습니다.
+
+| 토픽 | ROS 2 타입 | 내용/단위 |
+|---|---|---|
+| /localization/kinematic_state | nav_msgs/msg/Odometry | 위치 m, quaternion, 전방 속도 m/s |
+| /vehicle/state | vehicle_state_interface_msgs/msg/CmdAndPoseVel | 차량 위치·자세·속도·맵ID·유효성 |
+| /vehicle/status | diagnostic_msgs/msg/DiagnosticArray | 차량 수신 상태 |
+| /vehicle/control_cmd | vehicle_state_interface_msgs/msg/VehicleControl | 목표 속도 m/s, 조향 rad, stop/active |
+| /camera/image_raw | sensor_msgs/msg/Image | 카메라 영상 |
+| /camera/lane_overlay, /camera/lane_bev | sensor_msgs/msg/Image | 차선 표시 영상·BEV |
+| /perception/lane_detection | std_msgs/msg/String | JSON, BEV 픽셀 좌표·곡선 |
+| /camera/status | std_msgs/msg/String | 카메라 상태 JSON |
+| /mgeo/lane_boundaries, /mgeo/road_nodes | visualization_msgs/msg/MarkerArray | 지도 경계·노드 |
+| /mgeo/road_surface, /mgeo/road_centerlines | visualization_msgs/msg/MarkerArray | 3D 도로면·중심선 |
+| /goal_pose | geometry_msgs/msg/PoseStamped | RViz 목적지 |
+| /planning/route | vehicle_state_interface_msgs/msg/RoutePlan | 제어용 경로·지도ID·link ID |
+| /mgeo/planned_path | nav_msgs/msg/Path | 경로 표시용 |
+| /mgeo/waypoints | geometry_msgs/msg/PoseArray | 목표점 표시 |
+| /planning/lookahead | geometry_msgs/msg/PoseStamped | 추종 목표점 |
+| /navigation/planner_status, /navigation/controller_status | std_msgs/msg/String | 상태 JSON |
+| /velodyne_points | sensor_msgs/msg/PointCloud2 | 드라이버 원본 점군, x/y/z/intensity/ring/time |
+| /perception/lidar_obstacles | vehicle_state_interface_msgs/msg/LidarObstacles | base_link 기준 기하학적 원시 후보 |
+| /lidar/obstacle_markers | visualization_msgs/msg/MarkerArray | 원시 스캔별 박스 |
+| /lidar/filtered_points, /lidar/ground_points, /lidar/obstacle_points | sensor_msgs/msg/PointCloud2 | 필터·지면·후보 디버그 점군, 구독자가 있을 때 생성 |
+| /lidar/status | diagnostic_msgs/msg/DiagnosticArray | 입력 나이·처리시간·이동 보정 |
+| /map_scene/obstacles, /map_scene/vehicle | visualization_msgs/msg/MarkerArray | 지도 기준 추적 표시·자차 |
+| /map_scene/status | diagnostic_msgs/msg/DiagnosticArray | 추적·삭제·coasting·처리 횟수 |
+| /tf, /tf_static | tf2_msgs/msg/TFMessage | 동적/정적 좌표 변환 |
+
+## 메시지
+
+- `CmdAndPoseVel`: header, child_frame_id, Pose, Twist, map_id, 상태 enum, 상태 설명, 수신 패킷 길이. 전방 선속도만 측정하므로 다른 성분의 0을 측정값으로 해석하지 않습니다.
+- `VehicleControl`: header, map_id, target_speed_mps, steering_tire_angle, stop, active.
+- `RoutePlan`: header, map_id, poses[], link_ids[].
+- `LidarObstacle`: 스캔 내 id, center, size, orientation, 실제 support_points, distance_m, point_count, low_surface_candidate.
+- `LidarObstacles`: 원본 스캔 header, valid, status, 점 수, objects[]. `valid=false`의 빈 목록은 도로가 비었다는 뜻이 아닙니다.
+
+정의 파일은 `src/vehicle_state_interface_msgs/msg/`에 있습니다.
+
+```bash
+ros2 interface show vehicle_state_interface_msgs/msg/CmdAndPoseVel
+ros2 interface show vehicle_state_interface_msgs/msg/LidarObstacles
+ros2 topic echo /perception/lidar_obstacles
+```
+
+## 서비스
+
+모두 `std_srvs/srv/Trigger`입니다.
+
+- `/mgeo/start`: 명시적 추종 시작, drive-enabled 구성·경로·차량 상태 검사를 통과해야 함
+- `/mgeo/stop`: 추종 정지
+- `/mgeo/status`: 추종 상태
+- `/mgeo/clear_route`: 경로 제거와 추종 정지
+
+## 좌표·시각·QoS
+
+`base_link`: X 전방, Y 왼쪽, Z 위쪽. `velodyne`: LiDAR 센서. `mgeo_local`: MGeo 로컬 지도. `base_link → velodyne`는 장착 TF이며, 지도 화면은 Odometry를 이용해 `mgeo_local → base_link`를 게시합니다.
+
+차량 상태 timestamp는 현재 ROS 수신 처리 시각입니다. LiDAR time은 cloud header 기준 초 단위 상대 시각입니다. PC 수신 시각 기준 보정이지 시뮬레이터 내부 시계 동기화를 보장하지 않습니다.
+
+영상·점군은 SensorData/Best Effort 계열, 지도·경로 표시는 Transient Local을 사용합니다. 도메인 ID와 QoS가 다르면 토픽 이름이 보여도 데이터가 연결되지 않을 수 있습니다. 실제 필드와 QoS는 `ros2 topic info -v`로 확인합니다.

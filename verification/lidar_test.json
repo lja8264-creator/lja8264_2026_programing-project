@@ -1,0 +1,11 @@
+{
+  "synthetic_only": true,
+  "domain": 92,
+  "objects_detected": 2,
+  "rviz_boxes_and_labels": 4,
+  "stale_scan_invalidates_and_clears": true,
+  "missing_tf_invalidates": true,
+  "correct_tf_recovers": true,
+  "old_timestamp_rejected": true,
+  "vehicle_commands_sent": false
+}

@@ -1,0 +1,36 @@
+{
+  "domain": 91,
+  "synthetic_input_only": true,
+  "phases": [
+    {
+      "drive_enabled": false,
+      "map_boundaries": 615,
+      "planned_links": 16,
+      "planned_points": 2143,
+      "camera_overlay": [
+        640,
+        480
+      ],
+      "camera_stale_reported": true,
+      "map_change_cleared_route": true,
+      "manual_start_success": false,
+      "udp_sink_packets": 0,
+      "no_simulator_commands": true
+    },
+    {
+      "drive_enabled": true,
+      "map_boundaries": 615,
+      "planned_links": 16,
+      "planned_points": 2143,
+      "camera_overlay": [
+        640,
+        480
+      ],
+      "camera_stale_reported": true,
+      "map_change_cleared_route": true,
+      "manual_start_success": true,
+      "udp_sink_packets": 30,
+      "no_simulator_commands": true
+    }
+  ]
+}

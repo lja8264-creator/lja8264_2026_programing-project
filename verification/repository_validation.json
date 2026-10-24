@@ -1,0 +1,9 @@
+{
+  "date": "2026-10-25",
+  "workspace": "lja8264_2026_programing-project",
+  "command": "source ROS Jazzy + this workspace; ROS_DOMAIN_ID=98 python3 -m pytest -q",
+  "exit_code": 0,
+  "summary": "95 passed in 6.23s",
+  "build": "colcon build --packages-up-to morai_bringup morai_lidar_perception: success",
+  "scope": "unit/regression, no vehicle commands; not an all-scene driving accuracy benchmark"
+}
