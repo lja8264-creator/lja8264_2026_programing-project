@@ -1,0 +1,13 @@
+{
+  "status": [
+    {
+      "message": "OK",
+      "values": {
+        "objects": "6",
+        "map_id": "1",
+        "hidden_low_surface_candidates": "1",
+        "tracking": "True"
+      }
+    }
+  ]
+}

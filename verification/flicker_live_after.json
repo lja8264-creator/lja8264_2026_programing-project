@@ -1,0 +1,26 @@
+{
+  "sample_seconds": 12,
+  "states": {
+    "LIDAR INVALID: TF_UNAVAILABLE: \"velodyne\" passed to lookupTransform argument source_frame does not exist. ": 24,
+    "VEHICLE STALE": 1,
+    "OK": 94
+  },
+  "clear_frames_after_initial_2s": 0,
+  "latest": {
+    "objects": "2",
+    "map_id": "1",
+    "hidden_low_surface_candidates": "1",
+    "tracking": "True",
+    "coasting_frames": "0",
+    "clear_events": "1",
+    "tracks_created": "2",
+    "tracks_expired": "0",
+    "track_matches": "96",
+    "tracking_model": "constant_velocity_kalman",
+    "heading_policy": "evidence_stop_hysteresis",
+    "uncertain_heading_tracks": "0",
+    "stopped_tracks": "2",
+    "trajectory_heading_tracks": "0",
+    "status": "OK"
+  }
+}

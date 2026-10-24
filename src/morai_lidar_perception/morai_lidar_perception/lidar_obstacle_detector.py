@@ -3,6 +3,7 @@ from dataclasses import asdict
 import copy
 import time
 import signal
+from threading import Event, Thread, current_thread
 
 import numpy as np
 import rclpy
@@ -11,7 +12,7 @@ from geometry_msgs.msg import Point, Vector3
 from nav_msgs.msg import Odometry
 from rcl_interfaces.msg import ParameterDescriptor
 from rclpy.duration import Duration
-from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
+from rclpy.executors import ExternalShutdownException, SingleThreadedExecutor
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
@@ -44,8 +45,8 @@ class LidarObstacleDetector(Node):
         self.pose_lag=None
         self.compensated_scans=0
         self.waiting_scans=0
-        self.input_group=MutuallyExclusiveCallbackGroup()
-        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_odom,10,callback_group=self.input_group)
+        self.odom_group=MutuallyExclusiveCallbackGroup();self.cloud_group=MutuallyExclusiveCallbackGroup()
+        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_odom,10,callback_group=self.odom_group)
         self.timeout=param('stale_timeout',0.5)
         self.rate=param('process_hz',10.0)
         input_topic=param('input_topic','/velodyne_points')
@@ -63,12 +64,41 @@ class LidarObstacleDetector(Node):
         self.buffer=Buffer(cache_time=Duration(seconds=3.))
         self.listener=TransformListener(self.buffer,self)
         self.latest=None;self.received=None;self.input_snapshot=None;self.processed_key=None
-        self.last_status='WAITING_FOR_LIDAR';self.last_count=0;self.last_processing_ms=0.
+        self.last_status='WAITING_FOR_LIDAR';self.last_count=0;self.last_processing_ms=0.;self.last_publish_ms=0.;self.stage_ms={}
         self.last_invalid=None
-        self.create_subscription(PointCloud2,input_topic,self.on_cloud,sensor,callback_group=self.input_group)
-        self.create_timer(1./self.rate,self.tick)
+        self.processing_requested=Event();self.processing_stop=Event();self.processing_worker=None;self.processing_error=None
+        self.create_subscription(PointCloud2,input_topic,self.on_cloud,sensor,callback_group=self.cloud_group)
+        self.create_timer(1./self.rate,self.processing_requested.set)
         self.create_timer(.5,self.diagnostics)
         self.get_logger().info(input_topic+' -> /perception/lidar_obstacles; no control output')
+
+    def start_processing(self):
+        if self.processing_worker is not None:return
+        self.processing_stop.clear()
+        self.processing_worker=Thread(target=self.processing_loop,name='lidar-processing',daemon=True)
+        self.processing_worker.start()
+
+    def processing_loop(self):
+        next_allowed=0.
+        while not self.processing_stop.is_set():
+            if not self.processing_requested.wait(.5):continue
+            self.processing_requested.clear()
+            if self.processing_stop.wait(max(0.,next_allowed-time.monotonic())):break
+            before=time.monotonic();next_allowed=before+1./self.rate
+            try:self.tick()
+            except Exception as error:
+                self.processing_error=error;self.processing_stop.set()
+                self.get_logger().error('Processing worker failed: '+str(error));return
+
+    def stop_processing(self):
+        self.processing_stop.set();self.processing_requested.set()
+        worker=self.processing_worker
+        if worker is not None and worker is not current_thread():worker.join(timeout=5.)
+        self.processing_worker=None
+
+    def destroy_node(self):
+        self.stop_processing()
+        return super().destroy_node()
 
     def on_odom(self,msg):
         if msg.child_frame_id!=self.frame:return
@@ -78,6 +108,7 @@ class LidarObstacleDetector(Node):
 
     def on_cloud(self,msg):
         self.latest=msg;self.received=time.monotonic();self.input_snapshot=(msg,self.received)
+        self.processing_requested.set()
 
     def header(self):
         header=Header();header.frame_id=self.frame
@@ -123,6 +154,7 @@ class LidarObstacleDetector(Node):
             points=np.column_stack([fields[name].reshape(-1) for name in ('x','y','z')]).astype(float)
             finite=np.isfinite(points).all(axis=1)
             points=points[finite]
+            self.stage_ms['decode']=(time.monotonic()-start)*1000.;stage_start=time.monotonic()
             if msg.header.frame_id!=self.frame:
                 transform=self.buffer.lookup_transform(self.frame,msg.header.frame_id,Time.from_msg(msg.header.stamp))
                 t,q=transform.transform.translation,transform.transform.rotation
@@ -131,7 +163,7 @@ class LidarObstacleDetector(Node):
                 stamp=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
                 offsets=fields['time'].reshape(-1)[finite].astype(float)
                 self.point_time_span=float(np.ptp(offsets)) if len(offsets) else 0.
-                self.pose_lag=stamp-self.poses.samples[-1][0] if self.poses.samples else None
+                with self.poses.lock:self.pose_lag=stamp-self.poses.samples[-1][0] if self.poses.samples else None
                 try:
                     points=self.poses.deskew(points,offsets,stamp)
                 except ValueError as error:
@@ -143,7 +175,9 @@ class LidarObstacleDetector(Node):
                     self.invalid('DESKEW_'+str(error));return
                 self.deskew_status='COMPENSATED_HOST_TIME'
                 self.compensated_scans+=1
+            self.stage_ms['transform_deskew']=(time.monotonic()-stage_start)*1000.;stage_start=time.monotonic()
             result=detect(points,self.cfg)
+            self.stage_ms['detection']=(time.monotonic()-stage_start)*1000.
             result.input_count=self.last_count
         except TransformException as error:
             self.invalid('TF_UNAVAILABLE: '+str(error));return
@@ -156,7 +190,8 @@ class LidarObstacleDetector(Node):
         self.last_status=result.status
         self.last_invalid=None if result.valid else result.status
         header=Header();header.frame_id=self.frame;header.stamp=msg.header.stamp
-        self.publish(result,header)
+        publish_start=time.monotonic();self.publish(result,header)
+        self.last_publish_ms=(time.monotonic()-publish_start)*1000.
 
     def publish(self,result,header):
         msg=LidarObstacles();msg.header=header;msg.valid=result.valid;msg.status=result.status
@@ -195,7 +230,9 @@ class LidarObstacleDetector(Node):
         if self.last_status.startswith(('STALE','INVALID','TF_')):status.level=DiagnosticStatus.ERROR
         status.message=self.last_status
         values={'scan_age_seconds':self.scan_age(),'input_points':self.last_count,
-                'processing_ms':self.last_processing_ms,'target_frame':self.frame,
+                'processing_ms':self.last_processing_ms,'publish_ms':self.last_publish_ms,
+                'decode_ms':self.stage_ms.get('decode'),'deskew_ms':self.stage_ms.get('transform_deskew'),
+                'detection_ms':self.stage_ms.get('detection'),'target_frame':self.frame,
                 'deskew':self.deskew_status,'point_time_span_seconds':self.point_time_span,
                 'scan_to_latest_pose_seconds':self.pose_lag,'clock_basis':'host_receive_time',
                 'compensated_scans':self.compensated_scans,'pose_wait_attempts':self.waiting_scans}
@@ -209,10 +246,13 @@ def main(args=None):
     stopping=[]
     old_handler=signal.signal(signal.SIGINT,lambda *_:stopping.append(True))
     try:
-        node=LidarObstacleDetector();executor=MultiThreadedExecutor(num_threads=2);executor.add_node(node)
-        while rclpy.ok() and not stopping:executor.spin_once(timeout_sec=.1)
+        node=LidarObstacleDetector();executor=SingleThreadedExecutor();executor.add_node(node);node.start_processing()
+        while rclpy.ok() and not stopping:
+            executor.spin_once(timeout_sec=.1)
+            if node.processing_error is not None:raise node.processing_error
     except (KeyboardInterrupt,ExternalShutdownException):pass
     finally:
+        if node is not None:node.stop_processing()
         if executor is not None:executor.shutdown()
         signal.signal(signal.SIGINT,old_handler)
         if node is not None:node.destroy_node()

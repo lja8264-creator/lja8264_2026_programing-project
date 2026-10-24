@@ -1,13 +1,14 @@
 {
   "domain": 95,
   "stable_car_id": true,
-  "filtered_position_std_m": 0.04169276830399249,
+  "filtered_position_std_m": 0.0419291251188349,
   "raw_position_std_m": 0.2,
-  "filtered_yaw_std_deg": 0.0,
+  "filtered_yaw_std_deg": 3.1763735522036263e-22,
   "raw_yaw_std_deg": 8.0,
   "wall_rendered_as_lines": true,
   "thin_pillar_rendered_without_yaw": true,
   "offroad_low_surface_hidden": true,
-  "onroad_low_obstacle_retained": true,
+  "onroad_extended_thin_surface_hidden": true,
+  "compact_onroad_low_obstacle_retained_as_points": true,
   "vehicle_commands_sent": false
 }

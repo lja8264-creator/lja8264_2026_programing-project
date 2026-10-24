@@ -1,0 +1,39 @@
+{
+  "latest": {
+    "objects": "0",
+    "map_id": "1",
+    "hidden_low_surface_candidates": "4",
+    "tracking": "True",
+    "coasting_frames": "21",
+    "clear_events": "17",
+    "processed_scans": "58",
+    "scene_processing_ms": "33.176891003677156",
+    "tracks_created": "360",
+    "tracks_expired": "21",
+    "track_matches": "821",
+    "tracking_model": "cartesian_kalman_coordinated_turn",
+    "motion_observation_frame": "mgeo_local",
+    "track_motion": "[]",
+    "motion_gate_reasons": "{}",
+    "motion_verified_tracks": "0",
+    "turning_tracks": "0",
+    "shadow_suppressed_tracks": "0",
+    "heading_policy": "evidence_stop_hysteresis",
+    "uncertain_heading_tracks": "0",
+    "stopped_tracks": "0",
+    "trajectory_heading_tracks": "0",
+    "status": "LIDAR STALE"
+  },
+  "states": {
+    "POSE/TIME ALIGNMENT: Lookup would require extrapolation into the past.  Requested time 1792859910.230241 but the earliest data is at time 1792859910.305504, when looking up transform from frame [base_link] to frame [mgeo_local]": 1,
+    "LIDAR STALE": 18,
+    "LIDAR INVALID: STALE_AFTER_PROCESSING": 4,
+    "OK": 103,
+    "LIDAR INVALID: STALE_LIDAR": 5,
+    "COASTING: LIDAR STALE": 20,
+    "COASTING: LIDAR INVALID: STALE_AFTER_PROCESSING": 1
+  },
+  "marker_frames": 95,
+  "frames_with_prediction_lines": 0,
+  "motion_verified_sample": null
+}

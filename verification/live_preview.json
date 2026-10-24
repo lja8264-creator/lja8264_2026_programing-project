@@ -1,0 +1,24 @@
+{
+  "control": {
+    "active": false,
+    "stop": true
+  },
+  "state": {
+    "status": 1,
+    "message": "RECEIVING",
+    "map_id": 1,
+    "frame": "mgeo_local",
+    "position": [
+      16.338037490844727,
+      1104.906982421875,
+      -0.3081211745738983
+    ],
+    "speed_mps": 7.338758854934389e-07
+  },
+  "boundaries": 615,
+  "camera": {
+    "status": "RECEIVING",
+    "frames": 241,
+    "age_seconds": 0.007765673999529099
+  }
+}

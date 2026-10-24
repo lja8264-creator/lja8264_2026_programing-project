@@ -78,3 +78,16 @@ def test_single_ring_obstacle_is_not_discarded():
     result=detect(np.vstack([ground,obstacle]),Config())
     assert result.valid and len(result.objects)==1
     assert result.objects[0]['size'][2]==pytest.approx(0.)
+
+
+def test_vehicle_reference_ground_offset_survives_small_stop_start_height_shift():
+    rng=np.random.default_rng(123)
+    x,y=np.meshgrid(np.linspace(4,30,75),np.linspace(-8,8,50))
+    # Active vehicle-frame road is about -0.5m; suspension/pitch shifts can
+    # move it below the old zero-centered +/-0.6m candidate band.
+    road=np.column_stack([x.ravel(),y.ravel(),rng.normal(-.65,.003,x.size)])
+    car=rng.uniform([9.5,-.5,-.25],[10.5,.5,.85],(500,3))
+    result=detect(np.vstack([road,car]),Config(ground_z=-.5))
+    assert result.valid,result.status
+    assert len(result.objects)==1
+    assert abs(result.plane[3]-.65)<.02

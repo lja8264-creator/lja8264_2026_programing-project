@@ -61,3 +61,11 @@ ros2 topic echo /perception/lidar_obstacles
 차량 상태 timestamp는 현재 ROS 수신 처리 시각입니다. LiDAR time은 cloud header 기준 초 단위 상대 시각입니다. PC 수신 시각 기준 보정이지 시뮬레이터 내부 시계 동기화를 보장하지 않습니다.
 
 영상·점군은 SensorData/Best Effort 계열, 지도·경로 표시는 Transient Local을 사용합니다. 도메인 ID와 QoS가 다르면 토픽 이름이 보여도 데이터가 연결되지 않을 수 있습니다. 실제 필드와 QoS는 `ros2 topic info -v`로 확인합니다.
+
+## LiDAR 표시 구분
+
+`/map_scene/obstacles`는 MarkerArray입니다. `tracked_obstacles`는 관측 수직 두께가
+있는 장애물 박스/기둥, `structure_outlines`는 벽 윤곽, `low_surface_returns`는
+낮거나 얇은 표면의 실제 지지점, `obstacle_predictions`는 확인된 이동 후보의
+보라색 예측선입니다. 예측선과 표시 표면 필터는 원본 검출 토픽의 유효성이나
+차량 제어를 대체하지 않습니다.

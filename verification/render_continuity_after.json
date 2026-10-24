@@ -1,0 +1,12 @@
+{
+  "sample_seconds": 12,
+  "states": {
+    "OK": 121
+  },
+  "stats": {
+    "marker_frames": 81,
+    "box_adds": 567
+  },
+  "type_switches": {},
+  "large_opacity_jumps": {}
+}

@@ -1,0 +1,27 @@
+{
+  "stats": {
+    "marker_frames": 68
+  },
+  "latest": {
+    "objects": "3",
+    "map_id": "1",
+    "hidden_low_surface_candidates": "8",
+    "tracking": "True",
+    "coasting_frames": "3",
+    "clear_events": "2",
+    "processed_scans": "63",
+    "scene_processing_ms": "10.94723700225586",
+    "tracks_created": "6",
+    "tracks_expired": "0",
+    "track_matches": "182",
+    "tracking_model": "cartesian_kalman_coordinated_turn",
+    "turning_tracks": "0",
+    "shadow_suppressed_tracks": "0",
+    "heading_policy": "evidence_stop_hysteresis",
+    "uncertain_heading_tracks": "0",
+    "stopped_tracks": "3",
+    "trajectory_heading_tracks": "0",
+    "status": "OK"
+  },
+  "sample_prediction_line": null
+}

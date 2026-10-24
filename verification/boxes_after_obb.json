@@ -1,0 +1,13 @@
+{
+  "map_boxes": [],
+  "scene_status": [
+    "OK"
+  ],
+  "vehicle_yaw_deg": 62.2,
+  "lidar": {
+    "valid": true,
+    "status": "OK",
+    "objects": 0,
+    "support_points": 0
+  }
+}

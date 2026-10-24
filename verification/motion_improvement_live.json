@@ -1,0 +1,25 @@
+{
+  "scene": {
+    "status": "OK",
+    "objects": "6",
+    "map_id": "1",
+    "hidden_low_surface_candidates": "1",
+    "tracking": "True",
+    "tracks_created": "24",
+    "tracks_expired": "0",
+    "track_matches": "975"
+  },
+  "lidar": {
+    "status": "OK",
+    "scan_age_seconds": "0.12044978141784668",
+    "input_points": "29184",
+    "processing_ms": "85.60881299854373",
+    "target_frame": "base_link",
+    "deskew": "COMPENSATED_HOST_TIME",
+    "point_time_span_seconds": "0.10123826935887337",
+    "scan_to_latest_pose_seconds": "-0.013483762741088867",
+    "clock_basis": "host_receive_time",
+    "compensated_scans": "166",
+    "pose_wait_attempts": "23"
+  }
+}

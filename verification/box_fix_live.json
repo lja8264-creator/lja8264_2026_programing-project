@@ -1,0 +1,15 @@
+{
+  "detection": {
+    "valid": true,
+    "status": "OK",
+    "objects": 3,
+    "low_candidates": 3
+  },
+  "scene": {
+    "status": "OK",
+    "objects": "0",
+    "map_id": "1",
+    "hidden_low_surface_candidates": "4",
+    "tracking": "True"
+  }
+}

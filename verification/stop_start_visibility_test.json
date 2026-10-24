@@ -1,0 +1,10 @@
+{
+  "domain": 102,
+  "ego_stop_creep_restart": true,
+  "artificial_scene_work_seconds": 0.35,
+  "producer_max_gap_seconds": 0.027127813002152834,
+  "no_global_deletion": true,
+  "same_box_id": true,
+  "vehicle_state_remains_fresh": true,
+  "vehicle_commands_sent": false
+}

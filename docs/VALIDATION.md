@@ -12,9 +12,9 @@ export PYTHONPATH="$PWD/src/morai_lidar_perception:$PWD/src/morai_navigation:$PW
 python3 -m pytest -q tests src/morai_lidar_perception/test src/morai_vehicle_interface/test/test_vehicle_state.py
 ```
 
-LiDAR 테스트는 정리 시점 47개입니다. 지면·경사·자차/범위 제거·군집 연결·회전 박스·자차 이동 보정·칼만 추적·정지 방향·부분 면·후진·회전·지연/타임스탬프·표시 형상 등을 검사합니다. 생성 템플릿의 코드 스타일 테스트는 이 동작 검증 결과에 포함하지 않습니다.
+2026-10-25 갱신 저장소에서 위 명령으로 **122개 테스트가 통과**했습니다. 지역 지면 확장, 연석 단차·낮은 고형 물체 유지, 경사진 단일 링, 삼각형 표면의 실제 점 표시, 정확한 quaternion 보간, 회전 예측, 자차 이동 보정 및 표시 연속성을 포함합니다. 생성 템플릿 스타일 테스트는 이 동작 검증에 포함하지 않습니다.
 
-정리본 자체에 대한 실제 실행 결과는 `verification/repository_validation.json`을 참고합니다. 테스트가 통과해도 실제 모든 차량·건물·속도·가림 상황의 정확도가 보장되지는 않습니다.
+패키지 6개 전체 colcon 빌드를 확인했습니다. 최신 결과는 `verification/github_update_validation_20261025.json`을 참고합니다. 이전 `repository_validation.json`은 최초 정리본의 기록입니다. 테스트 통과는 모든 실제 환경의 검출 정확도나 바닥 오검출 완전 해소를 보장하지 않습니다.
 
 ## 통합 검증
 
@@ -25,6 +25,9 @@ LiDAR 테스트는 정리 시점 47개입니다. 지면·경사·자차/범위 �
 | tools/verify_map_scene.py | 93 | 지도 변환·스캔 시각 자세·오류 시 제거 |
 | tools/verify_stable_obstacles.py | 95 | ID·각도/위치 안정·벽·낮은 면 표시 |
 | tools/verify_flicker_recovery.py | 97 | 짧은 단절 ID 유지·긴 단절 제거·맵 변경 즉시 제거 |
+| tools/verify_turn_prediction.py | 99 | 회전율·곡선 예측선·동일 ID |
+| tools/verify_ego_motion_prediction.py | 100 | 자차 이동·회전 중 정적 벽/이동 차량 예측 분리 |
+| tools/verify_stop_start_visibility.py | 102 | 독립 입력 producer, 350ms 처리 부하, 정지·저속·재출발 표시 유지 |
 
 합성 데이터 검증은 실제 MORAI로 제어 명령을 보내지 않습니다. control sink 검증도 별도 수신기로만 전송합니다. 현재 작업 중인 domain 13 장면과 분리합니다.
 

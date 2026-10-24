@@ -21,6 +21,7 @@ def generate_launch_description():
         IncludeLaunchDescription(PythonLaunchDescriptionSource(str(lidar/'launch/lidar.launch.py')),
                                  launch_arguments={'rviz':'false','start_driver':LaunchConfiguration('start_driver')}.items()),
         Node(package='morai_lidar_perception',executable='map_obstacle_view',
+             additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1'},
              parameters=[str(lidar/'config/lidar.yaml')],output='screen'),
         Node(package='rviz2',executable='rviz2',name='map_obstacle_rviz',
              arguments=['-d',str(share/'rviz/map_obstacles_3d.rviz')],output='screen'),

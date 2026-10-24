@@ -1,0 +1,125 @@
+{
+  "frames": 86,
+  "deletions": {
+    "box_delete_notifications": 57
+  },
+  "ids_seen": 12,
+  "same_id_reappearances": {
+    "1201": 1
+  },
+  "type_switches": {
+    "1192": 7,
+    "1190": 1,
+    "1195": 1,
+    "1197": 2
+  },
+  "large_opacity_jumps": {
+    "1190": 12,
+    "1193": 1,
+    "1195": 10,
+    "1194": 2,
+    "1196": 5,
+    "1198": 1,
+    "1188": 2,
+    "1192": 2,
+    "1197": 2,
+    "1200": 1
+  },
+  "recent_events": [
+    {
+      "kind": "disappeared",
+      "id": 1186,
+      "frame": 11
+    },
+    {
+      "kind": "disappeared",
+      "id": 1193,
+      "frame": 24
+    },
+    {
+      "kind": "box_outline_type_changed",
+      "id": 1192,
+      "frame": 30
+    },
+    {
+      "kind": "box_outline_type_changed",
+      "id": 1192,
+      "frame": 34
+    },
+    {
+      "kind": "disappeared",
+      "id": 1194,
+      "frame": 36
+    },
+    {
+      "kind": "box_outline_type_changed",
+      "id": 1190,
+      "frame": 53
+    },
+    {
+      "kind": "disappeared",
+      "id": 1198,
+      "frame": 54
+    },
+    {
+      "kind": "box_outline_type_changed",
+      "id": 1192,
+      "frame": 55
+    },
+    {
+      "kind": "disappeared",
+      "id": 1196,
+      "frame": 56
+    },
+    {
+      "kind": "box_outline_type_changed",
+      "id": 1195,
+      "frame": 60
+    },
+    {
+      "kind": "box_outline_type_changed",
+      "id": 1192,
+      "frame": 62
+    },
+    {
+      "kind": "box_outline_type_changed",
+      "id": 1192,
+      "frame": 72
+    },
+    {
+      "kind": "box_outline_type_changed",
+      "id": 1197,
+      "frame": 78
+    },
+    {
+      "kind": "box_outline_type_changed",
+      "id": 1192,
+      "frame": 79
+    },
+    {
+      "kind": "box_outline_type_changed",
+      "id": 1197,
+      "frame": 82
+    },
+    {
+      "kind": "disappeared",
+      "id": 1201,
+      "frame": 84
+    },
+    {
+      "kind": "box_outline_type_changed",
+      "id": 1192,
+      "frame": 85
+    },
+    {
+      "kind": "reappeared_same_id",
+      "id": 1201,
+      "frame": 85
+    },
+    {
+      "kind": "disappeared",
+      "id": 1200,
+      "frame": 86
+    }
+  ]
+}

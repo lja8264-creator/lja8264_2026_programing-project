@@ -1,0 +1,22 @@
+{
+  "detection": {
+    "valid": true,
+    "status": "OK",
+    "count": 0,
+    "input_points": 29184,
+    "filtered_points": 1585,
+    "frame": "base_link",
+    "distances_m": []
+  },
+  "diagnostics": [
+    {
+      "message": "OK",
+      "values": {
+        "scan_age_seconds": "0.024426937103271484",
+        "input_points": "29184",
+        "processing_ms": "12.9518960002315",
+        "target_frame": "base_link"
+      }
+    }
+  ]
+}

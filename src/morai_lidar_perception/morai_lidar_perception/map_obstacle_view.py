@@ -2,6 +2,9 @@
 import math
 import time
 import signal
+from threading import RLock
+import json
+from collections import Counter, deque
 from pathlib import Path
 from ament_index_python.packages import get_package_share_directory
 
@@ -12,7 +15,8 @@ from nav_msgs.msg import Odometry
 from rcl_interfaces.msg import ParameterDescriptor
 import rclpy
 from rclpy.duration import Duration
-from rclpy.executors import ExternalShutdownException
+from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
+from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, DurabilityPolicy
 from rclpy.time import Time
@@ -25,8 +29,9 @@ from morai_vehicle_interface.vehicle_state_subscriber import decode_state
 from .detection_core import apply_transform, oriented_box
 from .box_fitting import fit_observed_box
 from .obstacle_tracking import ObstacleTracker
-from .structure_outline import wall_segments
+from .structure_outline import wall_segments, ground_surface_patch
 from .road_mask import RoadMask
+from .target_motion import forecast
 
 
 def normalized_quaternion(q):
@@ -68,6 +73,11 @@ class MapObstacleView(Node):
         self.tracking_enabled=param('tracking_enabled',True)
         self.outlines=param('structure_outlines',True)
         self.suppress_low=param('suppress_low_surfaces',True)
+        self.surface_ceiling=param('ground_surface_max_z',.1)
+        self.show_predictions=param('show_predictions',True)
+        self.prediction_horizon=param('prediction_horizon',1.5)
+        self.prediction_step=param('prediction_step',.15)
+        if not (.1<=self.prediction_horizon<=3. and .05<=self.prediction_step<=self.prediction_horizon):raise ValueError('Invalid prediction horizon/step')
         self.tracker=ObstacleTracker(min_hits=param('confirmation_frames',2),
                                     max_age=param('track_max_age',.25),gate=param('association_distance',1.8))
         if self.tracker.min_hits<1 or self.tracker.max_age<=0 or self.tracker.gate<=0:
@@ -85,22 +95,26 @@ class MapObstacleView(Node):
             raise ValueError('Invalid timeout')
         self.buffer=Buffer(cache_time=Duration(seconds=3.))
         self.broadcaster=TransformBroadcaster(self) if self.publish_tf else None
-        self.state=None;self.state_rx=0.;self.odom=None;self.odom_rx=0.;self.last_pose_time=None
-        self.objects=None;self.objects_rx=0.;self.map_id=None;self.map_fault=False
+        self.state=None;self.state_rx=0.;self.odom=None;self.odom_rx=0.;self.last_pose_time=None;self.pose_gaps=deque()
+        self.objects=None;self.objects_rx=0.;self.objects_snapshot=None;self.map_id=None;self.map_fault=False
+        self.input_lock=RLock();self.state_group=MutuallyExclusiveCallbackGroup();self.odom_group=MutuallyExclusiveCallbackGroup();self.objects_group=MutuallyExclusiveCallbackGroup()
         self.status='WAIT VEHICLE';self.count=0
         latch=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.boxes_pub=self.create_publisher(MarkerArray,'/map_scene/obstacles',latch)
         self.vehicle_pub=self.create_publisher(MarkerArray,'/map_scene/vehicle',latch)
         self.status_pub=self.create_publisher(DiagnosticArray,'/map_scene/status',10)
-        self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.on_state,1)
-        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_odom,1)
-        self.create_subscription(LidarObstacles,'/perception/lidar_obstacles',self.on_objects,1)
+        self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.on_state,1,callback_group=self.state_group)
+        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_odom,1,callback_group=self.odom_group)
+        self.create_subscription(LidarObstacles,'/perception/lidar_obstacles',self.on_objects,1,callback_group=self.objects_group)
         self.create_timer(.1,self.tick)
 
     def stamp_age(self,stamp):
         return self.get_clock().now().nanoseconds/1e9-(stamp.sec+stamp.nanosec/1e9)
 
     def health(self):
+        with self.input_lock:return self._health()
+
+    def _health(self):
         if self.map_fault:return 'MAP CHANGED: restart after map alignment'
         if self.state is None:return 'WAIT VEHICLE'
         if self.state.status!=CmdAndPoseVel.VALID:return 'VEHICLE INVALID: '+self.state.status_message
@@ -111,12 +125,15 @@ class MapObstacleView(Node):
         return None
 
     def on_state(self,msg):
+        with self.input_lock:self._on_state(msg)
+
+    def _on_state(self,msg):
         self.state=msg;self.state_rx=time.monotonic()
         if msg.status==CmdAndPoseVel.VALID:
             if self.map_id is None:self.map_id=msg.map_id
             elif self.map_id!=msg.map_id:self.map_fault=True
         elif msg.status==CmdAndPoseVel.MAP_CHANGED:self.map_fault=True
-        if self.map_fault:self.buffer.clear()
+        if self.map_fault:self.buffer.clear();self.pose_gaps.clear()
 
     def on_odom(self,msg):
         if self.health() is not None:return
@@ -132,8 +149,12 @@ class MapObstacleView(Node):
             if stamp<=0:raise ValueError('Missing odometry time')
             if self.last_pose_time is not None:
                 if stamp==self.last_pose_time:return
-                # Never interpolate across a telemetry outage or clock reset.
-                if stamp<self.last_pose_time or stamp-self.last_pose_time>self.state_timeout:self.buffer.clear()
+                # Retain old valid poses for delayed scans. Reject only times
+                # inside an actual telemetry gap, rather than deleting history.
+                with self.input_lock:
+                    if stamp<self.last_pose_time:self.buffer.clear();self.pose_gaps.clear()
+                    elif stamp-self.last_pose_time>self.state_timeout:self.pose_gaps.append((self.last_pose_time,stamp))
+                    while self.pose_gaps and stamp-self.pose_gaps[0][1]>3.:self.pose_gaps.popleft()
             transform=TransformStamped();transform.header=msg.header;transform.child_frame_id=self.base
             p=msg.pose.pose.position;t=transform.transform.translation
             t.x,t.y,t.z=p.x,p.y,p.z
@@ -145,7 +166,7 @@ class MapObstacleView(Node):
             return
 
     def on_objects(self,msg):
-        self.objects=msg;self.objects_rx=time.monotonic()
+        self.objects=msg;self.objects_rx=time.monotonic();self.objects_snapshot=(msg,self.objects_rx)
 
     def clear(self,topic):
         array=MarkerArray();marker=Marker();marker.header.frame_id=self.frame;marker.action=Marker.DELETEALL
@@ -165,6 +186,8 @@ class MapObstacleView(Node):
             world=None
             if len(obj.support_points)>=2:
                 local=np.array([[p.x,p.y,p.z] for p in obj.support_points],float)
+                if self.suppress_low and ground_surface_patch(local,getattr(self,'surface_ceiling',.1)):
+                    self.suppressed_count+=1;continue
                 t,r=transform.transform.translation,transform.transform.rotation
                 world=apply_transform(local,(t.x,t.y,t.z),(r.x,r.y,r.z,r.w))
                 center,size,q=fit_observed_box(world)
@@ -172,16 +195,22 @@ class MapObstacleView(Node):
                 r=obj.orientation
                 center,size,q=global_box((obj.center.x,obj.center.y,obj.center.z),
                                          (obj.size.x,obj.size.y,obj.size.z),transform,(r.x,r.y,r.z,r.w))
-            # Visualization-only: preserve any low candidate touching the road.
-            # A tall off-road wall/building is never hidden by this rule.
-            if (self.suppress_low and self.road_mask is not None and obj.low_surface_candidate
-                    and world is not None and not self.road_mask.intersects(world)):
+            # Extended thin road/curb surfaces can overlap the map road buffer.
+            # Suppress their visualization independently of that buffer; retain
+            # compact low objects and the unchanged raw perception message.
+            extended_flat = (obj.low_surface_candidate and size[2] <= .16
+                             and (size[0] >= 3. or size[0]*size[1] >= 2.))
+            outside_road = (self.road_mask is not None and world is not None
+                            and not self.road_mask.intersects(world))
+            if self.suppress_low and obj.low_surface_candidate and (extended_flat or outside_road):
                 self.suppressed_count+=1;continue
             yaw=2*math.atan2(q[2],q[3])
-            structure=bool(self.outlines and world is not None and
+            structure=bool(world is not None and size[2]>=.4 and
                            ((size[0]>=5. and size[0]/max(size[1],.1)>=3.) or size[0]*size[1]>=12.))
-            measurements.append({'center':center,'size':size,'yaw':yaw,'support_points':world,
-                                 'structure':structure,'id':int(obj.id),
+            # center was fitted after applying the scan-time map<-ego transform.
+            motion_center=center.copy()
+            measurements.append({'motion_center':motion_center,'center':center,'size':size,'yaw':yaw,'support_points':world,
+                                 'structure':structure,'surface_only':bool(obj.low_surface_candidate or size[2]<.35),'id':int(obj.id),
                                  'observed_box':(center.copy(),size.copy(),yaw),
                                  'wall_segments':wall_segments(world) if structure else None})
         return measurements
@@ -194,14 +223,27 @@ class MapObstacleView(Node):
             keys.add((m.ns,m.id));array.markers.append(m);return m
         for track in tracks:
             center,size,yaw=track['center'],track['size'],track['yaw']
+            kind=track.get('display_kind','structure' if track.get('structure') else ('pillar' if track.get('pillar') else 'box'))
+            if track.get('surface_only') and track.get('support_points') is not None:
+                # Low surfaces retain actual returns without inventing occupied
+                # rectangular area across triangular/concave pavement corners.
+                m=marker(track,Marker.POINTS,4,'low_surface_returns')
+                m.scale.x=m.scale.y=.08
+                m.color.r=.8;m.color.g=.65;m.color.b=.25;m.color.a=.8
+                m.points=[Point(x=float(x),y=float(y),z=float(z)) for x,y,z in track['support_points']]
+                continue
             fade=max(.35,1-track.get('observation_age',0)/getattr(self,'display_max_age',.8)) if track.get('coasting') else 1.
             cache=track.get('render_cache',{})
-            if track.get('coasting') and 'box' in cache and not track.get('structure'):
+            if track.get('coasting') and 'box' in cache and kind!='structure':
                 old_center,size,yaw,model_center=cache['box']
                 center=old_center+(track['center']-model_center)
-            if track.get('structure') and track.get('support_points') is not None:
+                yaw+=track.get('coast_yaw_delta',0.)
+            def opacity(target):
+                previous=cache.get('opacity',target)
+                value=float(np.clip(target,previous-.1,previous+.1));cache['opacity']=value;return value
+            if kind=='structure' and getattr(self,'outlines',True) and track.get('support_points') is not None:
                 m=marker(track,Marker.LINE_LIST,1,'structure_outlines');m.scale.x=.1
-                m.color.r=.2;m.color.g=.85;m.color.b=1.;m.color.a=.9*fade
+                m.color.r=.2;m.color.g=.85;m.color.b=1.;m.color.a=opacity(.9*fade)
                 segments=track.get('wall_segments')
                 if segments is None:segments=wall_segments(track['support_points'])
                 for a,b,z0,z1 in segments:
@@ -220,7 +262,7 @@ class MapObstacleView(Node):
                         for k in (i,j):m.points.append(Point(x=float(corners[k,0]),y=float(corners[k,1]),z=float(corners[k,2])))
             else:
                 support=track.get('support_points')
-                if support is not None and len(support)>=4 and not track.get('coasting') and not track.get('pillar'):
+                if support is not None and len(support)>=4 and not track.get('coasting') and kind!='pillar':
                     cached=track.get('observed_box')
                     if cached is None:
                         observed_center,observed_size,q=fit_observed_box(support,prior_yaw=yaw)
@@ -234,15 +276,21 @@ class MapObstacleView(Node):
                     if observed_size[1]>.6 and observed_size[0]>2.5 and (track.get('heading_uncertain') or mismatch):
                         center,size,yaw=observed_center,observed_size,measured_yaw
                 if not track.get('coasting'):cache['box']=(center.copy(),size.copy(),yaw,track['center'].copy())
-                m=marker(track,Marker.CYLINDER if track.get('pillar') else Marker.CUBE,0,'tracked_obstacles')
+                m=marker(track,Marker.CYLINDER if kind=='pillar' else Marker.CUBE,0,'tracked_obstacles')
                 m.pose.position=Point(x=float(center[0]),y=float(center[1]),z=float(center[2]))
-                m.pose.orientation.z=0. if track.get('pillar') else math.sin(yaw/2);m.pose.orientation.w=1. if track.get('pillar') else math.cos(yaw/2)
+                m.pose.orientation.z=0. if kind=='pillar' else math.sin(yaw/2);m.pose.orientation.w=1. if kind=='pillar' else math.cos(yaw/2)
                 m.scale=Vector3(x=max(.05,float(size[0])),y=max(.05,float(size[1])),z=max(.05,float(size[2])))
-                if track.get('pillar'):
+                if kind=='pillar':
                     diameter=max(.1,float(np.hypot(size[0],size[1])))
                     m.scale.x=m.scale.y=diameter
-                m.color.r=1.;m.color.g=.3;m.color.a=.65*fade
+                m.color.r=1.;m.color.g=.3;m.color.a=opacity(.65*fade)
                 if track.get('heading_uncertain'):m.color.r=m.color.g=m.color.b=.6
+            if getattr(self,'show_predictions',False):
+                path=forecast(track,getattr(self,'prediction_horizon',1.5),getattr(self,'prediction_step',.15),origin=center)
+                if len(path)>=2:
+                    line=marker(track,Marker.LINE_STRIP,3,'obstacle_predictions');line.scale.x=.08
+                    line.color.r=.9;line.color.g=.35;line.color.b=1.;line.color.a=.85*fade
+                    line.points=[Point(x=float(x),y=float(y),z=float(z)) for x,y,z in path]
             if self.labels:
                 label=marker(track,Marker.TEXT_VIEW_FACING,2,'track_ids')
                 label.pose.position=Point(x=float(center[0]),y=float(center[1]),z=float(center[2]+size[2]/2+.4))
@@ -260,18 +308,22 @@ class MapObstacleView(Node):
         if reason is None and (self.odom is None or time.monotonic()-self.odom_rx>self.state_timeout):
             reason='WAIT/STALE VEHICLE POSE'
         self.publish_vehicle(reason is None)
-        msg=self.objects
+        snapshot=self.objects_snapshot
+        msg,objects_rx=snapshot if snapshot is not None else (self.objects,self.objects_rx)
         if reason is None:
             if msg is None:reason='WAIT LIDAR'
             elif not msg.valid:reason='LIDAR INVALID: '+msg.status
             elif msg.header.frame_id!=self.base:reason='LIDAR FRAME MISMATCH'
-            elif (time.monotonic()-self.objects_rx>self.scan_timeout
+            elif (time.monotonic()-objects_rx>self.scan_timeout
                   or abs(self.stamp_age(msg.header.stamp))>self.scan_timeout):reason='LIDAR STALE'
             elif len(msg.objects)>100:reason='OBJECT OVERLOAD'
         key=(msg.header.stamp.sec,msg.header.stamp.nanosec) if msg is not None else None
         if reason is None and key!=self.last_processed_key:
             processing_start=time.monotonic()
             try:
+                requested=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
+                with self.input_lock:in_gap=any(a<requested<b for a,b in self.pose_gaps)
+                if in_gap:raise ValueError('vehicle pose telemetry gap at scan time')
                 transform=self.buffer.lookup_transform(self.frame,self.base,Time.from_msg(msg.header.stamp))
                 measurements=self.measurements(msg,transform)
                 when=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
@@ -312,7 +364,13 @@ class MapObstacleView(Node):
                        KeyValue(key='tracks_created',value=str(self.tracker.created)),
                        KeyValue(key='tracks_expired',value=str(self.tracker.expired)),
                        KeyValue(key='track_matches',value=str(self.tracker.matched)),
-                       KeyValue(key='tracking_model',value='constant_velocity_kalman'),
+                       KeyValue(key='tracking_model',value='cartesian_kalman_coordinated_turn'),
+                       KeyValue(key='motion_observation_frame',value=self.frame),
+                       KeyValue(key='track_motion',value=json.dumps([{'id':t['id'],'speed_mps':round(float(np.linalg.norm(t['kf'][2:])),2),'size_m':[round(float(v),2) for v in t['size']],'world_speed_mps':round(float(t.get('world_motion_speed',0.)),2),'verified':bool(t.get('motion_verified')),'reason':t.get('motion_reason','new_track')} for t in self.tracker.tracks.values()])),
+                       KeyValue(key='motion_gate_reasons',value=json.dumps(dict(Counter(t.get('motion_reason','new_track') for t in self.tracker.tracks.values())))),
+                       KeyValue(key='motion_verified_tracks',value=str(sum(bool(t.get('motion_verified')) for t in self.tracker.tracks.values()))),
+                       KeyValue(key='turning_tracks',value=str(sum(t.get('turn_confidence',0.)>=.5 and abs(t.get('turn_rate',0.))>.08 for t in self.tracker.tracks.values()))),
+                       KeyValue(key='shadow_suppressed_tracks',value=str(sum(bool(t.get('shadow_suppressed')) for t in self.tracker.tracks.values()))),
                        KeyValue(key='heading_policy',value='evidence_stop_hysteresis'),
                        KeyValue(key='uncertain_heading_tracks',value=str(sum(bool(t.get('heading_uncertain')) for t in self.tracker.tracks.values()))),
                        KeyValue(key='stopped_tracks',value=str(sum(t.get('motion_state')=='stopped' for t in self.tracker.tracks.values()))),
@@ -321,15 +379,16 @@ class MapObstacleView(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args,signal_handler_options=SignalHandlerOptions.NO);node=None
+    rclpy.init(args=args,signal_handler_options=SignalHandlerOptions.NO);node=None;executor=None
     try:
         stopping=[]
         old_handler=signal.signal(signal.SIGINT,lambda *_:stopping.append(True))
-        node=MapObstacleView()
+        node=MapObstacleView();executor=MultiThreadedExecutor(num_threads=4);executor.add_node(node)
         try:
-            while rclpy.ok() and not stopping:rclpy.spin_once(node,timeout_sec=.1)
+            while rclpy.ok() and not stopping:executor.spin_once(timeout_sec=.1)
         finally:signal.signal(signal.SIGINT,old_handler)
     except (KeyboardInterrupt,ExternalShutdownException):pass
     finally:
+        if executor is not None:executor.shutdown()
         if node is not None:node.destroy_node()
         if rclpy.ok():rclpy.shutdown()

@@ -1,0 +1,8 @@
+{
+  "domain": 100,
+  "moving_and_turning_ego": true,
+  "static_wall_has_no_prediction": true,
+  "moving_car_keeps_world_forward_prediction": true,
+  "stable_prediction_marker_id": true,
+  "vehicle_commands_sent": false
+}

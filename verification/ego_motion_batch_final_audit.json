@@ -1,0 +1,57 @@
+{
+  "sample_seconds": 20.0,
+  "states": {
+    "OK": 200
+  },
+  "raw_hz": 8.5,
+  "detection_hz": 7.1,
+  "max_raw_gap": 0.3291954810047173,
+  "detection_statuses": {
+    "(True, 'OK', 10)": 96,
+    "(True, 'OK', 12)": 1,
+    "(True, 'OK', 9)": 24,
+    "(True, 'OK', 8)": 14,
+    "(True, 'OK', 7)": 5,
+    "(True, 'OK', 6)": 2
+  },
+  "deletes": {
+    "single": 160
+  },
+  "unique_shapes": 20,
+  "latest_scene": {
+    "objects": "10",
+    "map_id": "1",
+    "hidden_low_surface_candidates": "1",
+    "tracking": "True",
+    "coasting_frames": "0",
+    "clear_events": "1",
+    "processed_scans": "143",
+    "scene_processing_ms": "32.24060800130246",
+    "tracks_created": "22",
+    "tracks_expired": "12",
+    "track_matches": "1302",
+    "tracking_model": "cartesian_kalman_coordinated_turn",
+    "motion_observation_frame": "mgeo_local",
+    "track_motion": "[{\"id\": 2, \"speed_mps\": 0.01, \"size_m\": [7.96, 1.45, 2.81], \"world_speed_mps\": 0.02, \"verified\": false, \"reason\": \"static_or_insufficient_world_displacement\"}, {\"id\": 3, \"speed_mps\": 0.02, \"size_m\": [4.44, 0.18, 2.56], \"world_speed_mps\": 0.03, \"verified\": false, \"reason\": \"static_or_insufficient_world_displacement\"}, {\"id\": 4, \"speed_mps\": 0.02, \"size_m\": [0.12, 0.05, 2.08], \"world_speed_mps\": 0.01, \"verified\": false, \"reason\": \"static_or_insufficient_world_displacement\"}, {\"id\": 7, \"speed_mps\": 0.02, \"size_m\": [4.57, 1.43, 0.79], \"world_speed_mps\": 0.01, \"verified\": false, \"reason\": \"static_or_insufficient_world_displacement\"}, {\"id\": 9, \"speed_mps\": 0.02, \"size_m\": [4.19, 0.05, 2.43], \"world_speed_mps\": 0.03, \"verified\": false, \"reason\": \"static_or_insufficient_world_displacement\"}, {\"id\": 14, \"speed_mps\": 0.02, \"size_m\": [3.35, 1.82, 0.04], \"world_speed_mps\": 0.03, \"verified\": false, \"reason\": \"static_or_insufficient_world_displacement\"}, {\"id\": 16, \"speed_mps\": 0.89, \"size_m\": [3.32, 3.92, 0.09], \"world_speed_mps\": 1.26, \"verified\": false, \"reason\": \"incoherent_world_trajectory\"}, {\"id\": 20, \"speed_mps\": 0.02, \"size_m\": [7.98, 0.12, 2.73], \"world_speed_mps\": 0.01, \"verified\": false, \"reason\": \"static_or_insufficient_world_displacement\"}, {\"id\": 21, \"speed_mps\": 0.0, \"size_m\": [2.03, 0.02, 0.01], \"world_speed_mps\": 0.01, \"verified\": false, \"reason\": \"static_or_insufficient_world_displacement\"}, {\"id\": 22, \"speed_mps\": 0.03, \"size_m\": [6.01, 4.72, 0.12], \"world_speed_mps\": 0.0, \"verified\": false, \"reason\": \"need_temporal_baseline\"}]",
+    "motion_gate_reasons": "{\"static_or_insufficient_world_displacement\": 8, \"incoherent_world_trajectory\": 1, \"need_temporal_baseline\": 1}",
+    "motion_verified_tracks": "0",
+    "turning_tracks": "0",
+    "shadow_suppressed_tracks": "0",
+    "heading_policy": "evidence_stop_hysteresis",
+    "uncertain_heading_tracks": "0",
+    "stopped_tracks": "7",
+    "trajectory_heading_tracks": "0"
+  },
+  "last_lidar": {
+    "scan_age_seconds": "0.15319418907165527",
+    "input_points": "29184",
+    "processing_ms": "140.9071930029313",
+    "target_frame": "base_link",
+    "deskew": "COMPENSATED_HOST_TIME",
+    "point_time_span_seconds": "0.10596735798753798",
+    "scan_to_latest_pose_seconds": "-0.0040781497955322266",
+    "clock_basis": "host_receive_time",
+    "compensated_scans": "150",
+    "pose_wait_attempts": "6"
+  }
+}

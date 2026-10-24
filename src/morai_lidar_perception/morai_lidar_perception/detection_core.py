@@ -125,6 +125,35 @@ def fit_ground(points, config):
     return np.r_[normal,d]
 
 
+
+
+def local_ground_mask(points, plane, config):
+    """Follow supported, smoothly connected lower road cells beyond one plane.
+
+    A local surface must connect to confirmed RANSAC road support. Discrete
+    curb/obstacle steps are rejected; high returns sharing a road cell remain.
+    """
+    from collections import deque
+    cells,inverse,counts=np.unique(np.floor(points[:,:2]).astype(np.int64),
+                                  axis=0,return_inverse=True,return_counts=True)
+    floor=np.full(len(cells),np.inf)
+    residual=np.full(len(cells),np.inf)
+    np.minimum.at(floor,inverse,points[:,2])
+    np.minimum.at(residual,inverse,plane_distance(points,plane))
+    supported=counts>=2
+    reached=supported & (np.abs(residual)<=config.ground_distance*.5)
+    queue=deque(np.flatnonzero(reached).tolist())
+    lookup={tuple(key):i for i,key in enumerate(cells)}
+    while queue:
+        i=queue.popleft()
+        for dx,dy in ((1,0),(-1,0),(0,1),(0,-1),(1,1),(1,-1),(-1,1),(-1,-1)):
+            j=lookup.get((cells[i,0]+dx,cells[i,1]+dy))
+            if j is None or reached[j] or not supported[j]:continue
+            if abs(floor[j]-floor[i])>.035+.06*math.hypot(dx,dy):continue
+            reached[j]=True;queue.append(j)
+    return reached[inverse] & (points[:,2]-floor[inverse]<=min(.10,config.ground_distance))
+
+
 def oriented_box(points):
     """Minimum-area XY box, upright Z; X is always the longer footprint axis."""
     points=np.asarray(points,float)
@@ -181,16 +210,18 @@ def clusters(points, config, ground_plane=None):
     search_points=points[:,:2] if config.cluster_xy_only else points
     heights=plane_distance(points,ground_plane) if ground_plane is not None else None
     low=(heights<=config.low_surface_max_height) if heights is not None else None
-    tree=cKDTree(search_points);visited=np.zeros(len(points),bool);objects=[];budget=0
+    tree=cKDTree(search_points);visited=np.zeros(len(points),bool);objects=[]
+    # Bound adjacency allocation before a batched C-level neighbor search.
+    counts=tree.query_ball_point(search_points,config.cluster_tolerance,return_length=True)
+    if int(np.sum(counts))>config.neighbor_budget:raise ValueError('CLUSTER_OVERLOAD')
+    adjacency=tree.query_ball_point(search_points,config.cluster_tolerance,return_sorted=False)
     seeds=np.argsort(low,kind="stable") if low is not None and config.separate_low_surfaces else range(len(points))
     for seed in seeds:
         if visited[seed]:continue
         visited[seed]=True;queue=[seed];indices=[]
         while queue:
             current=queue.pop();indices.append(current)
-            neighbours=tree.query_ball_point(search_points[current],config.cluster_tolerance)
-            budget+=len(neighbours)
-            if budget>config.neighbor_budget:raise ValueError('CLUSTER_OVERLOAD')
+            neighbours=adjacency[current]
             for index in neighbours:
                 if visited[index]:continue
                 # XY proximity alone must not join overhead returns or use a
@@ -203,9 +234,7 @@ def clusters(points, config, ground_plane=None):
             # a curb to propagate connectivity between separate tall objects.
             attached=set()
             for index in indices:
-                neighbours=tree.query_ball_point(search_points[index],config.cluster_tolerance)
-                budget+=len(neighbours)
-                if budget>config.neighbor_budget:raise ValueError('CLUSTER_OVERLOAD')
+                neighbours=adjacency[index]
                 attached.update(j for j in neighbours if low[j] and not visited[j]
                                 and abs(points[j,2]-points[index,2])<=config.cluster_vertical_gap)
             for index in attached:visited[index]=True
@@ -249,8 +278,9 @@ def detect(points, config):
         result.status='GROUND_UNCERTAIN';return result
     result.plane=plane
     height=plane_distance(result.filtered,plane)
-    result.ground=result.filtered[np.abs(height)<=config.ground_distance]
-    result.obstacle_points=result.filtered[(height>=config.min_obstacle_height)&(height<=config.max_obstacle_height)]
+    local_ground=local_ground_mask(result.filtered,plane,config)
+    result.ground=result.filtered[(np.abs(height)<=config.ground_distance)|local_ground]
+    result.obstacle_points=result.filtered[(height>=config.min_obstacle_height)&(height<=config.max_obstacle_height)&~local_ground]
     try:result.objects=clusters(result.obstacle_points,config,plane)
     except ValueError as error:
         result.status=str(error);return result

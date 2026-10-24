@@ -6,7 +6,7 @@ No extrapolation: missing coverage must delay/reject the scan.
 from collections import deque
 from threading import RLock
 import numpy as np
-from scipy.spatial.transform import Rotation, Slerp
+from scipy.spatial.transform import Rotation
 
 
 class PoseHistory:
@@ -38,8 +38,18 @@ class PoseHistory:
         query=np.clip(query,relative[0],relative[-1]);right=np.clip(np.searchsorted(relative,query,side='right'),1,len(ts)-1)
         if np.any(relative[right]-relative[right-1]>self.max_gap):raise ValueError('POSE_GAP')
         positions=np.array([s[1] for s in samples]);quats=np.array([s[2] for s in samples])
-        p=np.column_stack([np.interp(query,relative,positions[:,i]) for i in range(3)])
-        return p,Slerp(relative,Rotation.from_quat(quats))(query)
+        left=right-1
+        alpha=(query-relative[left])/(relative[right]-relative[left])
+        p=positions[left]*(1-alpha[:,None])+positions[right]*alpha[:,None]
+        q0=quats[left];q1=quats[right].copy()
+        dots=np.sum(q0*q1,axis=1);q1[dots<0]*=-1;dots=np.clip(abs(dots),0.,1.)
+        theta=np.arccos(dots);denom=np.sin(theta)
+        w0=1-alpha;w1=alpha.copy();regular=theta>1e-7
+        w0[regular]=np.sin((1-alpha[regular])*theta[regular])/denom[regular]
+        w1[regular]=np.sin(alpha[regular]*theta[regular])/denom[regular]
+        # Exact shortest-arc quaternion SLERP, vectorized for all point times.
+        # The coincident-rotation limit is normalized by Rotation.from_quat.
+        return p,Rotation.from_quat(q0*w0[:,None]+q1*w1[:,None])
 
     def deskew(self, points, offsets, stamp):
         offsets=np.asarray(offsets,float);points=np.asarray(points,float)

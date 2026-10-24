@@ -8,6 +8,7 @@ from collections import deque
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 from .heading_confidence import HeadingConfidence
+from .target_motion import transition,turn_rate,update_turn,prediction_scale,display_age_limit,suppress_duplicate_ghosts,update_motion_evidence
 
 
 def axis_difference(a,b):
@@ -25,7 +26,7 @@ def projected_size(item,yaw):
 def predict(track,stamp):
     dt=max(0.,stamp-track['filter_time'])
     if not dt:return
-    f=np.eye(4);f[0,2]=f[1,3]=dt
+    f=transition(dt,turn_rate(track))
     g=np.array([[dt*dt/2,0],[0,dt*dt/2],[dt,0],[0,dt]])
     track['kf']=f@track['kf']
     track['cov']=f@track['cov']@f.T+g@g.T*2.**2
@@ -52,6 +53,22 @@ def anchored_center(track,item):
         else:predicted[i]=(lo[i]+hi[i])/2
     center[:2]=predicted@axes.T
     return center
+
+
+def update_display_kind(track,stamp):
+    """Debounce render-only category without changing geometric motion flags."""
+    desired='structure' if track.get('structure') else ('pillar' if track.get('pillar') else 'box')
+    if 'display_kind' not in track:
+        track['display_kind']=desired;track['display_switched_at']=stamp
+    if desired==track['display_kind']:
+        track['display_candidate']=None;track['display_candidate_count']=0;return
+    if track.get('display_candidate')!=desired:
+        track['display_candidate']=desired;track['display_candidate_since']=stamp;track['display_candidate_count']=1
+    else:track['display_candidate_count']+=1
+    if (track['display_candidate_count']>=6 and stamp-track['display_candidate_since']>=.7
+            and stamp-track.get('display_switched_at',stamp)>=2.):
+        track['display_kind']=desired;track['display_switched_at']=stamp
+        track['display_candidate']=None;track['display_candidate_count']=0
 
 
 class ObstacleTracker:
@@ -165,6 +182,7 @@ class ObstacleTracker:
         votes=[max(item['size'][:2])<.9 and item['size'][2]>.8 for _,item in track['history']]
         track['pillar']=sum(votes)>len(votes)/2
         track['structure']=sum(bool(item.get('structure')) for _,item in track['history'])>len(track['history'])/2
+        update_display_kind(track,stamp)
 
     def update(self,detections,stamp):
         if self.last_stamp==stamp:return self.visible(stamp)
@@ -208,17 +226,23 @@ class ObstacleTracker:
                 track['center'][:2]=track['kf'][:2]
                 track['center'][2]+=.25*(center[2]-track['center'][2])
                 track['velocity'][:2]=track['kf'][2:]
+                track['prediction_error']=.75*track.get('prediction_error',0.)+.25*float(np.linalg.norm(innovation))
+                update_motion_evidence(track,new,dt,stamp)
+                update_turn(track,new,dt)
                 self.shape_update(track,new,stamp,dt,center)
-                track.update(measurement=new['center'].copy(),last_seen=stamp,hits=track['hits']+1,
+                track['last_observed_kf']=track['kf'].copy()
+                track.update(shadow_suppressed=False,measurement=new['center'].copy(),last_seen=stamp,hits=track['hits']+1,
                              support_points=new.get('support_points'),observed_box=new.get('observed_box'),
-                             wall_segments=new.get('wall_segments'))
+                             wall_segments=new.get('wall_segments'),surface_only=bool(new.get('surface_only')))
                 self.matched+=1;matched.add(j)
         for index,new in enumerate(detections):
             if index in matched:continue
             center=new['center'].copy()
             track={**new,'center':center,'size':new['size'].copy(),
                    'measurement':center.copy(),'velocity':np.zeros(3),
-                   'kf':np.r_[center[:2],0.,0.],'cov':np.diag([.25,.25,9.,9.]),'filter_time':stamp,
+                   'kf':np.r_[center[:2],0.,0.],'last_observed_kf':np.r_[center[:2],0.,0.],
+                   'turn_rate':0.,'turn_confidence':0.,'turn_hint':False,'prediction_error':0.,
+                   'motion_verified':False,'cov':np.diag([.25,.25,9.,9.]),'filter_time':stamp,
                    'last_seen':stamp,'hits':1,'id':self.next_id,
                    'history':deque([(stamp,new.copy())],maxlen=9),
                    'trajectory':deque([(stamp,center[:2].copy())],maxlen=16),
@@ -228,27 +252,34 @@ class ObstacleTracker:
                    'motion_state':'moving_or_pending','heading_mode':'uncertain',
                    'heading_uncertain':bool(new['size'][0]>2.5 and new['size'][1]>.6 and new['size'][2]>.5 and not new.get('structure')),
                    'pillar':max(new['size'][:2])<.9 and new['size'][2]>.8}
+            update_display_kind(track,stamp)
             self.tracks[self.next_id]=track;self.next_id+=1;self.created+=1
         return self.visible(stamp)
 
-    def preview(self,stamp,max_age=.8):
-        """Read-only bounded coasting: never advance the measurement clock.
+    def display_item(self,track,stamp):
+        age=max(0.,stamp-track['last_seen'])
+        item=dict(track,coasting=age>.05,observation_age=age)
+        item['center']=track['center'].copy();item['velocity']=track['velocity'].copy()
+        item['coast_yaw_delta']=0.
+        if item['coasting'] and not track.get('structure'):
+            dt=min(age,.25*prediction_scale(track))
+            initial=track.get('last_observed_kf',track['kf'])
+            state=transition(dt,turn_rate(track))@initial
+            item['center'][:2]=state[:2];item['velocity'][:2]=state[2:]
+            item['coast_yaw_delta']=turn_rate(track)*dt
+            item['yaw']=track['yaw']+item['coast_yaw_delta']
+        return item
 
-        A late but valid scan must not cause a backwards-time tracker reset.
-        Structure support stays in its observed map coordinates.
-        """
-        result=[]
-        for track in self.tracks.values():
-            age=stamp-track['last_seen']
-            if track['hits']<self.min_hits or age<0 or age>min(max_age,self.max_age):continue
-            item=dict(track,coasting=True,observation_age=age)
-            item['center']=track['center'].copy()
-            if not track.get('structure'):
-                dt=max(0.,min(.25,stamp-track['filter_time']))
-                item['center'][:2]+=track['velocity'][:2]*dt
-            result.append(item)
-        return result
+    def preview(self,stamp,max_age=.8):
+        # Read-only; preserve measurement time for late valid scans.
+        items=[self.display_item(t,stamp) for t in self.tracks.values()
+               if t['hits']>=self.min_hits and 0<=stamp-t['last_seen']<=display_age_limit(t,min(max_age,self.max_age))]
+        return suppress_duplicate_ghosts(items)
 
     def visible(self,stamp):
-        return [dict(t,coasting=stamp-t['last_seen']>.05,observation_age=max(0.,stamp-t['last_seen'])) for t in self.tracks.values()
-                if t['hits']>=self.min_hits and stamp-t['last_seen']<=self.max_age]
+        items=[self.display_item(t,stamp) for t in self.tracks.values()
+               if t['hits']>=self.min_hits and stamp-t['last_seen']<=display_age_limit(t,self.max_age)]
+        shown=suppress_duplicate_ghosts(items)
+        for item in items:
+            if item.get('shadow_suppressed'):self.tracks[item['id']]['shadow_suppressed']=True
+        return shown

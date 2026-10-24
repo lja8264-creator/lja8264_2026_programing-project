@@ -1,0 +1,23 @@
+{
+  "states": {
+    "OK": 82,
+    "LIDAR STALE": 4
+  },
+  "latest": {
+    "objects": "0",
+    "map_id": "1",
+    "hidden_low_surface_candidates": "3",
+    "tracking": "True",
+    "tracks_created": "3475",
+    "tracks_expired": "404",
+    "track_matches": "165640",
+    "tracking_model": "constant_velocity_kalman",
+    "heading_policy": "evidence_stop_hysteresis",
+    "uncertain_heading_tracks": "0",
+    "stopped_tracks": "0",
+    "trajectory_heading_tracks": "0"
+  },
+  "marker_frames": 82,
+  "clear_frames": 4,
+  "distinct_id_sets": 33
+}

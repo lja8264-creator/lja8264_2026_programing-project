@@ -1,0 +1,15 @@
+{
+  "scan_age_seconds": "0.18558311462402344",
+  "input_points": "29184",
+  "processing_ms": "145.99143499799538",
+  "target_frame": "base_link",
+  "deskew": "COMPENSATED_HOST_TIME",
+  "point_time_span_seconds": "0.10230911895632744",
+  "scan_to_latest_pose_seconds": "-0.03025341033935547",
+  "clock_basis": "host_receive_time",
+  "compensated_scans": "4934",
+  "pose_wait_attempts": "651",
+  "status": "OK",
+  "ego_displacement_m": 0.0,
+  "ego_yaw_change_deg": -6.099180629266832e-05
+}

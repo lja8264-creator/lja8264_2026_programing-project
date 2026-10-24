@@ -1,0 +1,11 @@
+{
+  "obstacle_boxes": 5,
+  "vehicle_markers": 1,
+  "control_active": false,
+  "status": [
+    "OK"
+  ],
+  "boundaries": 615,
+  "roads": 342,
+  "triangle_vertices": 211452
+}

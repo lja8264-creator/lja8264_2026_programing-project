@@ -54,3 +54,16 @@ def test_thin_upright_geometry_uses_directionless_display_category():
     t=ObstacleTracker(min_hits=1)
     m=measurement();m['size']=np.array([.3,.25,2.])
     assert t.update([m],1.)[0]['pillar']
+
+
+def test_vectorized_pose_interpolation_matches_scipy_slerp_including_quaternion_signs():
+    from scipy.spatial.transform import Slerp
+    rng=np.random.default_rng(29);h=PoseHistory();times=np.linspace(10.,11.,21)
+    rotations=Rotation.from_euler('xyz',rng.normal(0,.3,(21,3)))
+    quats=rotations.as_quat();quats[::2]*=-1
+    positions=rng.normal(0,1,(21,3))
+    for t,p,q in zip(times,positions,quats):h.add(t,p,q)
+    queries=rng.uniform(10.,11.,2000);p,r=h.interpolate(queries)
+    expected=Slerp(times,rotations)(queries)
+    assert np.max((r.inv()*expected).magnitude())<1e-8
+    for i in range(3):assert np.allclose(p[:,i],np.interp(queries,times,positions[:,i]))

@@ -29,6 +29,7 @@ def start(context):
         nodes.append(Node(package='tf2_ros',executable='static_transform_publisher',name='lidar_mount_tf',
                           arguments=arguments,output='screen'))
     nodes.append(Node(package='morai_lidar_perception',executable='lidar_obstacle_detector',
+                      additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1'},
                       parameters=[str(share/'config/lidar.yaml'),
                                   {'input_topic':value('input_topic'),'target_frame':value('target_frame'),
                                    'deskew_enabled':flag('deskew_enabled')}],output='screen'))
