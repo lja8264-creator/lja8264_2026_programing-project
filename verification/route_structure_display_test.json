@@ -1,0 +1,9 @@
+{
+  "domain": 103,
+  "no_route_shows_all": true,
+  "offroute_structure_hidden": true,
+  "route_blocking_wall_visible": true,
+  "offroute_vehicle_visible": true,
+  "cleared_route_restores_structures": true,
+  "vehicle_commands_sent": false
+}

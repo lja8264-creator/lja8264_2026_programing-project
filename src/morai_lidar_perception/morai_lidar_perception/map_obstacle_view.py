@@ -22,13 +22,15 @@ from rclpy.qos import QoSProfile, DurabilityPolicy
 from rclpy.time import Time
 from rclpy.signals import SignalHandlerOptions
 from tf2_ros import Buffer, TransformBroadcaster, TransformException
-from vehicle_state_interface_msgs.msg import CmdAndPoseVel, LidarObstacles
+from vehicle_state_interface_msgs.msg import CmdAndPoseVel, LidarObstacles, RoutePlan
 from visualization_msgs.msg import Marker, MarkerArray
 
 from morai_vehicle_interface.vehicle_state_subscriber import decode_state
 from .detection_core import apply_transform, oriented_box
 from .box_fitting import fit_observed_box
 from .obstacle_tracking import ObstacleTracker
+from .static_walls import StaticWalls
+from .route_display import intersects_route
 from .structure_outline import wall_segments, ground_surface_patch
 from .road_mask import RoadMask
 from .target_motion import forecast
@@ -74,6 +76,10 @@ class MapObstacleView(Node):
         self.outlines=param('structure_outlines',True)
         self.suppress_low=param('suppress_low_surfaces',True)
         self.surface_ceiling=param('ground_surface_max_z',.1)
+        self.route_filter=param('hide_offroute_structures',False)
+        self.route_half_width=param('route_corridor_half_width',2.)
+        if not math.isfinite(self.route_half_width) or self.route_half_width<=0:raise ValueError('Invalid route corridor width')
+        self.route_snapshot=None;self.hidden_offroute_structures=0
         self.show_predictions=param('show_predictions',True)
         self.prediction_horizon=param('prediction_horizon',1.5)
         self.prediction_step=param('prediction_step',.15)
@@ -106,7 +112,18 @@ class MapObstacleView(Node):
         self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.on_state,1,callback_group=self.state_group)
         self.create_subscription(Odometry,'/localization/kinematic_state',self.on_odom,1,callback_group=self.odom_group)
         self.create_subscription(LidarObstacles,'/perception/lidar_obstacles',self.on_objects,1,callback_group=self.objects_group)
+        self.create_subscription(RoutePlan,'/planning/route',self.on_route,latch)
         self.create_timer(.1,self.tick)
+
+    def on_route(self,msg):
+        # Missing/cleared/invalid route means show all structures, never assume
+        # the unobserved route corridor is free. Snapshot is immutable to readers.
+        snapshot=None
+        if msg.header.frame_id==self.frame and 2<=len(msg.poses)<=20000:
+            points=np.array([[p.pose.position.x,p.pose.position.y] for p in msg.poses],float)
+            if np.isfinite(points).all() and all(not p.header.frame_id or p.header.frame_id==self.frame for p in msg.poses):
+                snapshot=(int(msg.map_id),points)
+        self.route_snapshot=snapshot
 
     def stamp_age(self,stamp):
         return self.get_clock().now().nanoseconds/1e9-(stamp.sec+stamp.nanosec/1e9)
@@ -207,16 +224,30 @@ class MapObstacleView(Node):
             yaw=2*math.atan2(q[2],q[3])
             structure=bool(world is not None and size[2]>=.4 and
                            ((size[0]>=5. and size[0]/max(size[1],.1)>=3.) or size[0]*size[1]>=12.))
+            # Thin returns above the road are partial obstacle observations,
+            # not pavement merely because only one LiDAR ring hit the object.
+            low_near_vehicle_ground = (obj.center.z <= getattr(self,'surface_ceiling',.1))
+            if len(obj.support_points)>=2:
+                low_near_vehicle_ground = np.median(local[:,2])<=getattr(self,'surface_ceiling',.1)
+            surface_only=bool(obj.low_surface_candidate or (size[2]<.35 and low_near_vehicle_ground))
+            partial_observation=bool(size[2]<.35 and not surface_only)
             # center was fitted after applying the scan-time map<-ego transform.
             motion_center=center.copy()
             measurements.append({'motion_center':motion_center,'center':center,'size':size,'yaw':yaw,'support_points':world,
-                                 'structure':structure,'surface_only':bool(obj.low_surface_candidate or size[2]<.35),'id':int(obj.id),
+                                 'structure':structure,'surface_only':surface_only,'partial_observation':partial_observation,'id':int(obj.id),
                                  'observed_box':(center.copy(),size.copy(),yaw),
-                                 'wall_segments':wall_segments(world) if structure else None})
+                                 'wall_segments':wall_segments(world) if world is not None and (structure or (size[0]>=1.5 and size[1]<=.6 and size[2]>=.7)) else None})
         return measurements
 
     def publish_tracks(self,tracks,stamp):
         array=MarkerArray();keys=set()
+        if not hasattr(self,'static_walls'):self.static_walls=StaticWalls(getattr(self,'display_max_age',.8))
+        wall_observations=[]
+        when=stamp.sec+stamp.nanosec/1e9
+        self.hidden_offroute_structures=0
+        route=getattr(self,'route_snapshot',None)
+        if (not getattr(self,'route_filter',False) or route is None
+                or route[0]!=getattr(self,'map_id',None)):route=None
         def marker(track,kind,slot,namespace):
             m=Marker();m.header.frame_id=self.frame;m.header.stamp=stamp;m.ns=namespace
             m.id=track['id']*10+slot;m.type=kind;m.action=Marker.ADD;m.pose.orientation.w=1.
@@ -224,6 +255,9 @@ class MapObstacleView(Node):
         for track in tracks:
             center,size,yaw=track['center'],track['size'],track['yaw']
             kind=track.get('display_kind','structure' if track.get('structure') else ('pillar' if track.get('pillar') else 'box'))
+            if (route is not None and (track.get('structure') or kind=='structure')
+                    and not intersects_route(center,size,yaw,route[1],self.route_half_width)):
+                self.hidden_offroute_structures+=1;continue
             if track.get('surface_only') and track.get('support_points') is not None:
                 # Low surfaces retain actual returns without inventing occupied
                 # rectangular area across triangular/concave pavement corners.
@@ -241,25 +275,20 @@ class MapObstacleView(Node):
             def opacity(target):
                 previous=cache.get('opacity',target)
                 value=float(np.clip(target,previous-.1,previous+.1));cache['opacity']=value;return value
-            if kind=='structure' and getattr(self,'outlines',True) and track.get('support_points') is not None:
-                m=marker(track,Marker.LINE_LIST,1,'structure_outlines');m.scale.x=.1
-                m.color.r=.2;m.color.g=.85;m.color.b=1.;m.color.a=opacity(.9*fade)
+            if (kind=='structure' or track.get('structure') or self.static_walls.matches(track.get('wall_segments'),when)) and getattr(self,'outlines',True) and track.get('support_points') is not None:
                 segments=track.get('wall_segments')
                 if segments is None:segments=wall_segments(track['support_points'])
-                for a,b,z0,z1 in segments:
-                    z1=max(z1,z0+.1)
-                    corners=[(a[0],a[1],z0),(b[0],b[1],z0),(b[0],b[1],z1),(a[0],a[1],z1)]
-                    for i,j in ((0,1),(1,2),(2,3),(3,0)):
-                        for k in (i,j):m.points.append(Point(x=float(corners[k][0]),y=float(corners[k][1]),z=float(corners[k][2])))
-                if not segments:
-                    # Sparse structure: wire box rather than a filled fictitious volume.
-                    c,s=math.cos(yaw),math.sin(yaw)
-                    xy=np.array([[-1,-1],[1,-1],[1,1],[-1,1]])*size[:2]/2
-                    xy=xy@np.array([[c,s],[-s,c]])+center[:2]
-                    corners=np.vstack([np.column_stack([xy,np.full(4,center[2]-size[2]/2)]),
-                                       np.column_stack([xy,np.full(4,center[2]+size[2]/2)])])
-                    for i,j in ((0,1),(1,2),(2,3),(3,0),(4,5),(5,6),(6,7),(7,4),(0,4),(1,5),(2,6),(3,7)):
-                        for k in (i,j):m.points.append(Point(x=float(corners[k,0]),y=float(corners[k,1]),z=float(corners[k,2])))
+                if segments:
+                    if not track.get('coasting'):
+                        observed=track.get('last_seen',when)
+                        wall_observations.extend((observed,segment) for segment in segments)
+                else:
+                    # No vertical wall evidence: show actual returns, never a
+                    # completed blue wire cuboid derived from a moving box model.
+                    m=marker(track,Marker.POINTS,5,'structure_observations')
+                    m.scale.x=m.scale.y=.08;m.color.r=.2;m.color.g=.85;m.color.b=1.;m.color.a=.6*fade
+                    m.points=[Point(x=float(x),y=float(y),z=float(z)) for x,y,z in track['support_points']]
+                continue
             else:
                 support=track.get('support_points')
                 if support is not None and len(support)>=4 and not track.get('coasting') and kind!='pillar':
@@ -279,7 +308,7 @@ class MapObstacleView(Node):
                 m=marker(track,Marker.CYLINDER if kind=='pillar' else Marker.CUBE,0,'tracked_obstacles')
                 m.pose.position=Point(x=float(center[0]),y=float(center[1]),z=float(center[2]))
                 m.pose.orientation.z=0. if kind=='pillar' else math.sin(yaw/2);m.pose.orientation.w=1. if kind=='pillar' else math.cos(yaw/2)
-                m.scale=Vector3(x=max(.05,float(size[0])),y=max(.05,float(size[1])),z=max(.05,float(size[2])))
+                m.scale=Vector3(x=max(.05,float(size[0])),y=max(.05,float(size[1])),z=max(.25 if track.get('partial_observation') else .05,float(size[2])))
                 if kind=='pillar':
                     diameter=max(.1,float(np.hypot(size[0],size[1])))
                     m.scale.x=m.scale.y=diameter
@@ -294,7 +323,13 @@ class MapObstacleView(Node):
             if self.labels:
                 label=marker(track,Marker.TEXT_VIEW_FACING,2,'track_ids')
                 label.pose.position=Point(x=float(center[0]),y=float(center[1]),z=float(center[2]+size[2]/2+.4))
-                label.scale.z=.35;label.color.r=label.color.g=label.color.b=label.color.a=1.;label.text=f"#{track['id']}"+(' direction ?' if track.get('heading_uncertain') else '')
+                label.scale.z=.35;label.color.r=label.color.g=label.color.b=label.color.a=1.;label.text=f"#{track['id']}"+(' partial' if track.get('partial_observation') else '')+(' direction ?' if track.get('heading_uncertain') else '')
+        for ident,a,b,z0,z1 in self.static_walls.update(wall_observations,when):
+            m=marker({'id':ident},Marker.LINE_LIST,1,'structure_outlines');m.scale.x=.08
+            m.color.r=.2;m.color.g=.85;m.color.b=1.;m.color.a=.9
+            corners=[(a[0],a[1],z0),(b[0],b[1],z0),(b[0],b[1],z1),(a[0],a[1],z1)]
+            for i,j in ((0,1),(1,2),(2,3),(3,0)):
+                for k in (i,j):m.points.append(Point(x=float(corners[k][0]),y=float(corners[k][1]),z=float(corners[k][2])))
         for key in self.previous_keys-keys:self.retired[key]=10
         for key in list(self.retired):
             if key in keys:del self.retired[key];continue
@@ -351,11 +386,14 @@ class MapObstacleView(Node):
                 if not self.was_cleared:
                     self.clear(self.boxes_pub);self.clear_events+=1;self.was_cleared=True
                 self.previous_keys=set();self.retired={};self.tracker.reset()
+                if hasattr(self,'static_walls'):self.static_walls.reset()
         self.status='OK' if reason is None else ('COASTING: '+reason if coasting else reason)
         report=DiagnosticStatus(name='map_obstacle_view',hardware_id='MORAI')
         report.level=DiagnosticStatus.OK if reason is None else DiagnosticStatus.WARN;report.message=self.status
         report.values=[KeyValue(key='objects',value=str(self.count)),KeyValue(key='map_id',value=str(self.map_id)),
                        KeyValue(key='hidden_low_surface_candidates',value=str(self.suppressed_count)),
+                       KeyValue(key='hidden_offroute_structures',value=str(self.hidden_offroute_structures)),
+                       KeyValue(key='static_wall_segments',value=str(len(self.static_walls.walls) if hasattr(self,'static_walls') else 0)),
                        KeyValue(key='tracking',value=str(self.tracking_enabled)),
                        KeyValue(key='coasting_frames',value=str(self.coasting_frames)),
                        KeyValue(key='clear_events',value=str(self.clear_events)),

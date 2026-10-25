@@ -7,21 +7,31 @@
     "passed": true
   },
   "pytest": {
-    "passed": 122,
+    "passed": 135,
     "failed": 0
   },
   "integrations_passed": [
-    "verify_lidar.py",
+    "verify_distant_lidar.py",
+    "verify_static_wall_display.py",
+    "verify_partial_obstacle_display.py",
     "verify_stable_obstacles.py",
-    "verify_turn_prediction.py",
-    "verify_ego_motion_prediction.py",
-    "verify_stop_start_visibility.py"
+    "verify_ego_motion_prediction.py (isolated retry)"
+  ],
+  "integration_attempt_failures": [
+    {
+      "script": "verify_ego_motion_prediction.py",
+      "condition": "Concurrent with verify_stable_obstacles.py",
+      "failure": "Prediction marker IDs changed across tracks (3 IDs)",
+      "isolated_retry_passed": true,
+      "limitation": "Tracking continuity under CPU/input scheduling load remains unproven."
+    }
   ],
   "vehicle_commands_sent": false,
   "limitations": [
-    "Actual scene ground false positives and individual tracking discontinuities are not proven eliminated.",
-    "Low-surface markers use actual support points; no semantic sidewalk classifier or LiDAR collision avoidance.",
-    "Host receive timestamps are not simulator-internal sensor synchronization."
+    "50m front ROI is not a guaranteed detection range.",
+    "partial box dimensions include display-only minimum height, not measured full object dimensions.",
+    "No trained semantic detector, LiDAR automatic braking/avoidance, or highway safety validation.",
+    "Historical live captures and synthetic stability results do not prove absence of scene-specific false positives or wall coordinate error."
   ],
   "excluded_artifacts": [
     "build",

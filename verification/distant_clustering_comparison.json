@@ -1,0 +1,25 @@
+{
+  "before": {
+    "status": "OK",
+    "objects": 14,
+    "distance_bins": [
+      11,
+      3,
+      0
+    ],
+    "voxel_points": 4093,
+    "elapsed_ms": 36.056616999985636
+  },
+  "after": {
+    "status": "OK",
+    "objects": 16,
+    "distance_bins": [
+      11,
+      5,
+      0
+    ],
+    "voxel_points": 4157,
+    "elapsed_ms": 39.287183999931585
+  },
+  "note": "Same received cloud, mount transform only; offline comparison is not semantic accuracy or guaranteed detection distance."
+}

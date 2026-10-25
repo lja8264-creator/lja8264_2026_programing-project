@@ -69,3 +69,9 @@ ros2 topic echo /perception/lidar_obstacles
 낮거나 얇은 표면의 실제 지지점, `obstacle_predictions`는 확인된 이동 후보의
 보라색 예측선입니다. 예측선과 표시 표면 필터는 원본 검출 토픽의 유효성이나
 차량 제어를 대체하지 않습니다.
+
+최신 건물 표시는 지도 좌표의 관측 벽면(`structure_outlines`)을 안정화하고,
+근거 부족 시 실제 점(`structure_observations`)으로 남깁니다. 파란 정육면체
+대체 표시는 제거했습니다. 경로 기준 숨김은 기본 해제입니다.
+높은 위치의 얇은 물체는 `tracked_obstacles` 박스와 `track_ids`의 partial
+라벨로 표시하며, 낮은 표면 후보와 구분합니다. 표시 최소 높이는 원본 측정값이 아닙니다.

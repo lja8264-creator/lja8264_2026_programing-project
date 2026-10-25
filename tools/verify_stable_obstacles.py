@@ -67,7 +67,7 @@ def main():
         cylinders=[m for m in active if m.type==Marker.CYLINDER]
         assert len(cylinders)==1 and cylinders[0].pose.orientation.w==1.
         assert abs(cylinders[0].scale.x-cylinders[0].scale.y)<1e-6
-        assert len(lines)==1 and len(lines[0].points)>=16
+        assert len(lines)>=2 and all(len(m.points)==8 for m in lines)
         assert seen['diag']['hidden_low_surface_candidates']=='2'
         low=[m for m in active if m.ns=='low_surface_returns' and m.type==Marker.POINTS]
         assert len(low)==1 and len(low[0].points)==8

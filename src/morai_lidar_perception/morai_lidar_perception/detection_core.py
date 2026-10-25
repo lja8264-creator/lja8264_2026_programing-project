@@ -40,6 +40,12 @@ class Config:
     low_surface_max_height: float = 0.35
     low_surface_max_thickness: float = 0.20
     low_surface_min_length: float = 0.4
+    adaptive_clustering: bool = False
+    adaptive_start_distance: float = 20.0
+    adaptive_full_distance: float = 40.0
+    far_cluster_tolerance: float = 0.95
+    far_vertical_gap: float = 1.4
+    far_min_cluster_points: int = 4
     min_cluster_points: int = 6
     max_cluster_points: int = 20000
     max_input_points: int = 200000
@@ -62,6 +68,11 @@ class Config:
             raise ValueError('Invalid ground constraints')
         if not 0<self.min_obstacle_height<self.max_obstacle_height:
             raise ValueError('Invalid obstacle height limits')
+        if not 0<self.adaptive_start_distance<self.adaptive_full_distance:
+            raise ValueError('Invalid adaptive distance interval')
+        if self.adaptive_clustering and (self.far_cluster_tolerance<self.cluster_tolerance or self.far_vertical_gap<self.cluster_vertical_gap
+                or not 3<=self.far_min_cluster_points<=self.min_cluster_points):
+            raise ValueError('Invalid far clustering limits')
         if self.min_cluster_points>self.max_cluster_points:
             raise ValueError('Cluster point limits are reversed')
 
@@ -210,11 +221,22 @@ def clusters(points, config, ground_plane=None):
     search_points=points[:,:2] if config.cluster_xy_only else points
     heights=plane_distance(points,ground_plane) if ground_plane is not None else None
     low=(heights<=config.low_surface_max_height) if heights is not None else None
+    distances=np.linalg.norm(points[:,:2],axis=1)
+    scale=np.clip((distances-config.adaptive_start_distance)/(config.adaptive_full_distance-config.adaptive_start_distance),0.,1.) if config.adaptive_clustering else np.zeros(len(points))
+    radii=config.cluster_tolerance+scale*(config.far_cluster_tolerance-config.cluster_tolerance)
+    vertical_gaps=config.cluster_vertical_gap+scale*(config.far_vertical_gap-config.cluster_vertical_gap)
     tree=cKDTree(search_points);visited=np.zeros(len(points),bool);objects=[]
     # Bound adjacency allocation before a batched C-level neighbor search.
-    counts=tree.query_ball_point(search_points,config.cluster_tolerance,return_length=True)
+    counts=tree.query_ball_point(search_points,radii,return_length=True)
     if int(np.sum(counts))>config.neighbor_budget:raise ValueError('CLUSTER_OVERLOAD')
-    adjacency=tree.query_ball_point(search_points,config.cluster_tolerance,return_sorted=False)
+    adjacency=tree.query_ball_point(search_points,radii,return_sorted=False)
+    # Use the smaller endpoint radius so edges remain symmetric and do not
+    # depend on seed/input ordering at range transitions. Near points need no prune.
+    for i in np.flatnonzero(scale>0):
+        neighbours=np.asarray(adjacency[i],dtype=int)
+        delta=search_points[neighbours]-search_points[i]
+        keep=np.einsum('ij,ij->i',delta,delta)<=np.minimum(radii[i],radii[neighbours])**2+1e-12
+        adjacency[i]=neighbours[keep].tolist()
     seeds=np.argsort(low,kind="stable") if low is not None and config.separate_low_surfaces else range(len(points))
     for seed in seeds:
         if visited[seed]:continue
@@ -226,7 +248,7 @@ def clusters(points, config, ground_plane=None):
                 if visited[index]:continue
                 # XY proximity alone must not join overhead returns or use a
                 # continuous curb as a bridge between cars and roadside poles.
-                if abs(points[index,2]-points[current,2])>config.cluster_vertical_gap:continue
+                if abs(points[index,2]-points[current,2])>min(vertical_gaps[index],vertical_gaps[current]):continue
                 if config.separate_low_surfaces and low is not None and low[index]!=low[current]:continue
                 visited[index]=True;queue.append(index)
         if config.separate_low_surfaces and low is not None and not low[seed]:
@@ -236,11 +258,19 @@ def clusters(points, config, ground_plane=None):
             for index in indices:
                 neighbours=adjacency[index]
                 attached.update(j for j in neighbours if low[j] and not visited[j]
-                                and abs(points[j,2]-points[index,2])<=config.cluster_vertical_gap)
+                                and abs(points[j,2]-points[index,2])<=min(vertical_gaps[j],vertical_gaps[index]))
             for index in attached:visited[index]=True
             indices.extend(attached)
-        if not config.min_cluster_points<=len(indices)<=config.max_cluster_points:continue
+        if len(indices)>config.max_cluster_points:continue
         selected=points[indices]
+        if len(indices)<config.min_cluster_points:
+            # Sparse distant detections need real vertical obstacle evidence;
+            # lowering the count globally would resurrect flat road fragments.
+            if (not config.adaptive_clustering or ground_plane is None
+                    or len(indices)<config.far_min_cluster_points
+                    or distances[indices].min()<config.adaptive_start_distance):continue
+            observed_height=plane_distance(selected,ground_plane)
+            if observed_height.max()<.6 or np.ptp(observed_height)<.25:continue
         for part in box_parts(selected,config):
             center,size,orientation=oriented_box(part)
             low_surface=False

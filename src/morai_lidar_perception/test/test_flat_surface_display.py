@@ -93,3 +93,27 @@ def test_thin_observation_without_surface_flag_never_requires_filled_box():
     tf=TransformStamped();tf.transform.rotation.w=1.
     rows=view.measurements(msg,tf)
     assert len(rows)==1 and rows[0]['surface_only']
+
+def test_thin_distant_elevated_returns_keep_obstacle_box():
+    from builtin_interfaces.msg import Time
+    from visualization_msgs.msg import Marker
+    view=MapObstacleView.__new__(MapObstacleView);view.suppress_low=True;view.road_mask=Road()
+    view.frame='map';view.previous_keys=set();view.retired={};view.labels=True
+    class Publisher:
+        def publish(self,m):self.message=m
+    view.boxes_pub=Publisher()
+    obj=observed(.8,.5,.015,False)
+    for p in obj.support_points:p.x+=30.;p.z+=1.
+    msg=LidarObstacles();msg.objects=[obj]
+    tf=TransformStamped();tf.transform.rotation.w=1.
+    rows=view.measurements(msg,tf)
+    assert len(rows)==1 and not rows[0]['surface_only']
+    assert rows[0]['partial_observation']
+    rows[0]['id']=1
+    measured_height=rows[0]['size'][2]
+    view.publish_tracks(rows,Time())
+    cubes=[m for m in view.boxes_pub.message.markers if m.type==Marker.CUBE and m.action==Marker.ADD]
+    assert len(cubes)==1 and cubes[0].scale.z>=.25
+    assert rows[0]['size'][2]==measured_height  # display thickness never enters geometry
+    assert any('partial' in m.text for m in view.boxes_pub.message.markers if m.type==Marker.TEXT_VIEW_FACING)
+    assert not any(m.ns=='low_surface_returns' for m in view.boxes_pub.message.markers)

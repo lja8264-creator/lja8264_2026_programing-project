@@ -233,7 +233,7 @@ class ObstacleTracker:
                 track['last_observed_kf']=track['kf'].copy()
                 track.update(shadow_suppressed=False,measurement=new['center'].copy(),last_seen=stamp,hits=track['hits']+1,
                              support_points=new.get('support_points'),observed_box=new.get('observed_box'),
-                             wall_segments=new.get('wall_segments'),surface_only=bool(new.get('surface_only')))
+                             wall_segments=new.get('wall_segments'),surface_only=bool(new.get('surface_only')),partial_observation=bool(new.get('partial_observation')))
                 self.matched+=1;matched.add(j)
         for index,new in enumerate(detections):
             if index in matched:continue

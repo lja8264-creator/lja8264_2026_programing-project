@@ -12,7 +12,7 @@ export PYTHONPATH="$PWD/src/morai_lidar_perception:$PWD/src/morai_navigation:$PW
 python3 -m pytest -q tests src/morai_lidar_perception/test src/morai_vehicle_interface/test/test_vehicle_state.py
 ```
 
-2026-10-25 갱신 저장소에서 위 명령으로 **122개 테스트가 통과**했습니다. 지역 지면 확장, 연석 단차·낮은 고형 물체 유지, 경사진 단일 링, 삼각형 표면의 실제 점 표시, 정확한 quaternion 보간, 회전 예측, 자차 이동 보정 및 표시 연속성을 포함합니다. 생성 템플릿 스타일 테스트는 이 동작 검증에 포함하지 않습니다.
+2026-10-25 갱신 저장소에서 위 명령으로 **135개 테스트가 통과**했습니다. 지역 지면 확장, 연석 단차·낮은 고형 물체 유지, 경사진 단일 링, 삼각형 표면의 실제 점 표시, 정확한 quaternion 보간, 회전 예측, 자차 이동 보정 및 표시 연속성을 포함합니다. 생성 템플릿 스타일 테스트는 이 동작 검증에 포함하지 않습니다.
 
 패키지 6개 전체 colcon 빌드를 확인했습니다. 최신 결과는 `verification/github_update_validation_20261025.json`을 참고합니다. 이전 `repository_validation.json`은 최초 정리본의 기록입니다. 테스트 통과는 모든 실제 환경의 검출 정확도나 바닥 오검출 완전 해소를 보장하지 않습니다.
 
@@ -28,6 +28,10 @@ python3 -m pytest -q tests src/morai_lidar_perception/test src/morai_vehicle_int
 | tools/verify_turn_prediction.py | 99 | 회전율·곡선 예측선·동일 ID |
 | tools/verify_ego_motion_prediction.py | 100 | 자차 이동·회전 중 정적 벽/이동 차량 예측 분리 |
 | tools/verify_stop_start_visibility.py | 102 | 독립 입력 producer, 350ms 처리 부하, 정지·저속·재출발 표시 유지 |
+| tools/verify_route_structure_display.py | 103 | 경로 숨김을 명시적으로 활성화한 실험 코드; 기본 해제 |
+| tools/verify_static_wall_display.py | 104 | 자차 이동/회전, 분리·부분 벽 관측 연결·ID 유지·정육면체 대체 없음 |
+| tools/verify_distant_lidar.py | 105 | 45m 4점 수직 물체·기존 stale/TF 처리 |
+| tools/verify_partial_obstacle_display.py | 106 | 높은 얇은 관측의 박스·partial 라벨·표시 최소 높이 |
 
 합성 데이터 검증은 실제 MORAI로 제어 명령을 보내지 않습니다. control sink 검증도 별도 수신기로만 전송합니다. 현재 작업 중인 domain 13 장면과 분리합니다.
 
@@ -45,3 +49,26 @@ python3 -m pytest -q tests src/morai_lidar_perception/test src/morai_vehicle_int
 - `/velodyne_points`, 차량 Odometry·상태, raw obstacles, `/lidar/status`, `/map_scene/status`의 같은 시간대 기록
 
 비밀번호·GitHub 토큰은 진단에 필요하지 않습니다.
+
+## 원거리·벽 표시 갱신 기록
+
+`distant_clustering_comparison.json`은 같은 수신 점군의 오프라인 비교로서
+분류 정답/검출률 벤치마크가 아닙니다. `distant_detection_live.json`은
+15초 구간 raw 약 8.73Hz·검출 7Hz, 짧은 stale coasting과 개별 마커 삭제를
+기록합니다. 50m 검출 보장이나 고속 주행 적합성을 입증하지 않습니다.
+`static_wall_display_live.json`의 8점 벽면 검사는 정육면체 대체 표시 제거를
+확인하지만 실제 건물 좌표/윤곽 정확도를 증명하지 않습니다. 합성 테스트의
+벽 흔들림 수치를 실제 주행 성능으로 해석하지 않습니다.
+
+최신 모델·라벨링·고속도로 검토 범위는 [PERCEPTION_PLAN.md](PERCEPTION_PLAN.md)에
+정리했습니다. 계획과 현재 구현된 기능을 구분합니다.
+
+이번 내보내기 검증 중 verify_ego_motion_prediction.py를 다른 통합 검사와
+동시에 실행한 첫 시도에서 예측선 ID가 3개로 바뀌어 안정 ID 검사가 실패했습니다.
+최종 관측에서 정적 벽에 예측선이 없고 이동 차량의 속도는 2m/s로 추정됐지만,
+부하 상황의 추적 ID 유지가 보장된다는 뜻은 아닙니다. 단독 재검사와 별도로
+이 첫 실패 사실을 남깁니다.
+
+단독 재실행에서는 같은 검사를 통과했습니다. 부하에 따른 첫 실패는 삭제하지
+않고 github_update_validation_20261025.json의 integration_attempt_failures에
+함께 기록했습니다.

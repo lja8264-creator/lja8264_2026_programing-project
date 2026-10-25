@@ -1,0 +1,8 @@
+{
+  "domain": 106,
+  "moving_ego_thin_obstacle_remains_box": true,
+  "partial_label_visible": true,
+  "stable_box_id": true,
+  "display_minimum_height_m": 0.25,
+  "vehicle_commands_sent": false
+}

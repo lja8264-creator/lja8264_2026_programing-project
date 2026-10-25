@@ -1,0 +1,10 @@
+{
+  "domain": 104,
+  "moving_and_turning_ego": true,
+  "split_wall_observations_merged": true,
+  "partial_observation_keeps_wall_representation": true,
+  "stable_wall_marker_id": true,
+  "no_fallback_cuboid": true,
+  "wall_lateral_std_m": 0.0018133888357483232,
+  "vehicle_commands_sent": false
+}

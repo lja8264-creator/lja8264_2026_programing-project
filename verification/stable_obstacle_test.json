@@ -1,9 +1,9 @@
 {
   "domain": 95,
   "stable_car_id": true,
-  "filtered_position_std_m": 0.0419291251188349,
+  "filtered_position_std_m": 0.05832837137918155,
   "raw_position_std_m": 0.2,
-  "filtered_yaw_std_deg": 3.1763735522036263e-22,
+  "filtered_yaw_std_deg": 1.0587911840678754e-22,
   "raw_yaw_std_deg": 8.0,
   "wall_rendered_as_lines": true,
   "thin_pillar_rendered_without_yaw": true,

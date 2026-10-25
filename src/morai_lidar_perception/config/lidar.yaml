@@ -6,7 +6,7 @@ lidar_obstacle_detector:
     deskew_enabled: true
     stale_timeout: 0.5
     x_min: -35.0
-    x_max: 35.0
+    x_max: 50.0
     y_min: -20.0
     y_max: 20.0
     z_min: -2.0
@@ -39,6 +39,12 @@ lidar_obstacle_detector:
     low_surface_max_height: 0.35
     low_surface_max_thickness: 0.20
     low_surface_min_length: 0.4
+    adaptive_clustering: true
+    adaptive_start_distance: 20.0
+    adaptive_full_distance: 40.0
+    far_cluster_tolerance: 0.95
+    far_vertical_gap: 1.4
+    far_min_cluster_points: 4
     min_cluster_points: 6
     max_cluster_points: 20000
     max_input_points: 200000
@@ -60,3 +66,7 @@ map_obstacle_view:
     suppress_low_surfaces: true
     # Display-only low planar patch ceiling in base_link (road near -0.5m).
     ground_surface_max_z: 0.1
+    # Route-based hiding is disabled; display observed walls regardless of route.
+    hide_offroute_structures: false
+    # Vehicle half-width plus display margin, measured from route centerline.
+    route_corridor_half_width: 2.0

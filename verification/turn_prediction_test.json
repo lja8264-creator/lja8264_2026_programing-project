@@ -2,7 +2,7 @@
   "domain": 99,
   "stable_prediction_marker_id": true,
   "coordinated_turn_detected": true,
-  "curved_line_cross_track_m": 0.1171083812350634,
+  "curved_line_cross_track_m": 0.17193877525002987,
   "purple_line_visible_in_markers": true,
   "vehicle_commands_sent": false
 }

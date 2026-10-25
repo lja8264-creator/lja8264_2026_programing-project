@@ -1,0 +1,15 @@
+{
+  "sample_seconds": 15,
+  "counts": {
+    "marker_messages": 93,
+    "max_wall_faces": 29,
+    "wall_face_observations": 953,
+    "sparse_structure_point_markers": 12
+  },
+  "minimum_observed_wall_height_m": 1.4847563114917635,
+  "latest_hidden_offroute_structures": "0",
+  "latest_static_wall_segments": "6",
+  "latest_scene_processing_ms": "58.034385999917504",
+  "vehicle_commands_sent": false,
+  "note": "Marker data only; not proof of real-world geometric accuracy or absence of all tracking errors."
+}
