@@ -1,0 +1,61 @@
+"""Independent measured-motion braking envelope; never trusts a chosen blue line."""
+from dataclasses import dataclass
+import math
+import numpy as np
+from .collision import collision_mask
+
+
+@dataclass
+class VehicleEnvelope:
+    front: float=3.5
+    rear: float=1.2
+    half_width: float=1.05
+    margin: float=.25
+    step: float=.1
+    wheelbase: float=2.7
+    max_steer_deg: float=36.25
+    steering_command_limit: float=1.
+
+    @property
+    def route_curvature_limit(self):
+        if (not all(math.isfinite(v) for v in (self.wheelbase,self.max_steer_deg,self.steering_command_limit))
+                or self.wheelbase<=0 or not 0<self.max_steer_deg<90 or not 0<self.steering_command_limit<=1):
+            raise ValueError('Invalid vehicle steering geometry')
+        return math.tan(math.radians(self.max_steer_deg)*self.steering_command_limit)/self.wheelbase
+
+
+def arrival_times(station,speed,target,acceleration=2.):
+    station=np.asarray(station,float);speed=max(0.,float(speed));target=max(.3,float(target))
+    if speed>=target:return station/max(speed,.3)
+    distance=(target*target-speed*speed)/(2*acceleration)
+    return np.where(station<=distance,(np.sqrt(speed*speed+2*acceleration*station)-speed)/acceleration,
+                    (target-speed)/acceleration+(station-distance)/target)
+
+
+def braking_envelope(pose,obstacles,envelope,requested_speed,curvature=0.,sensor_age=0.,reaction=.35,deceleration=2.,clearance=1.5):
+    pose=np.asarray(pose,float);speed=max(0.,float(pose[3]));requested_speed=max(0.,float(requested_speed))
+    if not np.isfinite(pose).all() or not all(math.isfinite(v) for v in (speed,requested_speed,curvature,sensor_age)):raise ValueError('Invalid safety state')
+    delay=reaction+max(0.,sensor_age);limit=max(speed,requested_speed)
+    horizon=max(10.,min(45.,limit*limit/(2*deceleration)+delay*limit+clearance+3.))
+    station=np.r_[np.arange(0.,horizon,.1),horizon]
+    k=float(np.clip(curvature,-envelope.route_curvature_limit,envelope.route_curvature_limit))
+    if abs(k)<1e-5:local=np.column_stack([station,np.zeros(len(station))])
+    else:local=np.column_stack([np.sin(k*station)/k,(1.-np.cos(k*station))/k])
+    c,s=math.cos(pose[2]),math.sin(pose[2]);rotation=np.array([[c,-s],[s,c]])
+    xy=local@rotation.T+pose[:2];yaw=pose[2]+k*station
+    times=arrival_times(station,speed,max(requested_speed,speed,.3))
+    # Check present occupancy as well as motion prediction. A moving-away
+    # estimate cannot erase a currently dangerously close object.
+    hits=collision_mask(xy,yaw,obstacles,envelope)|collision_mask(xy,yaw,obstacles,envelope,times)
+    index=np.flatnonzero(hits);distance=float(station[index[0]]) if len(index) else float('inf')
+    required=speed*delay+speed*speed/(2*deceleration)+clearance
+    if math.isfinite(distance):
+        usable=max(0.,distance-clearance)
+        cap=max(0.,-deceleration*delay+math.sqrt((deceleration*delay)**2+2*deceleration*usable))
+    else:cap=requested_speed
+    safe_limit=cap if math.isfinite(distance) else float('inf')
+    cap=min(requested_speed,cap)
+    emergency=distance<=clearance or (math.isfinite(distance) and speed>safe_limit+.5)
+    return {'speed_cap_mps':cap,'safe_speed_limit_mps':safe_limit,'clearance_m':distance if math.isfinite(distance) else None,
+            'required_stopping_m':required,'emergency':bool(emergency),'sensor_age_s':sensor_age,
+            'reason':'EMERGENCY_BRAKE' if emergency else 'FOLLOWING_DISTANCE_LIMIT' if cap+1e-3<requested_speed else 'CLEAR'}

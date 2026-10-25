@@ -197,16 +197,25 @@ class ObstacleTracker:
             cost=np.full((len(ids),len(detections)),1e6)
             for i,key in enumerate(ids):
                 track=self.tracks[key]
+                uncertainty=track['cov'][:2,:2]+np.eye(2)*.3**2
+                precision=np.linalg.solve(uncertainty,np.eye(2))
+                b=np.sort(track['size'][:2])+.3
                 for j,new in enumerate(detections):
+                    if bool(new.get('surface_only'))!=bool(track.get('surface_only')):continue
                     center=anchored_center(track,new);innovation=center[:2]-track['kf'][:2]
                     distance=np.linalg.norm(innovation)
-                    # Sorted extents tolerate a face-induced 90-degree axis swap.
-                    a=np.sort(new['size'][:2])+.3;b=np.sort(track['size'][:2])+.3
+                    if distance>=self.gate:continue
+                    # Shape/innovation tests only matter for spatially possible
+                    # matches. The covariance precision is shared per track.
+                    a=np.sort(new['size'][:2])+.3
                     ratio=max(np.max(a/b),np.max(b/a))
-                    uncertainty=track['cov'][:2,:2]+np.eye(2)*.3**2
-                    mahal=float(innovation@np.linalg.solve(uncertainty,innovation))
-                    partial=new.get('support_points') is not None and track['hits']>=5 and np.any(projected_size(new,track['yaw'])[:2]<track['size'][:2]*.65)
-                    if distance<self.gate and ratio<(8. if partial else 4.) and mahal<16.:
+                    if ratio>=8.:continue
+                    if ratio>=4.:
+                        partial=(new.get('support_points') is not None and track['hits']>=5
+                                 and np.any(projected_size(new,track['yaw'])[:2]<track['size'][:2]*.65))
+                        if not partial:continue
+                    mahal=float(innovation@precision@innovation)
+                    if mahal<16.:
                         cost[i,j]=distance+.08*mahal+.15*math.log(ratio)
             rows,cols=linear_sum_assignment(cost)
             for i,j in zip(rows,cols):
@@ -232,6 +241,8 @@ class ObstacleTracker:
                 self.shape_update(track,new,stamp,dt,center)
                 track['last_observed_kf']=track['kf'].copy()
                 track.update(shadow_suppressed=False,measurement=new['center'].copy(),last_seen=stamp,hits=track['hits']+1,
+                             source_id=int(new.get('source_id',new.get('id',0))),ground_only=bool(new.get('ground_only')),
+                             display_suppressed=bool(new.get('display_suppressed')),
                              support_points=new.get('support_points'),observed_box=new.get('observed_box'),
                              wall_segments=new.get('wall_segments'),surface_only=bool(new.get('surface_only')),partial_observation=bool(new.get('partial_observation')))
                 self.matched+=1;matched.add(j)

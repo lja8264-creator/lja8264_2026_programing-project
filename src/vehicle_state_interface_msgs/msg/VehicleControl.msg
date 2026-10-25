@@ -4,5 +4,5 @@ int32 map_id -1
 float64 target_speed_mps
 float64 steering_tire_angle
 bool stop true
-# True only after the explicit /mgeo/start service succeeds.
+# True after explicit manual start or enabled fresh-goal auto start succeeds.
 bool active false

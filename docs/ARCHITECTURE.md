@@ -20,16 +20,19 @@
 | 동일 | obstacle_tracking.py | 칼만 위치/속도·객체 연결·크기 추정 |
 | 동일 | heading_confidence.py | 정지/출발·방향 근거·정지 중 교정 |
 | 동일 | box_fitting.py / structure_outline.py / road_mask.py | 관측 표면 박스·벽 윤곽·낮은 도로 밖 후보 표시 제외 |
-| morai_bringup | launch/*.launch.py | 구성 통합·파라미터·RViz |
+| morai_common | collision.py / occupancy.py / safety.py | ROS 없는 공통 점유 변환·시각별 충돌·제동 거리 |
+| morai_navigation | lattice_planner.py / lattice_core.py / lane_behavior.py | 목적지 연결 차로 선택·회피·글로벌 복귀 |
+| morai_bringup | launch/*.launch.py | 구성 통합·공유 차체/조향 파라미터·RViz |
 
 ## 실행과 데이터의 구분
 
 1. 센서 노드가 관측을 게시합니다.
 2. 지도 계획 노드가 현재 위치와 목적지로 정적 도로 경로를 만듭니다.
-3. 장애물 노드는 별도로 기하학적 후보·추적 표시를 만듭니다.
-4. 현재 두 흐름 사이에는 장애물 회피 계획 연결이 없습니다.
+3. 장애물 노드는 스캔 시각 자세로 추적하고 관측 점·추정 박스·불확실성 점유 영역을 게시합니다.
+4. lattice는 같은 점유 영역으로 후보를 검사하고, 행동 결정이 고른 차로의 지역 경로를 추종기에 전달합니다.
+5. 브리지는 현재 차량 운동과 동일 점유 영역으로 제동 거리를 별도 검사합니다. 상세 기준은 [LATTICE_PLANNING.md](LATTICE_PLANNING.md)에 있습니다.
 
-`/perception/lidar_obstacles.id`는 스캔 내 번호입니다. `/map_scene/obstacles`의 marker ID는 지도 추적에서 유지하는 시각화 ID입니다. marker를 경로 충돌 검사 입력으로 사용하는 인터페이스는 현재 구현하지 않았습니다.
+`/perception/lidar_obstacles.id`는 스캔 내 번호입니다. `/perception/planning_obstacles`는 지도 좌표의 지속 추적 ID와 점유 다각형을 제공합니다. 계획·제동은 이 메시지를 사용하며, RViz marker는 표시용입니다. 첫 관측도 제어용 점유에 포함하고 표시 확정 대기로 삭제하지 않습니다.
 
 ## 콜백과 지연
 

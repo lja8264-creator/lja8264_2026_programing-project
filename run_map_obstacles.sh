@@ -7,12 +7,33 @@ if ! flock -w 5 8 || ! flock -w 5 9; then
   echo '기존 지도/라이다 세션을 먼저 stop_navigation.sh, stop_lidar.sh로 종료하세요. 통합 화면은 stop_map_obstacles.sh로 종료합니다.' >&2
   exit 1
 fi
+# Point clouds exceed the default 512KiB Fast DDS shared-memory segment.
+export FASTRTPS_DEFAULT_PROFILES_FILE="${FASTRTPS_DEFAULT_PROFILES_FILE:-$workspace/config/fastdds_local.xml}"
 source /opt/ros/jazzy/setup.bash
 source "$workspace/install/setup.bash"
 lidar_vendor="$workspace/vendor/velodyne/root/opt/ros/jazzy"
 export AMENT_PREFIX_PATH="$lidar_vendor:${AMENT_PREFIX_PATH:-}"
 export LD_LIBRARY_PATH="$lidar_vendor/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PYTHONPATH="$lidar_vendor/lib/python3.12/site-packages${PYTHONPATH:+:$PYTHONPATH}"
+# MORAI uses local UDP here. Do not mix same-domain nodes from other PCs.
+# Explicit distributed operation can opt in with MORAI_DISCOVERY_RANGE=SUBNET.
+export ROS_AUTOMATIC_DISCOVERY_RANGE="${MORAI_DISCOVERY_RANGE:-LOCALHOST}"
+if [[ "$ROS_AUTOMATIC_DISCOVERY_RANGE" == LOCALHOST ]]; then
+  unset ROS_STATIC_PEERS
+fi
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-13}"
 printf '%s\n' "$$" > "$workspace/.map_obstacles.pid"
-exec ros2 launch morai_bringup map_obstacles.launch.py "$@"
+# Persist the requested default even when an old command passes 3km/h.
+launch_args=("$@")
+fixed_mode=true
+for arg in "${launch_args[@]}"; do
+  case "$arg" in fixed_speed:=false|fixed_speed:=False|fixed_speed:=0) fixed_mode=false;; esac
+done
+if [[ "$fixed_mode" == true ]]; then
+  normalized=()
+  for arg in "${launch_args[@]}"; do
+    case "$arg" in max_speed_kmh:=*|fixed_speed:=*) ;; *) normalized+=("$arg");; esac
+  done
+  launch_args=("${normalized[@]}" max_speed_kmh:=30.0 fixed_speed:=true)
+fi
+exec ros2 launch morai_bringup map_obstacles.launch.py "${launch_args[@]}"

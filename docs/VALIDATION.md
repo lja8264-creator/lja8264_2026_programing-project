@@ -8,18 +8,19 @@
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 export ROS_DOMAIN_ID=98
-export PYTHONPATH="$PWD/src/morai_lidar_perception:$PWD/src/morai_navigation:$PWD/src/morai_camera:$PWD/src/morai_vehicle_interface:$PYTHONPATH"
+export PYTHONPATH="$PWD/src/morai_common:$PWD/src/morai_lidar_perception:$PWD/src/morai_navigation:$PWD/src/morai_camera:$PWD/src/morai_vehicle_interface:$PYTHONPATH"
 python3 -m pytest -q tests src/morai_lidar_perception/test src/morai_vehicle_interface/test/test_vehicle_state.py
 ```
 
-2026-10-25 갱신 저장소에서 위 명령으로 **135개 테스트가 통과**했습니다. 지역 지면 확장, 연석 단차·낮은 고형 물체 유지, 경사진 단일 링, 삼각형 표면의 실제 점 표시, 정확한 quaternion 보간, 회전 예측, 자차 이동 보정 및 표시 연속성을 포함합니다. 생성 템플릿 스타일 테스트는 이 동작 검증에 포함하지 않습니다.
+2026-10-26 작업 워크스페이스와 업로드할 저장소 복사본에서 각각 **236개 테스트가 통과**했습니다. 저장소 복사본은 7개 패키지 빌드도 통과했습니다. 지역 지면 확장, 연석 단차·낮은 고형 물체 유지, 경사진 단일 링, 삼각형 표면의 실제 점 표시, 정확한 quaternion 보간, 회전 예측, 자차 이동 보정 및 표시 연속성을 포함합니다. 생성 템플릿 스타일 테스트는 이 동작 검증에 포함하지 않습니다.
 
-패키지 6개 전체 colcon 빌드를 확인했습니다. 최신 결과는 `verification/github_update_validation_20261025.json`을 참고합니다. 이전 `repository_validation.json`은 최초 정리본의 기록입니다. 테스트 통과는 모든 실제 환경의 검출 정확도나 바닥 오검출 완전 해소를 보장하지 않습니다.
+현재 패키지는 `morai_common`을 포함해 7개입니다. `verification/github_update_validation_20261025.json`과 `repository_validation.json`은 이전 버전의 기록이며 최신 검사를 대신하지 않습니다. 테스트 통과는 모든 실제 환경의 검출 정확도나 바닥 오검출 완전 해소를 보장하지 않습니다.
 
 ## 통합 검증
 
 | 스크립트 | 도메인 | 검사 |
 |---|---:|---|
+| tools/verify_lattice_navigation.py | 108 | 실제 ROS 노드·가상 점유·전용 UDP sink, 정상/회피/막힌 경로/복귀/입력 누락 |
 | tools/verify_migration.py | 91 | 이전된 실제 노드·UDP 분할 영상·상태·명령 sink |
 | tools/verify_lidar.py | 92 | 원시 후보·stale·TF 누락/복구·오래된 시각 |
 | tools/verify_map_scene.py | 93 | 지도 변환·스캔 시각 자세·오류 시 제거 |
@@ -72,3 +73,20 @@ python3 -m pytest -q tests src/morai_lidar_perception/test src/morai_vehicle_int
 단독 재실행에서는 같은 검사를 통과했습니다. 부하에 따른 첫 실패는 삭제하지
 않고 github_update_validation_20261025.json의 integration_attempt_failures에
 함께 기록했습니다.
+
+## lattice·공통 점유·독립 제동 검사 (2026-10-26)
+
+`tests/test_canonical_safety.py`는 부분 관측, 첫 관측 전달, 표시 필터와 제어 점유의 분리,
+이동 물체의 도착 시각별 충돌 및 잘못된 활성 주행 명령을 브리지가 제동하는 경우를 검사합니다.
+`test_motion_decisions.py`는 이전의 짧은 글로벌 직진 경로가 새 전방 장애물을 가리지 못하게 합니다.
+`test_thirty_kmh_avoidance.py`는 기본 25m 후보·초기 30km/h·가감속 제한의 운동학 회피와 복귀를 검사합니다.
+
+```bash
+MORAI_TEST_RETURN_GLOBAL=true MORAI_TEST_SPEED=30 MORAI_TEST_FIXED=true \
+  OPENBLAS_NUM_THREADS=1 python3 tools/verify_lattice_navigation.py
+```
+
+업로드할 저장소에서 위 ROS 통합 검사가 통과했습니다. 정면 회피, 옆 후보 충돌 표시, 막힌 복귀 구간 유지, 빈 글로벌 경로로 복귀, 센서 단절 제동을 확인했습니다.
+이 검사는 domain108과 임의의 전용 UDP 수신기를 쓰며 실제 MORAI 제어 포트로 전송하지 않습니다.
+운동학 검사와 가상 입력 ROS 결과는 실제 MORAI 충돌 회피 성공을 입증하지 않습니다.
+실제 입력 79개 연속 스캔의 공통 점유 유효성을 미리보기에서 확인했으나 실제 회피·복귀 주행은 재검증하지 않았습니다.

@@ -15,7 +15,7 @@ vehicle_command_bridge:
   ros__parameters:
     sim_ip: 127.0.0.1
     command_port: 9093
-    max_speed_kmh: 3.0
+    max_speed_kmh: 30.0
     max_steer_deg: 36.25
     steer_sign: -1
     stale_timeout: 0.3
@@ -23,5 +23,9 @@ path_tracker:
   ros__parameters:
     wheelbase: 2.7
     max_steer_deg: 36.25
-    max_speed_kmh: 3.0
-    corner_speed_kmh: 3.0
+    steering_command_limit: 1.0
+    front: 3.5
+    rear: 1.2
+    half_width: 1.05
+    max_speed_kmh: 30.0
+    corner_speed_kmh: 30.0

@@ -85,7 +85,14 @@ class LidarObstacleDetector(Node):
             self.processing_requested.clear()
             if self.processing_stop.wait(max(0.,next_allowed-time.monotonic())):break
             before=time.monotonic();next_allowed=before+1./self.rate
-            try:self.tick()
+            waiting=self.waiting_scans
+            try:
+                self.tick()
+                # A pose-coverage wait is not a processed scan. Retry this light
+                # synchronization promptly rather than losing a full 100ms slot.
+                if self.waiting_scans>waiting:
+                    next_allowed=time.monotonic()+.01
+                    self.processing_requested.set()
             except Exception as error:
                 self.processing_error=error;self.processing_stop.set()
                 self.get_logger().error('Processing worker failed: '+str(error));return

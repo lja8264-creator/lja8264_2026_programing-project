@@ -81,8 +81,13 @@ def main():
         wait(lambda:seen['objects'].valid and len(seen['objects'].objects)==1
              and seen['objects'].objects[0].center.x>44.,frame='base_link')
         assert seen['objects'].objects[0].point_count==4
+        sparse=np.array([[45.,0.,1.],[45.3,0.,1.],[45.6,0.,1.]])
+        points=np.vstack([far_ground,sparse]).astype(np.float32)
+        wait(lambda:seen['objects'].valid and len(seen['objects'].objects)==1
+             and seen['objects'].objects[0].center.x>44.
+             and seen['objects'].objects[0].point_count==3,frame='base_link')
         wait(lambda:seen['objects'].status=='STALE_LIDAR',frame='base_link',stale=True)
-        result={'synthetic_only':True,'domain':105,'sparse_45m_object_detected':True,'objects_detected':2,'rviz_boxes_and_labels':4,
+        result={'synthetic_only':True,'domain':105,'sparse_45m_object_detected':True,'three_point_45m_single_ring_detected':True,'objects_detected':2,'rviz_boxes_and_labels':4,
                 'stale_scan_invalidates_and_clears':True,'missing_tf_invalidates':True,
                 'correct_tf_recovers':True,'old_timestamp_rejected':True,'vehicle_commands_sent':False}
     finally:

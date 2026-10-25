@@ -45,6 +45,8 @@ lidar_obstacle_detector:
     far_cluster_tolerance: 0.95
     far_vertical_gap: 1.4
     far_min_cluster_points: 4
+    sparse_far_distance: 35.0
+    sparse_far_min_cluster_points: 3
     min_cluster_points: 6
     max_cluster_points: 20000
     max_input_points: 200000

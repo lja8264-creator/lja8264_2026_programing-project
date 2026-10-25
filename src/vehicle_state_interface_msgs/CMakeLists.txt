@@ -10,14 +10,18 @@ find_package(ament_cmake REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(builtin_interfaces REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/CmdAndPoseVel.msg"
   "msg/VehicleControl.msg"
   "msg/RoutePlan.msg"
+  "msg/LocalPlan.msg"
   "msg/LidarObstacle.msg"
   "msg/LidarObstacles.msg"
-  DEPENDENCIES std_msgs geometry_msgs
+  "msg/TrackedObstacle.msg"
+  "msg/TrackedObstacles.msg"
+  DEPENDENCIES std_msgs geometry_msgs builtin_interfaces
 )
 
 ament_export_dependencies(rosidl_default_runtime)

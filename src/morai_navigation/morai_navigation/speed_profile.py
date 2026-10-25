@@ -25,3 +25,18 @@ class SpeedProfile:
         self.speed_kmh=speed*3.6
     def at(self,progress):
         return float(np.interp(progress,self.arc,self.speed_kmh))
+
+
+def local_speed_limit(xy, cruise, terminal=False, deceleration=2., lateral_acceleration=1.5):
+    """Entry km/h limit for upcoming curvature and a real route destination."""
+    xy=np.asarray(xy,float)
+    arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(xy,axis=0),axis=1))]
+    if len(xy)<3 or not np.isfinite(xy).all() or np.any(np.diff(arc)<=1e-6):
+        raise ValueError('Invalid speed-profile geometry')
+    before=np.maximum(0.,arc-1.5);after=np.minimum(arc[-1],arc+1.5)
+    delta=np.column_stack([np.interp(after,arc,xy[:,j])-np.interp(before,arc,xy[:,j]) for j in (0,1)])
+    heading=np.unwrap(np.arctan2(delta[:,1],delta[:,0]))
+    curvature=np.abs(np.gradient(heading,arc))
+    limits=np.minimum(cruise/3.6,np.sqrt(lateral_acceleration/np.maximum(curvature,1e-6)))
+    if terminal:limits[-1]=0.
+    return float(min(cruise,np.min(np.sqrt(limits**2+2*deceleration*arc))*3.6))

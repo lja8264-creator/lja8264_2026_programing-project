@@ -18,12 +18,20 @@ if record.exists():
     if b'morai_bringup' in raw and b'navigation.launch.py' in raw:
         raise SystemExit('Navigation is already running. Use ./stop_navigation.sh first.')
 CHECK
+# Point clouds exceed the default 512KiB Fast DDS shared-memory segment.
+export FASTRTPS_DEFAULT_PROFILES_FILE="${FASTRTPS_DEFAULT_PROFILES_FILE:-$workspace/config/fastdds_local.xml}"
 source /opt/ros/jazzy/setup.bash
 if [[ ! -f "$workspace/install/morai_bringup/share/morai_bringup/package.xml" ]]; then
-  echo '먼저 ~/morai_ws에서 colcon build --packages-up-to morai_bringup을 실행하세요.' >&2
+  echo '먼저 현재 저장소 루트에서 colcon build --packages-up-to morai_bringup을 실행하세요.' >&2
   exit 1
 fi
 source "$workspace/install/setup.bash"
+# MORAI uses local UDP here. Do not mix same-domain nodes from other PCs.
+# Explicit distributed operation can opt in with MORAI_DISCOVERY_RANGE=SUBNET.
+export ROS_AUTOMATIC_DISCOVERY_RANGE="${MORAI_DISCOVERY_RANGE:-LOCALHOST}"
+if [[ "$ROS_AUTOMATIC_DISCOVERY_RANGE" == LOCALHOST ]]; then
+  unset ROS_STATIC_PEERS
+fi
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-13}"
 printf '%s\n' "$$" > "$workspace/.navigation.pid"
 exec ros2 launch morai_bringup navigation.launch.py "$@"

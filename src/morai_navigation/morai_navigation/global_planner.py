@@ -26,6 +26,8 @@ class GlobalPlanner(Node):
                              allow_lane_changes=parameter(self,'allow_lane_changes',True),
                              lane_change_length=parameter(self,'lane_change_length',20.0))
         self.frame=parameter(self,'frame_id','mgeo_local')
+        self.lane_change_penalty=parameter(self,'lane_change_penalty_m',30./3.6*2.)
+        if not math.isfinite(self.lane_change_penalty) or self.lane_change_penalty<0:raise ValueError('Invalid lane change penalty')
         self.append_goals=parameter(self,'append_goals',False)
         self.save_path=Path(parameter(self,'save_path',str(Path.home()/'.ros/morai_navigation/last_plan.json')))
         self.state=None;self.rx=0.;self.points=None;self.waypoints=[];self.links=[]
@@ -60,9 +62,9 @@ class GlobalPlanner(Node):
 
     def goal(self,msg):
         try:
-            if self.active or self.started:
-                raise ValueError('Stop and clear the route before changing destinations')
             pose=fresh_state(self,self.state,self.rx,self.frame)
+            if self.active or (self.started and (abs(pose[3])>.1 or self.append_goals)):
+                raise ValueError('Stop before changing destinations')
             if msg.header.frame_id!=self.frame:raise ValueError('Goal frame must be '+self.frame)
             p,q=msg.pose.position,msg.pose.orientation
             components=(p.x,p.y,q.x,q.y,q.z,q.w)
@@ -71,6 +73,7 @@ class GlobalPlanner(Node):
             if norm<1e-6:raise ValueError('Goal orientation missing')
             x,y,z,w=[v/norm for v in (q.x,q.y,q.z,q.w)]
             target=[p.x,p.y,math.atan2(2*(w*z+x*y),1-2*(y*y+z*z))]
+            if self.started:self.reset('Stopped mission replaced by new goal')
             # A new RViz destination replaces the previous one by default.
             # Chaining destinations is an explicit waypoint mode.
             previous_waypoints=self.waypoints if self.append_goals else []
@@ -78,7 +81,7 @@ class GlobalPlanner(Node):
             previous_links=self.links if self.append_goals else []
             previous_changes=self.lane_changes if self.append_goals else []
             origin=previous_waypoints[-1] if previous_waypoints else pose
-            segment,ids=self.planner.route(origin,target)
+            segment,ids=self.planner.route(origin,target,lane_change_penalty_m=self.lane_change_penalty)
             points=segment if previous_points is None else np.vstack([previous_points,segment[1:]])
             points=points[np.r_[True,np.linalg.norm(np.diff(points,axis=0),axis=1)>.001]]
             links=previous_links+ids
@@ -86,6 +89,7 @@ class GlobalPlanner(Node):
             links=[key for index,key in enumerate(links) if index==0 or key!=links[index-1]]
             # Save before committing, so a save failure cannot silently arm a new route.
             payload={'algorithm':'dijkstra','frame':self.frame,'map_id':self.state.map_id,
+                     'route_cost':'distance_plus_lane_change_penalty','lane_change_penalty_m':self.lane_change_penalty,
                      'links':links,'points':points.tolist(),'waypoints':previous_waypoints+[target],
                      'append_goals':self.append_goals,
                      'lane_changes':previous_changes+self.planner.last_lane_changes,
@@ -131,6 +135,7 @@ class GlobalPlanner(Node):
                                                        'append_goals':self.append_goals,
                                                        'length_m':float(np.linalg.norm(np.diff(self.points,axis=0),axis=1).sum()) if self.points is not None else 0.,
                                                        'lane_changes_supported':self.planner.allow_lane_changes,
+                                                       'lane_change_penalty_m':self.lane_change_penalty,
                                                        'lane_changes':self.lane_changes})))
 
 

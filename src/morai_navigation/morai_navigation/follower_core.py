@@ -6,12 +6,14 @@ def angle_wrap(x):
     return (x + math.pi) % (2 * math.pi) - math.pi
 
 class Follower:
-    def __init__(self, route, speed=5, wheelbase=2.7, max_steer=36.25, sign=-1):
+    def __init__(self, route, speed=5, wheelbase=2.7, max_steer=36.25, sign=-1, command_limit=1.):
         self.route=route;self.xy=route[:,:2]
         self.lengths=np.linalg.norm(np.diff(self.xy,axis=0),axis=1)
         self.arc=np.r_[0,np.cumsum(self.lengths)]
         self.progress=0.;self.speed=speed;self.wheelbase=wheelbase
         self.max_steer=math.radians(max_steer);self.sign=sign
+        if not 0<command_limit<=1:raise ValueError('Invalid normalized steering limit')
+        self.command_limit=command_limit
         self.started=False;self.done=False;self.fault=False;self.steer=0.
         self.reason='WAIT';self.target=self.xy[0].copy();self.cross_track=0.
         self.last_position=None
@@ -72,7 +74,7 @@ class Follower:
         if tx<=.1:
             self.fault=True;return self.stop('Target behind vehicle')
         alpha=math.atan2(2*self.wheelbase*ty,tx*tx+ty*ty)
-        desired=float(np.clip(self.sign*alpha/self.max_steer,-.6,.6))
+        desired=float(np.clip(self.sign*alpha/self.max_steer,-self.command_limit,self.command_limit))
         self.steer=float(np.clip(desired,self.steer-.7*dt,self.steer+.7*dt))
         # 곡선과 종점 부근 감속. 마지막 구간에서 영구 정체하지 않도록 최저 0.8km/h.
         speed=min(self.speed/(1+3*abs(self.steer)),max(.8,remaining*1.5))

@@ -9,14 +9,19 @@ def wall_segments(points, distance=.16, min_span=1., max_lines=4):
     remaining=points[indices];rng=np.random.default_rng(19);segments=[]
     for _ in range(max_lines):
         if len(remaining)<6:break
-        best=None
-        for _ in range(50):
-            a,b=remaining[rng.choice(len(remaining),2,replace=False),:2]
-            v=b-a;length=np.linalg.norm(v)
-            if length<.5:continue
-            normal=np.array([-v[1],v[0]])/length
-            mask=np.abs((remaining[:,:2]-a)@normal)<distance
-            if mask.sum()>=6 and (best is None or mask.sum()>best.sum()):best=mask
+        # Evaluate independent point pairs in one bounded batch. Sampling the
+        # second index relative to the first gives distinct endpoints without
+        # 50 Python-level RNG/point-distance loops for every wall face.
+        first=rng.integers(0,len(remaining),50)
+        second=(first+1+rng.integers(0,len(remaining)-1,50))%len(remaining)
+        starts=remaining[first,:2];vectors=remaining[second,:2]-starts
+        lengths=np.linalg.norm(vectors,axis=1);usable=lengths>=.5
+        normals=np.column_stack([-vectors[:,1],vectors[:,0]])/np.maximum(lengths[:,None],1e-12)
+        offsets=np.einsum('ij,ij->i',starts,normals)
+        masks=np.abs(remaining[:,:2]@normals.T-offsets)<distance
+        counts=masks.sum(axis=0);counts[~usable]=0
+        candidate=int(np.argmax(counts))
+        best=masks[:,candidate] if counts[candidate]>=6 else None
         if best is None:break
         support=remaining[best];center=support[:,:2].mean(axis=0)
         _,vectors=np.linalg.eigh(np.cov((support[:,:2]-center).T));direction=vectors[:,-1]

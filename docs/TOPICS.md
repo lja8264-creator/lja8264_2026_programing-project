@@ -21,6 +21,13 @@
 | /planning/lookahead | geometry_msgs/msg/PoseStamped | 추종 목표점 |
 | /navigation/planner_status, /navigation/controller_status | std_msgs/msg/String | 상태 JSON |
 | /velodyne_points | sensor_msgs/msg/PointCloud2 | 드라이버 원본 점군, x/y/z/intensity/ring/time |
+| /perception/planning_obstacles | vehicle_state_interface_msgs/msg/TrackedObstacles | mgeo_local 기준 추적 ID·관측 점·점유 다각형·검증된 속도·불확실성 |
+| /planning/local_plan | vehicle_state_interface_msgs/msg/LocalPlan | 실행 지역 경로·속도 m/s·임무/장애물 시각·유효성·막힘 |
+| /planning/local_path, /planning/behavior_reference | nav_msgs/msg/Path | 회피 실행 경로 / 선택 차로의 목적지 연결 기준 |
+| /planning/lattice_candidates | visualization_msgs/msg/MarkerArray | 회색 후보·빨간 충돌 후보·파란 선택 경로·주황 기하 탈락 |
+| /planning/decision_status, /planning/behavior_status | std_msgs/msg/String | 정지 이유·장면·차로별 비용과 간격 |
+| /safety/status | std_msgs/msg/String | 제동 거리·환경 속도 상한·입력 유효성·비상 잠금 |
+| /safety/safe_control_cmd | vehicle_state_interface_msgs/msg/VehicleControl | 최종 유효성·속도 제한을 반영한 명령 |
 | /perception/lidar_obstacles | vehicle_state_interface_msgs/msg/LidarObstacles | base_link 기준 기하학적 원시 후보 |
 | /lidar/obstacle_markers | visualization_msgs/msg/MarkerArray | 원시 스캔별 박스 |
 | /lidar/filtered_points, /lidar/ground_points, /lidar/obstacle_points | sensor_msgs/msg/PointCloud2 | 필터·지면·후보 디버그 점군, 구독자가 있을 때 생성 |
@@ -35,6 +42,9 @@
 - `VehicleControl`: header, map_id, target_speed_mps, steering_tire_angle, stop, active.
 - `RoutePlan`: header, map_id, poses[], link_ids[].
 - `LidarObstacle`: 스캔 내 id, center, size, orientation, 실제 support_points, distance_m, point_count, low_surface_candidate.
+- `LocalPlan`: 경로 세대 header, 지도 ID, 장애물 원본 시각, poses, 목표 속도 m/s, valid/blocked/terminal/status.
+- `TrackedObstacle`: 지속 ID, 원시 스캔 ID, 지도 pose/size, 검증된 velocity m/s, observed_points, occupied_footprint, 마지막 관측 시각, 위치·속도·회전 불확실성 및 부분/구조물/표면/coasting 상태.
+- `TrackedObstacles`: 원본 스캔 header, 지도 ID, valid/status, objects.
 - `LidarObstacles`: 원본 스캔 header, valid, status, 점 수, objects[]. `valid=false`의 빈 목록은 도로가 비었다는 뜻이 아닙니다.
 
 정의 파일은 `src/vehicle_state_interface_msgs/msg/`에 있습니다.
@@ -53,6 +63,7 @@ ros2 topic echo /perception/lidar_obstacles
 - `/mgeo/stop`: 추종 정지
 - `/mgeo/status`: 추종 상태
 - `/mgeo/clear_route`: 경로 제거와 추종 정지
+- `/safety/reset`: 정지·비활성·유효 입력·제동 공간을 확인한 뒤 비상 잠금 해제. 출발은 별도 명령.
 
 ## 좌표·시각·QoS
 
@@ -67,7 +78,7 @@ ros2 topic echo /perception/lidar_obstacles
 `/map_scene/obstacles`는 MarkerArray입니다. `tracked_obstacles`는 관측 수직 두께가
 있는 장애물 박스/기둥, `structure_outlines`는 벽 윤곽, `low_surface_returns`는
 낮거나 얇은 표면의 실제 지지점, `obstacle_predictions`는 확인된 이동 후보의
-보라색 예측선입니다. 예측선과 표시 표면 필터는 원본 검출 토픽의 유효성이나
+보라색 예측선입니다. `occupied_footprint`는 계획과 제동이 공유하는 점유 영역 윤곽입니다. 예측선과 표시 표면 필터는 원본 검출 토픽의 유효성이나
 차량 제어를 대체하지 않습니다.
 
 최신 건물 표시는 지도 좌표의 관측 벽면(`structure_outlines`)을 안정화하고,

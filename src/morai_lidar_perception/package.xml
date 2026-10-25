@@ -24,4 +24,5 @@
 <depend>ament_index_python</depend>
 <depend>rviz2</depend>
 <export><build_type>ament_python</build_type></export>
+  <exec_depend>morai_common</exec_depend>
 </package>

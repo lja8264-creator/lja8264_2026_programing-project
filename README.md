@@ -1,6 +1,6 @@
 # MORAI 기반 지도 경로 계획·차량 상태·LiDAR 장애물 추적 프로젝트
 
-ROS 2 Jazzy와 MORAI 시뮬레이터를 연결해 **지도에서 목적지까지 경로를 만들고, 차량 상태와 LiDAR 장애물을 RViz에 표시하는** 학습·개발 프로젝트입니다. 기준일은 2026년 10월 25일입니다.
+ROS 2 Jazzy와 MORAI 시뮬레이터를 연결해 **지도에서 목적지까지 경로를 만들고, 차량 상태와 LiDAR 장애물을 RViz에 표시하는** 학습·개발 프로젝트입니다. 기준일은 2026년 10월 26일입니다.
 
 현재 실행 코드는 `src/`의 ROS 2 패키지입니다. 예전 `morai_tools`의 Runtime Manager·지도 변환·카메라 실험 코드는 `legacy/`에 따로 보존했습니다. 시뮬레이터·Autoware 컨테이너·빌드 산출물은 소스 저장소에 포함하지 않습니다.
 
@@ -20,9 +20,10 @@ ROS 2 Jazzy와 MORAI 시뮬레이터를 연결해 **지도에서 목적지까지
 | 건물·벽 표시 | 지도 좌표 벽면 안정화·중복 연결, 경로 기준 숨김 기본 해제 |
 | 딥러닝 검출·고속도로 자동 회피 | 검토 단계·미구현, docs/PERCEPTION_PLAN.md 참고 |
 | 신호등 상태·차량/보행자 의미 분류 | 미구현 |
-| LiDAR를 이용한 충돌 판단·자동 감속·회피 경로 | **미구현** |
+| LiDAR 점유 기반 lattice 회피·글로벌 복귀 | 구현, 단위·운동학·ROS 통합 검사; 실제 주행 재검증 필요 |
+| 독립 제동 검사·비상 정지 잠금 | 구현, 공통 추적 점유·현재 차량 운동 기준 |
 
-**장애물 박스가 보인다는 것이 자동으로 장애물을 피해 주행한다는 뜻은 아닙니다.** 현재 지도 경로 추종 노드는 LiDAR 장애물 토픽을 구독하지 않습니다. 기본 실행은 `drive_enabled=false`입니다.
+통합 실행은 추적 점유 토픽으로 lattice 충돌 후보를 판단하고, 회피 후 원래 글로벌 패스로 복귀합니다. 기본은 **제어 없는 미리보기**(`drive_enabled=false`)입니다. 초기 30km/h·25m 후보의 운동학 회피·복귀와 독립 브리지 제동을 검사했으며, 실제 MORAI의 충돌 회피 성공을 보장한 결과는 아닙니다. [lattice 선택·복귀·제동 기준](docs/LATTICE_PLANNING.md)을 참고하세요.
 
 ## 구조
 
@@ -34,13 +35,17 @@ flowchart LR
   G[RViz 목적지] --> N
   O --> N
   N --> R[Dijkstra 경로]
-  R --> C[Pure Pursuit / 기본 preview]
+  R --> LB[행동 결정 / lattice 후보]
+  T -->|planning_obstacles| LB
+  LB --> C[Pure Pursuit / 기본 preview]
   C --> B[Vehicle command bridge / 선택적 UDP 9093]
   L[VLP16 UDP 2368] --> D[Velodyne driver]
   D --> P[morai_lidar_perception]
   O --> P
   P --> T[기하학적 검출 / 칼만 필터 / 객체 연결]
   T --> Z[지도 좌표 장애물 박스]
+  T --> B
+  O --> B
   R --> RV[RViz]
   Z --> RV
   O --> RV
@@ -76,6 +81,7 @@ LiDAR 원본 점은 기본 RViz 화면에서 숨겼습니다. 지도와 차량, 
 - [노드와 패키지 역할](docs/ARCHITECTURE.md)
 - [토픽·메시지·서비스·좌표계](docs/TOPICS.md)
 - [지도 최단경로와 경로 추종](docs/NAVIGATION.md)
+- [lattice 회피·차로 선택·글로벌 복귀·독립 제동](docs/LATTICE_PLANNING.md)
 - [LiDAR 알고리즘·박스·추적·깜빡임 수정](docs/LIDAR.md)
 - [카메라 차선 검출과 필터링](docs/CAMERA.md)
 - [ROS 2 학습 기록과 터미널 오류 정리](docs/ROS2_NOTES.md)
@@ -86,12 +92,12 @@ LiDAR 원본 점은 기본 RViz 화면에서 숨겼습니다. 지도와 차량, 
 ## 폴더
 
 ```text
-src/           현재 ROS 2 패키지 6개와 MGeo 지도/설정
-scripts/       의존성 복원·검증·원격 저장소 교체 도구
+src/           현재 ROS 2 패키지 7개와 MGeo 지도/설정
+scripts/       잠긴 버전의 Velodyne 의존성 복원
 run_*.sh       현재 워크스페이스 기준 실행 스크립트
 stop_*.sh      기록된 세션을 확인한 뒤 종료
 tests/        지도·차선·경로 추종 회귀 테스트
- tools/        실제 노드 통합 검증·실시간 깜빡임 기록
+tools/        실제 노드 통합 검증·실시간 깜빡임 기록
 verification/  합성 검증·특정 실시간 관측의 JSON 기록
 legacy/        예전 morai_tools의 선택된 소스; 현재 실행 환경과 구분
 vendor/        Velodyne 패키지 버전·해시 목록; 바이너리는 복원

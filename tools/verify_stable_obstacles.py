@@ -52,8 +52,7 @@ def main():
         wall=np.vstack([np.column_stack([np.linspace(25,31,50),np.zeros(50),np.linspace(.1,2.,50)]),
                         np.column_stack([np.full(50,25.),np.linspace(0,6,50),np.linspace(.1,2.,50)])])
         array.objects=[make(rect(10+sign*.2,0,4,2,.2,1.7,sign*math.radians(8)),0),
-                       make(rect(15,5,4,1,.2,.25),1,True),make(rect(20,0,4,1,.2,.25),2,True),make(wall,3),make(rect(5,-3,.3,.25,.2,2.2),4),
-                       make(rect(17,0,.6,.5,.2,.35),5,True)]
+                       make(rect(15,5,4,1,.2,.25),1,True),make(rect(20,0,4,1,.2,.25),2,True),make(wall,3),make(rect(5,-3,.3,.25,.2,2.2),4)]
         lp.publish(array)
     timer=n.create_timer(.02,feed)
     try:
@@ -63,15 +62,12 @@ def main():
             rclpy.spin_once(n,timeout_sec=.02)
         active=seen.get('markers',[])
         cubes=[m for m in active if m.type==Marker.CUBE];lines=[m for m in active if m.type==Marker.LINE_LIST]
-        assert len(cubes)==1,(len(cubes),seen)
+        assert len(cubes)==2,(len(cubes),seen)
         cylinders=[m for m in active if m.type==Marker.CYLINDER]
         assert len(cylinders)==1 and cylinders[0].pose.orientation.w==1.
         assert abs(cylinders[0].scale.x-cylinders[0].scale.y)<1e-6
-        assert len(lines)>=2 and all(len(m.points)==8 for m in lines)
-        assert seen['diag']['hidden_low_surface_candidates']=='2'
-        low=[m for m in active if m.ns=='low_surface_returns' and m.type==Marker.POINTS]
-        assert len(low)==1 and len(low[0].points)==8
-        assert max(p.x for p in low[0].points)-min(p.x for p in low[0].points)<.7
+        assert len(lines)==1 and len(lines[0].points)>=16
+        assert seen['diag']['hidden_low_surface_candidates']=='1'
         assert len(history)>15
         assert len({item[0] for item in history})==1
         values=np.array([[x,yaw] for _,x,yaw in history[10:]])
@@ -80,7 +76,7 @@ def main():
         report={'domain':95,'stable_car_id':True,'filtered_position_std_m':float(values[:,0].std()),
                 'raw_position_std_m':.2,'filtered_yaw_std_deg':float(np.degrees(values[:,1]).std()),
                 'raw_yaw_std_deg':8.,'wall_rendered_as_lines':True,'thin_pillar_rendered_without_yaw':True,'offroad_low_surface_hidden':True,
-                'onroad_extended_thin_surface_hidden':True,'compact_onroad_low_obstacle_retained_as_points':True,'vehicle_commands_sent':False}
+                'onroad_low_obstacle_retained':True,'vehicle_commands_sent':False}
     finally:
         proc.send_signal(signal.SIGINT)
         try:proc.wait(timeout=5)

@@ -46,6 +46,8 @@ class Config:
     far_cluster_tolerance: float = 0.95
     far_vertical_gap: float = 1.4
     far_min_cluster_points: int = 4
+    sparse_far_distance: float = 35.0
+    sparse_far_min_cluster_points: int = 3
     min_cluster_points: int = 6
     max_cluster_points: int = 20000
     max_input_points: int = 200000
@@ -73,6 +75,9 @@ class Config:
         if self.adaptive_clustering and (self.far_cluster_tolerance<self.cluster_tolerance or self.far_vertical_gap<self.cluster_vertical_gap
                 or not 3<=self.far_min_cluster_points<=self.min_cluster_points):
             raise ValueError('Invalid far clustering limits')
+        if self.adaptive_clustering and (self.sparse_far_distance<=self.adaptive_start_distance
+                or not 3<=self.sparse_far_min_cluster_points<=self.far_min_cluster_points):
+            raise ValueError('Invalid sparse far clustering limits')
         if self.min_cluster_points>self.max_cluster_points:
             raise ValueError('Cluster point limits are reversed')
 
@@ -216,6 +221,33 @@ def box_parts(points, config):
             if np.count_nonzero(inverse==i)>=config.min_cluster_points]
 
 
+def _component_groups(count, rows, cols, low=None):
+    """Exact tall-first connectivity; low returns attach once, never bridge cars."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    def labels(mask):
+        graph=coo_matrix((np.ones(np.count_nonzero(mask),bool),(rows[mask],cols[mask])),shape=(count,count)).tocsr()
+        return connected_components(graph,directed=False,return_labels=True)[1]
+
+    def grouped(indices, owners):
+        if not len(indices):return []
+        order=indices[np.argsort(owners[indices],kind='stable')]
+        return np.split(order,np.flatnonzero(np.diff(owners[order]))+1)
+
+    if low is None:return grouped(np.arange(count),labels(np.ones(len(rows),bool)))
+    low=np.asarray(low,bool)
+    tall_labels=labels(~low[rows]&~low[cols])
+    owners=np.full(count,count+1,dtype=np.int64);owners[~low]=tall_labels[~low]
+    cross=~low[rows]&low[cols]
+    np.minimum.at(owners,cols[cross],tall_labels[rows[cross]])
+    attached=owners<=count
+    tall_groups=grouped(np.flatnonzero(attached),owners)
+    remaining=low&~attached
+    low_labels=labels(remaining[rows]&remaining[cols])
+    return tall_groups+grouped(np.flatnonzero(remaining),low_labels)
+
+
 def clusters(points, config, ground_plane=None):
     if not len(points):return []
     search_points=points[:,:2] if config.cluster_xy_only else points
@@ -225,52 +257,37 @@ def clusters(points, config, ground_plane=None):
     scale=np.clip((distances-config.adaptive_start_distance)/(config.adaptive_full_distance-config.adaptive_start_distance),0.,1.) if config.adaptive_clustering else np.zeros(len(points))
     radii=config.cluster_tolerance+scale*(config.far_cluster_tolerance-config.cluster_tolerance)
     vertical_gaps=config.cluster_vertical_gap+scale*(config.far_vertical_gap-config.cluster_vertical_gap)
-    tree=cKDTree(search_points);visited=np.zeros(len(points),bool);objects=[]
+    tree=cKDTree(search_points);objects=[]
     # Bound adjacency allocation before a batched C-level neighbor search.
     counts=tree.query_ball_point(search_points,radii,return_length=True)
     if int(np.sum(counts))>config.neighbor_budget:raise ValueError('CLUSTER_OVERLOAD')
     adjacency=tree.query_ball_point(search_points,radii,return_sorted=False)
-    # Use the smaller endpoint radius so edges remain symmetric and do not
-    # depend on seed/input ordering at range transitions. Near points need no prune.
-    for i in np.flatnonzero(scale>0):
-        neighbours=np.asarray(adjacency[i],dtype=int)
-        delta=search_points[neighbours]-search_points[i]
-        keep=np.einsum('ij,ij->i',delta,delta)<=np.minimum(radii[i],radii[neighbours])**2+1e-12
-        adjacency[i]=neighbours[keep].tolist()
-    seeds=np.argsort(low,kind="stable") if low is not None and config.separate_low_surfaces else range(len(points))
-    for seed in seeds:
-        if visited[seed]:continue
-        visited[seed]=True;queue=[seed];indices=[]
-        while queue:
-            current=queue.pop();indices.append(current)
-            neighbours=adjacency[current]
-            for index in neighbours:
-                if visited[index]:continue
-                # XY proximity alone must not join overhead returns or use a
-                # continuous curb as a bridge between cars and roadside poles.
-                if abs(points[index,2]-points[current,2])>min(vertical_gaps[index],vertical_gaps[current]):continue
-                if config.separate_low_surfaces and low is not None and low[index]!=low[current]:continue
-                visited[index]=True;queue.append(index)
-        if config.separate_low_surfaces and low is not None and not low[seed]:
-            # Attach nearby lower body observations once, without allowing
-            # a curb to propagate connectivity between separate tall objects.
-            attached=set()
-            for index in indices:
-                neighbours=adjacency[index]
-                attached.update(j for j in neighbours if low[j] and not visited[j]
-                                and abs(points[j,2]-points[index,2])<=min(vertical_gaps[j],vertical_gaps[index]))
-            for index in attached:visited[index]=True
-            indices.extend(attached)
+    # Evaluate the exact same symmetric edges in arrays, then let SciPy walk
+    # the graph in compiled code. No radius, height or low-surface rule changes.
+    from itertools import chain
+    rows=np.repeat(np.arange(len(points)),counts)
+    cols=np.fromiter(chain.from_iterable(adjacency),dtype=np.int64,count=int(np.sum(counts)))
+    delta=search_points[rows]-search_points[cols]
+    keep=np.einsum('ij,ij->i',delta,delta)<=np.minimum(radii[rows],radii[cols])**2+1e-12
+    keep &= np.abs(points[rows,2]-points[cols,2])<=np.minimum(vertical_gaps[rows],vertical_gaps[cols])
+    groups=_component_groups(len(points),rows[keep],cols[keep],low if config.separate_low_surfaces else None)
+    for indices in groups:
         if len(indices)>config.max_cluster_points:continue
         selected=points[indices]
         if len(indices)<config.min_cluster_points:
-            # Sparse distant detections need real vertical obstacle evidence;
-            # lowering the count globally would resurrect flat road fragments.
+            # Keep the original near threshold. Far single-ring returns may
+            # have no measurable vertical thickness, so do not demand a full
+            # vertical face before declaring a partial obstacle candidate.
+            nearest=float(distances[indices].min())
+            minimum=(config.sparse_far_min_cluster_points if nearest>=config.sparse_far_distance
+                     else config.far_min_cluster_points)
             if (not config.adaptive_clustering or ground_plane is None
-                    or len(indices)<config.far_min_cluster_points
-                    or distances[indices].min()<config.adaptive_start_distance):continue
+                    or len(indices)<minimum or nearest<config.adaptive_start_distance):continue
             observed_height=plane_distance(selected,ground_plane)
-            if observed_height.max()<.6 or np.ptp(observed_height)<.25:continue
+            span_xy=float(np.linalg.norm(np.ptp(selected[:,:2],axis=0)))
+            vertical_evidence=np.ptp(observed_height)>=.25
+            elevated_ring=np.median(observed_height)>=.6 and span_xy>=.25
+            if observed_height.max()<.6 or not (vertical_evidence or elevated_ring):continue
         for part in box_parts(selected,config):
             center,size,orientation=oriented_box(part)
             low_surface=False

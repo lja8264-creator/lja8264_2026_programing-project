@@ -46,7 +46,7 @@ def phase(drive):
     assert sink_port!=9093
     test_directory=tempfile.TemporaryDirectory(prefix='morai-migration-check-')
     log=tempfile.TemporaryFile(mode='w+')
-    args=['ros2','launch','morai_bringup','map_obstacles.launch.py','rviz:=false','start_driver:=false','auto_start:=true',
+    args=['ros2','launch','morai_bringup','map_obstacles.launch.py','rviz:=false','start_driver:=false','auto_start:=true','lattice_enabled:=false',
           f'status_port:={status_port}',f'command_port:={sink_port}',
           f'drive_enabled:={str(drive).lower()}',f'save_path:={test_directory.name}/last_plan.json']
     proc=subprocess.Popen(args,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)

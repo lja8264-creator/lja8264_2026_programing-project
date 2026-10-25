@@ -117,3 +117,24 @@ def test_thin_distant_elevated_returns_keep_obstacle_box():
     assert rows[0]['size'][2]==measured_height  # display thickness never enters geometry
     assert any('partial' in m.text for m in view.boxes_pub.message.markers if m.type==Marker.TEXT_VIEW_FACING)
     assert not any(m.ns=='low_surface_returns' for m in view.boxes_pub.message.markers)
+
+def test_three_point_far_ring_keeps_partial_box_after_confirmation():
+    from morai_lidar_perception.obstacle_tracking import ObstacleTracker
+    from builtin_interfaces.msg import Time
+    from visualization_msgs.msg import Marker
+    view=MapObstacleView.__new__(MapObstacleView);view.suppress_low=True;view.road_mask=Road()
+    view.frame='map';view.previous_keys=set();view.retired={};view.labels=False
+    class Publisher:
+        def publish(self,m):self.message=m
+    view.boxes_pub=Publisher()
+    obj=LidarObstacle();obj.point_count=3
+    obj.support_points=[Point(x=x,y=0.,z=1.) for x in (45.,45.3,45.6)]
+    msg=LidarObstacles();msg.objects=[obj]
+    tf=TransformStamped();tf.transform.rotation.w=1.
+    rows=view.measurements(msg,tf);tracker=ObstacleTracker(min_hits=2)
+    assert tracker.update(rows,1.)==[]
+    shown=tracker.update(rows,1.1)
+    view.publish_tracks(shown,Time(sec=1,nanosec=100000000))
+    active=[m for m in view.boxes_pub.message.markers if m.action==Marker.ADD]
+    assert len(active)==1 and active[0].type==Marker.CUBE
+    assert active[0].scale.z>=.25

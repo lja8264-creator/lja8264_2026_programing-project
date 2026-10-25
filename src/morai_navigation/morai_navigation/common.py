@@ -33,15 +33,19 @@ def fresh_state(node, state, received, frame='mgeo_local', timeout=.3):
     return [p.x,p.y,yaw,state.twist.linear.x]
 
 
-def run(cls, args=None):
+def run(cls, args=None, threads=1):
     rclpy.init(args=args)
-    node = None
+    node = None; executor = None
     try:
         node = cls()
-        rclpy.spin(node)
+        if threads>1:
+            from rclpy.executors import MultiThreadedExecutor
+            executor=MultiThreadedExecutor(num_threads=threads);executor.add_node(node);executor.spin()
+        else:rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        if executor is not None:executor.shutdown()
         if node is not None:
             node.destroy_node()
         if rclpy.ok():

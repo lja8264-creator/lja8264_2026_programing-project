@@ -16,6 +16,23 @@ def wrap(angle):
     return (angle + math.pi) % (2*math.pi) - math.pi
 
 
+def smooth_reference(xy):
+    """Regularize small polyline sampling kinks without moving mission anchors.
+
+    This is bounded map-reference smoothing, not permission to cut a corner:
+    physical road and curvature validation still run before execution.
+    """
+    if len(xy)<11:return xy
+    from scipy.ndimage import gaussian_filter1d
+    proposed=gaussian_filter1d(xy,2.,axis=0,mode='nearest',truncate=3.)
+    s=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(xy,axis=0),axis=1))]
+    edge=np.clip(np.minimum(s,s[-1]-s)/2.,0.,1.)
+    weight=edge*edge*(3.-2.*edge)
+    delta=(proposed-xy)*weight[:,None]
+    if np.max(np.linalg.norm(delta,axis=1))>.25:return xy
+    return xy+delta
+
+
 class Planner:
     def __init__(self, path, allow_lane_changes=True, lane_change_length=20.0):
         path=Path(path)
@@ -140,9 +157,18 @@ class Planner:
                     self.graph[(key,int(i))].append(((target_key,end_index),cost,curve,target_key,None))
                     self.lane_change_edges+=1
 
-    def route(self, start, goal):
+    def route(self, start, goal, start_link=None, min_lane_change_distance=0., lane_change_penalty_m=0.):
         self.last_nodes=[];self.last_lane_changes=[];self.last_distance_m=None
-        try:s=self.match(np.asarray(start[:2]),float(start[2]))
+        if not all(math.isfinite(v) and v>=0 for v in (min_lane_change_distance,lane_change_penalty_m)):
+            raise ValueError('Invalid routing policy cost')
+        try:
+            if start_link is None:s=self.match(np.asarray(start[:2]),float(start[2]))
+            else:
+                link=self.links[start_link];v,t,points,distance=self.project(link,np.asarray(start[:2]))
+                eligible=distance.copy();eligible[np.abs(wrap(np.arctan2(v[:,1],v[:,0])-start[2]))>math.pi/3]=np.inf
+                i=int(np.argmin(eligible))
+                if eligible[i]>7.:raise ValueError('Requested start lane is not adjacent/aligned')
+                s=(float(eligible[i]),start_link,i,float(t[i]),points[i])
         except ValueError as error:raise ValueError('START: '+str(error)) from error
         try:g=self.match(np.asarray(goal[:2]),float(goal[2]))
         except ValueError as error:raise ValueError('GOAL: '+str(error)) from error
@@ -173,7 +199,8 @@ class Planner:
             if vertex==target:break
             for edge in edges(vertex):
                 dest,weight,curve,key,node=edge
-                candidate=cost+weight
+                if curve is not None and cost<min_lane_change_distance:continue
+                candidate=cost+weight+(lane_change_penalty_m if curve is not None else 0.)
                 if candidate<distances.get(dest,float('inf')):
                     distances[dest]=candidate;previous[dest]=(vertex,edge)
                     heapq.heappush(queue,(candidate,dest))
@@ -200,5 +227,6 @@ class Planner:
         if arc[-1]<2.:raise ValueError('Goal must be at least 2m ahead')
         samples=np.linspace(0.,arc[-1],max(5,int(arc[-1]/.4)+1))
         result=np.column_stack([np.interp(samples,arc,points[:,i]) for i in (0,1)])
+        result=smooth_reference(result)
         self.last_distance_m=float(distances[target])
         return result,ids
