@@ -28,7 +28,7 @@ def start(context):
              parameters=[{'map_path':map_path,'frame_id':frame,'append_goals':boolean('append_goals'),'allow_lane_changes':boolean('allow_lane_changes'),
                           'save_path':value('save_path') or str(Path.home()/'.ros/morai_navigation/last_plan.json')}],output='screen'),
         Node(package='morai_navigation',executable='path_tracker',
-             parameters=[str(config),common,{'corner_speed_kmh':min(speed,float(value('corner_speed_kmh')))}],output='screen'),
+             parameters=[str(config),common,{'auto_start':boolean('auto_start'),'corner_speed_kmh':min(speed,float(value('corner_speed_kmh')))}],output='screen'),
         Node(package='morai_navigation',executable='route_rviz',
              parameters=[{'frame_id':frame,'recorded_route':value('recorded_route')}],output='screen'),
     ]
@@ -43,7 +43,7 @@ def start(context):
 
 
 def generate_launch_description():
-    defaults={'drive_enabled':'false','max_speed_kmh':'3.0','corner_speed_kmh':'3.0',
+    defaults={'drive_enabled':'false','auto_start':'false','max_speed_kmh':'3.0','corner_speed_kmh':'3.0',
               'rviz':'true','camera':'true','lane_window':'false',
               'allow_lane_changes':'true','append_goals':'false','map_path':'','status_port':'9094','camera_port':'9092','command_port':'9093','recorded_route':'','save_path':''}
     return LaunchDescription([DeclareLaunchArgument(k,default_value=v) for k,v in defaults.items()]+[OpaqueFunction(function=start)])

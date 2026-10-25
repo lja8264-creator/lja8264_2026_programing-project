@@ -21,6 +21,7 @@ class PathTracker(Node):
         super().__init__('path_tracker')
         self.frame=parameter(self,'frame_id','mgeo_local')
         self.drive_enabled=parameter(self,'drive_enabled',False)
+        self.auto_start=parameter(self,'auto_start',False)
         self.speed=parameter(self,'max_speed_kmh',3.0)
         self.corner=parameter(self,'corner_speed_kmh',3.0)
         self.wheelbase=parameter(self,'wheelbase',2.7)
@@ -66,6 +67,13 @@ class PathTracker(Node):
             if np.any(distance<1e-5) or distance.max()>3 or distance.sum()<2:
                 raise ValueError('Route has duplicate/disconnected points or is too short')
             self.route=msg;self.make_follower();self.reason='READY: preview, manual start required'
+            if self.auto_start and self.drive_enabled:
+                try:
+                    age=self.get_clock().now().nanoseconds/1e9-(msg.header.stamp.sec+msg.header.stamp.nanosec/1e9)
+                    if not 0<=age<=1.:raise ValueError('Automatic start requires a newly generated route (<=1s)')
+                    self.activate()
+                except ValueError as error:
+                    self.reason='READY: auto start blocked: '+str(error)
         except ValueError as error:
             self.route=None;self.reason=str(error)
 
@@ -75,15 +83,18 @@ class PathTracker(Node):
             raise ValueError('Route missing or map changed')
         return np.array(pose,float)
 
+    def activate(self):
+        if not self.drive_enabled:raise ValueError('Preview only: restart with drive_enabled:=true')
+        pose=self.values();self.make_follower()
+        _,_,stop=self.follower.command(pose,self.state.map_id,.05)
+        if stop:raise ValueError(self.follower.reason)
+        self.active=True;self.started=True
+        self.command_speed=max(0.,min(self.speed,pose[3]*3.6))
+        self.reason='ACTIVE: MGeo route following'
+
     def start(self,req,res):
         try:
-            if not self.drive_enabled:raise ValueError('Preview only: restart with drive_enabled:=true')
-            pose=self.values();self.make_follower()
-            _,_,stop=self.follower.command(pose,self.state.map_id,.05)
-            if stop:raise ValueError(self.follower.reason)
-            self.active=True;self.started=True
-            self.command_speed=max(0.,min(self.speed,pose[3]*3.6))
-            self.reason='ACTIVE: MGeo route following';res.success=True
+            self.activate();res.success=True
         except ValueError as error:
             self.active=False;self.command_speed=0.;self.reason=str(error);res.success=False
         res.message=self.reason;return res
@@ -97,7 +108,7 @@ class PathTracker(Node):
 
     def status_text(self):
         return json.dumps({'message':self.reason,'active':self.active,'started':self.started,
-                           'drive_enabled':self.drive_enabled,'route_stamp':self.route_stamp})
+                           'drive_enabled':self.drive_enabled,'auto_start':self.auto_start,'route_stamp':self.route_stamp})
 
     def tick(self):
         now=time.monotonic();dt=min(.2,max(.001,now-self.last));self.last=now

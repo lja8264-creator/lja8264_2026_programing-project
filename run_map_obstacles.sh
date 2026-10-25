@@ -3,7 +3,7 @@ set -eo pipefail
 workspace="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 exec 8>"$workspace/.navigation.lock"
 exec 9>"$workspace/.lidar.lock"
-if ! flock -n 8 || ! flock -n 9; then
+if ! flock -w 5 8 || ! flock -w 5 9; then
   echo '기존 지도/라이다 세션을 먼저 stop_navigation.sh, stop_lidar.sh로 종료하세요. 통합 화면은 stop_map_obstacles.sh로 종료합니다.' >&2
   exit 1
 fi

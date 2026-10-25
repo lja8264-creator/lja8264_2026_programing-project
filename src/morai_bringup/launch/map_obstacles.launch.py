@@ -3,9 +3,10 @@ from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, GroupAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
+from launch.conditions import IfCondition
 from launch_ros.actions import Node
 
 
@@ -15,14 +16,18 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('start_driver',default_value='true'),
         DeclareLaunchArgument('save_path',default_value=''),
-        IncludeLaunchDescription(PythonLaunchDescriptionSource(str(share/'launch/navigation.launch.py')),
-                                 launch_arguments={'camera':'false','rviz':'false','drive_enabled':'false',
-                                                   'save_path':LaunchConfiguration('save_path')}.items()),
-        IncludeLaunchDescription(PythonLaunchDescriptionSource(str(lidar/'launch/lidar.launch.py')),
-                                 launch_arguments={'rviz':'false','start_driver':LaunchConfiguration('start_driver')}.items()),
+        *[DeclareLaunchArgument(k,default_value=v) for k,v in {
+            'drive_enabled':'false','auto_start':'false','max_speed_kmh':'3.0',
+            'corner_speed_kmh':'3.0','allow_lane_changes':'true','append_goals':'false',
+            'map_path':'','status_port':'9094','command_port':'9093','rviz':'true'}.items()],
+        GroupAction([IncludeLaunchDescription(PythonLaunchDescriptionSource(str(share/'launch/navigation.launch.py')),
+                                 launch_arguments={**{'camera':'false','rviz':'false'},
+                                                   **{k:LaunchConfiguration(k) for k in ('drive_enabled','auto_start','max_speed_kmh','corner_speed_kmh','allow_lane_changes','append_goals','map_path','status_port','command_port','save_path')}}.items())],scoped=True),
+        GroupAction([IncludeLaunchDescription(PythonLaunchDescriptionSource(str(lidar/'launch/lidar.launch.py')),
+                                 launch_arguments={'rviz':'false','start_driver':LaunchConfiguration('start_driver')}.items())],scoped=True),
         Node(package='morai_lidar_perception',executable='map_obstacle_view',
              additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1'},
-             parameters=[str(lidar/'config/lidar.yaml')],output='screen'),
-        Node(package='rviz2',executable='rviz2',name='map_obstacle_rviz',
+             parameters=[str(lidar/'config/lidar.yaml'),{'map_path':LaunchConfiguration('map_path')}],output='screen'),
+        Node(package='rviz2',executable='rviz2',name='map_obstacle_rviz',condition=IfCondition(LaunchConfiguration('rviz')),
              arguments=['-d',str(share/'rviz/map_obstacles_3d.rviz')],output='screen'),
     ])
