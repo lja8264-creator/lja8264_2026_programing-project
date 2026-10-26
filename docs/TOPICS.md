@@ -1,5 +1,7 @@
 # 토픽·메시지·서비스
 
+현재 1단계에서 `/planning/lattice_candidates`는 **노랑: 현재 점유 비충돌, 빨강: 검출 장애물 충돌, 파랑: 선택한 회피 후보 하나**를 표시합니다. `/planning/lattice_reference`와 `/planning/lattice_selected`는 `nav_msgs/msg/Path`, `/planning/decision_status`는 개수·검출 ID·선택 이유·입력 나이 JSON입니다. 차량 제어·글로벌 계획 서비스는 현재 검사 실행에 없습니다. 아래 전체 인터페이스 표에는 과거 별도 실험용 인터페이스도 포함되어 있습니다.
+
 아래는 코드에 정의된 인터페이스입니다. 노드를 실행하지 않은 상태에서는 `ros2 topic list`에 모두 보이지 않을 수 있습니다.
 
 | 토픽 | ROS 2 타입 | 내용/단위 |
@@ -24,7 +26,7 @@
 | /perception/planning_obstacles | vehicle_state_interface_msgs/msg/TrackedObstacles | mgeo_local 기준 추적 ID·관측 점·점유 다각형·검증된 속도·불확실성 |
 | /planning/local_plan | vehicle_state_interface_msgs/msg/LocalPlan | 실행 지역 경로·속도 m/s·임무/장애물 시각·유효성·막힘 |
 | /planning/local_path, /planning/behavior_reference | nav_msgs/msg/Path | 회피 실행 경로 / 선택 차로의 목적지 연결 기준 |
-| /planning/lattice_candidates | visualization_msgs/msg/MarkerArray | 회색 후보·빨간 충돌 후보·파란 선택 경로·주황 기하 탈락 |
+| /planning/lattice_candidates | visualization_msgs/msg/MarkerArray | 현재 검출 기준 노랑·빨강·선택 하나 파랑 후보 |
 | /planning/decision_status, /planning/behavior_status | std_msgs/msg/String | 정지 이유·장면·차로별 비용과 간격 |
 | /safety/status | std_msgs/msg/String | 제동 거리·환경 속도 상한·입력 유효성·비상 잠금 |
 | /safety/safe_control_cmd | vehicle_state_interface_msgs/msg/VehicleControl | 최종 유효성·속도 제한을 반영한 명령 |

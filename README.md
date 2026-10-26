@@ -1,108 +1,67 @@
-# MORAI 기반 지도 경로 계획·차량 상태·LiDAR 장애물 추적 프로젝트
+# MORAI ROS 2 자율주행 프로젝트 Lattice 1단계
 
-ROS 2 Jazzy와 MORAI 시뮬레이터를 연결해 **지도에서 목적지까지 경로를 만들고, 차량 상태와 LiDAR 장애물을 RViz에 표시하는** 학습·개발 프로젝트입니다. 기준일은 2026년 10월 26일입니다.
+현재 저장한 기준은 **성공했던 1단계 수동 주행 검사 모드**입니다. MORAI 차량 상태와 LiDAR 장애물을 MGeo 지도에 표시하고, 전방 Lattice 후보의 장애물 충돌과 선택 결과를 RViz에서 확인합니다. Ubuntu 24.04·ROS 2 Jazzy·Python 3.12 환경입니다.
 
-현재 실행 코드는 `src/`의 ROS 2 패키지입니다. 예전 `morai_tools`의 Runtime Manager·지도 변환·카메라 실험 코드는 `legacy/`에 따로 보존했습니다. 시뮬레이터·Autoware 컨테이너·빌드 산출물은 소스 저장소에 포함하지 않습니다.
+## 저장 범위
 
-## 현재 구현 상태
+- 7개 후보, 최종 간격 **1.3m**, 전방 길이 **35m**.
+- 목적지를 찍지 않아도 현재 MGeo 차로 곡률을 따라 후보 생성. 지도 기준선이 없을 때만 현재 헤딩을 표시용 기준으로 사용.
+- 현재 검출 장애물과 차량 점유 영역이 겹치는 후보만 **빨강**.
+- 겹치지 않는 후보는 **노랑**. 중앙이 막히면 선택한 안전 후보 하나만 **파랑**.
+- 지도 폭·글로벌 경로 이탈·미래 예측 위치로 빈 후보를 빨강으로 바꾸지 않음.
+- 원시 스캔 시각의 차량 자세로 장애물을 지도 좌표에 변환. 늦은 표시 추적 대신 신선한 원시 관측 우선 사용.
+- LiDAR 지면 제거·거리 적응 군집화·지도 좌표 장애물 추적·벽/낮은 표면 표시와 기존 차량 상태·사용자 정의 메시지 포함.
 
-| 기능 | 상태 |
-|---|---|
-| MORAI UDP 차량 상태 → ROS 2 위치·자세·속도 | 구현 |
-| 사용자 정의 차량·경로·장애물 메시지 | 구현 |
-| MGeo 벡터 지도·도로면·현재 차량 RViz 표시 | 구현 |
-| RViz 목적지 → 유향 그래프 Dijkstra 경로 | 구현, 허용된 차선 변경 후보 포함 |
-| Pure Pursuit 경로 추종·UDP 제어 연결 | 구현, 기본 비활성·실제 주행 검증 별도 |
-| OpenCV 차선 검출 | 구현, 학습·표시용이며 주행 경로로 사용하지 않음 |
-| LiDAR 지역 지면 제거·군집화·지도 추적·회전 예측 | 구현, 실제 장면 정확도 한계 존재 |
-| 낮은 표면·삼각형 인도 표시 | 실제 지지점 표시, 사각 박스로 면을 채우지 않음 |
-| 원거리·부분 관측 | 전방 처리 50m, 거리 적응 군집화·partial 박스; 검출 거리 보장 아님 |
-| 건물·벽 표시 | 지도 좌표 벽면 안정화·중복 연결, 경로 기준 숨김 기본 해제 |
-| 딥러닝 검출·고속도로 자동 회피 | 검토 단계·미구현, docs/PERCEPTION_PLAN.md 참고 |
-| 신호등 상태·차량/보행자 의미 분류 | 미구현 |
-| LiDAR 점유 기반 lattice 회피·글로벌 복귀 | 구현, 단위·운동학·ROS 통합 검사; 실제 주행 재검증 필요 |
-| 독립 제동 검사·비상 정지 잠금 | 구현, 공통 추적 점유·현재 차량 운동 기준 |
+**현재 실행은 자동 경로 추종을 하지 않습니다.** 차량은 MORAI에서 수동 조작합니다. 1단계 launch에는 글로벌 계획기·Pure Pursuit 제어기·UDP 차량 명령 브리지가 없고, 검사 노드도 차량 제어 명령을 발행하지 않습니다. 이번에 작업한 2단계의 별도 코드·launch·설정·테스트는 삭제했습니다. 과거 지도 계획·제어 실험 소스는 남아 있으나 현재 1단계 실행에 연결되지 않습니다.
 
-통합 실행은 추적 점유 토픽으로 lattice 충돌 후보를 판단하고, 회피 후 원래 글로벌 패스로 복귀합니다. 기본은 **제어 없는 미리보기**(`drive_enabled=false`)입니다. 초기 30km/h·25m 후보의 운동학 회피·복귀와 독립 브리지 제동을 검사했으며, 실제 MORAI의 충돌 회피 성공을 보장한 결과는 아닙니다. [lattice 선택·복귀·제동 기준](docs/LATTICE_PLANNING.md)을 참고하세요.
+## 실행
+
+```bash
+cd ~/lja8264_2026_programing-project
+source /opt/ros/jazzy/setup.bash
+colcon build --packages-up-to morai_bringup morai_lidar_perception
+source install/setup.bash
+export ROS_DOMAIN_ID=13
+./run_lattice_stage1.sh
+```
+
+실제 작업 폴더 `~/morai_ws`에서도 같은 스크립트를 실행할 수 있습니다. MORAI 실행 파일은 워크스페이스 밖에 있어도 됩니다. 센서 설정·의존성·지도 프레임은 [설치 안내](docs/SETUP.md)를 확인하세요. Velodyne 바이너리는 저장소에 포함하지 않으며 기존 복원 도구를 사용합니다.
+
+```bash
+./stop_map_obstacles.sh
+```
+
+`run_lattice_stage1.sh`는 검사 모드와 제어 비활성을 강제합니다. 간격·길이 설정은 `src/morai_bringup/config/lattice_stage1.yaml`입니다. RViz는 원시 점군을 기본 숨기고 지도·차량·장애물·후보선을 표시합니다.
 
 ## 구조
 
 ```mermaid
 flowchart LR
-  S[MORAI 차량 상태 UDP 9094] --> V[morai_vehicle_interface]
-  V --> O[차량 상태 / Odometry]
-  M[MGeo 지도] --> N[morai_navigation]
-  G[RViz 목적지] --> N
-  O --> N
-  N --> R[Dijkstra 경로]
-  R --> LB[행동 결정 / lattice 후보]
-  T -->|planning_obstacles| LB
-  LB --> C[Pure Pursuit / 기본 preview]
-  C --> B[Vehicle command bridge / 선택적 UDP 9093]
-  L[VLP16 UDP 2368] --> D[Velodyne driver]
-  D --> P[morai_lidar_perception]
-  O --> P
-  P --> T[기하학적 검출 / 칼만 필터 / 객체 연결]
-  T --> Z[지도 좌표 장애물 박스]
-  T --> B
-  O --> B
-  R --> RV[RViz]
-  Z --> RV
-  O --> RV
-  CAM[카메라 UDP 9092] --> CV[OpenCV 차선 검출 / 표시 전용]
+  S[MORAI 차량 상태 UDP 9094] --> V[vehicle_state_publisher]
+  V --> O[차량 상태와 스캔 시각 Odometry]
+  L[LiDAR UDP 2368] --> P[기존 LiDAR 인지와 지도 추적]
+  M[MGeo 지도] --> I[lattice_inspector]
+  O --> I
+  P --> I
+  I --> R[노랑 빨강 선택 파랑 후보와 판단 상태]
+  M --> RV[RViz]
+  R --> RV
+  P --> RV
 ```
 
-## 빠른 실행
+현재 주요 출력은 `/planning/lattice_candidates`, `/planning/lattice_reference`, `/planning/lattice_selected`, `/planning/decision_status`입니다. 기준 프레임은 `mgeo_local`, 원시 장애물은 `base_link`, 단위는 m·rad·m/s입니다. 유효한 빈 관측과 센서 누락을 구분하며, 입력이 오래되거나 무효이면 후보를 지웁니다.
 
-Ubuntu 24.04 / ROS 2 Jazzy가 설치된 환경을 기준으로 합니다.
+## 검증과 문서
 
-```bash
-cd ~/lja8264_2026_programing-project
-source /opt/ros/jazzy/setup.bash
-# 필요한 패키지는 docs/SETUP.md 참고
-colcon build --packages-up-to morai_bringup morai_lidar_perception
-source install/setup.bash
-export ROS_DOMAIN_ID=13
-./run_map_obstacles.sh
-```
+- [1단계 색상 규칙·설정·실행·검증](docs/LATTICE_STAGE1.md)
+- [토픽·메시지·서비스](docs/TOPICS.md)
+- [현재 구성](docs/ARCHITECTURE.md)
+- [LiDAR 알고리즘·박스·추적](docs/LIDAR.md)
+- [검증 결과와 재현](docs/VALIDATION.md)
+- [ROS 2 학습 기록](docs/ROS2_NOTES.md)
+- [기존 지도 경로 실험](docs/NAVIGATION.md)
+- [과거 Runtime Manager 자료](legacy/README.md)
 
-다른 터미널에서 종료:
+`tools/verify_lattice_stage1.py`는 분리 도메인의 실제 ROS 노드와 가상 입력으로 후보 색상·삭제·좌표 변환·제어 발행자/UDP 패킷 0개를 검사합니다. `verification/lattice_stage1_baseline.json`에는 보존한 핵심 파일 14개의 SHA256이 있습니다. 색상 검사 통과를 자동 추종이나 충돌 회피 주행 성공으로 설명하지 않습니다.
 
-```bash
-cd ~/lja8264_2026_programing-project
-./stop_map_obstacles.sh
-```
-
-LiDAR 원본 점은 기본 RViz 화면에서 숨겼습니다. 지도와 차량, 장애물 박스/구조물 윤곽을 표시합니다. 실제 기둥 형태의 작은 물체는 원통으로 표시할 수 있지만 **차량 방향이 불확실하다는 이유로 차량을 큰 원기둥으로 바꾸지는 않습니다.**
-
-## 문서
-
-- [설치·빌드·실행](docs/SETUP.md)
-- [노드와 패키지 역할](docs/ARCHITECTURE.md)
-- [토픽·메시지·서비스·좌표계](docs/TOPICS.md)
-- [지도 최단경로와 경로 추종](docs/NAVIGATION.md)
-- [lattice 회피·차로 선택·글로벌 복귀·독립 제동](docs/LATTICE_PLANNING.md)
-- [LiDAR 알고리즘·박스·추적·깜빡임 수정](docs/LIDAR.md)
-- [카메라 차선 검출과 필터링](docs/CAMERA.md)
-- [ROS 2 학습 기록과 터미널 오류 정리](docs/ROS2_NOTES.md)
-- [개발 과정과 현재 남은 문제](docs/DEVELOPMENT.md)
-- [검증 방법과 기록 해석](docs/VALIDATION.md)
-- [Runtime Manager 및 과거 실험](legacy/README.md)
-
-## 폴더
-
-```text
-src/           현재 ROS 2 패키지 7개와 MGeo 지도/설정
-scripts/       잠긴 버전의 Velodyne 의존성 복원
-run_*.sh       현재 워크스페이스 기준 실행 스크립트
-stop_*.sh      기록된 세션을 확인한 뒤 종료
-tests/        지도·차선·경로 추종 회귀 테스트
-tools/        실제 노드 통합 검증·실시간 깜빡임 기록
-verification/  합성 검증·특정 실시간 관측의 JSON 기록
-legacy/        예전 morai_tools의 선택된 소스; 현재 실행 환경과 구분
-vendor/        Velodyne 패키지 버전·해시 목록; 바이너리는 복원
-```
-
-## 데이터와 배포
-
-MGeo 지도에는 MORAI 라이선스가 표시되어 있습니다. 이 정리본은 사용자가 지정한 **비공개 저장소**를 대상으로 만들었으며, 지도·시뮬레이터·외부 코드의 권리가 새로 부여되는 것은 아닙니다. 기존 코드에 남아 있는 `Proprietary` 또는 미정 라이선스도 임의로 MIT 등으로 변경하지 않았습니다. 라이선스가 필요한 지도와 MORAI 실행 프로그램의 재배포 여부는 별도로 확인해야 합니다.
+MGeo와 외부 소프트웨어의 라이선스는 원본을 유지합니다. 이 프로젝트는 사용자가 지정한 비공개 저장소이며, 시뮬레이터·컨테이너·빌드/실행 산출물·인증정보는 올리지 않습니다. [권리와 자료 범위](NOTICE.md)를 참고하세요.

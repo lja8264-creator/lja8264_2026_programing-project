@@ -10,4 +10,4 @@ setup(name=name, version='0.1.0', packages=find_packages(exclude=['test']),
       data_files=data, install_requires=['setuptools'], zip_safe=True,
       maintainer='a', maintainer_email='a@todo.todo',
       description='Migrated MORAI ROS 2 components', license='Proprietary',
-      entry_points={'console_scripts': ['map_publisher = morai_navigation.map_publisher:main', 'global_planner = morai_navigation.global_planner:main', 'lattice_planner = morai_navigation.lattice_planner:main', 'path_tracker = morai_navigation.path_tracker:main', 'route_rviz = morai_navigation.route_rviz:main']})
+      entry_points={'console_scripts': ['map_publisher = morai_navigation.map_publisher:main', 'global_planner = morai_navigation.global_planner:main', 'lattice_planner = morai_navigation.lattice_planner:main', 'lattice_inspector = morai_navigation.lattice_inspector:main', 'path_tracker = morai_navigation.path_tracker:main', 'route_rviz = morai_navigation.route_rviz:main']})

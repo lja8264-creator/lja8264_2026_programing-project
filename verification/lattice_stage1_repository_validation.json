@@ -1,0 +1,11 @@
+{
+  "tests": 263,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "stage": 1,
+  "stage2_removed": true,
+  "source": "repository pytest",
+  "build_packages": 7,
+  "domain": 112
+}

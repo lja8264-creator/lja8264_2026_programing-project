@@ -1,5 +1,7 @@
 # 검증과 기록 해석
 
+현재 저장 기준은 **Lattice 1단계 수동 검사**입니다. 저장소에서 7개 패키지 빌드와 **263개 테스트**를 통과했습니다. `tools/verify_lattice_stage1.py`의 분리 ROS 통합 검사에서도 정상·측면·중앙·전체 차단·입력 누락을 검사했고 제어 발행자와 제어 UDP 패킷은 0개였습니다. 1단계 기준 파일 14개를 보존했으며 2단계 전용 구현은 포함하지 않습니다. 결과는 `verification/lattice_stage1_repository_validation.json`, `lattice_stage1_integration.json`, `lattice_stage1_restored.json`에 있습니다. 아래 이전 검증 기록은 현재 실행 범위를 대신하지 않습니다.
+
 ## 단위·회귀 테스트
 
 메시지 패키지를 빌드/source한 환경에서 순수 로직·ROS 메시지 테스트를 실행합니다.

@@ -72,7 +72,7 @@ Visualization Manager:
         Durability Policy: Transient Local
     - Class: rviz_default_plugins/Path
       Name: Dijkstra planned route
-      Enabled: true
+      Enabled: false
       Topic:
         Value: /mgeo/planned_path
         Reliability Policy: Reliable
@@ -81,17 +81,17 @@ Visualization Manager:
       Line Style: Billboards
       Line Width: 0.4
     - Class: rviz_default_plugins/Path
-      Name: Selected lattice local path
-      Enabled: true
+      Name: Selected stage 1 path (optional; marker preserves safety color)
+      Enabled: false
       Topic:
-        Value: /planning/local_path
+        Value: /planning/lattice_selected
         Reliability Policy: Reliable
-        Durability Policy: Volatile
+        Durability Policy: Transient Local
       Color: 25; 100; 255
       Line Style: Billboards
       Line Width: 0.22
     - Class: rviz_default_plugins/MarkerArray
-      Name: Lattice candidates (gray unused, blue selected, red rejected)
+      Name: Stage 1 lattice (yellow clear, red detected obstacle, blue selected avoidance)
       Enabled: true
       Topic:
         Value: /planning/lattice_candidates

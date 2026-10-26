@@ -4,6 +4,7 @@ import math
 import numpy as np
 from morai_common.collision import collides,trajectory_collides
 from morai_common.safety import VehicleEnvelope
+from .lattice_geometry import frenet_curve
 
 
 @dataclass
@@ -103,11 +104,7 @@ def plan(reference,pose,obstacles,road,cfg=None,progress=None,previous_offset=0.
     targets=(0.,) if terminal else cfg.offsets
     paths=[];best=None
     def make_candidate(offset,diagnostic=True):
-        a0=d0;a1=slope*transition;a2=.5*cfg.initial_curvature*transition**2*(1+slope**2)**1.5
-        a3,a4,a5=np.linalg.solve(np.array([[1.,1.,1.],[3.,4.,5.],[6.,12.,20.]]),np.array([offset-a0-a1-a2,-a1-2*a2,-2*a2]))
-        u=np.clip(samples/transition,0.,1.)
-        lateral=a0+a1*u+a2*u**2+a3*u**3+a4*u**4+a5*u**5
-        xy=positions+normals*lateral[:,None];xy[0]=pose[:2]
+        xy=frenet_curve(samples,positions,ref_yaw,d0,slope,offset,transition,cfg.initial_curvature);xy[0]=pose[:2]
         retained=False
         if previous_path is not None and not previous_path.get('global_follow') and abs(offset-previous_offset)<.01:
             old=np.asarray(previous_path['xy'])

@@ -1,0 +1,17 @@
+{
+  "domain": 111,
+  "stage": 1,
+  "map_reference_without_goal": true,
+  "off_global_route_does_not_block_local_paths": true,
+  "stationary_candidates": true,
+  "manual_translation_and_rotation": true,
+  "central_side_multiple_and_removed_obstacles": true,
+  "yellow_red_blue_and_no_safe_path": true,
+  "global_path_ignored_for_detection": true,
+  "global_planner_not_running": true,
+  "stale_invalid_and_wrong_frame_rejected": true,
+  "old_markers_deleted": true,
+  "zero_command_publishers": true,
+  "zero_command_udp_packets": true,
+  "synthetic_inputs_only": true
+}

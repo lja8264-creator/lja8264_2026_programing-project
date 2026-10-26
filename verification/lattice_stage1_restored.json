@@ -1,0 +1,21 @@
+{
+  "stage": 1,
+  "baseline_files_unchanged": 14,
+  "removed_stage2": true,
+  "stage1_running": true,
+  "control_publishers": {
+    "/vehicle/control_cmd": 0,
+    "/planning/local_plan": 0,
+    "/safety/safe_control_cmd": 0
+  },
+  "state": {
+    "status": "NORMAL",
+    "reference_source": "MAP_LOCAL",
+    "horizon_m": 35.0,
+    "yellow_count": 6,
+    "red_count": 1,
+    "blue_count": 0,
+    "selected_index": 3
+  },
+  "autonomous_driving_enabled": false
+}

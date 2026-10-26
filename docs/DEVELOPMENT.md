@@ -1,5 +1,7 @@
 # 개발 과정과 남은 작업
 
+현재 저장 기준은 **Lattice 1단계 수동 검사 모드**입니다. `run_lattice_stage1.sh` 또는 기본 `run_map_obstacles.sh`로 실행하면 후보 표시만 하며 글로벌 계획기와 차량 제어 노드는 실행하지 않습니다. 현재 기능은 [1단계 안내](LATTICE_STAGE1.md)를 기준으로 합니다. 아래 지도 경로·제어 인터페이스는 과거 별도 실험용이며 현재 1단계에 연결되지 않습니다.
+
 ## 진행 순서
 
 1. ROS 2 배포판·colcon·alias·환경 source·publisher/subscriber·사용자 msg 학습.

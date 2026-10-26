@@ -2,9 +2,10 @@
 import numpy as np
 
 
-def collision_mask(xy,yaw,obstacles,cfg,times=None,time_uncertainty=0.):
+def collision_mask(xy,yaw,obstacles,cfg,times=None,time_uncertainty=0.,return_obstacles=False):
     xy=np.asarray(xy,float);yaw=np.asarray(yaw,float);result=np.zeros(len(xy),dtype=bool)
-    if not obstacles or not len(xy):return result
+    obstacle_hits=np.zeros(len(obstacles),dtype=bool)
+    if not obstacles or not len(xy):return (result,obstacle_hits) if return_obstacles else result
     time=np.zeros(len(xy)) if times is None else np.maximum(0.,np.asarray(times,float))
     if time.shape!=(len(xy),) or not np.isfinite(time).all():raise ValueError('Invalid trajectory times')
     forward=np.column_stack([np.cos(yaw),np.sin(yaw)]);left=np.column_stack([-forward[:,1],forward[:,0]])
@@ -28,7 +29,7 @@ def collision_mask(xy,yaw,obstacles,cfg,times=None,time_uncertainty=0.):
     overlap &= np.abs(np.einsum('nmi,mi->nm',delta,v))<=e0*cross+e1*dot+half[:,:,1]
     for j in np.flatnonzero(overlap.any(axis=0)):
         polygon=obstacles[j].get('polygon')
-        if polygon is None:result |= overlap[:,j];continue
+        if polygon is None:result |= overlap[:,j];obstacle_hits[j]=True;continue
         indices=np.flatnonzero(overlap[:,j]);poly=np.asarray(polygon,float)
         origin=poly.mean(axis=0);relative=poly-origin
         edges=np.roll(poly,-1,axis=0)-poly;axes=np.column_stack([-edges[:,1],edges[:,0]])
@@ -41,7 +42,13 @@ def collision_mask(xy,yaw,obstacles,cfg,times=None,time_uncertainty=0.):
             projected=relative@direction.T;middle=np.sum(delta*direction,axis=1)
             hits &= (middle+half_ego>=projected.min(axis=0)-padding)&(middle-half_ego<=projected.max(axis=0)+padding)
         result[indices[hits]]=True
-    return result
+        obstacle_hits[j]=bool(hits.any())
+    return (result,obstacle_hits) if return_obstacles else result
+
+
+def collision_obstacles(xy,yaw,obstacles,cfg,times=None,time_uncertainty=0.):
+    """Return evidence IDs with the same batched SAT, without repeating per object."""
+    return collision_mask(xy,yaw,obstacles,cfg,times,time_uncertainty,True)[1]
 
 
 def collides(xy,yaw,obstacles,cfg,times=None,time_uncertainty=0.):
