@@ -39,6 +39,8 @@ def main():
     subs=[node.create_subscription(kind,topic,receive(key),q) for kind,topic,key in
           [(String,'/planning/decision_status','status'),(MarkerArray,'/planning/lattice_candidates','markers'),
            (RosPath,'/planning/lattice_selected','selected'),(RosPath,'/planning/lattice_reference','reference')]]
+    subs.append(node.create_subscription(RosPath,'/mgeo/planned_path',receive('global_path'),q))
+    goal_pub=node.create_publisher(PoseStamped,'/goal_pose',1)
     occupancy=node.create_publisher(TrackedObstacles,'/perception/planning_obstacles',10)
     route_pub=node.create_publisher(RoutePlan,'/planning/route',q)
     ego=[5.,0.,0.,0.];mode='clear';counter=0;last_scan=0.;send_state=True;command_packets=[]
@@ -53,7 +55,8 @@ def main():
         message.header.stamp=node.get_clock().now().to_msg();message.map_id=1;message.valid=mode!='invalid';message.status='OK'
         if mode=='wrong_frame':message.header.frame_id='base_link'
         locations={'center':[(20.,0.,1.8)],'left':[(20.,3.5,1.8)],'right':[(20.,-3.5,1.8)],
-                   'multiple':[(20.,0.,1.8),(20.,3.5,1.8)],'wall':[(20.,0.,40.)],'outside':[(20.,20.,1.8)]}.get(mode,[])
+                   'multiple':[(20.,0.,1.8),(20.,3.5,1.8)],'wall':[(20.,0.,40.)],'outside':[(20.,20.,1.8)],
+                   'rear_overlap':[(-2.,0.,.5)],'front_overlap':[(4.2,0.,1.8)]}.get(mode,[])
         c,s=math.cos(ego[2]),math.sin(ego[2])
         for ident,(x,y,width) in enumerate(locations,1):
             item=TrackedObstacle();item.id=ident;item.source_id=ident;item.last_observed_stamp=message.header.stamp
@@ -104,8 +107,23 @@ def main():
         mode='missing';wait(lambda:seen['status']['status']=='INPUT_UNAVAILABLE' and seen['status']['selected_index'] is None)
         wait(lambda:not seen['selected'].poses)
         mode='clear';ego[:]=[5.,0.,0.,0.];wait(lambda:seen['status']['yellow_count']==7)
-        # A foreign/global route must not affect stage-1 detection or colors.
-        assert route_pub.get_subscription_count()==0
+        wait(lambda:seen['reference'].poses and abs(seen['reference'].poses[0].pose.position.x-5.)<.01)
+        mode='rear_overlap'
+        wait(lambda:seen['status'].get('current_occupancy_warning') and seen['status']['yellow_count']==7)
+        assert seen['status']['current_occupancy_obstacle_ids']==[1]
+        assert all(not p['blocking_obstacle_ids'] for p in seen['status']['candidates']);no_controls()
+        mode='front_overlap'
+        wait(lambda:seen['status'].get('current_occupancy_warning') and seen['status']['red_count']==7)
+        no_controls()
+        mode='clear';wait(lambda:seen['status']['yellow_count']==7 and not seen['status'].get('current_occupancy_warning'))
+        wait(lambda:goal_pub.get_subscription_count()>0)
+        goal=PoseStamped();goal.header.frame_id='mgeo_local';goal.header.stamp=node.get_clock().now().to_msg()
+        goal.pose.position.x=80.;goal.pose.orientation.w=1.;goal_pub.publish(goal)
+        wait(lambda:'global_path' in seen and len(seen['global_path'].poses)>=5 and abs(seen['global_path'].poses[-1].pose.position.x-80.)<.01)
+        wait(lambda:seen['status']['reference_source']=='GLOBAL_PATH')
+        no_controls()
+        # Use the user's valid goal reference, but ignore a foreign frame.
+        assert route_pub.get_subscription_count()>0
         external=RoutePlan();external.header.frame_id='unrelated_frame';external.map_id=99
         for i in range(5):
             p=PoseStamped();p.pose.position.x=500.+i;p.pose.orientation.w=1.;external.poses.append(p)
@@ -122,7 +140,8 @@ def main():
         no_controls()
         report=dict(domain=111,stage=1,map_reference_without_goal=True,off_global_route_does_not_block_local_paths=True,stationary_candidates=True,
                     manual_translation_and_rotation=True,central_side_multiple_and_removed_obstacles=True,
-                    yellow_red_blue_and_no_safe_path=True,global_path_ignored_for_detection=True,global_planner_not_running=True,
+                    yellow_red_blue_and_no_safe_path=True,global_path_drives_candidate_reference=True,goal_path_preview_without_control=True,
+                    rear_overlap_not_a_global_veto=True,new_front_intrusion_still_blocks=True,current_warning_separate=True,
                     stale_invalid_and_wrong_frame_rejected=True,old_markers_deleted=True,
                     zero_command_publishers=True,zero_command_udp_packets=True,synthetic_inputs_only=True)
     finally:

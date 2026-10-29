@@ -1,0 +1,160 @@
+"""Continuous, bounded body sweeps against static observed convex polygons.
+
+The vehicle's policy margin and obstacle measurement/minimum-width padding are
+preserved. A sample interval is covered geometrically instead of adding its
+length to every vehicle axis. Dynamic observations use the caller's legacy
+prediction model and must not be passed to this static-only implementation.
+"""
+import math
+import numpy as np
+
+
+def _hull(points):
+    points=np.asarray(points,float)
+    order=np.lexsort((points[:,1],points[:,0]));ordered=points[order]
+    ordered=ordered[np.r_[True,np.any(ordered[1:]!=ordered[:-1],axis=1)]]
+    if len(ordered)<=2:return ordered
+    def cross(a,b,c):return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+    lower=[];upper=[]
+    for point in ordered:
+        while len(lower)>=2 and cross(lower[-2],lower[-1],point)<=0:lower.pop()
+        lower.append(point)
+    for point in ordered[::-1]:
+        while len(upper)>=2 and cross(upper[-2],upper[-1],point)<=0:upper.pop()
+        upper.append(point)
+    return np.asarray(lower[:-1]+upper[:-1])
+
+
+def _convex_polygon(points):
+    # Zero-length edges hide every turn when each vertex is repeated. Remove
+    # consecutive duplicates (including a repeated closing vertex) before the
+    # winding check, so a self-intersecting star cannot masquerade as convex.
+    points=points[np.r_[True,np.any(points[1:]!=points[:-1],axis=1)]]
+    if len(points)>1 and np.array_equal(points[0],points[-1]):points=points[:-1]
+    if len(points)<3:return points
+    edge=np.roll(points,-1,axis=0)-points
+    following=np.roll(edge,-1,axis=0)
+    cross=edge[:,0]*following[:,1]-edge[:,1]*following[:,0]
+    # Consistent local turns alone also describe star polygons. One winding
+    # is required before accepting an already-ordered convex observation.
+    turn=float(np.sum(np.arctan2(cross,np.sum(edge*following,axis=1))))
+    if (np.all(cross>=0.) or np.all(cross<=0.)) and abs(turn)<=2*math.pi+1e-10:return points
+    return _hull(points)
+
+
+def _vertex_edge_distance2(vertices,polygon):
+    if len(polygon)==1:return float(np.min(np.sum((vertices-polygon[0])**2,axis=1)))
+    edge=np.roll(polygon,-1,axis=0)-polygon
+    norm=np.sum(edge*edge,axis=1);good=norm>0.
+    edge=edge[good];start=polygon[good];norm=norm[good]
+    delta=vertices[:,None,:]-start[None,:,:]
+    fraction=np.clip(np.einsum('nmi,mi->nm',delta,edge)/norm[None,:],0.,1.)
+    residual=delta-fraction[:,:,None]*edge[None,:,:]
+    return float(np.min(np.sum(residual*residual,axis=2)))
+
+
+def _distance2(a,b):
+    """Exact convex polygon distance, including touching/degenerate support."""
+    edges=np.concatenate((np.roll(a,-1,axis=0)-a,np.roll(b,-1,axis=0)-b))
+    axes=np.column_stack((-edges[:,1],edges[:,0]));axes=axes[np.any(axes!=0.,axis=1)]
+    if len(axes):
+        pa=a@axes.T;pb=b@axes.T
+        separated=(pa.max(axis=0)<pb.min(axis=0))|(pb.max(axis=0)<pa.min(axis=0))
+        if not separated.any():return 0.
+    return min(_vertex_edge_distance2(a,b),_vertex_edge_distance2(b,a))
+
+
+_PAIR_A,_PAIR_B=np.triu_indices(8,1)
+
+
+def _sweep_distances2(points,polygon):
+    """Batch exact distances to hulls of eight points without Python hulls.
+
+    Every hull edge is among the 28 point pairs. Additional chords lie inside
+    the hull, so they cannot reduce an outside polygon's distance below its
+    true hull distance. Their normal axes are also valid separating axes.
+    """
+    origin=polygon.mean(axis=0);points=points-origin;polygon=polygon-origin
+    start=points[:,_PAIR_A];edge=points[:,_PAIR_B]-start
+    axes=np.stack((-edge[:,:,1],edge[:,:,0]),axis=2)
+    a=np.einsum('npd,nkd->npk',points,axes);b=np.einsum('md,nkd->nmk',polygon,axes)
+    separated=np.any((a.max(axis=1)<b.min(axis=1))|(b.max(axis=1)<a.min(axis=1)),axis=1)
+    other_edge=np.roll(polygon,-1,axis=0)-polygon
+    other_axes=np.column_stack((-other_edge[:,1],other_edge[:,0]))
+    a=points@other_axes.T;b=polygon@other_axes.T
+    separated|=np.any((a.max(axis=1)<b.min(axis=0))|(b.max(axis=0)<a.min(axis=1)),axis=1)
+    distances=np.zeros(len(points))
+    if not separated.any():return distances
+    selected=np.flatnonzero(separated);p=points[selected]
+    # Endpoint vertices to measured polygon edges.
+    delta=p[:,:,None,:]-polygon[None,None,:,:]
+    norm=np.sum(other_edge*other_edge,axis=1)
+    projection=np.einsum('npmd,md->npm',delta,other_edge)
+    fraction=np.divide(projection,norm[None,None,:],out=np.zeros_like(projection),where=norm[None,None,:]>0.)
+    residual=delta-np.clip(fraction,0.,1.)[:,:,:,None]*other_edge[None,None,:,:]
+    first=np.min(np.sum(residual*residual,axis=3),axis=(1,2))
+    # Measured vertices to all potential hull edges (including harmless chords).
+    delta=polygon[None,:,None,:]-start[selected,None,:,:]
+    norm=np.sum(edge[selected]*edge[selected],axis=2)
+    projection=np.einsum('nmkd,nkd->nmk',delta,edge[selected])
+    fraction=np.divide(projection,norm[:,None,:],out=np.zeros_like(projection),where=norm[:,None,:]>0.)
+    residual=delta-np.clip(fraction,0.,1.)[:,:,:,None]*edge[selected,None,:,:]
+    second=np.min(np.sum(residual*residual,axis=3),axis=(1,2))
+    distances[selected]=np.minimum(first,second)
+    return distances
+
+
+def continuous_collision_mask(xy,yaw,obstacles,cfg,return_obstacles=False):
+    """Return per-pose hits; segment i→i+1 is charged to its earlier pose i.
+
+    Endpoint-corner hulls contain all linearly interpolated corner chords.
+    Rotation adds at most R*(1-cos(|delta_yaw|/2)); an axle following a circular
+    arc adds chord/2*tan(|delta_yaw|/4). Both use the shortest yaw interval,
+    bounded by pi. This also covers a linear axle interpolation conservatively.
+    """
+    xy=np.asarray(xy,float);yaw=np.asarray(yaw,float)
+    if xy.ndim!=2 or xy.shape[1]!=2 or yaw.shape!=(len(xy),) or not np.isfinite(xy).all() or not np.isfinite(yaw).all():
+        raise ValueError('Invalid continuous trajectory')
+    result=np.zeros(len(xy),bool);hits=np.zeros(len(obstacles),bool)
+    if not len(xy) or not obstacles:return (result,hits) if return_obstacles else result
+    forward=np.column_stack((np.cos(yaw),np.sin(yaw)));left=np.column_stack((-forward[:,1],forward[:,0]))
+    front=cfg.front+cfg.margin;rear=cfg.rear+cfg.margin;width=cfg.half_width+cfg.margin
+    corners=xy[:,None,:]+forward[:,None,:]*np.array([front,front,-rear,-rear])[None,:,None]
+    corners+=left[:,None,:]*np.array([width,-width,-width,width])[None,:,None]
+    following=np.r_[np.arange(1,len(xy)),len(xy)-1]
+    delta=np.abs((yaw[following]-yaw+math.pi)%(2*math.pi)-math.pi)
+    radius=math.hypot(max(front,rear),width)
+    chord=np.linalg.norm(xy[following]-xy,axis=1)
+    bound=radius*(1.-np.cos(delta/2.))+.5*chord*np.tan(delta/4.)
+    lo=np.minimum(corners.min(axis=1),corners[following].min(axis=1))
+    hi=np.maximum(corners.max(axis=1),corners[following].max(axis=1))
+    swept=np.concatenate((corners,corners[following]),axis=1)
+    for j,obstacle in enumerate(obstacles):
+        if (obstacle.get('polygon') is None or np.linalg.norm(obstacle.get('velocity',[0.,0.]))!=0.
+                or float(obstacle.get('velocity_uncertainty',0.))!=0. or float(obstacle.get('turn_rate',0.))!=0.):
+            raise ValueError('Continuous polygon sweep requires static observed polygons')
+        polygon=np.asarray(obstacle['polygon'],float)
+        if polygon.ndim!=2 or polygon.shape[1]!=2 or not len(polygon) or not np.isfinite(polygon).all():
+            raise ValueError('Invalid observed polygon')
+        padding=max(0.,.15-float(np.min(obstacle['size'][:2]))/2)+max(0.,obstacle.get('extra_padding',0.))
+        clearance=padding+bound
+        nearby=np.flatnonzero(np.all(hi+clearance[:,None]>=polygon.min(axis=0),axis=1)
+                              &np.all(lo-clearance[:,None]<=polygon.max(axis=0),axis=1))
+        if len(nearby)>0 and len(polygon)>1:
+            polygon=_convex_polygon(polygon)
+            # Reject separated hulls in batches before constructing any hull.
+            # All endpoint-corner projections bound their convex hull exactly.
+            edges=np.roll(polygon,-1,axis=0)-polygon
+            axes=np.column_stack((-edges[:,1],edges[:,0]))
+            lengths=np.linalg.norm(axes,axis=1);axes=axes[lengths>0.]/lengths[lengths>0.,None]
+            origin=polygon.mean(axis=0);projected=(polygon-origin)@axes.T
+            endpoints=np.concatenate((corners[nearby],corners[following[nearby]]),axis=1)-origin
+            extent=endpoints@axes.T
+            overlap=np.all((extent.max(axis=1)+clearance[nearby,None]>=projected.min(axis=0))
+                           &(extent.min(axis=1)-clearance[nearby,None]<=projected.max(axis=0)),axis=1)
+            nearby=nearby[overlap]
+        if len(nearby):
+            distances=_sweep_distances2(swept[nearby],polygon)
+            colliding=nearby[distances<=clearance[nearby]**2+1e-18]
+            result[colliding]=True;hits[j]=bool(len(colliding))
+    return (result,hits) if return_obstacles else result

@@ -1,0 +1,45 @@
+{
+  "date": "2026-10-29",
+  "status": "Experimental Stage2 checkpoint; return stopping remains unresolved",
+  "workspace": "/home/a/morai_ws",
+  "unit_and_mock_tests": {
+    "passed": 971,
+    "failed": 0,
+    "elapsed_s": 85.13,
+    "command": "source /opt/ros/jazzy/setup.bash; source install/setup.bash; ROS_DOMAIN_ID=188 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST OPENBLAS_NUM_THREADS=1 python3 -m pytest --import-mode=importlib -q tests src/morai_lidar_perception/test src/morai_vehicle_interface/test/test_vehicle_state.py",
+    "scope": "Original workspace including local optional recorded replay inputs; large raw recordings are not uploaded"
+  },
+  "stage1": {
+    "protected_files": 28,
+    "changed_during_this_task": [],
+    "notice": "Git diff also includes earlier local work since the previous repository savepoint"
+  },
+  "real_morai_previous_short_mission": {
+    "finished": true,
+    "reason": "DESTINATION_REACHED",
+    "elapsed_s": 48.46597460299745,
+    "peak_speed_kmh": 29.865148544311523
+  },
+  "real_morai_latest_full_mission": {
+    "finished": false,
+    "reason": "PERSISTENT_STOP",
+    "elapsed_s": 78.11635116899924,
+    "peak_speed_kmh": 34.739036560058594
+  },
+  "latest_end_pose": [
+    78.11576431499998,
+    142.45721435546875,
+    1451.872314453125,
+    1.1851538230365557,
+    5.842547857860659e-07
+  ],
+  "latest_controller": "PREVIEW: ALIGN_STEERING, target=0.00km/h",
+  "latest_planner": "Keep validated return curve until aligned",
+  "latest_safety": "CLEAR",
+  "remaining": [
+    "Full-route return may stop with PREVIEW: ALIGN_STEERING and zero target despite CLEAR safety",
+    "Brief entry/freshness stops remain; no uninterrupted driving claim",
+    "Traffic-light/pedestrian/stop-line FSM is not wired in this follow stack"
+  ],
+  "raw_recordings": "Retained locally under /home/a/morai_ws/verification; excluded from this upload"
+}

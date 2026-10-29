@@ -15,6 +15,7 @@ class VehicleEnvelope:
     wheelbase: float=2.7
     max_steer_deg: float=36.25
     steering_command_limit: float=1.
+    continuous_polygon_sweep: bool=False
 
     @property
     def route_curvature_limit(self):
@@ -32,6 +33,28 @@ def arrival_times(station,speed,target,acceleration=2.):
                     (target-speed)/acceleration+(station-distance)/target)
 
 
+def _prediction_changes_occupancy(obstacle):
+    """Use the collision model's exact XY translation and radius growth rule."""
+    velocity=np.asarray(obstacle.get('velocity',[0.,0.]),float)[:2]
+    size=np.asarray(obstacle['size'],float)[:2]
+    uncertainty=float(obstacle.get('velocity_uncertainty',0.))
+    turn=float(obstacle.get('turn_rate',0.))
+    # Invalid motion must retain the existing prediction/validation path.
+    if not (np.isfinite(velocity).all() and np.isfinite(size).all()
+            and math.isfinite(uncertainty) and math.isfinite(turn)):return True
+    growth=max(0.,uncertainty)+abs(turn)*float(np.linalg.norm(size))/2
+    return bool(np.any(velocity!=0.) or growth!=0.)
+
+
+def _braking_collision_mask(xy,yaw,obstacles,envelope,times):
+    # All present occupancy remains authoritative, including moving-away
+    # objects. Static predicted masks are identical to their present masks.
+    hits=collision_mask(xy,yaw,obstacles,envelope)
+    predicted=[obstacle for obstacle in obstacles if _prediction_changes_occupancy(obstacle)]
+    if predicted:hits|=collision_mask(xy,yaw,predicted,envelope,times)
+    return hits
+
+
 def braking_envelope(pose,obstacles,envelope,requested_speed,curvature=0.,sensor_age=0.,reaction=.35,deceleration=2.,clearance=1.5):
     pose=np.asarray(pose,float);speed=max(0.,float(pose[3]));requested_speed=max(0.,float(requested_speed))
     if not np.isfinite(pose).all() or not all(math.isfinite(v) for v in (speed,requested_speed,curvature,sensor_age)):raise ValueError('Invalid safety state')
@@ -46,7 +69,7 @@ def braking_envelope(pose,obstacles,envelope,requested_speed,curvature=0.,sensor
     times=arrival_times(station,speed,max(requested_speed,speed,.3))
     # Check present occupancy as well as motion prediction. A moving-away
     # estimate cannot erase a currently dangerously close object.
-    hits=collision_mask(xy,yaw,obstacles,envelope)|collision_mask(xy,yaw,obstacles,envelope,times)
+    hits=_braking_collision_mask(xy,yaw,obstacles,envelope,times)
     index=np.flatnonzero(hits);distance=float(station[index[0]]) if len(index) else float('inf')
     required=speed*delay+speed*speed/(2*deceleration)+clearance
     if math.isfinite(distance):

@@ -1,0 +1,448 @@
+"""Single executable lattice path along an immutable destination reference.
+
+ROS-free map-frame SI geometry. Display colors remain detection-only; execution
+also requires the full body, entry, curvature and permitted mapped road checks.
+"""
+import math,time
+from copy import deepcopy
+from dataclasses import replace
+import numpy as np
+from morai_common.collision import collides,trajectory_collides
+from .lattice_core import plan,projection,vehicle_samples,wrap
+from .speed_profile import route_speed_limit,finite_prefix_speed_limit
+from .turn_connector import TurnSettings,fit_turn,connector_prefix,bounded_curvature
+from .maneuver_connector import ManeuverSettings,fit_maneuver,maneuver_prefix
+from .turn_fit_job import TurnFitJob
+from .lattice_geometry import frenet_curve
+from .lattice_inspection import resample_curve
+from .global_curve_seed import build_global_connector
+
+
+class LocalRouteSelector:
+    def __init__(self,reference,road,cfg,maneuver_speed_kmh=10.,turn_settings=None,maneuver_settings=None,turn_executor=None,prefix_braking=None,fixed_cruise_speed=False,enable_global_geometry_seed=False):
+        self.reference=np.asarray(reference,float);self.road=road
+        self.cfg=replace(cfg,fixed_cruise_speed=True) if fixed_cruise_speed else cfg
+        self.arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(self.reference,axis=0),axis=1))]
+        self.active=None;self.pass_station=None;self.mode='FOLLOW_GLOBAL'
+        self.return_clear_since=None;self.return_scan=None;self.return_scans=0
+        if not math.isfinite(maneuver_speed_kmh) or maneuver_speed_kmh<=0:raise ValueError('Invalid maneuver speed')
+        self.maneuver_speed_kmh=maneuver_speed_kmh
+        self.fixed_cruise_speed=fixed_cruise_speed
+        self.turn_settings=turn_settings or TurnSettings();self.turn_settings.validate()
+        self.turn_cache=None;self.turn_attempt=-float('inf')
+        self.turn_job=TurnFitJob(turn_executor) if turn_executor is not None else None
+        self.prefix_reaction,self.prefix_deceleration=prefix_braking or (.35+.5,2.)
+        if not all(math.isfinite(v) and v>0 for v in (self.prefix_reaction,self.prefix_deceleration)):raise ValueError('Invalid finite-prefix braking policy')
+        self.maneuver_settings=maneuver_settings or ManeuverSettings()
+        self.maneuver_settings.validate()
+        self.pending_maneuver=None;self.maneuver_clear_since=None;self.maneuver_clear_scan=None;self.maneuver_clear_scans=0
+        self.enable_global_geometry_seed=bool(enable_global_geometry_seed)
+        self.pending_global_geometry_seed=None;self.global_geometry_seed_context=None
+
+    def set_global_geometry_seed(self,seed,expected_context):
+        if not self.enable_global_geometry_seed:return False
+        try:
+            self.pending_global_geometry_seed=dict(xy=np.asarray(seed['xy'],float).copy(),yaw=np.asarray(seed['yaw'],float).copy(),
+                context=deepcopy(seed['context']))
+            self.global_geometry_seed_context=deepcopy(expected_context)
+            return True
+        except (ValueError,TypeError,KeyError):
+            self.pending_global_geometry_seed=None;self.global_geometry_seed_context=None;return False
+
+    def validate(self,path,pose,objects):
+        if path is None:return False,'NO_PATH'
+        xy=path['xy'];yaw=path['yaw'];ds=np.linalg.norm(np.diff(xy,axis=0),axis=1)
+        if len(xy)<3 or not np.isfinite(xy).all() or np.any(ds<1e-5) or ds.max()>1.:return False,'DISCONNECTED_PATH'
+        limit=self.cfg.route_curvature_limit if path.get('global_follow') else min(self.cfg.max_curvature,self.cfg.route_curvature_limit)
+        if not bounded_curvature(xy,yaw,limit):return False,'STEERING_LIMIT'
+        i=int(np.argmin(np.linalg.norm(xy-pose[:2],axis=1)))
+        if np.linalg.norm(xy[i]-pose[:2])>.5 or abs(float(wrap(yaw[i]-pose[2])))>.25:return False,'ENTRY_MISMATCH'
+        if collides(pose[None,:2],pose[None,2],objects,self.cfg):return False,'CURRENT_BODY_OCCUPIED'
+        if trajectory_collides(xy,yaw,objects,self.cfg,pose[3]):return False,'FULL_BODY_COLLISION'
+        if self.road is None:return False,'MAPPED_ROAD_UNAVAILABLE'
+        if not self.road.contains(vehicle_samples(xy,yaw,self.cfg,0.),yaw):return False,'OUTSIDE_MAPPED_ROAD'
+        if not self.road.contains(vehicle_samples(pose[None,:2],pose[None,2],self.cfg,0.),pose[None,2]):return False,'CURRENT_BODY_OUTSIDE_ROAD'
+        return True,'VALIDATED'
+
+    def committed(self,pose,objects,station,horizon):
+        if self.active is None:return None
+        if self.active.get('maneuver_connector') is not None:
+            kept=maneuver_prefix(self.active['maneuver_connector'],self.reference,self.arc,pose,station,horizon,self.cfg)
+            return kept if kept is not None and self.validate(kept,pose,objects)[0] else None
+        if self.active.get('turn_connector') is not None:
+            return self.checked_turn_prefix(self.active['turn_connector'],pose,objects,station,horizon)
+        p=self.active;xy=p['xy'];i=int(np.argmin(np.linalg.norm(xy-pose[:2],axis=1)))
+        if len(xy)-i<4:return None
+        xy=xy[max(0,i-1):].copy();base_xy=xy.copy();end=p['end_station'];base_end=end;target=min(self.arc[-1],station+horizon)
+        if target>end+self.cfg.step:
+            s=np.linspace(end,target,int(math.ceil((target-end)/self.cfg.step))+1)[1:]
+            tangent=np.gradient(self.reference,axis=0);a=np.unwrap(np.arctan2(tangent[:,1],tangent[:,0]))
+            angles=np.interp(s,self.arc,a)
+            tail=np.column_stack([np.interp(s,self.arc,self.reference[:,j]) for j in (0,1)])
+            tail+=p['offset']*np.column_stack([-np.sin(angles),np.cos(angles)])
+            if len(tail) and np.linalg.norm(tail[0]-xy[-1])<1.:xy=np.vstack([xy,tail]);end=target
+        if np.linalg.norm(np.diff(xy,axis=0),axis=1).sum()<6.:return None
+        yaw=np.unwrap(np.arctan2(np.gradient(xy[:,1]),np.gradient(xy[:,0])))
+        kept=dict(p,xy=xy,yaw=yaw,end_station=end,retained=True)
+        if self.validate(kept,pose,objects)[0]:return kept
+        # Failure to extend a previously checked world curve is a search
+        # failure, not proof that its remaining original portion is unsafe.
+        # The speed profile below brakes before this finite prefix ends.
+        if (self.turn_job is not None or p.get('finite_return_prefix') or p.get('global_follow')) and end>base_end:
+            yaw=np.unwrap(np.arctan2(np.gradient(base_xy[:,1]),np.gradient(base_xy[:,0])))
+            kept=dict(p,xy=base_xy,yaw=yaw,end_station=base_end,retained=True,window_limited=True)
+            if self.validate(kept,pose,objects)[0]:return kept
+        return None
+
+    def checked_turn_prefix(self,connector,pose,objects,station,horizon):
+        if not bounded_curvature(connector['xy'],connector['yaw'],self.cfg.route_curvature_limit):
+            if self.turn_cache is connector:self.turn_cache=None
+            return None
+        # Extending a cache is transactional: an unchecked future tail must
+        # never overwrite the already checked world curve we may need to keep.
+        trial={k:v.copy() if isinstance(v,np.ndarray) else v for k,v in connector.items()}
+        path=connector_prefix(trial,self.reference,self.arc,pose,station,horizon,self.cfg)
+        if path is not None and self.validate(path,pose,objects)[0]:
+            connector.update(trial);path['turn_connector']=connector;return path
+        if self.turn_job is not None or connector.get('geometry_seed'):
+            known=max(0.,min(horizon,float(connector['stations'][-1])-station))
+            path=connector_prefix(connector,self.reference,self.arc,pose,station,known,self.cfg)
+            if path is not None and self.validate(path,pose,objects)[0]:return dict(path,window_limited=True)
+        return None
+
+    def obstacle_end(self,obj,station):
+        v=np.diff(self.reference,axis=0);length=np.diff(self.arc);center=np.asarray(obj['center'])[:2]
+        t=np.clip(np.sum((center-self.reference[:-1])*v,axis=1)/length**2,0.,1.)
+        distance=np.linalg.norm(self.reference[:-1]+t[:,None]*v-center,axis=1)
+        distance=np.where((self.arc[:-1]>station-5.)&(self.arc[:-1]<station+45.),distance,np.inf)
+        i=int(np.argmin(distance));direction=v[i]/length[i];s=self.arc[i]+t[i]*length[i]
+        poly=obj.get('polygon')
+        radius=float(np.max(np.abs((np.asarray(poly)-center)@direction))) if poly is not None else float(np.linalg.norm(obj['size'][:2]))/2
+        return float(s+radius+obj.get('extra_padding',0.)+self.cfg.rear+1.5)
+
+    def finite_prefix_speed(self,path,pose,limit):
+        return finite_prefix_speed_limit(path['xy'],pose,limit,self.cfg.front,
+            self.prefix_reaction,self.prefix_deceleration)
+
+    def global_window(self,station,horizon):
+        """An immutable route window, independent of advisory lattice slots."""
+        if not np.isfinite(self.reference).all() or not np.isfinite(self.arc).all():
+            raise ValueError('Nonfinite global reference')
+        remaining=float(self.arc[-1]-station);length=min(float(horizon),remaining)
+        if not math.isfinite(length) or length<=0. or station<0.:raise ValueError('Invalid global window')
+        samples=np.r_[np.arange(0.,length,self.cfg.step),length]
+        if len(samples)<3:raise ValueError('Global window too short')
+        xy=np.column_stack([np.interp(station+samples,self.arc,self.reference[:,j]) for j in (0,1)])
+        # Heading must describe the geometry actually sent to the follower.
+        # Interpolated sparse-route tangents can conceal a sharp XY corner.
+        xy,yaw,_=resample_curve(xy,self.cfg.step)
+        return dict(xy=xy,yaw=yaw,offset=0.,end_station=station+length,global_follow=True,raw_global=True)
+
+    def finite_return_prefix(self,result,pose,objects):
+        """Keep a checked local join when only its later global tail is too tight.
+
+        This is restricted to the original zero-offset Frenet candidate after
+        passing a remembered blocker. Never crop an obstruction or an entry
+        turn failure. The returned finite window retains the local limit and
+        the normal stopping-distance bound until an extension is validated.
+        """
+        ref=result['reference'];station=ref['station'];paths=result['paths']
+        if self.pass_station is None or station<self.pass_station or not paths:return None
+        source=paths[len(paths)//2]
+        if source['obstacle_blocked'] or abs(source['offset_m'])>1e-9 or abs(ref['lateral'])<=.35:return None
+        xy=source['xy'];yaw=source['yaw']
+        if self.validate(dict(xy=xy,yaw=yaw,global_follow=False),pose,objects)[1]!='STEERING_LIMIT':return None
+        # The display flag describes detected occupancy, whereas execution
+        # also predicts moving objects. Prove the entire uncropped geometry
+        # against the latest objects and mapped road at the physical limit;
+        # only the stricter local curvature failure may be deferred.
+        if not self.validate(dict(xy=xy,yaw=yaw,global_follow=True),pose,objects)[0]:return None
+        transition=min(self.cfg.transition,ref['horizon_m'])
+        ref_k=float(np.gradient(ref['yaw'],ref['samples'])[0])
+        slope=math.tan(float(wrap(pose[2]-ref['heading'])))*(1-ref_k*ref['lateral'])
+        raw=frenet_curve(ref['samples'],ref['xy'],ref['yaw'],ref['lateral'],slope,0.,transition)
+        raw[0]=pose[:2]
+        generated,generated_yaw,arc=resample_curve(raw,self.cfg.step)
+        # Reject held/refined/display replacements: the zero-offset join proof
+        # below applies only to this exact current Frenet construction.
+        if generated.shape!=xy.shape or not np.allclose(generated,xy,rtol=0.,atol=1e-10):return None
+        if not np.allclose(generated_yaw,yaw,rtol=0.,atol=1e-10):return None
+        ds=np.diff(arc);limit=min(self.cfg.max_curvature,self.cfg.route_curvature_limit)
+        bad=np.r_[np.flatnonzero(np.abs(np.gradient(yaw,arc))>limit),
+                  np.flatnonzero(np.abs(np.diff(yaw)/ds)>limit)+1]
+        if not len(bad):return None
+        end=int(bad.min());join=int(np.searchsorted(ref['samples'],transition))
+        raw_arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(raw,axis=0),axis=1))]
+        if end<3 or join>=len(raw_arc) or arc[end-1]<raw_arc[join]+self.cfg.front+self.cfg.rear:return None
+        path=dict(xy=xy[:end].copy(),yaw=yaw[:end].copy(),offset=0.,global_follow=False,
+            end_station=station+float(np.interp(arc[end-1],raw_arc,ref['samples'])),
+            window_limited=True,finite_return_prefix=True)
+        return path if self.validate(path,pose,objects)[0] else None
+
+    def update(self,result,pose,objects,now,scan_key):
+        pose=np.asarray(pose,float);ref=result['reference'];station=ref['station'];horizon=ref['horizon_m']
+        station,lateral,heading,_=projection(self.reference,pose,station,forward_window=12.)
+        try:
+            if not result.get('input_valid',True) or ref.get('source')!='GLOBAL_PATH':raise ValueError('Global input unavailable')
+            global_path=self.global_window(station,horizon)
+            global_valid,global_reason=self.validate(global_path,pose,objects)
+            # Full validation already checked this exact trajectory before any
+            # road result or VALIDATED. Reuse that evidence on normal driving;
+            # early geometry/entry failures still need their own obstruction
+            # check so they cannot become lateral-avoidance requests.
+            if global_reason=='FULL_BODY_COLLISION':global_blocked=True
+            elif global_reason in ('VALIDATED','MAPPED_ROAD_UNAVAILABLE','OUTSIDE_MAPPED_ROAD','CURRENT_BODY_OUTSIDE_ROAD'):
+                global_blocked=False
+            else:global_blocked=trajectory_collides(global_path['xy'],global_path['yaw'],objects,self.cfg,pose[3])
+        except (ValueError,KeyError,IndexError) as error:
+            result['global_path_safety']=dict(blocked=None,execution_valid=False,reason='GLOBAL_REFERENCE_INVALID: '+str(error),
+                source='GLOBAL_PATH',evaluated_horizon_m=0.)
+            self.mode='STOPPED'
+            return dict(path=None,state=self.mode,reason=result['global_path_safety']['reason'],speed_mps=0.,terminal=False)
+        result['global_path_safety']=dict(blocked=bool(global_blocked),execution_valid=bool(global_valid),reason=global_reason,
+            source='GLOBAL_PATH',evaluated_horizon_m=float(global_path['end_station']-station))
+        # Reuse the shared motion prediction for evidence as well as the gate.
+        # A display slot can have a different entry curve and different hits.
+        global_blockers=[o for o in objects if global_blocked and
+            trajectory_collides(global_path['xy'],global_path['yaw'],[o],self.cfg,pose[3])]
+        paths=result['paths'];center=len(paths)//2
+        # Advisory samples may have been generated before the latest state
+        # arrived. A new proposal must cover the actual current world window;
+        # never relabel an old, shorter curve with a later end station.
+        length=min(horizon,float(self.arc[-1]-station))
+        samples=np.r_[np.arange(0.,length,self.cfg.step),length]
+        positions=np.column_stack([np.interp(station+samples,self.arc,self.reference[:,j]) for j in (0,1)])
+        tangent=np.unwrap(np.arctan2(np.gradient(self.reference[:,1]),np.gradient(self.reference[:,0])))
+        angles=np.interp(station+samples,self.arc,tangent)
+        current_reference=dict(source='GLOBAL_PATH',samples=samples,xy=positions,yaw=angles,station=station,
+            lateral=lateral,heading=heading,horizon_m=length)
+        ref_k=float(np.gradient(angles,samples)[0])
+        slope=math.tan(float(wrap(pose[2]-heading)))*(1-ref_k*lateral)
+        def convert(p):
+            offset=p['offset_m']
+            if abs(offset)>.1 and self.arc[-1]-station<=horizon+.01:return None
+            xy=frenet_curve(samples,positions,angles,lateral,slope,offset,min(self.cfg.transition,length));xy[0]=pose[:2]
+            if self.arc[-1]-station<=horizon+.01:xy[-1]=self.reference[-1]
+            xy,yaw,_=resample_curve(xy,self.cfg.step)
+            return dict(xy=xy,yaw=yaw,offset=offset,end_station=station+length,
+                global_follow=abs(offset)<.1 and abs(lateral)<.35)
+        errors={};eligible=[]
+        for p in paths:
+            p['execution_valid']=False;p['execution_reason']='DETECTED_COLLISION' if p['obstacle_blocked'] else 'NOT_SELECTED'
+        def checked(p):
+            ok,reason=self.validate(p,pose,objects);return p if ok else None,reason
+        central=None
+        if paths and not paths[center]['obstacle_blocked']:
+            proposal=convert(paths[center]);central,reason=checked(proposal);errors[center]=reason
+            if central is None and reason=='STEERING_LIMIT':
+                current_paths=list(paths);current_paths[center]=dict(paths[center],xy=proposal['xy'],yaw=proposal['yaw'])
+                central=self.finite_return_prefix(dict(result,reference=current_reference,paths=current_paths),pose,objects)
+        if global_valid:central=global_path
+        elif global_blocked:central=None
+        ready_turn=None
+        if (self.enable_global_geometry_seed and self.pending_global_geometry_seed is not None and self.pass_station is None
+                and not global_blocked and not global_valid and global_reason in ('STEERING_LIMIT','ENTRY_MISMATCH','OUTSIDE_MAPPED_ROAD')
+                and self.committed(pose,objects,station,horizon) is None):
+            connector,seed_reason=build_global_connector(self.pending_global_geometry_seed,self.reference,pose,self.road,self.cfg,
+                objects,self.validate,station,horizon,self.global_geometry_seed_context,self.turn_settings.max_deviation_m)
+            result['global_geometry_seed']=dict(accepted=False,reason=seed_reason,geometry_only=True)
+            if connector is not None:
+                ready_turn=self.checked_turn_prefix(connector,pose,objects,station,horizon)
+                if ready_turn is not None:
+                    self.turn_cache=connector;self.pending_global_geometry_seed=None
+                    result['global_geometry_seed']['accepted']=True
+        if self.turn_job is not None and self.turn_settings.enabled and paths and not global_blocked:
+            # Start fitting before a corner enters the 35m execution window.
+            tangent=np.unwrap(np.arctan2(np.gradient(self.reference[:,1]),np.gradient(self.reference[:,0])))
+            curvature=np.abs(np.gradient(tangent,self.arc))
+            ahead=(self.arc>=station)&(self.arc<=station+horizon+self.turn_settings.preview_extension_m)
+            need=(not global_valid and (errors.get(center)=='STEERING_LIMIT' or global_reason=='STEERING_LIMIT')) or bool(np.any(curvature[ahead]>self.cfg.route_curvature_limit))
+            if self.turn_cache is not None:
+                p=self.checked_turn_prefix(self.turn_cache,pose,objects,station,horizon)
+                if p is not None:ready_turn=p
+                elif self.turn_cache is not None and np.linalg.norm(self.turn_cache['xy'][0]-pose[:2])>2.:self.turn_cache=None
+            if (need and self.turn_cache is None) or (ready_turn is not None and ready_turn.get('window_limited')):
+                fitted=self.turn_job.poll(self.reference,pose,self.road,self.cfg,station,horizon,self.turn_settings,now)
+                if fitted is not None:
+                    p=self.checked_turn_prefix(fitted,pose,objects,station,horizon)
+                    if p is not None:self.turn_cache=fitted;ready_turn=p
+        if (self.mode=='RETURN_GLOBAL' and not global_blocked and (self.pass_station is None or station>=self.pass_station)
+                and abs(lateral)<.25 and abs(float(wrap(pose[2]-heading)))<math.radians(8.)):
+            self.active=None;self.pass_station=None;self.mode='FOLLOW_GLOBAL'
+        held=self.committed(pose,objects,station,horizon)
+        selected=None;reason=None
+        passed=self.pass_station is not None and station>=self.pass_station
+        if ready_turn is not None and central is None and not global_blocked:
+            central=ready_turn  # Existing pass/three-scan return gate still applies.
+        if (global_valid and self.pass_station is None and not (held is not None and held.get('turn_connector') is not None
+                and not held['turn_connector'].get('geometry_seed') and station<held['turn_connector']['release_station'])):
+            selected=global_path;self.mode='FOLLOW_GLOBAL';reason='Follow safe immutable global path'
+        elif (ready_turn is not None and self.pass_station is None
+                and (station<ready_turn['turn_connector']['release_station'] or central is None)):
+            selected=ready_turn;self.mode='FOLLOW_GLOBAL';reason='Follow asynchronously validated global connector'
+        elif (held is not None and held.get('window_limited') and self.pass_station is None
+                and central is None and not global_blocked):
+            selected=held;self.mode='FOLLOW_GLOBAL';reason='Keep safe finite prefix while fitting next corner'
+        elif held is not None and held.get('maneuver_connector') is not None:
+            selected=held
+            returning=held['maneuver_connector'].get('global_rejoin',False) or station>=held['maneuver_connector']['return_start_station']
+            self.mode='RETURN_GLOBAL' if returning else 'FOLLOW_LOCAL'
+            reason='Keep validated world return connector' if returning else 'Pass blocker on committed local connector'
+        elif (held is not None and held.get('turn_connector') is not None and not global_blocked
+                and (station<held['turn_connector']['release_station'] or central is None)):
+            selected=held;self.mode='RETURN_GLOBAL' if self.pass_station is not None else 'FOLLOW_GLOBAL';reason='Keep curvature-feasible global connector'
+        elif self.active is not None and abs(self.active['offset'])>.1:
+            if passed and not global_blocked and central is not None:
+                if self.return_clear_since is None:self.return_clear_since=now
+                if scan_key!=self.return_scan:self.return_scans+=1;self.return_scan=scan_key
+                if now-self.return_clear_since>=.3 and self.return_scans>=3:
+                    selected=central;self.mode='RETURN_GLOBAL';reason='Passed blocker; safe full global connector confirmed'
+            else:self.return_clear_since=None;self.return_scans=0;self.return_scan=None
+            if selected is None and held is not None:
+                selected=held;self.mode='FOLLOW_LOCAL';reason='Keep safe committed world curve'
+        elif self.active is not None and self.pass_station is not None and held is not None and not global_blocked:
+            selected=held;self.mode='RETURN_GLOBAL' if passed else 'FOLLOW_LOCAL';reason='Keep validated return curve until aligned'
+        elif held is not None and self.pass_station is None and not global_blocked and abs(held['offset'])<.1:
+            selected=held;self.mode='FOLLOW_GLOBAL';reason='Keep safe global world curve during recalculation'
+        elif central is not None and (self.pass_station is None or passed):
+            selected=central;self.mode='FOLLOW_GLOBAL';reason='Follow global-based central local path'
+        if selected is None:
+            ranked=sorted((p for p in paths if global_blocked and abs(p['offset_m'])>.1 and not p['obstacle_blocked']),key=lambda p:(
+                abs(p['offset_m'])+.4*abs(p['offset_m']-(self.active['offset'] if self.active else 0.)),p['index']))
+            if self.active is not None and abs(self.active['offset'])>.1:
+                same=[p for p in ranked if p['offset_m']*self.active['offset']>0]
+                same_ids={p['index'] for p in same}
+                ranked=same+[p for p in ranked if p['index'] not in same_ids]
+            for p in ([] if self.pending_maneuver is not None else ranked):
+                candidate,why=checked(convert(p));errors[p['index']]=why
+                if candidate is not None:selected=candidate;break
+            if selected is None and self.pending_maneuver is None and global_blocked:
+                # Reuse existing bounded refinement if a 1.3m display grid
+                # misses a narrow valid band. Every refined curve is rechecked.
+                cfg=replace(self.cfg,horizon=horizon,offsets=tuple(p['offset_m'] for p in paths))
+                trial=plan(self.reference,pose,objects,self.road,cfg,station,road_clearance=0.)
+                options=sorted((p for p in trial['paths'] if p['valid']),key=lambda p:abs(p['offset']))
+                for p in options:
+                    if abs(p['offset'])<=.1:continue
+                    candidate=dict(p,end_station=station+horizon)
+                    if self.validate(candidate,pose,objects)[0]:selected=candidate;break
+            if selected is None and self.maneuver_settings.enabled and (abs(lateral)>.35 or global_blocked):
+                # A constant lateral target may leave a tapering lane at the
+                # horizon, even though a safe pass-then-return curve exists.
+                # Keep the remembered blocker exit when a scan loses the car.
+                ends=[self.obstacle_end(o,station) for o in global_blockers]
+                pass_at=max([station]+ends+([self.pass_station] if self.pass_station is not None else []))
+                connector=self.pending_maneuver
+                if connector is not None:
+                    candidate=maneuver_prefix(connector,self.reference,self.arc,pose,station,horizon,self.cfg)
+                    if (connector['return_start_station']+1e-6<pass_at or candidate is None
+                            or not self.validate(candidate,pose,objects)[0]):
+                        connector=None;self.pending_maneuver=None;self.maneuver_clear_since=None;self.maneuver_clear_scan=None;self.maneuver_clear_scans=0
+                if connector is None:
+                    connector=fit_maneuver(self.reference,pose,objects,self.road,self.cfg,station,horizon,pass_at,
+                                           self.maneuver_settings,validate=self.validate)
+                    if connector is not None:
+                        connector['global_rejoin']=not global_blocked
+                        self.pending_maneuver=connector;self.maneuver_clear_since=None;self.maneuver_clear_scan=None;self.maneuver_clear_scans=0
+                        if pass_at>station:self.pass_station=pass_at
+                if connector is not None:
+                    candidate=maneuver_prefix(connector,self.reference,self.arc,pose,station,horizon,self.cfg)
+                    # Check the entire stored join, including a portion beyond
+                    # the 35m display horizon, on distinct fresh observations.
+                    full=dict(xy=connector['xy'],yaw=connector['yaw'],global_follow=False)
+                    i=int(np.argmin(np.linalg.norm(full['xy']-pose[:2],axis=1)));begin=max(0,i-1)
+                    full=dict(xy=full['xy'][begin:],yaw=full['yaw'][begin:],global_follow=False)
+                    if candidate is not None and self.validate(full,pose,objects)[0]:
+                        if self.maneuver_clear_since is None:self.maneuver_clear_since=now
+                        if scan_key!=self.maneuver_clear_scan:self.maneuver_clear_scan=scan_key;self.maneuver_clear_scans+=1
+                        if now-self.maneuver_clear_since>=.3 and self.maneuver_clear_scans>=3:
+                            selected=candidate;self.pending_maneuver=None
+                        else:reason='RETURN_PATH_CONFIRMATION: need 0.3s and 3 distinct safe scans'
+                    else:
+                        self.pending_maneuver=None;self.maneuver_clear_since=None;self.maneuver_clear_scan=None;self.maneuver_clear_scans=0
+            if (selected is None and (self.pass_station is None or passed) and self.turn_settings.enabled and paths and not global_blocked
+                    and (errors.get(center)=='STEERING_LIMIT' or global_reason=='STEERING_LIMIT')):
+                if self.turn_job is None and self.turn_cache is None and now-self.turn_attempt>=self.turn_settings.retry_s:
+                    self.turn_attempt=now
+                    started=time.monotonic()
+                    self.turn_cache=fit_turn(self.reference,pose,self.road,self.cfg,station,horizon,self.turn_settings)
+                    self.turn_attempt=now+time.monotonic()-started
+                if self.turn_cache is not None:
+                    candidate=self.checked_turn_prefix(self.turn_cache,pose,objects,station,horizon)
+                    if candidate is not None:selected=candidate
+                    elif self.turn_cache is not None and np.linalg.norm(self.turn_cache['xy'][0]-pose[:2])>2.:self.turn_cache=None
+            if selected is not None:
+                self.mode='FOLLOW_LOCAL' if abs(selected['offset'])>.1 else 'RETURN_GLOBAL' if self.pass_station else 'FOLLOW_GLOBAL'
+                reason='Select safe non-red candidate with smallest global deviation'
+                if selected.get('turn_connector') is not None:reason='Follow curvature-feasible global connector'
+                if selected.get('maneuver_connector') is not None:reason='Select checked pass-then-return connector before lane taper'
+        if (selected is None and global_blocked and held is not None and abs(held['offset'])<=.1
+                and paths and not all(p['obstacle_blocked'] for p in paths)):
+            # A previously checked GLOBAL remainder is useful braking space,
+            # never evidence that an obstacle has been avoided. Search real
+            # lateral alternatives first and retain only its finite endpoint.
+            selected=dict(held,window_limited=True,braking_prefix=True)
+            self.mode='FOLLOW_GLOBAL';reason='BRAKING_PREFIX: keep checked remainder while searching safe avoidance'
+        for p in paths:
+            if p['index'] in errors:p['execution_reason']=errors[p['index']];p['execution_valid']=errors[p['index']]=='VALIDATED'
+        if selected is None:
+            self.mode='STOPPED'
+            if reason is None:
+                if global_blocked and all(p['obstacle_blocked'] for p in paths):reason='ALL_CANDIDATES_OBSTRUCTED'
+                else:reason='NO_EXECUTABLE_PATH: '+','.join(sorted(set(errors.values())|{global_reason}))
+            return dict(path=None,state=self.mode,reason=reason,speed_mps=0.,terminal=False)
+        if global_blocked and not selected.get('braking_prefix'):
+            ends=[self.obstacle_end(o,station) for o in global_blockers]
+            if self.pass_station is None:self.pass_station=max(ends,default=station+self.cfg.transition)
+            elif ends:self.pass_station=max(self.pass_station,max(ends))
+            if self.mode=='FOLLOW_GLOBAL':self.mode='FOLLOW_LOCAL'
+        if selected.get('maneuver_connector',{}).get('global_rejoin'):
+            self.mode='RETURN_GLOBAL';reason='Follow checked connector back to clear global path'
+        if not global_blocked and self.pass_station is None and not selected.get('raw_global') and abs(lateral)>.35 and abs(selected['offset'])<.1:
+            selected['global_rejoin']=True
+            self.mode='RETURN_GLOBAL';reason='Follow checked zero-offset join back to clear global path'
+        if selected.get('finite_return_prefix') and not selected.get('braking_prefix'):
+            self.mode='RETURN_GLOBAL';reason='Follow checked finite return join before later global corner'
+        if selected.get('turn_connector',{}).get('geometry_seed') and not selected.get('braking_prefix'):
+            reason='Follow freshly revalidated global geometry seed'
+        self.active=selected
+        # The actual held/refined trajectory replaces its display slot. Blue
+        # always denotes this checked trajectory, never a separate stale path.
+        result['selected_index']=None
+        if paths and not selected.get('braking_prefix'):
+            index=int(np.argmin([abs(p['offset_m']-selected['offset']) for p in paths]))
+            for p in paths:p['state']='RED' if p['obstacle_blocked'] else 'YELLOW'
+            selected_arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(selected['xy'],axis=0),axis=1))]
+            visual=dict(paths[index],xy=selected['xy'],yaw=selected['yaw'],offset_m=selected['offset'],valid=True,geometry_valid=True,
+                curvature_max=float(np.max(np.abs(np.gradient(selected['yaw'],selected_arc)))),
+                obstacle_blocked=False,blocking_obstacle_ids=[],first_collision_distance_m=None,reasons=[],execution_valid=True,execution_reason='VALIDATED_ACTIVE_PATH')
+            visual['state']='BLUE' if self.mode!='FOLLOW_GLOBAL' else 'YELLOW'
+            paths[index]=visual;result['selected_index']=index
+        if selected.get('turn_connector') is not None:
+            result['turn_connector']=dict(max_deviation_m=selected['turn_connector']['max_deviation_m'],
+                                          physical_curvature_limit=self.cfg.route_curvature_limit,kind=selected['turn_connector'].get('kind','lateral_spline'))
+        if selected.get('maneuver_connector') is not None:
+            c=selected['maneuver_connector']
+            result['maneuver_connector']=dict(kind=c['kind'],return_start_station=c['return_start_station'],
+                release_station=c['release_station'],pass_station=c['pass_station'],min_road_clearance_m=c['min_road_clearance_m'])
+        if self.turn_job is not None:
+            result['async_turn_fit']=dict(pending=self.turn_job.future is not None and not self.turn_job.future.done(),
+                cached=self.turn_cache is not None,window_limited=bool(selected.get('window_limited')),last_error=self.turn_job.error)
+        terminal=bool(self.arc[-1]-station<=horizon+.01 and selected['end_station']>=self.arc[-1]-.01)
+        cruise=self.cfg.cruise_mps*3.6
+        if not self.fixed_cruise_speed and self.mode!='FOLLOW_GLOBAL':cruise=min(cruise,self.maneuver_speed_kmh)
+        speed=route_speed_limit(selected['xy'],cruise,terminal,
+            front_buffer=self.cfg.front if selected.get('turn_connector') is not None else 0.,
+            fixed_cruise_speed=self.fixed_cruise_speed)/3.6
+        if self.fixed_cruise_speed and terminal:
+            # Cropping retains one point behind the vehicle. Only distance
+            # ahead of the measured pose is available to stop at the real goal.
+            speed=finite_prefix_speed_limit(selected['xy'],pose,speed,0.,0.,self.prefix_deceleration)
+        if selected.get('window_limited') and not (self.fixed_cruise_speed and terminal):
+            # Same 2m/s² braking model as the speed envelope. Reserve the
+            # configured front length and one sensor/reaction interval before
+            # an unextended path ends; this cannot raise any speed limit.
+            speed=self.finite_prefix_speed(selected,pose,speed)
+            if speed<=1e-6:
+                return dict(path=None,state='STOPPED',reason='FINITE_PATH_BRAKING_LIMIT',speed_mps=0.,terminal=False)
+        return dict(path=selected,state=self.mode,reason=reason,speed_mps=float(speed),terminal=terminal)

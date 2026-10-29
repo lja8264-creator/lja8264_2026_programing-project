@@ -72,7 +72,7 @@ Visualization Manager:
         Durability Policy: Transient Local
     - Class: rviz_default_plugins/Path
       Name: Dijkstra planned route
-      Enabled: false
+      Enabled: true
       Topic:
         Value: /mgeo/planned_path
         Reliability Policy: Reliable

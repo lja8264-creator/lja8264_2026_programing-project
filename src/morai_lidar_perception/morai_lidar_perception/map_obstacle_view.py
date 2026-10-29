@@ -73,6 +73,7 @@ class MapObstacleView(Node):
         self.last_processed_key=None
         self.processed_scans=0;self.processing_ms=0.
         self.publish_tf=param('publish_vehicle_tf',True);self.labels=param('show_labels',False)
+        self.show_occupancy_outline=param('show_occupancy_outline',False)
         self.tracking_enabled=param('tracking_enabled',True)
         self.outlines=param('structure_outlines',True)
         self.suppress_low=param('suppress_low_surfaces',True)
@@ -339,7 +340,7 @@ class MapObstacleView(Node):
                 label.pose.position=Point(x=float(center[0]),y=float(center[1]),z=float(center[2]+size[2]/2+.4))
                 label.scale.z=.35;label.color.r=label.color.g=label.color.b=label.color.a=1.;label.text=f"#{track['id']}"+(' partial' if track.get('partial_observation') else '')+(' direction ?' if track.get('heading_uncertain') else '')
         canonical=getattr(self,'canonical_message',None)
-        if canonical is not None and canonical.valid:
+        if canonical is not None and canonical.valid and getattr(self,'show_occupancy_outline',False):
             for obj in canonical.objects:
                 line=marker({'id':obj.id},Marker.LINE_STRIP,6,'occupied_footprint');line.scale.x=.06
                 line.color.r=1.;line.color.g=.65;line.color.a=.7

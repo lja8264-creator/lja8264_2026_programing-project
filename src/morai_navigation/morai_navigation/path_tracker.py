@@ -34,6 +34,14 @@ class PathTracker(Node):
         self.wheelbase=parameter(self,'wheelbase',2.7)
         self.max_steer=parameter(self,'max_steer_deg',36.25)
         self.steering_limit=parameter(self,'steering_command_limit',1.)
+        self.curvature_lookahead=parameter(self,'curvature_lookahead',False)
+        self.turn_preview_angle=parameter(self,'turn_preview_angle',.5)
+        self.minimum_lookahead=parameter(self,'minimum_lookahead_m',1.2)
+        self.steering_rate_per_second=parameter(self,'steering_rate_per_second',.7)
+        if not math.isfinite(self.steering_rate_per_second) or self.steering_rate_per_second<=0:
+            raise ValueError('Invalid steering rate')
+        self.hold_steering_on_stop=parameter(self,'hold_steering_on_stop',False)
+        self.last_emitted_steer=0.
         if not 0<self.steering_limit<=1:raise ValueError('Invalid normalized steering limit')
         if not all(math.isfinite(x) and x>0 for x in (self.speed,self.corner,self.wheelbase,self.max_steer)):
             raise ValueError('Vehicle and speed parameters must be positive and finite')
@@ -62,7 +70,8 @@ class PathTracker(Node):
         xy=np.array([[p.pose.position.x,p.pose.position.y] for p in self.route.poses],float)
         data=np.column_stack([xy,np.zeros(len(xy)),np.full(len(xy),self.route.map_id)])
         # The bridge applies the simulator steering sign; tracker stays in ROS SI convention.
-        self.follower=Follower(data,self.speed,self.wheelbase,self.max_steer,sign=1,command_limit=self.steering_limit)
+        self.follower=Follower(data,self.speed,self.wheelbase,self.max_steer,sign=1,command_limit=self.steering_limit,
+            steering_rate_per_second=self.steering_rate_per_second)
         self.profile=SpeedProfile(xy,self.speed,self.corner,deceleration=.5)
 
     def on_route(self,msg):
@@ -121,11 +130,14 @@ class PathTracker(Node):
         if msg is None:raise ValueError('WAIT LATTICE')
         stamp=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
         obstacle=msg.obstacle_stamp.sec+msg.obstacle_stamp.nanosec/1e9
-        if (time.monotonic()-self.local_rx>.5 or not 0<=now-stamp<=.5
-                or not 0<=now-obstacle<=.6):raise ValueError('Lattice/obstacle input stale')
         if (msg.header.frame_id!=self.frame or msg.map_id!=self.route.map_id
                 or [msg.route_header.stamp.sec,msg.route_header.stamp.nanosec]!=self.route_stamp):raise ValueError('Lattice route/map mismatch')
+        # A stop result need not carry drivable geometry or an obstacle stamp.
+        # Preserve its actual reason (including FINISHED) rather than treating
+        # every explicit stop as a missing-data interruption/restart cycle.
         if not msg.valid or msg.blocked:raise ValueError(msg.status or 'Lattice blocked')
+        if (time.monotonic()-self.local_rx>.5 or not 0<=now-stamp<=.5
+                or not 0<=now-obstacle<=.6):raise ValueError('Lattice/obstacle input stale')
         if not math.isfinite(msg.target_speed_mps) or not 0<msg.target_speed_mps<=self.speed/3.6+.001:raise ValueError('Lattice speed invalid')
         key=(msg.header.stamp.sec,msg.header.stamp.nanosec)
         if self.local_key!=key:
@@ -133,9 +145,29 @@ class PathTracker(Node):
             xy=np.array([[p.pose.position.x,p.pose.position.y] for p in msg.poses],float)
             distance=np.linalg.norm(np.diff(xy,axis=0),axis=1)
             if not np.isfinite(xy).all() or np.any(distance<1e-5) or distance.max()>1.5:raise ValueError('Invalid local path geometry')
-            steer=self.local_follower.steer if self.local_follower is not None else 0.
-            self.local_follower=Follower(np.column_stack([xy,np.zeros(len(xy)),np.full(len(xy),msg.map_id)]),self.speed,self.wheelbase,self.max_steer,sign=1,command_limit=self.steering_limit)
-            self.local_follower.steer=steer;self.local_key=key
+            previous=self.local_follower
+            self.local_follower=Follower(np.column_stack([xy,np.zeros(len(xy)),np.full(len(xy),msg.map_id)]),self.speed,self.wheelbase,self.max_steer,sign=1,command_limit=self.steering_limit,
+                curvature_lookahead=self.curvature_lookahead,turn_preview_angle=self.turn_preview_angle,minimum_lookahead=self.minimum_lookahead,terminal=msg.terminal,
+                steering_rate_per_second=self.steering_rate_per_second)
+            self.local_follower.steer=self.last_emitted_steer
+            if previous is not None:
+                # A refreshed geometry is not a restart of motion supervision.
+                self.local_follower.last_position=previous.last_position
+                self.local_follower.last_motion_stamp=previous.last_motion_stamp
+                self.local_follower.last_speed=previous.last_speed
+                self.local_follower.fault=previous.fault
+                # The fast executor often republishes the same path with a
+                # cropped prefix. Rebase progress only on verified identical
+                # segments; a genuinely changed path gets a fresh projection.
+                matches=np.flatnonzero(np.linalg.norm(previous.xy-xy[0],axis=1)<1e-6)
+                for begin in matches:
+                    count=min(len(xy),len(previous.xy)-begin)
+                    if (count>=2 and np.allclose(xy[:count],previous.xy[begin:begin+count],rtol=0.,atol=1e-6)
+                            and previous.arc[begin]<=previous.progress<=previous.arc[begin+count-1]):
+                        self.local_follower.started=previous.started
+                        self.local_follower.progress=previous.progress-previous.arc[begin]
+                        break
+            self.local_key=key
         return self.local_follower,msg.target_speed_mps*3.6
 
     def values(self):
@@ -150,7 +182,12 @@ class PathTracker(Node):
         self.ready_safety()
         if self.lattice_enabled:follower,_=self.ready_local()
         else:self.make_follower();follower=self.follower
-        _,_,stop=follower.command(pose,self.state.map_id,.05)
+        # Validate entry without spending an extra steering-rate step. Only a
+        # published active command advances the actuator's steering memory.
+        steer=follower.steer
+        stamp=self.state.header.stamp
+        _,_,stop=follower.command(pose,self.state.map_id,.05,stamp.sec+stamp.nanosec/1e9)
+        follower.steer=steer
         if stop:raise ValueError(follower.reason)
         self.active=True;self.started=True;self.data_hold.cancel();self.obstacle_hold.cancel()
         self.last_stop_reason=''
@@ -159,6 +196,8 @@ class PathTracker(Node):
 
     def start(self,req,res):
         try:
+            # Explicit restart may clear a motion fault after repositioning.
+            self.local_follower=None;self.local_key=None
             self.activate();res.success=True
         except ValueError as error:
             self.active=False;self.command_speed=0.;self.reason=str(error);res.success=False
@@ -173,8 +212,13 @@ class PathTracker(Node):
         res.success=True;res.message=self.status_text();return res
 
     def status_text(self):
-        return json.dumps({'message':self.reason,'active':self.active,'started':self.started,'last_stop_reason':self.last_stop_reason,'data_hold':bool(self.data_hold.deadline),'obstacle_wait':bool(self.obstacle_hold.deadline),
-                           'fixed_speed':self.fixed_speed,'max_speed_kmh':self.speed,'drive_enabled':self.drive_enabled,'auto_start':self.auto_start,'lattice_enabled':self.lattice_enabled,'safety':self.safety_status,'route_stamp':self.route_stamp})
+        return json.dumps({'source_node':'path_tracker','message':self.reason,'active':self.active,'started':self.started,'last_stop_reason':self.last_stop_reason,'data_hold':bool(self.data_hold.deadline),'obstacle_wait':bool(self.obstacle_hold.deadline),
+                           'active_target_speed_mps':self.command_speed/3.6 if self.active else 0.,
+                           'controller_inhibited':not self.active,'fsm_stop_input':None,
+                           'fixed_speed':self.fixed_speed,'max_speed_kmh':self.speed,'drive_enabled':self.drive_enabled,'auto_start':self.auto_start,'lattice_enabled':self.lattice_enabled,
+                           'hold_steering_on_stop':self.hold_steering_on_stop,'last_emitted_steer':self.last_emitted_steer,
+                           'steering_rate_per_second':self.steering_rate_per_second,
+                           'safety':self.safety_status,'route_stamp':self.route_stamp})
 
     def tick(self):
         was_active=self.active
@@ -200,7 +244,9 @@ class PathTracker(Node):
                 if self.lattice_enabled:follower,cap=self.ready_local()
                 else:follower=self.follower;cap=self.profile.at(follower.progress)
                 cap=min(cap,self.ready_safety())
-                speed,steer,stop=follower.command(pose,self.state.map_id,dt)
+                follower.steer=self.last_emitted_steer
+                stamp=self.state.header.stamp
+                speed,steer,stop=follower.command(pose,self.state.map_id,dt,stamp.sec+stamp.nanosec/1e9)
                 if stop:self.data_hold.cancel();self.obstacle_hold.cancel()
                 hold=self.obstacle_hold if self.obstacle_hold.deadline else self.data_hold
                 if not stop and hold.waiting(now):
@@ -211,12 +257,12 @@ class PathTracker(Node):
                         speed=0.;steer=0.;stop=True
                         self.reason='HOLD: waiting for fresh safe plans (0.3s, >=2 scans)'
                 if not stop:
-                    speed=cap if self.fixed_speed else min(speed,cap)
+                    speed=cap if self.fixed_speed and follower.reason!='ALIGN_STEERING' else min(speed,cap)
                     angle=steer*math.radians(self.max_steer)
                     if self.active:
                         speed=min(speed,self.command_speed+dt*(7.2 if self.fixed_speed else 3.6))
                         self.command_speed=speed
-                    self.reason=('ACTIVE' if self.active else 'PREVIEW')+f': TRACK, target={speed:.2f}km/h'
+                    self.reason=('ACTIVE' if self.active else 'PREVIEW')+f': {follower.reason}, target={speed:.2f}km/h'
                 else:
                     self.active=False;self.command_speed=0.
                     if not (self.data_hold.deadline or self.obstacle_hold.deadline):self.reason=follower.reason
@@ -248,9 +294,15 @@ class PathTracker(Node):
             self.get_logger().warning('Driving stopped: '+self.reason)
         msg=VehicleControl();msg.header.frame_id=self.frame;msg.header.stamp=self.get_clock().now().to_msg()
         msg.map_id=self.route.map_id if self.route is not None else -1
+        if stop or not self.active:
+            angle=self.last_emitted_steer*math.radians(self.max_steer) if self.hold_steering_on_stop else 0.
         msg.target_speed_mps=float(speed/3.6);msg.steering_tire_angle=float(angle)
         msg.stop=stop;msg.active=self.active
-        self.publisher.publish(msg);self.status_pub.publish(String(data=self.status_text()))
+        self.publisher.publish(msg)
+        self.last_emitted_steer=float(np.clip(angle/math.radians(self.max_steer),-self.steering_limit,self.steering_limit))
+        for follower in (self.follower,self.local_follower):
+            if follower is not None:follower.steer=self.last_emitted_steer
+        self.status_pub.publish(String(data=self.status_text()))
 
     def destroy_node(self):
         msg=VehicleControl();msg.header.frame_id=self.frame;msg.header.stamp=self.get_clock().now().to_msg()

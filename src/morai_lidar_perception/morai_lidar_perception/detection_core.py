@@ -29,6 +29,9 @@ class Config:
     min_ground_points: int = 50
     min_ground_ratio: float = 0.1
     ransac_iterations: int = 60
+    ground_anchor_enabled: bool = True
+    ground_anchor_x_max: float = 10.0
+    ground_anchor_half_width: float = 3.5
     min_obstacle_height: float = 0.15
     max_obstacle_height: float = 3.0
     cluster_tolerance: float = 0.6
@@ -48,6 +51,7 @@ class Config:
     far_min_cluster_points: int = 4
     sparse_far_distance: float = 35.0
     sparse_far_min_cluster_points: int = 3
+    retain_vertical_pairs: bool = True
     min_cluster_points: int = 6
     max_cluster_points: int = 20000
     max_input_points: int = 200000
@@ -63,9 +67,11 @@ class Config:
                 raise ValueError(prefix+' bounds are reversed')
         for name in ('voxel_size','ground_height_tolerance','ground_distance',
                      'ground_max_tilt_deg','cluster_tolerance','cluster_vertical_gap','min_ground_points',
+                     'ground_anchor_x_max','ground_anchor_half_width',
                      'ransac_iterations','low_surface_max_height','low_surface_max_thickness','low_surface_min_length','max_box_extent','min_cluster_points','max_cluster_points',
                      'max_input_points','max_processing_points','max_objects','neighbor_budget'):
             if getattr(self,name)<=0:raise ValueError(name+' must be positive')
+        if self.ground_anchor_enabled and self.ground_anchor_x_max<=self.body_x_max:raise ValueError('Ground anchor must extend beyond the vehicle front')
         if not 0<self.min_ground_ratio<=1 or not 0<self.ground_max_tilt_deg<45:
             raise ValueError('Invalid ground constraints')
         if not 0<self.min_obstacle_height<self.max_obstacle_height:
@@ -102,13 +108,19 @@ def voxelize(points, size):
     """One centroid per occupied voxel, without changing input coordinates."""
     if not len(points):return points.copy()
     keys=np.floor(points/size).astype(np.int64)
-    _,inverse,counts=np.unique(keys,axis=0,return_inverse=True,return_counts=True)
+    # Integer lexsort yields the same x/y/z row ordering as unique(axis=0),
+    # without structured-record sorting. Accumulation still follows the
+    # original point order, preserving the exact floating-point centroids.
+    order=np.lexsort(keys.T[::-1]);ordered=keys[order]
+    first=np.r_[True,np.any(ordered[1:]!=ordered[:-1],axis=1)]
+    inverse=np.empty(len(points),dtype=np.intp);inverse[order]=np.cumsum(first)-1
+    counts=np.diff(np.r_[np.flatnonzero(first),len(points)])
     sums=np.zeros((len(counts),3),float)
     np.add.at(sums,inverse,points)
     return sums/counts[:,None]
 
 
-def fit_ground(points, config):
+def _ransac_ground(points, config):
     """RANSAC only near expected ground height, constrained to upward planes."""
     low=points[np.abs(points[:,2]-config.ground_z)<=config.ground_height_tolerance]
     if len(low)<config.min_ground_points:return None
@@ -139,6 +151,43 @@ def fit_ground(points, config):
     if normal[2]<cosine or abs(-d/normal[2]-config.ground_z)>config.ground_height_tolerance:
         return None
     return np.r_[normal,d]
+
+
+def fit_ground(points,config):
+    """Prefer a supported nearby road plane over a denser roadside ditch.
+
+    The anchor uses the existing RANSAC constraints and additionally agrees
+    with the configured vehicle-reference ground height within ground_distance.
+    Raised pallets/tops cannot become an anchor merely by occupying the ROI.
+    Occluded or inadequate near support retains the original global fallback.
+    """
+    legacy=_ransac_ground(points,config)
+    # A near ramp can extrapolate to the expected sensor ground height too.
+    # Never replace an already reference-consistent global road plane merely
+    # because that nearby raised surface offers another plausible plane.
+    if (not config.ground_anchor_enabled or legacy is not None
+            and abs(-legacy[3]/legacy[2]-config.ground_z)<=config.ground_distance):return legacy
+    if config.ground_anchor_enabled:
+        nearby=points[(points[:,0]>=config.body_x_max)&(points[:,0]<=config.ground_anchor_x_max)
+                      &(np.abs(points[:,1])<=config.ground_anchor_half_width)]
+        anchor=_ransac_ground(nearby,config)
+        if anchor is not None and abs(-anchor[3]/anchor[2]-config.ground_z)<=config.ground_distance:
+            low=points[np.abs(points[:,2]-config.ground_z)<=config.ground_height_tolerance]
+            support=int(np.count_nonzero(np.abs(plane_distance(low,anchor))<=config.ground_distance))
+            # Near votes cannot certify their own sloped platform as road.
+            # Require independent observed support beyond the fitting ROI,
+            # under the same existing minimum count and inlier-ratio policy.
+            beyond=low[low[:,0]>config.ground_anchor_x_max]
+            independent=beyond[np.abs(plane_distance(beyond,anchor))<=config.ground_distance]
+            distant=len(independent)
+            # A platform can straddle the ROI boundary. Its short extension
+            # must not certify a long-range ground extrapolation. Require the
+            # independent support to span at least the fitting ROI's baseline.
+            independent_span=float(np.ptp(independent[:,0])) if distant>=2 else 0.
+            if (support>=max(config.min_ground_points,len(low)*config.min_ground_ratio)
+                    and distant>=max(config.min_ground_points,len(beyond)*config.min_ground_ratio)
+                    and independent_span>=config.ground_anchor_x_max-config.body_x_max):return anchor
+    return legacy
 
 
 
@@ -279,15 +328,20 @@ def clusters(points, config, ground_plane=None):
             # have no measurable vertical thickness, so do not demand a full
             # vertical face before declaring a partial obstacle candidate.
             nearest=float(distances[indices].min())
+            observed_height=plane_distance(selected,ground_plane) if ground_plane is not None else None
+            vertical_pair=(config.retain_vertical_pairs and 2<=len(indices) and observed_height is not None
+                           and config.adaptive_clustering and nearest>=config.adaptive_start_distance
+                           and np.linalg.norm(np.ptp(selected[:,:2],axis=0))<=2*config.voxel_size
+                           and observed_height.min()>=config.min_obstacle_height
+                           and np.ptp(observed_height)>=config.low_surface_max_height)
             minimum=(config.sparse_far_min_cluster_points if nearest>=config.sparse_far_distance
                      else config.far_min_cluster_points)
             if (not config.adaptive_clustering or ground_plane is None
-                    or len(indices)<minimum or nearest<config.adaptive_start_distance):continue
-            observed_height=plane_distance(selected,ground_plane)
+                    or len(indices)<minimum and not vertical_pair or nearest<config.adaptive_start_distance):continue
             span_xy=float(np.linalg.norm(np.ptp(selected[:,:2],axis=0)))
             vertical_evidence=np.ptp(observed_height)>=.25
             elevated_ring=np.median(observed_height)>=.6 and span_xy>=.25
-            if observed_height.max()<.6 or not (vertical_evidence or elevated_ring):continue
+            if not vertical_pair and (observed_height.max()<.6 or not (vertical_evidence or elevated_ring)):continue
         for part in box_parts(selected,config):
             center,size,orientation=oriented_box(part)
             low_surface=False

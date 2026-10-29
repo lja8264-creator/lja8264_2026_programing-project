@@ -2,7 +2,7 @@
 import json
 import numpy as np
 from scipy.spatial import cKDTree
-from .road_corridor import LaneChangeBridges
+from .road_corridor import LaneChangeBridges,JunctionBodySurface
 
 
 class LatticeRoad:
@@ -33,6 +33,7 @@ class LatticeRoad:
                 allowed.update(connected)
         self.allowed_links=frozenset(allowed)
         self.bridges=LaneChangeBridges(links,allowed)
+        self.junction=JunctionBodySurface(links,link_ids)
         starts=[];ends=[];widths=[]
         for key in allowed:
             row=links[key];xy=np.asarray(row['points'],float)[:,:2]
@@ -46,6 +47,7 @@ class LatticeRoad:
         if not starts:raise ValueError('No drivable lane segments')
         self.a=np.array(starts);self.v=np.array(ends)-self.a;self.l2=np.sum(self.v**2,axis=1)
         self.width=np.array(widths);self.direction=self.v/np.sqrt(self.l2[:,None])
+        self.cover_radius=float(np.max(self.width)+np.max(np.sqrt(self.l2))/2)
         self.tree=cKDTree(self.a+self.v/2)
 
     def contains(self,footprints,yaw):
@@ -55,17 +57,66 @@ class LatticeRoad:
             if not self._contains_full(footprints[index],yaw[index]):return False
         return self._contains_full(footprints,yaw)
 
-    def _contains_full(self,footprints,yaw):
-        points=np.asarray(footprints).reshape(-1,2)
+    def clearance(self,footprints,yaw):
+        """Signed lane/seam margin for fitting; contains remains the final gate."""
+        shape=np.asarray(footprints).shape[:-1];points=np.asarray(footprints).reshape(-1,2)
         heading=np.repeat(yaw,np.asarray(footprints).shape[1])
         _,index=self.tree.query(points,k=min(16,len(self.a)))
         if index.ndim==1:index=index[:,None]
         delta=points[:,None,:]-self.a[index]
-        t=np.clip(np.sum(delta*self.v[index],axis=2)/self.l2[index],0,1)
+        t=np.clip(np.sum(delta*self.v[index],axis=2)/self.l2[index],0.,1.)
         distance=np.linalg.norm(self.a[index]+t[:,:,None]*self.v[index]-points[:,None,:],axis=2)
         forward=np.column_stack([np.cos(heading),np.sin(heading)])
         aligned=np.sum(self.direction[index]*forward[:,None,:],axis=2)>.707
-        inside=np.any((distance<=self.width[index])&aligned,axis=1)
+        margin=np.max(np.where(aligned,self.width[index]-distance,-50.),axis=1)
+        margin=np.maximum(margin,self.bridges.clearance(points,heading))
+        body=np.tile(np.arange(shape[1])!=4,shape[0]) if shape[1]==9 else np.zeros(len(points),bool)
+        if body.any():margin[body]=np.maximum(margin[body],self.junction.clearance(points[body]))
+        return margin.reshape(shape)
+
+    def _contains_full(self,footprints,yaw):
+        points=np.asarray(footprints).reshape(-1,2)
+        heading=np.repeat(yaw,np.asarray(footprints).shape[1])
+        width=np.asarray(footprints).shape[1]
+        body=np.tile(np.arange(width)!=4,len(yaw)) if width==9 else np.zeros(len(points),bool)
+        def covered(p,h,index):
+            if index.ndim==1:index=index[:,None]
+            delta=p[:,None,:]-self.a[index]
+            t=np.clip(np.sum(delta*self.v[index],axis=2)/self.l2[index],0,1)
+            distance=np.linalg.norm(self.a[index]+t[:,:,None]*self.v[index]-p[:,None,:],axis=2)
+            forward=np.column_stack([np.cos(h),np.sin(h)])
+            aligned=np.sum(self.direction[index]*forward[:,None,:],axis=2)>.707
+            return np.any((distance<=self.width[index])&aligned,axis=1)
+        # The nearest segment is a member of the original 16-neighbor set.
+        # Accept proven interior points cheaply; use the unchanged full search
+        # for every unresolved point, including seams and crossed roads.
+        if len(self.a)>1:
+            distance,indices=self.tree.query(points,k=2)
+            nearest=indices[:,0]
+            unique=distance[:,0]<distance[:,1]-1e-12
+            far=distance[:,0]>self.cover_radius+1e-12
+        else:
+            distance,nearest=self.tree.query(points,k=1)
+            unique=np.ones(len(points),dtype=bool)
+            far=distance>self.cover_radius+1e-12
+        # Triangle inequality: even the nearest segment midpoint is farther
+        # than every lane half-width plus half segment length. Such a point
+        # cannot be inside any lane tube; still honor permitted seam quads.
+        if far.any():
+            covered_far=self.bridges.contains(points[far],heading[far])
+            candidates=np.flatnonzero(far & body)
+            if len(candidates):
+                surface=np.zeros(len(points),bool);surface[candidates]=self.junction.clearance(points[candidates])>=0.
+                covered_far|=surface[far]
+            if not covered_far.all():return False
+        inside=covered(points,heading,nearest)
+        inside &= unique  # Equal-distance neighbors retain original tie handling.
+        missing=np.flatnonzero(~inside)
+        if len(missing) and len(self.a)>1:
+            _,index=self.tree.query(points[missing],k=min(16,len(self.a)))
+            inside[missing]=covered(points[missing],heading[missing],index)
         missing=np.flatnonzero(~inside)
         if len(missing):inside[missing]=self.bridges.contains(points[missing],heading[missing])
+        missing=np.flatnonzero(~inside & body)
+        if len(missing):inside[missing]=self.junction.clearance(points[missing])>=0.
         return bool(inside.all())

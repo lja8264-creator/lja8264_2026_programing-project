@@ -4,6 +4,8 @@ import socket
 import struct
 import time
 import json
+import numpy as np
+from dataclasses import asdict
 
 import rclpy
 from rclpy.node import Node
@@ -13,11 +15,65 @@ from vehicle_state_interface_msgs.msg import CmdAndPoseVel, VehicleControl, Trac
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from morai_common.occupancy import decode_occupancy,stamp_seconds
-from morai_common.safety import VehicleEnvelope,braking_envelope
+from morai_common.safety import VehicleEnvelope,braking_envelope,arrival_times
+from morai_common.collision import collision_mask
+
+
+def safety_latch_evidence(state, command, tracked, objects, result, curvature, now, cfg, envelope):
+    """Copy the first emergency's evidence before the latch masks its reason.
+
+    Diagnostic only: the measured-motion envelope, latch and reset policy are
+    unchanged. Geometry is copied so subsequent callbacks cannot rewrite it.
+    """
+    p=state.pose.position;q=state.pose.orientation
+    yaw=math.atan2(2*(q.w*q.z+q.x*q.y),q.w*q.w+q.x*q.x-q.y*q.y-q.z*q.z)
+    measured=float(np.clip(curvature,-envelope.route_curvature_limit,envelope.route_curvature_limit))
+    distance=result['clearance_m'];blocking=[]
+    if distance is not None:
+        # Continuous collisions are charged to a segment's earlier sample.
+        # A lone footprint at that distance can therefore miss the object
+        # which actually triggered the envelope. Rebuild the same original
+        # 0.1m grid through that segment's endpoint (bounded by the horizon).
+        speed=max(0.,state.twist.linear.x);requested=max(0.,command.target_speed_mps)
+        delay=cfg['safety_reaction_s']+max(0.,result['sensor_age_s']);limit=max(speed,requested)
+        horizon=max(10.,min(45.,limit*limit/(2*cfg['safety_deceleration_mps2'])+delay*limit+cfg['safety_clearance_m']+3.))
+        station=np.r_[np.arange(0.,horizon,.1),horizon]
+        first=int(np.argmin(np.abs(station-float(distance))))
+        last=min(first+int(envelope.continuous_polygon_sweep),len(station)-1)
+        station=station[:last+1]
+        local=(np.column_stack([station,np.zeros(len(station))]) if abs(measured)<1e-5 else
+               np.column_stack([np.sin(measured*station)/measured,(1.-np.cos(measured*station))/measured]))
+        c,s=math.cos(yaw),math.sin(yaw)
+        point=local@np.array([[c,s],[-s,c]])+np.array([p.x,p.y]);angle=yaw+measured*station
+        arrival=arrival_times(station,speed,max(requested,speed,.3))
+        _,present=collision_mask(point,angle,objects,envelope,return_obstacles=True)
+        _,predicted=collision_mask(point,angle,objects,envelope,arrival,return_obstacles=True)
+        blocking=[int(obj.get('source_id',obj['id'])) for obj,hit in zip(objects,present|predicted) if hit]
+    return dict(captured_at=float(now),reason=result['reason'],
+        trigger='CLEARANCE_ENVELOPE' if distance is not None and distance<=cfg['safety_clearance_m'] else 'INSUFFICIENT_BRAKING_DISTANCE',
+        state_stamp=stamp_seconds(state.header.stamp),obstacle_stamp=stamp_seconds(tracked.header.stamp),
+        command_stamp=stamp_seconds(command.header.stamp),frame_id=state.header.frame_id,obstacle_frame_id=tracked.header.frame_id,map_id=int(state.map_id),
+        state_stamp_ns=state.header.stamp.sec*10**9+state.header.stamp.nanosec,
+        obstacle_stamp_ns=tracked.header.stamp.sec*10**9+tracked.header.stamp.nanosec,
+        command_stamp_ns=command.header.stamp.sec*10**9+command.header.stamp.nanosec,
+        pose=[float(p.x),float(p.y),float(yaw)],speed_mps=float(state.twist.linear.x),
+        requested_speed_mps=float(command.target_speed_mps),steering_tire_angle=float(command.steering_tire_angle),
+        measured_curvature=float(curvature),envelope_curvature=measured,
+        commanded_curvature=math.tan(command.steering_tire_angle)/cfg['wheelbase'],
+        braking_result=dict(result),blocking_obstacle_ids=blocking,
+        vehicle_envelope=asdict(envelope),braking_policy={key:cfg[key] for key in ('safety_reaction_s','safety_deceleration_mps2','safety_clearance_m')},
+        object_ids=[int(o.get('source_id',o['id'])) for o in objects],
+        objects=[dict(id=int(o['id']),source_id=int(o.get('source_id',o['id'])),
+                      center=np.asarray(o['center']).tolist(),size=np.asarray(o['size']).tolist(),
+                      yaw=float(o['yaw']),extra_padding=float(o.get('extra_padding',0.)),
+                      polygon=None if o.get('polygon') is None else np.asarray(o['polygon']).tolist(),
+                      velocity=np.asarray(o.get('velocity',[0.,0.])).tolist(),
+                      velocity_uncertainty=float(o.get('velocity_uncertainty',0.)),turn_rate=float(o.get('turn_rate',0.)),
+                      last_observed=o.get('last_observed'),partial=bool(o.get('partial',False)),surface_only=bool(o.get('surface_only',False))) for o in objects])
 
 
 def control_packet(speed_mps, angle_rad, stop, packet_length, steer_sign=-1,
-                   max_steer_deg=36.25,steering_command_limit=1.):
+                   max_steer_deg=36.25,steering_command_limit=1.,hold_steering_on_stop=False):
     """Convert SI commands into the existing MORAI velocity-mode packet."""
     if not all(math.isfinite(x) for x in (speed_mps, angle_rad, max_steer_deg)):
         raise ValueError('Nonfinite command')
@@ -27,7 +83,7 @@ def control_packet(speed_mps, angle_rad, stop, packet_length, steer_sign=-1,
     steering = max(-steering_command_limit, min(steering_command_limit, steer_sign*angle_rad/math.radians(max_steer_deg)))
     payload = struct.pack('<BBBfffff', 2, 4, 1 if stop else 2,
                           0. if stop else max(0., speed_mps*3.6),
-                          0., 0., 1. if stop else 0., 0. if stop else steering)
+                          0., 0., 1. if stop else 0., steering if not stop or hold_steering_on_stop else 0.)
     if packet_length == 245:
         payload += struct.pack('<f', 0.)
     return b'#MoraiCtrlCmd$' + struct.pack('<I', len(payload)) + bytes(12) + payload + b'\r\n'
@@ -39,7 +95,8 @@ class VehicleCommandBridge(Node):
         defaults = {'drive_enabled': False, 'sim_ip': '127.0.0.1', 'command_port': 9093,
                     'max_speed_kmh': 30.0, 'max_steer_deg': 36.25, 'steer_sign': -1,
                     'stale_timeout': .3, 'frame_id': 'mgeo_local',
-                    'safety_enabled':False,'wheelbase':2.7,'front':3.5,'rear':1.2,'half_width':1.05,
+                    'hold_steering_on_stop':False,
+                    'safety_enabled':False,'continuous_polygon_sweep':False,'wheelbase':2.7,'front':3.5,'rear':1.2,'half_width':1.05,
                     'steering_command_limit':1.,'safety_reaction_s':.35,'safety_deceleration_mps2':2.,'safety_clearance_m':1.5}
         self.cfg = {key: self.declare_parameter(key, value, ParameterDescriptor(read_only=True)).value
                     for key, value in defaults.items()}
@@ -57,9 +114,14 @@ class VehicleCommandBridge(Node):
         self.brake_until = 0.
         self.active_map = None
         self.layout = None
+        self.last_sent_angle=0.
+        self.last_sent_stamp=None;self.last_sent_map_id=None
+        self.last_sent_speed=None;self.last_sent_stop=None
         self.tracked=None;self.tracked_rx=0.;self.safety_latched=False;self.curvature=0.;self.last_pose=None;self.last_safety=None
+        self.safety_latch_event=None
         self.envelope=VehicleEnvelope(front=self.cfg['front'],rear=self.cfg['rear'],half_width=self.cfg['half_width'],
-                                      wheelbase=self.cfg['wheelbase'],max_steer_deg=self.cfg['max_steer_deg'],steering_command_limit=self.cfg['steering_command_limit'])
+                                      wheelbase=self.cfg['wheelbase'],max_steer_deg=self.cfg['max_steer_deg'],steering_command_limit=self.cfg['steering_command_limit'],
+                                      continuous_polygon_sweep=self.cfg['continuous_polygon_sweep'])
         self.envelope.route_curvature_limit
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.create_subscription(CmdAndPoseVel, '/vehicle/state', self.on_state, 10)
@@ -91,8 +153,22 @@ class VehicleCommandBridge(Node):
 
     def on_obstacles(self,msg):self.tracked=msg;self.tracked_rx=time.monotonic()
 
+    def motion_diagnostics(self,command):
+        """Timestamp the measured curvature used by the independent guardian."""
+        angle=command.steering_tire_angle if command is not None else None
+        return dict(source_node='vehicle_command_bridge',stamp_s=self.get_clock().now().nanoseconds/1e9,
+                    state_stamp_s=stamp_seconds(self.state.header.stamp) if self.state is not None else None,
+                    map_id=int(self.state.map_id) if self.state is not None else None,
+                    measured_curvature=float(self.curvature) if math.isfinite(self.curvature) else None,
+                    sent_curvature=math.tan(self.last_sent_angle)/self.cfg['wheelbase'] if getattr(self,'last_sent_stamp',None) is not None else None,
+                    sent_stamp_s=getattr(self,'last_sent_stamp',None),sent_map_id=getattr(self,'last_sent_map_id',None),
+                    sent_target_speed_mps=getattr(self,'last_sent_speed',None),
+                    sent_stop=getattr(self,'last_sent_stop',None),
+                    commanded_curvature=math.tan(angle)/self.cfg['wheelbase'] if angle is not None and math.isfinite(angle) else None)
+
     def safety(self,command):
-        if not self.cfg['safety_enabled']:return {'input_valid':True,'reason':'DISABLED','emergency':False,'emergency_latched':False,'safe_speed_limit_mps':self.cfg['max_speed_kmh']/3.6,'speed_cap_mps':command.target_speed_mps if command else 0.}
+        if not self.cfg['safety_enabled']:return dict(input_valid=True,reason='DISABLED',emergency=False,emergency_latched=False,
+            safe_speed_limit_mps=self.cfg['max_speed_kmh']/3.6,speed_cap_mps=command.target_speed_mps if command else 0.,**self.motion_diagnostics(command))
         try:
             state=self.state;now=self.get_clock().now().nanoseconds/1e9
             if (state is None or state.status!=CmdAndPoseVel.VALID or not self.recent(state.header.stamp)
@@ -107,12 +183,24 @@ class VehicleCommandBridge(Node):
             result=braking_envelope([p.x,p.y,yaw,state.twist.linear.x],objects,self.envelope,
                 command.target_speed_mps if command is not None else 0.,self.curvature,now-stamp_seconds(self.tracked.header.stamp),
                 self.cfg['safety_reaction_s'],self.cfg['safety_deceleration_mps2'],self.cfg['safety_clearance_m'])
-            if result['emergency'] and command is not None and command.active:self.safety_latched=True
+            if result['emergency'] and command is not None and command.active:
+                first_trigger=not self.safety_latched
+                self.safety_latched=True
+                if first_trigger:
+                    try:
+                        self.safety_latch_event=safety_latch_evidence(state,command,self.tracked,objects,result,self.curvature,now,self.cfg,self.envelope)
+                    except Exception as error:
+                        # Evidence must never prevent or release an emergency.
+                        self.safety_latch_event=dict(captured_at=now,reason=result['reason'],diagnostic_error=str(error))
+                    self.get_logger().warning('Safety latch trigger: '+json.dumps(self.safety_latch_event))
             result.update(input_valid=True,emergency_latched=self.safety_latched)
             result['safe_speed_limit_mps']=min(result['safe_speed_limit_mps'],self.cfg['max_speed_kmh']/3.6)
             if self.safety_latched:result.update(reason='EMERGENCY_LATCH: manual reset required',speed_cap_mps=0.)
         except ValueError as error:
             result={'input_valid':False,'reason':str(error),'emergency':False,'emergency_latched':self.safety_latched,'safe_speed_limit_mps':0.,'speed_cap_mps':0.}
+        if self.safety_latched and self.safety_latch_event is not None:
+            result['latch_trigger']={key:value for key,value in self.safety_latch_event.items() if key!='objects'}
+        result.update(self.motion_diagnostics(command))
         self.last_safety=result;return result
 
     def reset_safety(self,request,response):
@@ -134,9 +222,16 @@ class VehicleCommandBridge(Node):
         if self.layout not in (181, 245):
             return
         try:
+            if stop:angle=self.last_sent_angle if self.cfg['hold_steering_on_stop'] else 0.
             data = control_packet(speed, angle, stop, self.layout,
-                                  self.cfg['steer_sign'], self.cfg['max_steer_deg'],self.cfg['steering_command_limit'])
+                                  self.cfg['steer_sign'], self.cfg['max_steer_deg'],self.cfg['steering_command_limit'],self.cfg['hold_steering_on_stop'])
             self.sock.sendto(data, (self.cfg['sim_ip'], self.cfg['command_port']))
+            limit=math.radians(self.cfg['max_steer_deg'])*self.cfg['steering_command_limit']
+            self.last_sent_angle=max(-limit,min(limit,angle))
+            self.last_sent_stamp=self.get_clock().now().nanoseconds/1e9
+            self.last_sent_map_id=self.state.map_id if self.state is not None else None
+            self.last_sent_speed=0. if stop else max(0.,float(speed))
+            self.last_sent_stop=bool(stop)
         except OSError as error:
             self.get_logger().error('UDP send failed: ' + str(error))
             self.active = False

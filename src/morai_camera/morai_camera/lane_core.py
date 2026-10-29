@@ -532,3 +532,5 @@ class LaneDetector:
                         0.6, (255, 255, 255), 1, cv2.LINE_AA)
             panels.append(panel)
         return result, np.hstack(panels)
+
+

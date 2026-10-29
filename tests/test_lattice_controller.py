@@ -152,3 +152,18 @@ def test_brief_pose_gap_during_obstacle_wait_does_not_abandon_mission():
         n.obstacle_hold.since-=.31
         n.on_local(local(n,route));n.tick();assert n.active
     finally:n.destroy_node();rclpy.shutdown()
+
+
+def test_explicit_stop_reason_without_sensor_stamp_is_not_misreported_as_data_stale():
+    from builtin_interfaces.msg import Time
+    n,route=setup_node()
+    try:
+        n.on_local(local(n,route));n.tick();assert n.active
+        msg=local(n,route);msg.poses=[];msg.obstacle_stamp=Time();msg.valid=False;msg.blocked=True
+        msg.status='BLOCKED: NO_EXECUTABLE_PATH: STEERING_LIMIT';n.on_local(msg);n.tick()
+        assert not n.active and n.reason==msg.status
+        assert n.obstacle_hold.deadline and not n.data_hold.deadline
+        msg.status='FINISHED';msg.valid=True;msg.terminal=True;n.on_local(msg);n.tick()
+        assert n.reason=='FINISHED' and not n.active
+        assert not n.data_hold.deadline and not n.obstacle_hold.deadline
+    finally:n.destroy_node();rclpy.shutdown()

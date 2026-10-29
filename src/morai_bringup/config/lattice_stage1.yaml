@@ -14,5 +14,6 @@ lattice_inspector:
     state_timeout: 0.3
     obstacle_timeout: 0.5
     update_period_s: 0.1
+    show_occupancy_outline: false
     obstacle_min_height_above_base: 0.1
     obstacle_max_height_above_base: 2.1

@@ -25,6 +25,13 @@ lidar_obstacle_detector:
     ground_height_tolerance: 0.6
     ground_max_tilt_deg: 15.0
     ground_distance: 0.12
+    # Anchor the road to supported returns just ahead of this vehicle. A dense
+    # lower roadside ditch must not replace the visible driving surface.
+    # The fitted intercept must agree with ground_z within ground_distance;
+    # insufficient/occluded support uses the original global fallback.
+    ground_anchor_enabled: true
+    ground_anchor_x_max: 10.0
+    ground_anchor_half_width: 3.5
     min_ground_points: 50
     min_ground_ratio: 0.1
     ransac_iterations: 60
@@ -45,6 +52,9 @@ lidar_obstacle_detector:
     far_cluster_tolerance: 0.95
     far_vertical_gap: 1.4
     far_min_cluster_points: 4
+    # Preserve compact elevated vertical columns after their ground returns
+    # are removed, without accepting flat or horizontal two-point noise.
+    retain_vertical_pairs: true
     sparse_far_distance: 35.0
     sparse_far_min_cluster_points: 3
     min_cluster_points: 6
@@ -55,6 +65,7 @@ lidar_obstacle_detector:
     neighbor_budget: 1000000
 map_obstacle_view:
   ros__parameters:
+    show_occupancy_outline: false
     tracking_enabled: true
     show_labels: true
     show_predictions: true

@@ -22,7 +22,7 @@ CHECK
 export FASTRTPS_DEFAULT_PROFILES_FILE="${FASTRTPS_DEFAULT_PROFILES_FILE:-$workspace/config/fastdds_local.xml}"
 source /opt/ros/jazzy/setup.bash
 if [[ ! -f "$workspace/install/morai_bringup/share/morai_bringup/package.xml" ]]; then
-  echo '먼저 현재 저장소 루트에서 colcon build --packages-up-to morai_bringup을 실행하세요.' >&2
+  echo '먼저 ~/morai_ws에서 colcon build --packages-up-to morai_bringup을 실행하세요.' >&2
   exit 1
 fi
 source "$workspace/install/setup.bash"

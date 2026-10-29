@@ -9,6 +9,7 @@ from geometry_msgs.msg import Point,PoseStamped
 from nav_msgs.msg import Path as RosPath
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
+from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.qos import QoSProfile,DurabilityPolicy,ReliabilityPolicy
 from rclpy.duration import Duration
 from std_msgs.msg import String
@@ -26,17 +27,22 @@ COLORS={'YELLOW':(1.,.9,0.),'RED':(.95,.08,.08),'BLUE':(.08,.4,1.)}
 
 
 class LatticeInspector(Node):
-    def __init__(self):
+    def __init__(self,input_mailbox=None):
         super().__init__('lattice_inspector')
+        self.input_mailbox=input_mailbox
+        self.input_group=ReentrantCallbackGroup() if input_mailbox is not None else None
         self.frame=parameter(self,'frame_id','mgeo_local')
         self.state_timeout=parameter(self,'state_timeout',.3);self.obstacle_timeout=parameter(self,'obstacle_timeout',.5)
         self.period=parameter(self,'update_period_s',.1)
+        self.show_occupancy_outline=parameter(self,'show_occupancy_outline',False)
+        self.prefer_global_path=parameter(self,'prefer_global_path',True)
         if not all(math.isfinite(x) and x>0 for x in (self.state_timeout,self.obstacle_timeout,self.period)):
             raise ValueError('Invalid inspection timing')
         fields={'candidate_count':7,'candidate_spacing_m':1.3,'minimum_horizon_m':35.,'maximum_horizon_m':35.,
                 'horizon_time_s':3.,'switch_improvement':.75,'transition':16.,'step':.25,'margin':.25,
                 'front':3.5,'rear':1.2,'half_width':1.05,'wheelbase':2.7,'max_steer_deg':36.25,
-                'steering_command_limit':1.,'max_curvature':.13}
+                'steering_command_limit':1.,'max_curvature':.13,
+                'fixed_cruise_speed':False,'continuous_polygon_sweep':True}
         self.cfg=InspectionConfig(**{k:parameter(self,k,v) for k,v in fields.items()});self.cfg.validate()
         self.min_height=parameter(self,'obstacle_min_height_above_base',.1)
         self.max_height=parameter(self,'obstacle_max_height_above_base',2.1)
@@ -46,7 +52,7 @@ class LatticeInspector(Node):
         try:rows=json.loads((Path(folder)/'link_set.json').read_text())
         except (OSError,ValueError) as error:
             self.get_logger().warning('Road check NOT_PERFORMED: '+str(error));rows=[]
-        self.roadmap=InspectionRoadMap(rows)
+        self.map_rows=rows;self.roadmap=InspectionRoadMap(rows)
         self.state=None;self.state_rx=0.;self.objects=None;self.objects_rx=0.;self.route=None;self.route_error=None
         self.reference=None;self.previous=None;self.progress=None;self.last_pose=None;self.last_report=None;self.last_log=0.
         self.route_links=();self.last_road_check=None
@@ -57,11 +63,15 @@ class LatticeInspector(Node):
         self.reference_pub=self.create_publisher(RosPath,'/planning/lattice_reference',latch)
         self.selected_pub=self.create_publisher(RosPath,'/planning/lattice_selected',latch)
         self.status_pub=self.create_publisher(String,'/planning/decision_status',latch)
-        self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.on_state,1)
+        def subscribe(kind,topic,key,callback,qos):
+            receive=(lambda msg:self.input_mailbox.put(key,msg)) if self.input_mailbox is not None else callback
+            self.create_subscription(kind,topic,receive,qos,callback_group=self.input_group)
+        subscribe(CmdAndPoseVel,'/vehicle/state','state',self.on_state,1)
+        subscribe(RoutePlan,'/planning/route','route',self.on_route,latch)
         latest=QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT)
-        self.create_subscription(TrackedObstacles,'/perception/planning_obstacles',self.on_obstacles,latest)
-        self.create_subscription(LidarObstacles,'/perception/lidar_obstacles',self.on_raw,latest)
-        self.create_subscription(Odometry,'/localization/kinematic_state',self.scan_buffer.add_pose,1)
+        subscribe(TrackedObstacles,'/perception/planning_obstacles','objects',self.on_obstacles,latest)
+        subscribe(LidarObstacles,'/perception/lidar_obstacles','raw',self.on_raw,latest)
+        subscribe(Odometry,'/localization/kinematic_state','pose',self.scan_buffer.add_pose,1)
         self.create_timer(self.period,self.tick)
         self.get_logger().info('Lattice stage 1: MANUAL DRIVING, visualization/advisory only; no control publishers')
 
@@ -119,6 +129,9 @@ class LatticeInspector(Node):
         return message
 
     def choose_reference(self,pose,horizon):
+        if (self.prefer_global_path and self.reference is not None and self.route is not None
+                and self.state is not None and self.route.map_id==self.state.map_id):
+            return self.reference,self.route_links,'GLOBAL_PATH',self.progress,{'basis':'USER_DESTINATION_ROUTE'}
         try:
             reference,links,metadata=self.roadmap.local_reference(pose,horizon)
             return reference,links,'MAP_LOCAL',None,metadata
@@ -130,7 +143,7 @@ class LatticeInspector(Node):
         clear.action=Marker.DELETEALL;array.markers.append(clear)
         reference=RosPath();reference.header.frame_id=self.frame;reference.header.stamp=stamp
         selected=RosPath();selected.header=reference.header
-        report=dict(stage=1,advisory_only=True,frame_id=self.frame,input_valid=False,status=error or 'WAITING_FOR_INPUT',
+        report=dict(stage=1,advisory_only=getattr(self,'advisory_only',True),frame_id=self.frame,input_valid=False,status=error or 'WAITING_FOR_INPUT',
                     reference_source='NONE',total_count=0,yellow_count=0,red_count=0,blue_count=0,
                     selected_index=None,selection_reason=error or 'No valid vehicle state',safe_path_exists=False,
                     avoidance_available=False,road_check=road_check,road_check_performed=False,validation_complete=False,candidates=[])
@@ -147,20 +160,21 @@ class LatticeInspector(Node):
             for path in result['paths']:
                 is_selected=path['index']==result['selected_index'];color=COLORS[path['state']]
                 line=marker('lattice_candidates',path['index'],Marker.LINE_STRIP,color,.28 if is_selected else .11)
-                line.points=[p.pose.position for p in self.path_message(path['xy'],path['yaw'],stamp).poses]
+                line.points=[Point(x=float(p[0]),y=float(p[1]),z=float(self.state.pose.position.z+.3)) for p in path['xy']]
                 if is_selected:selected=self.path_message(path['xy'],path['yaw'],stamp)
                 label=marker('lattice_candidate_labels',path['index'],Marker.TEXT_VIEW_FACING,color,.1)
                 label.pose.position=Point(x=line.points[-1].x,y=line.points[-1].y,z=line.points[-1].z+.5);label.scale.z=.3
                 label.text=f"{path['index']}: {path['state']}"+(' SELECTED' if is_selected else '')
                 if path['blocking_obstacle_ids']:label.text+='\nOBSTACLE '+','.join(map(str,path['blocking_obstacle_ids'][:5]))
                 elif path['reasons']:label.text+='\n'+path['reasons'][0]
+                if path.get('first_collision_distance_m') is not None:label.text+=f" at {path['first_collision_distance_m']:.1f}m"
                 report[path['state'].lower()+'_count']+=1
                 item={k:v for k,v in path.items() if k not in ('xy','yaw')}
                 if not math.isfinite(item['clearance_lower_bound_m']):item['clearance_lower_bound_m']=None
                 report['candidates'].append(item)
             ref_line=marker('lattice_reference',0,Marker.LINE_STRIP,(1.,1.,1.) if ref['source']=='GLOBAL_PATH' else (0.,1.,1.),.06)
             ref_line.points=[p.pose.position for p in reference.poses]
-            for i,ob in enumerate(objects):
+            for i,ob in enumerate(objects if self.show_occupancy_outline else ()):
                 poly=ob.get('polygon')
                 if poly is None:continue
                 line=marker('lattice_checked_occupancy',i,Marker.LINE_STRIP,(1.,.65,.1),.05)
@@ -169,6 +183,11 @@ class LatticeInspector(Node):
             label=marker('lattice_inspection_status',0,Marker.TEXT_VIEW_FACING,(1.,1.,1.),.1)
             p=self.state.pose.position;label.pose.position=Point(x=p.x,y=p.y,z=p.z+2.5);label.scale.z=.45
             label.text=f"STAGE 1 / MANUAL\n{report['status']} [{report['reference_source']}]\nY:{report['yellow_count']} R:{report['red_count']} B:{report['blue_count']} selected:{report['selected_index']}\nOBS:{report['obstacle_count']} length:{report['horizon_m']:.0f}m"
+            if report.get('execution_state'):
+                label.text=label.text.replace('STAGE 1 / MANUAL','GLOBAL / LOCAL FOLLOW')
+                label.text+='\n'+report['execution_state']+': '+str(report.get('execution_reason',''))
+            if report.get('current_occupancy_warning'):
+                label.text+='\nCURRENT AREA WARNING: '+','.join(map(str,report['current_occupancy_obstacle_ids'][:8]))
         self.last_report=report
         self.markers.publish(array);self.reference_pub.publish(reference);self.selected_pub.publish(selected)
         self.status_pub.publish(String(data=json.dumps(report,allow_nan=False)))
@@ -177,7 +196,15 @@ class LatticeInspector(Node):
             self.get_logger().info(f"{report['status']} {report['reference_source']}: Y={report['yellow_count']} R={report['red_count']} B={report['blue_count']} selected={report['selected_index']} / {road_check}")
             self.last_log=now
 
+    def drain_inputs(self):
+        if self.input_mailbox is not None:
+            callbacks={'state':self.on_state,'route':self.on_route,'objects':self.on_obstacles,'raw':self.on_raw,'pose':self.scan_buffer.add_pose}
+            for _,key,msg,received in self.input_mailbox.take():
+                callbacks[key](msg)
+                if key in ('state','objects','raw'):setattr(self,key+'_rx',received)
+
     def tick(self):
+        self.drain_inputs()
         start=time.monotonic();stamp=self.get_clock().now().to_msg()
         try:
             pose=np.array(fresh_state(self,self.state,self.state_rx,self.frame,self.state_timeout))
@@ -205,14 +232,34 @@ class LatticeInspector(Node):
             self.get_logger().info(road_check)
             self.last_road_check=road_check
         result=inspect_candidates(pose,objects,self.cfg,reference,road,self.previous,progress,error,source)
+        # Keep classification evidence frozen: the automatic adapter can ingest
+        # a newer scan during its final execution recheck. Its timestamp must
+        # not be presented as the scan that colored these seven candidates.
+        def evidence(message):
+            if message is None:return None
+            t=stamp_seconds(message.header.stamp)
+            return dict(stamp_s=t,frame_id=message.header.frame_id,age_at_classification_s=stamp_seconds(stamp)-t,
+                        valid=bool(message.valid) if hasattr(message,'valid') else None,
+                        object_count=len(message.objects) if hasattr(message,'objects') else None)
+        result['classification_inputs']=dict(state=evidence(self.state),raw=evidence(self.raw),tracked=evidence(self.objects),
+            effective_obstacle_stamp_s=stamp_seconds(self.effective_obstacle_stamp) if self.effective_obstacle_stamp else None,
+            frame_id=self.frame,map_id=self.state.map_id,pose_m_rad_mps=pose.tolist())
+        result['collision_policy']=dict(front_m=self.cfg.front,rear_m=self.cfg.rear,half_width_m=self.cfg.half_width,
+            vehicle_margin_m=self.cfg.margin,sampling_step_m=self.cfg.step,
+            static_polygon_sweep='CONTINUOUS_BODY_HULL_WITH_ROTATION_AND_CENTER_ARC_BOUND' if self.cfg.continuous_polygon_sweep else 'LEGACY_SAMPLED_AXIS_PADDING',
+            moving_obstacle_sweep='LEGACY_PREDICTED_SAMPLED_AXIS_PADDING',
+            red_meaning='DETECTED_OBSTACLE_IN_NEW_SWEPT_AREA',execution_checks='FULL_BODY_ROAD_ENTRY_CURVATURE_FRESH_INPUTS')
         result['reference_metadata']=metadata
         result['obstacle_source']=obstacle_source;result['obstacle_warning']=obstacle_warning
         finished=self.get_clock().now().to_msg()
         if result['input_valid'] and (stamp_seconds(finished)-stamp_seconds(self.state.header.stamp)>self.state_timeout
                 or self.effective_obstacle_stamp is None or stamp_seconds(finished)-stamp_seconds(self.effective_obstacle_stamp)>self.obstacle_timeout):
-            result['paths']=[]
-            result.update(input_valid=False,status='INPUT_UNAVAILABLE',selected_index=None,safe_path_exists=False,
-                          selection_reason='Input aged during calculation',candidate_available=False,avoidance_available=False,validation_complete=False)
+            if self.input_mailbox is not None:
+                result['planning_snapshot_aged']=True  # Execution must revalidate against fresh inputs.
+            else:
+                result['paths']=[]
+                result.update(input_valid=False,status='INPUT_UNAVAILABLE',selected_index=None,safe_path_exists=False,
+                              selection_reason='Input aged during calculation',candidate_available=False,avoidance_available=False,validation_complete=False)
         result['processing_ms']=(time.monotonic()-start)*1000.
         self.previous=result['selected_index'] if result['input_valid'] else None
         self.progress=result['reference']['station'] if result['reference']['source']=='GLOBAL_PATH' else None

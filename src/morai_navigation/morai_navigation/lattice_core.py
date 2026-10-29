@@ -9,6 +9,7 @@ from .lattice_geometry import frenet_curve
 
 @dataclass
 class LatticeConfig(VehicleEnvelope):
+    fixed_cruise_speed: bool=False
     horizon: float = 25.
     transition: float = 16.
     step: float = .25
@@ -78,8 +79,13 @@ def projection(reference,pose,progress=None,forward_window=8.):
     return station,lateral,float(yaw[i]),arc
 
 
-def plan(reference,pose,obstacles,road,cfg=None,progress=None,previous_offset=0.,previous_path=None):
+def plan(reference,pose,obstacles,road,cfg=None,progress=None,previous_offset=0.,previous_path=None,road_clearance=None):
     cfg=cfg or LatticeConfig();reference=np.asarray(reference,float);pose=np.asarray(pose,float)
+    # Obstacle padding and road clearance are independent constraints. A caller
+    # that already uses physical-body road checks must use the same policy for
+    # its fallback search, without reducing collision margins.
+    road_clearance=cfg.margin if road_clearance is None else float(road_clearance)
+    if not math.isfinite(road_clearance) or road_clearance<0:raise ValueError('Invalid road clearance')
     if not np.isfinite(reference).all() or not np.isfinite(pose).all():raise ValueError('Nonfinite input')
     station,d0,heading,arc=projection(reference,pose,progress)
     remaining=arc[-1]-station
@@ -88,7 +94,7 @@ def plan(reference,pose,obstacles,road,cfg=None,progress=None,previous_offset=0.
         return {'blocked':not reached,'finished':reached,'paths':[],'selected':None,'station':station,'terminal':True,'block_reason':'Goal position not reached'}
     horizon=min(cfg.horizon,remaining);terminal=remaining<=cfg.horizon
     outside_road=not road.contains(vehicle_samples(pose[None,:2],pose[None,2],cfg,0.),pose[None,2])
-    recovering=not road.contains(vehicle_samples(pose[None,:2],pose[None,2],cfg,cfg.margin),pose[None,2])
+    recovering=not road.contains(vehicle_samples(pose[None,:2],pose[None,2],cfg,road_clearance),pose[None,2])
     ego_collision=collides(pose[None,:2],pose[None,2],obstacles,cfg)
     current_block_reason=('ego footprint outside mapped lane' if outside_road
                           else 'obstacle overlaps ego footprint' if ego_collision else '')
@@ -126,7 +132,7 @@ def plan(reference,pose,obstacles,road,cfg=None,progress=None,previous_offset=0.
         # Require the physical body to stay on-road from the first sample.
         # An already occupied lane-edge pose can gradually gain the desired
         # extra road clearance, instead of being permanently unable to recenter.
-        elif not road.contains(vehicle_samples(xy,yaw,cfg,cfg.margin*np.clip(s/cfg.road_margin_recovery,0.,1.)),yaw):reason='road boundary'
+        elif not road.contains(vehicle_samples(xy,yaw,cfg,road_clearance*np.clip(s/cfg.road_margin_recovery,0.,1.)),yaw):reason='road boundary' 
         elif obstacle_blocked:reason='collision'
         elif not diagnostic:
             obstacle_blocked=trajectory_collides(xy,yaw,obstacles,cfg,pose[3])
@@ -138,12 +144,18 @@ def plan(reference,pose,obstacles,road,cfg=None,progress=None,previous_offset=0.
     for offset in targets:
         candidate=make_candidate(offset)
         # A coarse lateral sample may miss a narrow usable band within the same
-        # allowed lane. Refine only a road-edge rejection, keeping seven display
-        # slots and all physical road/curvature/collision checks intact.
-        if cfg.lateral_refinement and candidate['reason'] in ('road boundary','collision') and not current_block_reason and (abs(offset)>.5 or cfg.target_limit is not None):
+        # allowed lane, including small corrections around the central slot.
+        # Every trial keeps the same body, collision, curvature and road gates.
+        # A terminal path must retain its exact goal instead of refining away.
+        if cfg.lateral_refinement and not terminal and candidate['reason'] in ('road boundary','collision') and not current_block_reason:
             sign=math.copysign(1.,offset)
-            for correction in (-.25,-.5,.25,.5):
-                refined=make_candidate(offset+sign*correction,diagnostic=False)
+            corrections=(-.25,.25,-.5,.5) if abs(offset)<1e-9 else (-.25,-.5,.25,.5)
+            for correction in corrections:
+                target=offset+sign*correction
+                # A valid but disallowed first refinement must not hide a later
+                # valid in-bound trial in the same slot.
+                if cfg.target_limit is not None and abs(target)>cfg.target_limit:continue
+                refined=make_candidate(target,diagnostic=False)
                 if refined['valid']:
                     refined['nominal_offset']=float(offset)
                     candidate=refined

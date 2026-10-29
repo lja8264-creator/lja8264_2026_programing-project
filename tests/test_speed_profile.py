@@ -23,3 +23,13 @@ def test_local_thirty_cruise_curve_and_destination_braking():
  theta=np.linspace(0,1.5,181);curve=np.column_stack([15*np.sin(theta),15*(1-np.cos(theta))])
  assert local_speed_limit(curve,30)<20
  assert local_speed_limit(straight[:21],30,terminal=True)<17
+
+
+def test_front_buffer_slows_for_bend_without_moving_the_destination_stop():
+ from morai_navigation.speed_profile import local_speed_limit
+ straight=np.c_[np.linspace(0.,2.,9),np.zeros(9)]
+ assert local_speed_limit(straight,30.,terminal=True,front_buffer=3.5)>0.
+ assert local_speed_limit(straight,30.,terminal=True,front_buffer=3.5)==local_speed_limit(straight,30.,terminal=True)
+ theta=np.linspace(0.,1.5,101);curve=np.c_[10.+6*np.sin(theta),6*(1-np.cos(theta))]
+ path=np.vstack([np.c_[np.linspace(0.,9.75,40),np.zeros(40)],curve])
+ assert local_speed_limit(path,30.,front_buffer=3.5)<local_speed_limit(path,30.)

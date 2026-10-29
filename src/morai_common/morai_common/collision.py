@@ -2,7 +2,7 @@
 import numpy as np
 
 
-def collision_mask(xy,yaw,obstacles,cfg,times=None,time_uncertainty=0.,return_obstacles=False):
+def _sampled_collision_mask(xy,yaw,obstacles,cfg,times=None,time_uncertainty=0.,return_obstacles=False):
     xy=np.asarray(xy,float);yaw=np.asarray(yaw,float);result=np.zeros(len(xy),dtype=bool)
     obstacle_hits=np.zeros(len(obstacles),dtype=bool)
     if not obstacles or not len(xy):return (result,obstacle_hits) if return_obstacles else result
@@ -46,6 +46,31 @@ def collision_mask(xy,yaw,obstacles,cfg,times=None,time_uncertainty=0.,return_ob
     return (result,obstacle_hits) if return_obstacles else result
 
 
+def collision_mask(xy,yaw,obstacles,cfg,times=None,time_uncertainty=0.,return_obstacles=False):
+    if not getattr(cfg,'continuous_polygon_sweep',False):
+        return _sampled_collision_mask(xy,yaw,obstacles,cfg,times,time_uncertainty,return_obstacles)
+    # Static observed polygons have an explicit continuous body sweep. Moving
+    # or uncertain observations retain the existing prediction/growth model.
+    # Never let an unrelated moving object change the static-wall algorithm.
+    static=[];dynamic=[]
+    for i,ob in enumerate(obstacles):
+        predictable=(ob.get('polygon') is not None and
+            np.linalg.norm(ob.get('velocity',[0.,0.]))==0. and
+            float(ob.get('velocity_uncertainty',0.))==0. and float(ob.get('turn_rate',0.))==0.)
+        (static if predictable else dynamic).append(i)
+    if times is not None:
+        values=np.asarray(times,float)
+        if values.shape!=(len(xy),) or not np.isfinite(values).all():raise ValueError('Invalid trajectory times')
+    result=np.zeros(len(xy),dtype=bool);hits=np.zeros(len(obstacles),dtype=bool)
+    if static:
+        from .continuous_collision import continuous_collision_mask
+        result,hits[static]=continuous_collision_mask(xy,yaw,[obstacles[i] for i in static],cfg,return_obstacles=True)
+    if dynamic:
+        other,hits[dynamic]=_sampled_collision_mask(xy,yaw,[obstacles[i] for i in dynamic],cfg,times,time_uncertainty,True)
+        result|=other
+    return (result,hits) if return_obstacles else result
+
+
 def collision_obstacles(xy,yaw,obstacles,cfg,times=None,time_uncertainty=0.):
     """Return evidence IDs with the same batched SAT, without repeating per object."""
     return collision_mask(xy,yaw,obstacles,cfg,times,time_uncertainty,True)[1]
@@ -63,4 +88,11 @@ def trajectory_collides(xy,yaw,obstacles,cfg,speed):
     curvature=float(np.max(np.abs(np.gradient(yaw,arc))))
     target=min(getattr(cfg,'cruise_mps',30./3.6),np.sqrt(1.5/max(curvature,1e-6)))
     times=arrival_times(arc,abs(speed),target)+.25
-    return collides(xy,yaw,obstacles,cfg) or collides(xy,yaw,obstacles,cfg,times,.25)
+    if collides(xy,yaw,obstacles,cfg) or collides(xy,yaw,obstacles,cfg,times,.25):return True
+    if getattr(cfg,'fixed_cruise_speed',False):
+        # Fixed cruise can reach a crossing object earlier than the former
+        # comfort-curvature forecast. Preserve that original coverage and
+        # also check the actual fixed target, rather than replacing either.
+        faster=arrival_times(arc,abs(speed),getattr(cfg,'cruise_mps',30./3.6))+.25
+        return collides(xy,yaw,obstacles,cfg,faster,.25)
+    return False

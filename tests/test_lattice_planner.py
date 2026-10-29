@@ -75,7 +75,7 @@ def test_low_speed_closed_loop_avoids_and_rejoins_without_receding_target():
      assert not collides(pose[None,:2],pose[None,2],obs,cfg),(step,pose)
      max_y=max(max_y,pose[1])
      if pose[0]>36 and abs(pose[1])<.3:break
-
+    
     assert pose[0]>30 and max_y>2.5
 
 def test_lane_edge_pose_can_recenter_without_ignoring_real_body_boundary():

@@ -6,13 +6,14 @@ Coordinates are map-frame metres, heading radians, velocity metres/second.
 from dataclasses import dataclass,replace
 import math
 import numpy as np
-from morai_common.collision import collision_obstacles
 from .lattice_core import LatticeConfig,projection,vehicle_samples,wrap
 from .lattice_geometry import frenet_curve
+from .candidate_collision import candidate_obstacle_hits
 
 
 @dataclass
 class InspectionConfig(LatticeConfig):
+    continuous_polygon_sweep: bool=True
     candidate_count: int=7
     candidate_spacing_m: float=1.3
     minimum_horizon_m: float=35.
@@ -43,7 +44,7 @@ def make_reference(pose,cfg,global_path=None,progress=None):
         if reference.ndim!=2 or reference.shape[1]!=2 or not np.isfinite(reference).all():raise ValueError('Invalid global path')
         station,lateral,heading,arc=projection(reference,pose,progress,forward_window=max(12.,2*abs(pose[3])+5.))
         horizon=min(horizon,float(arc[-1]-station));source='GLOBAL_PATH'
-        if horizon<2.:raise ValueError('Global path has less than 2m remaining')
+        if horizon<.5:raise ValueError('Global path endpoint reached or too short')
         samples=np.r_[np.arange(0.,horizon,cfg.step),horizon]
         positions=np.column_stack([np.interp(station+samples,arc,reference[:,i]) for i in (0,1)])
         tangent=np.gradient(reference,axis=0);yaw=np.unwrap(np.arctan2(tangent[:,1],tangent[:,0]))
@@ -104,7 +105,7 @@ def inspect_candidates(pose,obstacles,cfg=None,global_path=None,road=None,previo
     transition=min(cfg.transition,reference['horizon_m'])
     reference_curvature=float(np.gradient(reference['yaw'],reference['samples'])[0])
     slope=math.tan(float(wrap(pose[2]-reference['heading'])))*(1-reference_curvature*reference['lateral'])
-    ego_hits=collision_obstacles(pose[None,:2],pose[None,2],obstacles,cfg)
+    current_hits=np.zeros(len(obstacles),bool)
     paths=[]
     for index,offset in enumerate(offsets):
         xy=frenet_curve(reference['samples'],reference['xy'],reference['yaw'],reference['lateral'],slope,offset,transition)
@@ -121,7 +122,8 @@ def inspect_candidates(pose,obstacles,cfg=None,global_path=None,road=None,previo
         radius=math.hypot(max(cfg.front,cfg.rear),cfg.half_width)
         sweep=.5*(float(np.max(np.diff(arc)))+radius*float(np.max(np.abs(np.diff(yaw)))))
         collision_cfg=replace(cfg,step=max(cfg.step,sweep))
-        hits=ego_hits|collision_obstacles(xy,yaw,obstacles,collision_cfg)
+        hits,initial,sample_hits=candidate_obstacle_hits(xy,yaw,pose,obstacles,collision_cfg,return_mask=True)
+        current_hits|=initial
         collision=bool(hits.any());blocking_ids=[int(obstacles[i].get('id',i)) for i in np.flatnonzero(hits)]
         geometry=(not degenerate and abs(float(wrap(yaw[0]-pose[2])))<=.25 and curvature<=min(cfg.max_curvature,cfg.route_curvature_limit))
         onroad=None
@@ -136,7 +138,9 @@ def inspect_candidates(pose,obstacles,cfg=None,global_path=None,road=None,previo
         paths.append(dict(index=index,offset_m=float(offset),xy=xy,yaw=yaw,valid=not collision,
                           obstacle_blocked=bool(collision),road_valid=onroad,geometry_valid=bool(geometry),
                           reasons=reasons,curvature_max=curvature,clearance_lower_bound_m=clearance,
-                          score=score,sweep_padding_m=collision_cfg.step,blocking_obstacle_ids=blocking_ids))
+                          score=score,sweep_padding_m=collision_cfg.step,blocking_obstacle_ids=blocking_ids,
+                          first_collision_distance_m=float(arc[np.flatnonzero(sample_hits)[0]]) if sample_hits.any() else None,
+                          initial_overlap_obstacle_ids=[int(obstacles[i].get('id',i)) for i in np.flatnonzero(initial)]))
     obstacle_conflict=any(p['obstacle_blocked'] for p in paths)
     for path in paths:path['state']='RED' if path['obstacle_blocked'] else 'YELLOW'
     valid=[p for p in paths if p['valid']];selected=None
@@ -151,10 +155,14 @@ def inspect_candidates(pose,obstacles,cfg=None,global_path=None,road=None,previo
     avoidance_required=paths[center]['obstacle_blocked']
     if selected is not None and selected!=center and avoidance_required:paths[selected]['state']='BLUE'
     status='NO_SAFE_PATH' if not valid else 'AVOIDANCE_SELECTED' if avoidance_required else 'NORMAL'
+    if status=='NORMAL' and current_hits.any():status='CURRENT_AREA_WARNING'
     return dict(reference=reference,paths=paths,selected_index=selected,selection_reason=reason,
                 status=status,input_valid=input_error is None and reference_error is None,
                 avoidance_required=avoidance_required,avoidance_available=bool(valid and avoidance_required),
                 candidate_available=bool(valid),safe_path_exists=bool(valid),
                 selection_provisional=False,road_check_performed=False,validation_complete=input_error is None,
                 classification_basis='DETECTED_OBSTACLE_OCCUPANCY_ONLY',
+                candidate_collision_scope='NEW_SWEPT_AREA_OUTSIDE_CURRENT_FOOTPRINT',
+                current_occupancy_warning=bool(current_hits.any()),
+                current_occupancy_obstacle_ids=[int(obstacles[i].get('id',i)) for i in np.flatnonzero(current_hits)],
                 motion_check='LATEST_DETECTED_OCCUPANCY_EACH_FRAME',motion_prediction_horizon_s=0.)
