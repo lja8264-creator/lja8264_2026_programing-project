@@ -113,3 +113,15 @@ def test_recorded_heading_error_requires_positive_cap_where_ideal_future_is_clea
     actual=next(s for s in result['controller_rollout_samples'] if s['station_m']==3. and s['curvature_bias']==0.)
     assert ideal['clearance_m'] is None and actual['clearance_m'] is not None
     assert abs(actual['curvature'])>.03 and result['speed_limit_mps']>0.
+
+
+def test_full_horizon_rollout_checks_past_three_metres_without_dropping_cases():
+    xy,arc,k=straight(120.);pose=[0.,0.,0.,8.]
+    objects=[dict(center=np.array([200.,100.,1.]),size=np.array([1.,1.,2.]),yaw=0.)]
+    old=guard_speed_preview(xy,k,pose,objects,VehicleEnvelope(),50/3.6,.5,
+        GuardPreviewSettings(controller_rollout=True,near_samples_m=(.5,3.)),pursuit_settings=PP,commanded_curvature=0.)
+    new=guard_speed_preview(xy,k,pose,objects,VehicleEnvelope(),50/3.6,.5,
+        GuardPreviewSettings(controller_rollout=True,controller_rollout_full_horizon=True,near_samples_m=(.5,3.)),pursuit_settings=PP,commanded_curvature=0.)
+    assert max(s['station_m']for s in new['controller_rollout_samples'])>25.
+    assert len(new['samples'])==len(old['samples'])
+    assert new['speed_limit_mps']==old['speed_limit_mps']==50/3.6

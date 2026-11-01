@@ -2,6 +2,7 @@
 import json
 import math
 import time
+from copy import deepcopy
 
 import numpy as np
 from geometry_msgs.msg import PoseStamped
@@ -15,6 +16,8 @@ from .common import fresh_state, parameter, run
 from .follower_core import Follower
 from .speed_profile import SpeedProfile
 from .data_hold import DataHold
+from .speed_limit_hold import SpeedLimitHold
+from .corner_speed_hold import CornerSpeedHold
 
 
 class PathTracker(Node):
@@ -23,12 +26,31 @@ class PathTracker(Node):
         self.frame=parameter(self,'frame_id','mgeo_local')
         self.drive_enabled=parameter(self,'drive_enabled',False)
         self.auto_start=parameter(self,'auto_start',False)
+        self.resume_started_mission=parameter(self,'resume_started_mission',False)
         self.lattice_enabled=parameter(self,'lattice_enabled',False)
         self.safety_enabled=parameter(self,'safety_enabled',False)
+        self.auto_safety_recovery=parameter(self,'auto_safety_recovery',False)
+        self.recovery_hold=DataHold(parameter(self,'safety_recovery_clear_s',1.),3)
+        self.recovery_limit=parameter(self,'safety_recovery_max_per_route',1)
+        if not isinstance(self.recovery_limit,int) or isinstance(self.recovery_limit,bool) or self.recovery_limit<1:
+            raise ValueError('Invalid safety recovery limit')
+        self.recovery_timeout=parameter(self,'safety_recovery_rpc_timeout_s',2.)
+        if not math.isfinite(self.recovery_timeout) or self.recovery_timeout<=0:
+            raise ValueError('Invalid safety recovery RPC timeout')
+        self.recovery_armed=False;self.recovery_successes=0;self.recovery_future=None
+        self.recovery_route=None;self.recovery_resume_pending=False;self.recovery_probe=None
+        self.recovery_observed_at=None;self.recovery_requested_at=None
+        self.recovery_requested_speed=None;self.recovery_requested_event=None
+        self.recovery_speed_ceiling=None;self.recovery_resumed_at=None
+        self.recovery_event=None;self.recovery_state='DISABLED' if not self.auto_safety_recovery else 'WAIT_MISSION'
+        self.recovery_last_response=None
         self.safety_status=None;self.safety_rx=0.
         self.local=None;self.local_rx=0.;self.local_key=None;self.local_follower=None
         self.auto_pending_until=0.
         self.speed=parameter(self,'max_speed_kmh',30.0)
+        self.recovery_probe_speed=parameter(self,'safety_recovery_probe_speed_mps',min(1.,self.speed/3.6))
+        if not math.isfinite(self.recovery_probe_speed) or not 0<self.recovery_probe_speed<=self.speed/3.6:
+            raise ValueError('Invalid recovery probe speed')
         self.fixed_speed=parameter(self,'fixed_speed',False)
         self.corner=parameter(self,'corner_speed_kmh',3.0)
         self.wheelbase=parameter(self,'wheelbase',2.7)
@@ -42,10 +64,27 @@ class PathTracker(Node):
             raise ValueError('Invalid steering rate')
         self.hold_steering_on_stop=parameter(self,'hold_steering_on_stop',False)
         self.last_emitted_steer=0.
+        release_s=parameter(self,'speed_limit_release_s',0.)
+        release_scans=parameter(self,'speed_limit_release_scans',3)
+        if not math.isfinite(release_s) or release_s<0:raise ValueError('Invalid speed-limit release window')
+        self.speed_limit_hold=SpeedLimitHold(release_s,release_scans) if release_s else None
+        self.speed_hold_requested=None
+        self.corner_hold_enabled=parameter(self,'corner_speed_hold_enabled',False)
+        self.corner_lateral_accel=parameter(self,'corner_hold_lateral_acceleration_mps2',1.5)
+        if not math.isfinite(self.corner_lateral_accel) or self.corner_lateral_accel<=0:
+            raise ValueError('Invalid corner lateral acceleration policy')
+        corner_rise=parameter(self,'corner_speed_release_accel_mps2',1.)
+        self.corner_hold=CornerSpeedHold(release_s or .3,release_scans,increase_rate_mps2=corner_rise) if self.corner_hold_enabled else None
+        self.corner_finite_clearance_recovery_enabled=parameter(self,'corner_finite_clearance_recovery_enabled',False)
+        self.corner_low_speed_ramp_enabled=parameter(self,'corner_low_speed_ramp_enabled',False)
+        self.corner_recovery_reaction=parameter(self,'safety_reaction_s',.35)
+        if not math.isfinite(self.corner_recovery_reaction) or self.corner_recovery_reaction<=0:
+            raise ValueError('Invalid corner recovery reaction time')
+        self.corner_hold_context=None
         if not 0<self.steering_limit<=1:raise ValueError('Invalid normalized steering limit')
         if not all(math.isfinite(x) and x>0 for x in (self.speed,self.corner,self.wheelbase,self.max_steer)):
             raise ValueError('Vehicle and speed parameters must be positive and finite')
-        if not self.corner<=self.speed<=40:raise ValueError('Expected corner <= max speed <=40km/h')
+        if not self.corner<=self.speed<=50:raise ValueError('Expected corner <= max speed <=50km/h')
         self.state=None;self.rx=0.;self.route=None;self.follower=None;self.profile=None
         self.active=False;self.started=False;self.command_speed=0.;self.last=time.monotonic()
         self.reason='WAIT ROUTE';self.route_stamp=None;self.last_stop_reason='';self.data_hold=DataHold();self.obstacle_hold=DataHold()
@@ -61,6 +100,7 @@ class PathTracker(Node):
         self.create_service(Trigger,'/mgeo/start',self.start)
         self.create_service(Trigger,'/mgeo/stop',self.stop)
         self.create_service(Trigger,'/mgeo/status',self.status_service)
+        self.recovery_client=self.create_client(Trigger,'/safety/recover')
         self.create_timer(.05,self.tick)
 
     def on_state(self,msg):
@@ -75,6 +115,10 @@ class PathTracker(Node):
         self.profile=SpeedProfile(xy,self.speed,self.corner,deceleration=.5)
 
     def on_route(self,msg):
+        if self.speed_limit_hold is not None:self.speed_limit_hold.reset()
+        if self.corner_hold is not None:self.corner_hold.reset()
+        self.corner_hold_context=None
+        self.cancel_recovery();self.recovery_successes=0
         self.data_hold.cancel();self.obstacle_hold.cancel()
         self.active=False;self.started=False;self.command_speed=0.;self.follower=None
         self.route=None;self.local=None;self.local_follower=None;self.local_key=None;self.auto_pending_until=0.
@@ -95,7 +139,7 @@ class PathTracker(Node):
                     age=self.get_clock().now().nanoseconds/1e9-(msg.header.stamp.sec+msg.header.stamp.nanosec/1e9)
                     if not 0<=age<=1.:raise ValueError('Automatic start requires a newly generated route (<=1s)')
                     if self.lattice_enabled:self.auto_pending_until=time.monotonic()+5.-age
-                    self.activate();self.auto_pending_until=0.
+                    self.activate_or_recover();self.auto_pending_until=0.
                 except ValueError as error:
                     self.reason='READY: auto start blocked: '+str(error)
         except ValueError as error:
@@ -190,23 +234,246 @@ class PathTracker(Node):
         follower.steer=steer
         if stop:raise ValueError(follower.reason)
         self.active=True;self.started=True;self.data_hold.cancel();self.obstacle_hold.cancel()
+        self.recovery_armed=True
         self.last_stop_reason=''
         self.command_speed=max(0.,min(self.speed,pose[3]*3.6))
         self.reason='ACTIVE: MGeo route following'
 
     def start(self,req,res):
+        self.cancel_recovery()
+        if self.speed_limit_hold is not None:self.speed_limit_hold.reset()
+        if self.corner_hold is not None:self.corner_hold.reset()
+        self.corner_hold_context=None
         try:
             # Explicit restart may clear a motion fault after repositioning.
             self.local_follower=None;self.local_key=None
-            self.activate();res.success=True
+            self.activate_or_recover();self.recovery_successes=0;res.success=True
         except ValueError as error:
             self.active=False;self.command_speed=0.;self.reason=str(error);res.success=False
         res.message=self.reason;return res
 
+    def activate_or_recover(self):
+        """An explicit mission may queue recovery, never drive through a latch.
+
+        This is called only by start/new-goal intent, not by ordinary preview
+        ticks. In particular a manual stop does not rearm itself afterwards.
+        """
+        try:
+            self.activate();return
+        except ValueError as error:
+            if not str(error).startswith('SAFETY LATCH:'):raise
+        value=self.safety_status or {};event=value.get('latch_trigger') or {}
+        if not (self.auto_safety_recovery and self.auto_start and self.drive_enabled
+                and self.safety_enabled and self.lattice_enabled
+                and isinstance(event,dict) and value.get('emergency_latched')
+                and value.get('input_valid') and not value.get('emergency')
+                and 0<=time.monotonic()-self.safety_rx<=.3
+                and event.get('trigger')=='INSUFFICIENT_BRAKING_DISTANCE'
+                and event.get('reason')=='EMERGENCY_BRAKE' and not event.get('diagnostic_error')):
+            raise ValueError('SAFETY LATCH: conditional recovery unavailable')
+        pose=self.values()
+        if abs(pose[3])>=.1:raise ValueError('Conditional recovery requires a stopped vehicle')
+        self.ready_local()
+        self.active=False;self.command_speed=0.;self.started=True;self.recovery_armed=True
+        self.recovery_state='WAIT_SAFE_STOP';self.reason='Waiting for independently validated safety recovery'
+
     def stop(self,req,res):
+        self.cancel_recovery()
+        if self.speed_limit_hold is not None:self.speed_limit_hold.reset()
+        if self.corner_hold is not None:self.corner_hold.reset()
+        self.corner_hold_context=None
         self.data_hold.cancel();self.obstacle_hold.cancel()
-        self.active=False;self.command_speed=0.;self.auto_pending_until=0.;self.reason='Stopped by user'
+        self.active=False;self.started=False;self.command_speed=0.;self.auto_pending_until=0.;self.reason='Stopped by user'
         res.success=True;res.message=self.reason;return res
+
+    def cancel_recovery(self):
+        self.recovery_armed=False;self.recovery_hold.cancel();self.recovery_probe=None
+        if self.recovery_future is not None:self.recovery_future.cancel()
+        self.recovery_future=None;self.recovery_route=None;self.recovery_resume_pending=False
+        self.recovery_event=None
+        self.recovery_observed_at=None;self.recovery_requested_at=None;self.recovery_requested_speed=None;self.recovery_requested_event=None
+        self.recovery_speed_ceiling=None;self.recovery_resumed_at=None
+        self.recovery_state='DISABLED' if not self.auto_safety_recovery else 'DISARMED'
+
+    def prepare_safety_recovery(self,now):
+        """Prepare inactive intent; the bridge independently authorizes reset.
+
+        A fresh global/local path alone cannot clear a latch. No actuator
+        memory is advanced by this preview, and a user stop/new route cancels
+        pending recovery before another tick can reactivate the mission.
+        """
+        self.recovery_probe=None
+        if not (self.auto_safety_recovery and self.auto_start and self.drive_enabled
+                and self.safety_enabled and self.lattice_enabled and self.recovery_armed):
+            self.recovery_hold.cancel();self.recovery_observed_at=None;return
+        route=tuple(self.route_stamp or ())
+        if self.recovery_future is not None:
+            if self.recovery_route!=route:
+                self.cancel_recovery();return
+            if self.recovery_future.done():
+                try:
+                    response=self.recovery_future.result();accepted=response.success
+                    self.recovery_last_response=response.message
+                except Exception as error:
+                    accepted=False;self.recovery_last_response=str(error)
+                self.recovery_future=None;self.recovery_hold.cancel()
+                if accepted:
+                    self.recovery_successes+=1;self.recovery_resume_pending=True
+                else:self.recovery_state='BRIDGE_REJECTED'
+            elif now-self.recovery_requested_at>self.recovery_timeout:
+                # Cancellation cannot undo a server-side result. Disarm this
+                # mission so a late reset can never cause an automatic start.
+                self.cancel_recovery();self.recovery_state='RPC_TIMEOUT_DISARMED';return
+        if self.recovery_resume_pending:
+            if now-self.recovery_requested_at>self.recovery_timeout:
+                self.cancel_recovery();self.recovery_state='RESTART_TIMEOUT_DISARMED';return
+            approved=(self.safety_status or {}).get('last_recovery') or {}
+            if not isinstance(approved,dict):
+                self.recovery_state='WAIT_BRIDGE_RESTART_EVIDENCE';return
+            speed=approved.get('target_speed_mps')
+            if (not isinstance(speed,(int,float)) or isinstance(speed,bool) or not math.isfinite(speed)
+                    or speed<=0 or self.recovery_requested_event is None or approved.get('event_stamp_s')!=self.recovery_requested_event
+                    or self.recovery_requested_speed is None):
+                self.recovery_state='WAIT_BRIDGE_RESTART_EVIDENCE';return
+            self.recovery_speed_ceiling=min(speed,self.recovery_requested_speed)*3.6
+            try:self.activate()
+            except ValueError:
+                self.recovery_state='WAIT_FRESH_RESTART';return
+            self.recovery_resumed_at=now
+            self.recovery_resume_pending=False;self.recovery_state='RESUMED';return
+        value=self.safety_status or {}
+        if not value.get('emergency_latched'):return
+        if self.recovery_successes>=self.recovery_limit:
+            self.recovery_hold.cancel();self.recovery_state='RECOVERY_LIMIT_REACHED';return
+        event=value.get('latch_trigger') or {}
+        if not isinstance(event,dict):
+            self.recovery_hold.cancel();self.recovery_observed_at=None;self.recovery_state='WAIT_ORIGINAL_EVIDENCE';return
+        if (self.active or now-self.safety_rx>.3 or not value.get('input_valid') or value.get('emergency')
+                or event.get('trigger')!='INSUFFICIENT_BRAKING_DISTANCE' or event.get('reason')!='EMERGENCY_BRAKE'
+                or event.get('diagnostic_error')):
+            self.recovery_hold.cancel();self.recovery_observed_at=None;self.recovery_state='WAIT_SAFE_STOP';return
+        try:
+            pose=self.values()
+            if abs(pose[3])>=.1:raise ValueError('Vehicle is moving')
+            if event.get('map_id')!=self.state.map_id or not isinstance(event.get('obstacle_stamp_ns'),int) or event['obstacle_stamp_ns']<=0:
+                raise ValueError('Invalid original emergency evidence')
+            follower,cap=self.ready_local()
+            scan=self.local.obstacle_stamp.sec*10**9+self.local.obstacle_stamp.nanosec
+            if scan<=event.get('obstacle_stamp_ns',0):raise ValueError('No newer observation')
+            # Probe a copy: inactive steering intent is not a sent actuator.
+            preview=deepcopy(follower);preview.steer=self.last_emitted_steer
+            stamp=self.state.header.stamp
+            _,steer,stop=preview.command(pose,self.state.map_id,.05,stamp.sec+stamp.nanosec/1e9)
+            if stop:raise ValueError(preview.reason)
+            speed=min(cap,self.speed,self.recovery_probe_speed*3.6)/3.6
+            if not math.isfinite(speed) or speed<=0:raise ValueError('No positive restart target')
+        except ValueError as error:
+            self.recovery_hold.cancel();self.recovery_observed_at=None;self.recovery_state='WAIT_VALID_RESTART: '+str(error);return
+        key=(event.get('state_stamp_ns'),event.get('map_id'),route)
+        if self.recovery_event!=key:
+            self.recovery_hold.cancel();self.recovery_event=key
+        if self.recovery_observed_at is not None and not 0<=now-self.recovery_observed_at<=.3:
+            self.recovery_hold.cancel()
+        self.recovery_observed_at=now
+        self.recovery_probe=(speed,steer*math.radians(self.max_steer))
+        if self.recovery_future is not None:
+            self.recovery_state='REQUESTED';return
+        if not self.recovery_hold.deadline:self.recovery_hold.deadline=float('inf')
+        self.recovery_state='VERIFYING_RESTART'
+        if self.recovery_hold.ready(now,scan) and self.recovery_client.service_is_ready():
+            self.recovery_route=route
+            self.recovery_requested_at=now;self.recovery_requested_speed=speed
+            self.recovery_requested_event=event.get('captured_at')
+            self.recovery_future=self.recovery_client.call_async(Trigger.Request())
+            self.recovery_state='REQUESTED'
+
+    def corner_speed_limit(self,requested,follower,pose,steer,now,scan):
+        if self.corner_hold is None:return requested
+        heading=np.unwrap(np.arctan2(np.gradient(follower.xy[:,1]),np.gradient(follower.xy[:,0])))
+        # Check far enough ahead for the proposed speed increase, rather than
+        # letting a low held speed shorten proof of the next bend.
+        window=max(2.,2.+max(abs(pose[3]),requested)*.8)+3.5
+        ahead=(follower.arc>=follower.progress)&(follower.arc<=follower.progress+window)
+        angles=heading[ahead]
+        planned_curvature=np.abs(np.gradient(heading,follower.arc))
+        future_k=float(planned_curvature[ahead].max()) if ahead.any() else float('inf')
+        if not math.isfinite(future_k):
+            # Missing geometry must not manufacture a zero ceiling that can
+            # poison a later valid corner episode.
+            raise ValueError('Corner preview geometry unavailable')
+        span=float(np.ptp(angles)) if len(angles)>1 else 0.
+        aligned=abs((pose[2]-float(np.interp(follower.progress,follower.arc,heading))+math.pi)%(2*math.pi)-math.pi)<=math.radians(8.)
+        commanded=math.tan(steer*math.radians(self.max_steer))/self.wheelbase
+        threshold=self.corner_lateral_accel/(self.speed/3.6)**2
+        feedback=self.safety_status or {};clock=self.get_clock().now().nanoseconds/1e9
+        finite=lambda v:isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v)
+        values=[feedback.get(k) for k in ('stamp_s','state_stamp_s','measured_curvature')]
+        fresh=(feedback.get('input_valid') is True and type(feedback.get('map_id')) is int and feedback.get('map_id')==self.state.map_id
+            and 0<=now-self.safety_rx<=.3 and all(finite(v) for v in values)
+            and 0<=clock-values[0]<=.3 and 0<=clock-values[1]<=.3)
+        measured=float(values[2]) if fresh else None
+        # Below .5m/s the bridge substitutes zero curvature. Exit evidence
+        # then comes from actual heading + sufficient straight path + command,
+        # never from treating that substituted zero as a measured unwind.
+        observed_turn=bool(fresh and abs(pose[3])>.5 and abs(measured)>threshold)
+        turning=bool(span>self.turn_preview_angle or abs(commanded)>threshold or observed_turn)
+        enough=follower.arc[-1]-follower.progress>=window
+        straight=bool(span<=self.turn_preview_angle and future_k<=threshold and abs(commanded)<=threshold and aligned and enough)
+        release=bool(fresh and straight and (abs(pose[3])<=.5 or abs(measured)<=threshold))
+        hard_limit=feedback.get('safe_speed_limit_mps')
+        normal=(fresh and feedback.get('emergency') is False and feedback.get('emergency_latched') is False
+            and finite(hard_limit) and hard_limit>=0.)
+        curvature=max(future_k,abs(commanded),abs(measured) if measured is not None else float('inf'))
+        curvature_limit=math.sqrt(self.corner_lateral_accel/max(curvature,1e-6))
+        current_curvature=max(abs(commanded),abs(measured) if measured is not None else float('inf'))
+        current_limit=math.sqrt(self.corner_lateral_accel/max(current_curvature,1e-6))
+        immediate_request=min(requested,hard_limit,current_limit) if normal else requested
+        ramp_limit=min(immediate_request,curvature_limit) if normal else requested
+        held=self.corner_hold.status
+        held_cap=held.get('cap_mps')
+        active_episode=held.get('state') in ('TURN_HOLD','TURN_RAMP') and finite(held_cap)
+        unbounded_clearance=(feedback.get('reason')=='CLEAR' and 'clearance_m' in feedback
+            and feedback['clearance_m'] is None)
+        finite_recovery=False;finite_headroom=None;finite_reserve=None
+        # Optional finite-clearance increases keep an additional speed reserve
+        # for one reaction/sensor interval. This only tightens the increase
+        # ceiling; the independent guardian and immediate reductions remain.
+        if getattr(self,'corner_finite_clearance_recovery_enabled',False) and normal:
+            clearance=feedback.get('clearance_m');age=feedback.get('sensor_age_s')
+            reaction=getattr(self,'corner_recovery_reaction',.35);rate=self.corner_hold.increase_rate_mps2
+            if (feedback.get('reason') in ('CLEAR','FOLLOWING_DISTANCE_LIMIT')
+                    and finite(clearance) and clearance>0 and finite(age) and 0<=age<=.5
+                    and finite(reaction) and reaction>0 and finite(rate) and rate>0):
+                finite_reserve=reaction+age
+                finite_headroom=hard_limit-rate*finite_reserve
+                if finite(finite_headroom) and finite_headroom>0:
+                    ramp_limit=min(ramp_limit,finite_headroom);finite_recovery=True
+        # Bounded recovery still requires fresh normal feedback, an aligned
+        # sufficient path window and no actual overspeed at the proposed cap.
+        # A ceiling below the curvature-observation threshold cannot require
+        # motion above that threshold to recover. Fresh sent steering plus the
+        # already checked path and independent braking headroom permit only a
+        # small bounded ramp; do not mistake substituted zero for an unwind.
+        sent=feedback.get('sent_curvature');sent_stamp=feedback.get('sent_stamp_s')
+        low_speed_ramp=bool(getattr(self,'corner_low_speed_ramp_enabled',False) and normal and active_episode
+            and held_cap<=.5 and abs(pose[3])<=.5 and aligned and enough
+            and finite(sent) and finite(sent_stamp) and 0<=clock-sent_stamp<=.3
+            and abs(sent-commanded)<=.01 and (unbounded_clearance or finite_recovery))
+        if low_speed_ramp:ramp_limit=min(ramp_limit,.75)
+        ramp_ready=bool(normal and active_episode and ramp_limit>held_cap and aligned and enough and (abs(pose[3])>.5 or low_speed_ramp) and abs(pose[3])<=ramp_limit
+            and (unbounded_clearance or finite_recovery))
+        # Upcoming curvature restricts an increase; the existing distance-based
+        # speed profile still schedules deceleration before the bend. Do not
+        # replace that profile with the minimum speed of the entire window.
+        hold_request=ramp_limit if ramp_ready else immediate_request
+        value=self.corner_hold.update(hold_request,now,scan,turning,release,ramp_ready=ramp_ready)
+        self.corner_hold_context=dict(future_heading_span_rad=span,future_path_max_curvature=future_k if math.isfinite(future_k) else None,commanded_curvature=commanded,
+            measured_curvature=measured,curvature_threshold=threshold,feedback_fresh=bool(fresh),
+            sufficient_path_window=bool(enough),heading_aligned=bool(aligned),turning=turning,release_ready=release,
+            ramp_ready=ramp_ready,ramp_limit_mps=ramp_limit,curvature_limit_mps=curvature_limit,
+            finite_clearance_recovery=bool(finite_recovery),finite_clearance_headroom_mps=finite_headroom,
+            finite_clearance_reserve_s=finite_reserve,low_speed_ramp=low_speed_ramp)
+        return value
 
     def status_service(self,req,res):
         res.success=True;res.message=self.status_text();return res
@@ -215,12 +482,20 @@ class PathTracker(Node):
         return json.dumps({'source_node':'path_tracker','message':self.reason,'active':self.active,'started':self.started,'last_stop_reason':self.last_stop_reason,'data_hold':bool(self.data_hold.deadline),'obstacle_wait':bool(self.obstacle_hold.deadline),
                            'active_target_speed_mps':self.command_speed/3.6 if self.active else 0.,
                            'controller_inhibited':not self.active,'fsm_stop_input':None,
+                           'safety_recovery_state':self.recovery_state,'safety_recovery_count':self.recovery_successes,
+                           'safety_recovery_last_response':self.recovery_last_response,
+                           'restart_speed_ceiling_kmh':self.recovery_speed_ceiling,
+                           'corner_speed_hold':self.corner_hold.status if self.corner_hold is not None else None,
+                           'corner_hold_context':self.corner_hold_context,
+                           'speed_hold_requested_mps':self.speed_hold_requested,
+                           'speed_hold_ceiling_mps':self.speed_limit_hold.held_mps if self.speed_limit_hold is not None else None,
                            'fixed_speed':self.fixed_speed,'max_speed_kmh':self.speed,'drive_enabled':self.drive_enabled,'auto_start':self.auto_start,'lattice_enabled':self.lattice_enabled,
                            'hold_steering_on_stop':self.hold_steering_on_stop,'last_emitted_steer':self.last_emitted_steer,
                            'steering_rate_per_second':self.steering_rate_per_second,
                            'safety':self.safety_status,'route_stamp':self.route_stamp})
 
     def tick(self):
+        self.prepare_safety_recovery(time.monotonic())
         was_active=self.active
         now=time.monotonic();dt=min(.2,max(.001,now-self.last));self.last=now
         speed=0.;angle=0.;stop=True
@@ -228,10 +503,11 @@ class PathTracker(Node):
             if time.monotonic()>self.auto_pending_until:
                 self.auto_pending_until=0.;self.reason='Automatic start timed out: local plan not ready'
             else:
-                try:self.activate();self.auto_pending_until=0.
+                try:self.activate_or_recover();self.auto_pending_until=0.
                 except ValueError as error:
                     reason=str(error)
-                    if reason=='BLOCKED' or reason.startswith('BLOCKED:'):
+                    if ((reason=='BLOCKED' or reason.startswith('BLOCKED:'))
+                            and not (self.auto_safety_recovery and (self.safety_status or {}).get('emergency_latched'))):
                         # A newly requested auto mission can begin with a car
                         # blocking it. Keep the obstacle wait armed, rather than
                         # silently abandoning the mission after one second.
@@ -244,10 +520,22 @@ class PathTracker(Node):
                 if self.lattice_enabled:follower,cap=self.ready_local()
                 else:follower=self.follower;cap=self.profile.at(follower.progress)
                 cap=min(cap,self.ready_safety())
+                if self.recovery_speed_ceiling is not None:
+                    # Start with the target actually checked by the bridge,
+                    # even if a newly published plan asks for cruise speed.
+                    # Normal independent supervision takes over only after
+                    # fresh post-resume feedback and observed forward motion.
+                    if (self.active and self.recovery_resumed_at is not None
+                            and now-self.recovery_resumed_at>=self.recovery_hold.clear_s
+                            and self.safety_rx>self.recovery_resumed_at and pose[3]>.1):
+                        self.recovery_speed_ceiling=None
+                    else:cap=min(cap,self.recovery_speed_ceiling)
                 follower.steer=self.last_emitted_steer
                 stamp=self.state.header.stamp
                 speed,steer,stop=follower.command(pose,self.state.map_id,dt,stamp.sec+stamp.nanosec/1e9)
-                if stop:self.data_hold.cancel();self.obstacle_hold.cancel()
+                if stop:
+                    self.data_hold.cancel();self.obstacle_hold.cancel()
+                    if self.speed_limit_hold is not None:self.speed_limit_hold.interrupted()
                 hold=self.obstacle_hold if self.obstacle_hold.deadline else self.data_hold
                 if not stop and hold.waiting(now):
                     stamp=self.local.obstacle_stamp
@@ -260,6 +548,13 @@ class PathTracker(Node):
                     speed=cap if self.fixed_speed and follower.reason!='ALIGN_STEERING' else min(speed,cap)
                     angle=steer*math.radians(self.max_steer)
                     if self.active:
+                        if self.speed_limit_hold is not None and speed>0 and follower.reason=='TRACK':
+                            stamp=self.local.obstacle_stamp if self.lattice_enabled else self.state.header.stamp
+                            self.speed_hold_requested=speed/3.6
+                            speed=self.speed_limit_hold.update(speed/3.6,now,(stamp.sec,stamp.nanosec))*3.6
+                        if speed>0 and follower.reason=='TRACK' and self.corner_hold is not None:
+                            stamp=self.local.obstacle_stamp if self.lattice_enabled else self.state.header.stamp
+                            speed=self.corner_speed_limit(speed/3.6,follower,pose,steer,now,(stamp.sec,stamp.nanosec))*3.6
                         speed=min(speed,self.command_speed+dt*(7.2 if self.fixed_speed else 3.6))
                         self.command_speed=speed
                     self.reason=('ACTIVE' if self.active else 'PREVIEW')+f': {follower.reason}, target={speed:.2f}km/h'
@@ -272,12 +567,16 @@ class PathTracker(Node):
                 target.pose.position.y=float(follower.target[1]);target.pose.orientation.w=1.
                 self.target_pub.publish(target)
             except ValueError as error:
+                if self.speed_limit_hold is not None:self.speed_limit_hold.interrupted()
                 reason=str(error)
                 retryable=reason in ('Safety feedback missing/stale','Safety input missing/stale','Lattice/obstacle input stale','STOP: Obstacle input stale',
                                      'Vehicle state stale','STOP: Vehicle state stale','STOP: Pose gap at scan time')
                 if reason in ('Vehicle state missing or invalid','STOP: Vehicle state missing or invalid'):
                     retryable=self.state is not None and self.state.status==CmdAndPoseVel.STALE
-                automatic=self.auto_start and self.drive_enabled and self.lattice_enabled
+                # Explicit /mgeo/start enrolls this mission as well. Initial
+                # preview and manual stop both leave started=False; neither
+                # can arm a restart. No latch reset is introduced here.
+                automatic=(self.auto_start or self.resume_started_mission and self.started) and self.drive_enabled and self.lattice_enabled
                 blocked=reason=='BLOCKED' or reason.startswith('BLOCKED:')
                 if automatic and blocked and (was_active or self.obstacle_hold.deadline or self.data_hold.waiting(now)):
                     self.data_hold.cancel()
@@ -298,6 +597,9 @@ class PathTracker(Node):
             angle=self.last_emitted_steer*math.radians(self.max_steer) if self.hold_steering_on_stop else 0.
         msg.target_speed_mps=float(speed/3.6);msg.steering_tire_angle=float(angle)
         msg.stop=stop;msg.active=self.active
+        if self.recovery_probe is not None and not self.active:
+            msg.target_speed_mps,msg.steering_tire_angle=self.recovery_probe
+            msg.active=False;msg.stop=True  # Intent only; the latched bridge cannot actuate it.
         self.publisher.publish(msg)
         self.last_emitted_steer=float(np.clip(angle/math.radians(self.max_steer),-self.steering_limit,self.steering_limit))
         for follower in (self.follower,self.local_follower):

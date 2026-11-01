@@ -26,10 +26,12 @@ printf '%s\n' "$$" > "$workspace/.map_obstacles.pid"
 # Persist the requested default even when an old command passes 3km/h.
 launch_args=("$@")
 fixed_mode=true
+follow_mode=false
 for arg in "${launch_args[@]}"; do
   case "$arg" in fixed_speed:=false|fixed_speed:=False|fixed_speed:=0) fixed_mode=false;; esac
+  case "$arg" in follow_lattice_route:=true|follow_lattice_route:=True|follow_lattice_route:=1) follow_mode=true;; esac
 done
-if [[ "$fixed_mode" == true ]]; then
+if [[ "$fixed_mode" == true && "$follow_mode" == false ]]; then
   normalized=()
   for arg in "${launch_args[@]}"; do
     case "$arg" in max_speed_kmh:=*|fixed_speed:=*) ;; *) normalized+=("$arg");; esac

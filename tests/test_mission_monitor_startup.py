@@ -1,11 +1,28 @@
 """The test recorder must never stop a mission which has already auto-started."""
-import importlib.util,json
+import importlib.util,json,os,subprocess,sys
 from pathlib import Path
 import pytest
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('mission_monitor',ROOT/'tools/monitor_morai_mission.py')
 monitor=importlib.util.module_from_spec(spec);spec.loader.exec_module(monitor)
+
+
+@pytest.mark.parametrize('domain',[None,'188'])
+@pytest.mark.parametrize('tool',['monitor_morai_mission.py','verify_conditional_recovery.py'])
+def test_import_does_not_change_the_callers_ros_isolation(domain,tool):
+    env=dict(os.environ)
+    if domain is None:env.pop('ROS_DOMAIN_ID',None)
+    else:env['ROS_DOMAIN_ID']=domain
+    env['ROS_AUTOMATIC_DISCOVERY_RANGE']='OFF'
+    code="""
+import importlib.util,os,sys
+before=dict(os.environ)
+spec=importlib.util.spec_from_file_location('mission_monitor',sys.argv[1])
+module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+assert dict(os.environ)==before, 'Import changed process configuration'
+"""
+    subprocess.run([sys.executable,'-c',code,str(ROOT/'tools'/tool)],env=env,check=True)
 
 
 def test_recorded_healthy_moving_mission_satisfies_resume_before_the_startup_deadline():

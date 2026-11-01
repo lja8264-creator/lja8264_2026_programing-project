@@ -16,6 +16,9 @@ from vehicle_state_interface_msgs.msg import CmdAndPoseVel, RoutePlan
 
 from .common import fresh_state, parameter, run
 from .planner_core import Planner
+from .route_regularization import regularize_route
+from .lattice_road import LatticeRoad
+from .lattice_inspection import InspectionConfig
 
 
 class GlobalPlanner(Node):
@@ -26,6 +29,12 @@ class GlobalPlanner(Node):
                              allow_lane_changes=parameter(self,'allow_lane_changes',True),
                              lane_change_length=parameter(self,'lane_change_length',20.0))
         self.frame=parameter(self,'frame_id','mgeo_local')
+        self.route_regularization_sigma=parameter(self,'route_regularization_sigma_m',0.)
+        if not math.isfinite(self.route_regularization_sigma) or self.route_regularization_sigma<0:
+            raise ValueError('Invalid route regularization scale')
+        self.route_geometry=InspectionConfig(**{k:parameter(self,k,v) for k,v in dict(
+            front=3.5,rear=1.2,half_width=1.05,wheelbase=2.7,max_steer_deg=36.25,
+            steering_command_limit=1.,margin=.25).items()})
         self.lane_change_penalty=parameter(self,'lane_change_penalty_m',30./3.6*2.)
         if not math.isfinite(self.lane_change_penalty) or self.lane_change_penalty<0:raise ValueError('Invalid lane change penalty')
         self.append_goals=parameter(self,'append_goals',False)
@@ -82,6 +91,11 @@ class GlobalPlanner(Node):
             previous_changes=self.lane_changes if self.append_goals else []
             origin=previous_waypoints[-1] if previous_waypoints else pose
             segment,ids=self.planner.route(origin,target,lane_change_penalty_m=self.lane_change_penalty)
+            conditioning=dict(accepted=False,reason='DISABLED')
+            if getattr(self,'route_regularization_sigma',0.):
+                road=LatticeRoad(list(self.planner.links.values()),ids,self.planner.allow_lane_changes)
+                segment,conditioning=regularize_route(segment,road,self.route_geometry,
+                    sigma_m=self.route_regularization_sigma)
             points=segment if previous_points is None else np.vstack([previous_points,segment[1:]])
             points=points[np.r_[True,np.linalg.norm(np.diff(points,axis=0),axis=1)>.001]]
             links=previous_links+ids
@@ -93,6 +107,7 @@ class GlobalPlanner(Node):
                      'links':links,'points':points.tolist(),'waypoints':previous_waypoints+[target],
                      'append_goals':self.append_goals,
                      'lane_changes':previous_changes+self.planner.last_lane_changes,
+                     'reference_conditioning':conditioning,
                      'length_m':float(np.linalg.norm(np.diff(points,axis=0),axis=1).sum())}
             self.save_path.parent.mkdir(parents=True,exist_ok=True)
             temp=self.save_path.with_suffix('.tmp');temp.write_text(json.dumps(payload,indent=2));temp.replace(self.save_path)

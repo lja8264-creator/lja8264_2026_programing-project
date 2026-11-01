@@ -4,9 +4,11 @@ Slow planner data errors do not invalidate a still-safe trajectory. This node
 never reuses stale sensor data: each outgoing plan gets full geometry, road and
 motion collision checks on fresh state/occupancy. No vehicle command publisher.
 """
-import json,math,time
+import json,math,time,hashlib
 from pathlib import Path
 import numpy as np
+from dataclasses import replace
+from morai_common.collision import trajectory_collides
 from rclpy.node import Node
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.qos import QoSProfile,DurabilityPolicy,ReliabilityPolicy
@@ -14,13 +16,19 @@ from std_msgs.msg import String
 from nav_msgs.msg import Path as RosPath
 from vehicle_state_interface_msgs.msg import CmdAndPoseVel,RoutePlan,LocalPlan,TrackedObstacles
 from morai_common.occupancy import stamp_seconds,decode_occupancy
+from morai_common.safety import VehicleEnvelope
 from .common import parameter,fresh_state,run
 from .lattice_inspection import InspectionConfig
 from .lattice_road import LatticeRoad
 from .local_route_core import LocalRouteSelector
-from .speed_profile import route_speed_limit,finite_prefix_speed_limit
+from .speed_profile import route_speed_limit,finite_prefix_speed_limit,terminal_speed_limit
 from .plan_contract import global_reference
 from .latest_inputs import LatestInputs
+from .moving_guard_profile import moving_guard_limit
+from .nominal_speed_governor import nominal_speed_ceiling
+from .offroad_comfort_filter import OffroadComfortFilter
+from .checked_collision_prefix import checked_collision_prefix,checked_forward_remainder
+from .curve_speed_preview import CurveSpeedSettings,curve_speed_preview
 
 
 def transient_search_failure(status):
@@ -54,14 +62,53 @@ class LocalPathExecutor(Node):
         self.period=parameter(self,'update_period_s',.05)
         self.candidate_timeout=parameter(self,'candidate_timeout_s',.8)
         self.retain_validated_geometry=parameter(self,'retain_validated_geometry',False)
+        self.collision_prefix_enabled=parameter(self,'collision_prefix_enabled',False)
+        self.moving_guard_profile_enabled=parameter(self,'moving_guard_profile_enabled',False)
+        self.guard_profiles={};self.guard_profile_caps={};self.moving_guard_profile_reason='DISABLED'
+        self.last_moving_output=None;self.moving_guard_identity=None
+        self.nominal_guard_enabled=parameter(self,'nominal_guard_enabled',False)
+        self.nominal_guard_reserve=parameter(self,'nominal_guard_sensor_age_reserve_s',.5)
+        if not math.isfinite(self.nominal_guard_reserve) or not 0<=self.nominal_guard_reserve<=.5:
+            raise ValueError('Invalid nominal guard age reserve')
+        self.guard_feedback=None;self.guard_feedback_rx=0.;self.nominal_guard_reason='NOT_EVALUATED'
+        self.nominal_guard_feedback_audit=None
+        self.nominal_cap_carry_enabled=parameter(self,'nominal_cap_carry_enabled',False)
+        self.last_nominal_ceiling=None
         if not .02<=self.period<=.2 or not self.period<self.candidate_timeout<=1.:raise ValueError('Invalid execution timing')
         self.cfg=InspectionConfig(**{k:parameter(self,k,v) for k,v in dict(front=3.5,rear=1.2,half_width=1.05,
             wheelbase=2.7,max_steer_deg=36.25,steering_command_limit=1.,margin=.25,step=.25,max_curvature=.13,continuous_polygon_sweep=True).items()})
         self.speed=parameter(self,'max_speed_kmh',30.);self.cfg.cruise_mps=self.speed/3.6;self.cfg.validate()
         self.cfg.fixed_cruise_speed=parameter(self,'fixed_cruise_speed',False)
-        self.prefix_braking=(parameter(self,'safety_reaction_s',.35)+.5,parameter(self,'safety_deceleration_mps2',2.))
+        self.curve_preview_enabled=parameter(self,'curve_speed_preview_enabled',False)
+        self.curve_reference_only=parameter(self,'curve_reference_only',True)
+        self.smooth_terminal_stop=parameter(self,'smooth_terminal_stop_enabled',False)
+        self.terminal_response_s=parameter(self,'terminal_response_s',.5)
+        if not math.isfinite(self.terminal_response_s) or self.terminal_response_s<=0:raise ValueError('Invalid terminal response')
+        self.curve_settings=CurveSpeedSettings(**{k:parameter(self,'curve_'+k,v)
+            for k,v in CurveSpeedSettings().__dict__.items()})
+        self.curve_settings.validate()
+        emergency_deceleration=parameter(self,'safety_deceleration_mps2',2.)
+        planning_deceleration=parameter(self,'planning_deceleration_mps2',emergency_deceleration)
+        if not math.isfinite(planning_deceleration) or not 0<planning_deceleration<=emergency_deceleration:
+            raise ValueError('Invalid planning deceleration')
+        self.nominal_reaction=parameter(self,'safety_reaction_s',.35)
+        self.nominal_clearance=parameter(self,'safety_clearance_m',1.5)
+        if not all(math.isfinite(v) and v>0 for v in (self.nominal_reaction,self.nominal_clearance)):
+            raise ValueError('Invalid nominal braking policy')
+        self.prefix_braking=(self.nominal_reaction+.5,planning_deceleration)
+        self.nominal_envelope=VehicleEnvelope(**{k:getattr(self.cfg,k) for k in
+            ('front','rear','half_width','wheelbase','max_steer_deg','steering_command_limit','margin','continuous_polygon_sweep')})
         folder=parameter(self,'map_path','');self.rows=json.loads((Path(folder)/'link_set.json').read_text())
+        self.offroad_comfort_enabled=parameter(self,'offroad_comfort_filter_enabled',False)
+        self.offroad_comfort_margin=parameter(self,'offroad_comfort_map_margin_m',self.cfg.margin)
+        if not math.isfinite(self.offroad_comfort_margin) or self.offroad_comfort_margin<self.cfg.margin:
+            raise ValueError('Off-road map margin cannot reduce the vehicle policy margin')
+        try:structure_rows=json.loads((Path(folder)/'object_set.json').read_text())
+        except (OSError,ValueError):structure_rows=[]
+        self.offroad_comfort_filter=OffroadComfortFilter(self.rows,structure_rows,self.offroad_comfort_margin)
+        self.offroad_comfort_audit=None
         self.adjacent=parameter(self,'allow_lane_changes',True)
+        self.road_geometry_cache_enabled=parameter(self,'road_geometry_cache_enabled',False)
         self.route=None;self.validator=None;self.candidate=None;self.geometry=None;self.candidate_rx=0.;self.hard_stop='WAIT_PLANNING_CANDIDATE'
         self.validated_candidate=None
         self.last_validated=None
@@ -75,6 +122,8 @@ class LocalPathExecutor(Node):
         latest=QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT)
         self.create_subscription(RoutePlan,'/planning/route',self.on_route,latch)
         self.create_subscription(LocalPlan,'/planning/local_plan_candidate',self.on_candidate,latest)
+        self.create_subscription(String,'/planning/selection_status',self.on_speed_profile,1)
+        self.create_subscription(String,'/safety/status',self.on_guard_feedback,1)
         self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.queue_state,1,callback_group=self.sensor_group)
         self.create_subscription(TrackedObstacles,'/safety/current_obstacles',self.queue_objects,latest,callback_group=self.sensor_group)
         self.create_timer(self.period,self.tick)
@@ -83,6 +132,139 @@ class LocalPathExecutor(Node):
         if self.state is not None and msg.map_id!=self.state.map_id:self.clear_candidate('VEHICLE_MAP_CHANGED')
         self.state=msg;self.state_rx=time.monotonic()
     def on_objects(self,msg):self.objects=msg;self.objects_rx=time.monotonic()
+
+    def on_guard_feedback(self,msg):
+        try:
+            value=json.loads(msg.data)
+            if not isinstance(value,dict):raise ValueError('Invalid guard feedback')
+            self.guard_feedback=value;self.guard_feedback_rx=time.monotonic()
+        except (ValueError,TypeError):self.guard_feedback=None
+
+    def nominal_speed_limit(self,pose,objects,requested,now,*,path=None):
+        self.nominal_guard_reason='DISABLED'
+        if not self.nominal_guard_enabled:return None
+        feedback=self.guard_feedback
+        if abs(pose[3])<=.5:
+            self.nominal_guard_reason='LOW_SPEED_UNOBSERVED_CURVATURE';return None
+        finite=lambda x:isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x)
+        values=[feedback.get(k) for k in ('stamp_s','state_stamp_s','measured_curvature')] if feedback else []
+        self.nominal_guard_feedback_audit=dict(
+            receive_age_s=time.monotonic()-self.guard_feedback_rx if feedback else None,
+            stamp_age_s=now-feedback['stamp_s'] if feedback and finite(feedback.get('stamp_s')) else None,
+            state_age_s=now-feedback['state_stamp_s'] if feedback and finite(feedback.get('state_stamp_s')) else None,
+            input_valid=bool(feedback and feedback.get('input_valid') is True),
+            map_matches=bool(feedback and type(feedback.get('map_id')) is int and feedback['map_id']==self.state.map_id))
+        if (not feedback or feedback.get('input_valid') is not True
+                or type(feedback.get('map_id')) is not int or feedback['map_id']!=self.state.map_id
+                or not 0<=time.monotonic()-self.guard_feedback_rx<=.3
+                or len(values)!=3 or not all(finite(v) for v in values)
+                or not 0<=now-values[0]<=.3 or not 0<=now-values[1]<=.3):
+            self.nominal_guard_reason='GUARD_FEEDBACK_UNAVAILABLE';return None
+        age=now-stamp_seconds(self.objects.header.stamp)
+        if not 0<=age<=.5:
+            self.nominal_guard_reason='OCCUPANCY_AGED';return None
+        comfort_objects=objects
+        if self.offroad_comfort_enabled and path is not None:
+            filter_started=time.perf_counter()
+            # Preserve source flags which the shared geometry decoder does
+            # not expose. Copies are only for optional comfort classification;
+            # original geometry and control occupancy remain unchanged.
+            tagged=[dict(obj,coasting=bool(item.coasting),
+                unverified_motion=bool(not item.motion_verified and math.hypot(item.velocity.x,item.velocity.y)>0.),
+                association_uncertainty_m=float(item.uncertainty_m))
+                for obj,item in zip(objects,self.objects.objects)]
+            possible=getattr(self.offroad_comfort_filter,'possible_static_match',None)
+            if callable(possible) and not possible(tagged):
+                # A full match requires containing the whole unexpanded
+                # polygon in a mapped structure capsule. If this necessary
+                # condition fails for every object, retain them all cheaply.
+                comfort_objects=tagged
+                self.offroad_comfort_audit=dict(model='OFFROAD_COMFORT_ONLY',
+                    available=self.offroad_comfort_filter.available,input_count=len(tagged),excluded_count=0,
+                    map_margin_m=self.offroad_comfort_margin,fast_no_match=True,
+                    reason='NO_POSSIBLE_STATIC_MAP_MATCH' if self.offroad_comfort_filter.available else 'ROAD_MAP_UNAVAILABLE',
+                    hard_obstacles_unchanged=True,objects=[dict(id=obj['id'],source_id=obj['source_id'],
+                        excluded=False,reason='NO_POSSIBLE_STATIC_MAP_MATCH') for obj in tagged])
+            else:
+                comfort_objects,self.offroad_comfort_audit=self.offroad_comfort_filter.filter(
+                    tagged,path['xy'],path['yaw'],pose,self.nominal_envelope)
+            self.offroad_comfort_audit.update(processing_ms=(time.perf_counter()-filter_started)*1000.,
+                state_stamp_s=stamp_seconds(self.state.header.stamp),
+                obstacle_stamp_s=stamp_seconds(self.objects.header.stamp),map_id=self.state.map_id,
+                frame_id=self.frame,hard_guardian='UNCHANGED_ALL_OBJECTS',
+                hard_guard_preview='UNCHANGED_ALL_OBJECTS')
+        result=nominal_speed_ceiling(pose,comfort_objects,self.nominal_envelope,requested,values[2],
+            max(age,self.nominal_guard_reserve),reaction=self.nominal_reaction,
+            planning_deceleration=self.prefix_braking[1],clearance=self.nominal_clearance)
+        self.nominal_guard_reason='FRESH_NOMINAL_SPEED_CEILING'
+        return result
+
+    def on_speed_profile(self,msg):
+        if not self.moving_guard_profile_enabled:return
+        try:
+            profile=json.loads(msg.data).get('guard_speed_profile')
+            if not isinstance(profile,dict):return
+            key=profile.get('candidate_stamp_ns')
+            if type(key) is not int or key<=0:return
+            self.guard_profiles[key]=profile
+            while len(self.guard_profiles)>8:self.guard_profiles.pop(next(iter(self.guard_profiles)))
+        except (ValueError,TypeError,AttributeError):return
+
+    def moving_speed_limit(self,source,geometry,pose,now):
+        self.moving_guard_profile_reason='DISABLED'
+        self.moving_guard_identity=None
+        if not self.moving_guard_profile_enabled:return None
+        key=source.header.stamp.sec*10**9+source.header.stamp.nanosec
+        digest=hashlib.sha256(np.asarray(geometry[0],dtype='<f8').tobytes()).hexdigest()
+        identity=(key,digest)
+        self.moving_guard_identity=identity
+        held=self.guard_profile_caps.get(identity)
+        fallback=None if held is None else dict(held_cap_mps=held,speed_limit_mps=held,retained_minimum=True)
+        previous=self.last_moving_output
+        if fallback is None and previous is not None and previous[0]!=identity:
+            fallback=dict(speed_limit_mps=previous[1],pending_profile=True)
+        profile=self.guard_profiles.get(key)
+        if profile is None:
+            self.moving_guard_profile_reason='MISSING_PROFILE';return fallback
+        if not 0<=now-key/1e9<=self.candidate_timeout:
+            self.moving_guard_profile_reason='EXPIRED_PROFILE_RETAIN_MINIMUM' if held is not None else 'EXPIRED_PROFILE'
+            return fallback
+        route_key=source.route_header.stamp.sec*10**9+source.route_header.stamp.nanosec
+        if (profile.get('route_stamp_ns')!=route_key or type(profile.get('map_id')) is not int or profile.get('map_id')!=source.map_id
+                or profile.get('frame_id')!=source.header.frame_id
+                or profile.get('route_frame_id')!=source.route_header.frame_id
+                or profile.get('geometry_digest')!=digest):
+            self.moving_guard_profile_reason='IDENTITY_MISMATCH';return fallback
+        if profile.get('unavailable') is True:
+            self.moving_guard_profile_reason='PROFILE_UNAVAILABLE_RETAIN_CEILING';return fallback
+        if profile.get('no_constraints') is True:
+            self.moving_guard_profile_reason='MATCHED_PROFILE_NO_CONSTRAINTS'
+            return None if held is None else dict(speed_limit_mps=held,retained_minimum=True)
+        try:
+            base=np.asarray(profile.get('xy'),float);final=np.asarray(geometry[0],float)
+            if base.ndim!=2 or base.shape[1]!=2 or not 3<=len(base)<=1000:raise ValueError('Invalid profile geometry')
+            matches=np.flatnonzero(np.all(base==final[0],axis=1))
+            if not any(np.array_equal(base[i:i+len(final)],final) for i in matches):
+                raise ValueError('Profile is not the source curve')
+        except (ValueError,TypeError,IndexError):
+            self.moving_guard_profile_reason='PROFILE_GEOMETRY_MISMATCH';return fallback
+        result=moving_guard_limit(profile,pose)
+        if result is None:
+            self.moving_guard_profile_reason='NO_REMAINING_UNAMBIGUOUS_CONSTRAINT';return fallback
+        cap=result['speed_limit_mps'] if held is None else min(held,result['speed_limit_mps'])
+        self.guard_profile_caps[identity]=cap
+        # Keep the current accepted and previous fallback generations, even
+        # when newer proposals arrive faster than they can be entered.
+        protected={identity}
+        if self.last_validated is not None:
+            old,old_geometry,_=self.last_validated
+            protected.add((old.header.stamp.sec*10**9+old.header.stamp.nanosec,
+                hashlib.sha256(np.asarray(old_geometry[0],dtype='<f8').tobytes()).hexdigest()))
+        for old in list(self.guard_profile_caps):
+            if len(self.guard_profile_caps)<=10:break
+            if old not in protected:self.guard_profile_caps.pop(old)
+        self.moving_guard_profile_reason='MOVING_ENVELOPE'
+        return dict(result,speed_limit_mps=cap,retained_minimum=held is not None and held<result['speed_limit_mps'])
 
     def queue_state(self,msg):self.input_mailbox.put('state',msg)
     def queue_objects(self,msg):self.input_mailbox.put('objects',msg)
@@ -106,11 +288,44 @@ class LocalPathExecutor(Node):
         return (not state_aged or stamp_seconds(self.state.header.stamp)>state_stamp) and (
             not obstacles_aged or stamp_seconds(self.objects.header.stamp)>obstacle_stamp)
 
+    def refresh_initial_stale_inputs(self,reason):
+        """Use a queued newer batch after an initial freshness-only failure.
+
+        This is the same bounded retry as the post-validation age crossing.
+        Checking old geometry at its own original stamp only distinguishes a
+        freshness error from malformed data; it never authorizes old inputs.
+        """
+        if reason not in ('Vehicle state stale','EXECUTION_OBSTACLES_STALE','Canonical obstacle input stale'):
+            return None
+        state,objects,route=self.state,self.objects,self.route
+        if state is None or objects is None or route is None or self.hard_stop:return None
+        now=self.get_clock().now().nanoseconds/1e9;received=time.monotonic()
+        state_stamp=stamp_seconds(state.header.stamp);obstacle_stamp=stamp_seconds(objects.header.stamp)
+        if (state.status!=CmdAndPoseVel.VALID or state.header.frame_id!=self.frame or state.map_id!=route.map_id
+                or not 0<state_stamp<=now or not 0<obstacle_stamp<=now):return None
+        p,q=state.pose.position,state.pose.orientation
+        if (not all(math.isfinite(v) for v in (p.x,p.y,p.z,q.x,q.y,q.z,q.w,state.twist.linear.x))
+                or math.sqrt(q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w)<1e-6):return None
+        try:decode_occupancy(objects,obstacle_stamp,self.frame,route.map_id,.5)
+        except ValueError:return None
+        state_aged=now-state_stamp>.3 or received-self.state_rx>.3
+        obstacles_aged=now-obstacle_stamp>.5 or received-self.objects_rx>.5
+        if not (state_aged or obstacles_aged):return None
+        if not self.refresh_aged_inputs(state_stamp,obstacle_stamp,state_aged,obstacles_aged):return None
+        if self.route is not route:raise ValueError('PLANNING_ROUTE_CHANGED')
+        return dict(initial_failure_reason=reason,previous_state_stamp_s=state_stamp,
+            previous_obstacle_stamp_s=obstacle_stamp,previous_state_age_s=now-state_stamp,
+            previous_sensor_age_s=now-obstacle_stamp)
+
     def clear_candidate(self,reason):
         self.candidate=None;self.geometry=None;self.validated_candidate=None;self.hard_stop=reason
         self.last_validated=None
 
     def on_route(self,msg):
+        self.guard_profiles.clear()
+        self.guard_profile_caps.clear()
+        self.last_moving_output=None
+        self.last_nominal_ceiling=None
         self.route=msg;self.candidate=None;self.geometry=None;self.validator=None;self.hard_stop='WAIT_PLANNING_CANDIDATE'
         self.validated_candidate=None
         self.last_validated=None
@@ -121,7 +336,8 @@ class LocalPathExecutor(Node):
             reference=np.array([[p.pose.position.x,p.pose.position.y] for p in msg.poses])
             lengths=np.linalg.norm(np.diff(reference,axis=0),axis=1)
             if not np.isfinite(reference).all() or np.any(lengths<1e-5) or lengths.max()>3.:raise ValueError('INVALID_GLOBAL_ROUTE')
-            self.validator=LocalRouteSelector(reference,LatticeRoad(self.rows,msg.link_ids,self.adjacent),self.cfg,prefix_braking=self.prefix_braking)
+            self.validator=LocalRouteSelector(reference,LatticeRoad(self.rows,msg.link_ids,self.adjacent,
+                cache_static_geometry=self.road_geometry_cache_enabled),self.cfg,prefix_braking=self.prefix_braking)
         except (ValueError,KeyError) as error:self.hard_stop=str(error)
 
     def matches_route(self,msg):
@@ -133,7 +349,9 @@ class LocalPathExecutor(Node):
         self.search_status=msg.status
         if not msg.valid or msg.blocked:
             if transient_search_failure(msg.status):return
-            if candidate_search_failure(msg.status):
+            collision_recheck=(self.collision_prefix_enabled and msg.status.removeprefix('BLOCKED: ') in
+                ('POST_PREVIEW_RECHECK: FULL_BODY_COLLISION','LATEST_INPUT_RECHECK: FULL_BODY_COLLISION'))
+            if candidate_search_failure(msg.status) or collision_recheck:
                 rejected=stamp_seconds(msg.obstacle_stamp)
                 if math.isfinite(rejected) and rejected>0:
                     self.rejected_obstacle_stamp=max(rejected,self.rejected_obstacle_stamp or rejected)
@@ -170,8 +388,12 @@ class LocalPathExecutor(Node):
         msg=LocalPlan();msg.header.frame_id=self.frame;msg.header.stamp=stamp
         if self.route is not None:msg.route_header=self.route.header;msg.map_id=self.route.map_id
         status={'active_path_valid':False,'search_status':self.search_status,'retained_while_replanning':False}
+        self.nominal_guard_reason='NOT_EVALUATED'
+        self.nominal_guard_feedback_audit=None
+        self.offroad_comfort_audit=None
         status['validation_attempts']=1 if retry_allowed else 2
         if retry_evidence is not None:status['input_refresh_retry']=retry_evidence
+        initial_inputs_validated=False
         try:
             if self.hard_stop:raise ValueError(self.hard_stop)
             if self.candidate is None or self.validator is None:raise ValueError('WAIT_PLANNING_CANDIDATE')
@@ -202,6 +424,7 @@ class LocalPathExecutor(Node):
                 self.clear_candidate('VEHICLE_MAP_CHANGED');raise ValueError('VEHICLE_MAP_CHANGED')
             if self.objects is None or started-self.objects_rx>.5:raise ValueError('EXECUTION_OBSTACLES_STALE')
             objects,_=decode_occupancy(self.objects,now,self.frame,self.route.map_id,.5)
+            initial_inputs_validated=True
             if self.rejected_obstacle_stamp is not None:
                 status['rejected_obstacle_stamp_s']=self.rejected_obstacle_stamp
                 if stamp_seconds(self.objects.header.stamp)<self.rejected_obstacle_stamp:
@@ -236,7 +459,44 @@ class LocalPathExecutor(Node):
                 valid,why=self.validator.validate(path,pose,objects)
                 pending=True;status.update(candidate_age_s=age,pending_candidate_reason='ENTRY_MISMATCH')
                 if held:status['held_generation_age_s']=age
+            forward_evidence=None
+            if not valid and why=='FULL_BODY_COLLISION' and self.collision_prefix_enabled:
+                forward,forward_audit=checked_forward_remainder(path,pose,objects,self.cfg,self.validator.validate)
+                status['checked_forward_remainder']=forward_audit
+                if forward is not None:
+                    path=forward;begin+=forward_audit['source_start_index'];valid=True
+                    forward_evidence=forward_audit
+            prefix_evidence=None;prefix_limit=None
+            if not valid and why=='FULL_BODY_COLLISION' and self.collision_prefix_enabled:
+                prefix,prefix_limit,prefix_evidence=checked_collision_prefix(path,pose,objects,self.cfg,
+                    self.validator.validate,self.validator.finite_prefix_speed,source.target_speed_mps)
+                status['collision_braking_prefix']=prefix_evidence
+                if prefix is not None:path=prefix;valid=True
             if not valid:raise ValueError('EXECUTION_RECHECK: '+why)
+            curve_preview=None
+            if self.curve_preview_enabled:
+                reference_preview=curve_speed_preview(self.validator.reference,pose,self.speed/3.6,self.curve_settings)
+                # Road turning and a lateral out-and-back maneuver are
+                # different constraints. The road-only policy is evaluated
+                # against the immutable reference, regardless of the current
+                # avoidance phase; selected-path curvature keeps its existing
+                # independent geometry/steering limits.
+                curve_preview=(reference_preview if self.curve_reference_only and reference_preview['bend_detected']
+                    else None if self.curve_reference_only
+                    else curve_speed_preview(path['xy'],pose,self.speed/3.6,self.curve_settings))
+                status['curve_speed_preview']=curve_preview
+                status['road_curve_preview']=reference_preview
+            if curve_preview is not None:
+                if curve_preview['limit_mps']<source.target_speed_mps:
+                    # A slower target changes crossing arrival time as well.
+                    if trajectory_collides(path['xy'],path['yaw'],objects,
+                            replace(self.cfg,cruise_mps=curve_preview['limit_mps']),pose[3]):
+                        raise ValueError('CURVE_TARGET_MOTION_COLLISION')
+            # A newly visible footprint must affect the speed target without
+            # waiting for the slow path search. This is a nominal speed cap;
+            # the independent bridge alone owns emergency/latch authority.
+            nominal=self.nominal_speed_limit(pose,objects,source.target_speed_mps,
+                self.get_clock().now().nanoseconds/1e9,path=path)
             done=self.get_clock().now().to_msg();end=stamp_seconds(done)
             state_stamp=stamp_seconds(self.state.header.stamp);obstacle_stamp=stamp_seconds(self.objects.header.stamp)
             state_age=end-state_stamp;obstacle_age=end-obstacle_stamp
@@ -250,27 +510,71 @@ class LocalPathExecutor(Node):
                     return
                 raise ValueError('INPUT_AGED_DURING_EXECUTION_RECHECK')
             msg.header.stamp=done;msg.obstacle_stamp=self.objects.header.stamp
-            msg.route_header=source.route_header;msg.map_id=source.map_id;msg.poses=source.poses[begin:]
-            msg.valid=True;msg.blocked=False;msg.terminal=source.terminal
-            msg.target_speed_mps=min(source.target_speed_mps,route_speed_limit(path['xy'],self.speed,source.terminal,
-                front_buffer=self.cfg.front,fixed_cruise_speed=self.cfg.fixed_cruise_speed)/3.6)
-            if source.terminal and self.cfg.fixed_cruise_speed:
+            msg.route_header=source.route_header;msg.map_id=source.map_id;msg.poses=source.poses[begin:begin+len(path['xy'])]
+            msg.valid=True;msg.blocked=False;msg.terminal=source.terminal if prefix_limit is None else False
+            msg.target_speed_mps=min(source.target_speed_mps,route_speed_limit(path['xy'],self.speed,msg.terminal,
+                deceleration=self.prefix_braking[1],front_buffer=self.cfg.front,fixed_cruise_speed=self.cfg.fixed_cruise_speed)/3.6)
+            if curve_preview is not None:msg.target_speed_mps=min(msg.target_speed_mps,curve_preview['limit_mps'])
+            if prefix_limit is not None:msg.target_speed_mps=min(msg.target_speed_mps,prefix_limit)
+            if nominal is not None:
+                before=msg.target_speed_mps
+                msg.target_speed_mps=min(before,nominal['target_speed_mps'])
+                status['nominal_guard']=dict(nominal,before_mps=before,target_mps=msg.target_speed_mps)
+                if msg.target_speed_mps<=1e-6:raise ValueError('NOMINAL_SPEED_NO_BRAKING_SPACE')
+            moving=self.moving_speed_limit(source,geometry,pose,end)
+            if moving is not None:
+                before=msg.target_speed_mps
+                msg.target_speed_mps=min(before,moving['speed_limit_mps'])
+                status['moving_guard_profile']=dict(moving,before_mps=before,target_mps=msg.target_speed_mps)
+                if msg.target_speed_mps<=1e-6:raise ValueError('GUARD_PROFILE_NO_BRAKING_SPACE')
+            if msg.terminal and self.cfg.fixed_cruise_speed:
                 msg.target_speed_mps=finite_prefix_speed_limit(path['xy'],pose,msg.target_speed_mps,
                     front=0.,reaction=0.,deceleration=self.prefix_braking[1])
-            if not source.terminal:
+                if self.smooth_terminal_stop:
+                    msg.target_speed_mps=terminal_speed_limit(path['xy'],pose,msg.target_speed_mps,
+                        self.prefix_braking[1],self.terminal_response_s)
+            if not msg.terminal:
                 msg.target_speed_mps=self.validator.finite_prefix_speed(path,pose,msg.target_speed_mps)
                 if msg.target_speed_mps<=1e-6:raise ValueError('EXECUTION_PATH_WINDOW_EXHAUSTED')
+            # Optional feedback gaps must not erase a previously applied
+            # ceiling on the same route. All mandatory input/path gates above
+            # have already passed; this only prevents a speed increase.
+            if self.nominal_cap_carry_enabled:
+                if nominal is not None:
+                    self.last_nominal_ceiling=float(nominal['target_speed_mps'])
+                elif self.nominal_guard_reason=='GUARD_FEEDBACK_UNAVAILABLE' and self.last_nominal_ceiling is not None:
+                    msg.target_speed_mps=min(msg.target_speed_mps,self.last_nominal_ceiling)
+                    status['nominal_cap_carry_mps']=self.last_nominal_ceiling
             msg.status=source.status
-            self.validated_candidate=source
-            self.last_validated=(source,geometry,received)
-            status.update(active_path_valid=True,reason='FRESH_PATH_VALIDATED',sensor_age_s=end-stamp_seconds(self.objects.header.stamp),
+            # Only complete world curves enter the fallback cache. A checked
+            # braking prefix does not certify its obstructed parent tail.
+            if prefix_limit is None and forward_evidence is None:
+                self.validated_candidate=source
+                self.last_validated=(source,geometry,received)
+            if moving is not None and self.moving_guard_identity is not None and not moving.get('pending_profile'):
+                self.last_moving_output=(self.moving_guard_identity,float(msg.target_speed_mps))
+            elif moving is None and self.moving_guard_profile_enabled:self.last_moving_output=None
+            status.update(active_path_valid=True,reason='VALIDATED_COLLISION_BRAKING_PREFIX' if prefix_limit is not None else 'FRESH_PATH_VALIDATED',sensor_age_s=end-stamp_seconds(self.objects.header.stamp),
                           source_generation_stamp_s=stamp_seconds(source.header.stamp),retained_pending_candidate=pending,
                           retained_while_replanning=discarded_pending or pending or held or transient_search_failure(self.search_status) or candidate_search_failure(self.search_status))
         except ValueError as error:
+            if retry_allowed and not initial_inputs_validated:
+                try:
+                    evidence=self.refresh_initial_stale_inputs(str(error))
+                    if evidence is not None:
+                        self._tick(False,cycle_started,evidence)
+                        return
+                except ValueError as refresh_error:error=refresh_error
             msg.valid=False;msg.blocked=True;msg.status='BLOCKED: '+str(error);status['reason']=str(error)
             if self.hard_stop=='FINISHED':msg.valid=True;msg.terminal=True;msg.status='FINISHED'
         self.output.publish(msg)
         path=RosPath();path.header=msg.header;path.poses=msg.poses;self.path_pub.publish(path)
+        status['moving_guard_profile_reason']=self.moving_guard_profile_reason
+        status['nominal_guard_reason']=self.nominal_guard_reason
+        status['nominal_guard_feedback']=self.nominal_guard_feedback_audit
+        status['offroad_comfort_filter']=self.offroad_comfort_audit
+        road_stats=getattr(getattr(self.validator,'road',None),'cache_statistics',None)
+        if road_stats is not None:status['road_geometry_cache']=road_stats
         status['processing_ms']=(time.monotonic()-cycle_started)*1000.
         self.status_pub.publish(String(data=json.dumps(status,allow_nan=False)))
 

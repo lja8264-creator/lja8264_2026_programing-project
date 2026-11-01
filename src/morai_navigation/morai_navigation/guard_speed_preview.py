@@ -12,6 +12,7 @@ import time
 
 import numpy as np
 from morai_common.safety import arrival_times,braking_envelope
+from morai_common.continuous_collision import prepare_static_obstacles
 from .pursuit_geometry import pursuit_geometry
 
 
@@ -23,6 +24,13 @@ class GuardPreviewSettings:
     max_samples: int=6
     near_samples_m: tuple=()
     controller_rollout: bool=False
+    planning_deceleration_mps2: float | None=None
+    controller_rollout_full_horizon: bool=False
+
+    @property
+    def planning_deceleration(self):
+        """Nominal speed-response model, separate from emergency braking."""
+        return self.deceleration_mps2 if self.planning_deceleration_mps2 is None else self.planning_deceleration_mps2
 
     def validate(self):
         if (not all(math.isfinite(v) and v>0 for v in (self.reaction_s,self.deceleration_mps2,self.clearance_m))
@@ -33,9 +41,15 @@ class GuardPreviewSettings:
                        or not math.isfinite(v) or not 0<=v<=100. for v in self.near_samples_m)):
             raise ValueError('Expected at most two finite near sample stations in 0..100m')
         if not isinstance(self.controller_rollout,bool):raise ValueError('Controller rollout must be boolean')
+        if not isinstance(self.controller_rollout_full_horizon,bool):raise ValueError('Full horizon rollout must be boolean')
+        planning=self.planning_deceleration_mps2
+        if (planning is not None and (not isinstance(planning,(int,float,np.integer,np.floating))
+                or isinstance(planning,(bool,np.bool_)) or not math.isfinite(planning)
+                or not 0<planning<=self.deceleration_mps2)):
+            raise ValueError('Planning deceleration must be positive and no greater than emergency deceleration')
 
 
-def _controller_rollouts(xy,arc,curvature,progress,pose,stations,settings,held,bias):
+def _controller_rollouts(xy,arc,curvature,progress,pose,stations,settings,held,bias,max_steps=256):
     """Bounded constant-speed bicycle hypotheses starting at the actual pose.
 
     This supplements ideal-on-path samples; it does not certify tracking or
@@ -55,7 +69,7 @@ def _controller_rollouts(xy,arc,curvature,progress,pose,stations,settings,held,b
         for station in stations:
             reason=None
             while travel<station-1e-9:
-                if steps>=256:reason='STEP_BUDGET';break
+                if steps>=max_steps:reason='STEP_BUDGET';break
                 if arc[-1]-at<.65 and np.linalg.norm(xy[-1]-current[:2])<.8:
                     reason='CONTROLLER_ENDPOINT';break
                 geometry=pursuit_geometry(xy,arc,curvature,at,current,settings)
@@ -96,6 +110,8 @@ def _forecast(objects,seconds):
         center=np.array(obj['center'],float,copy=True);center[:2]+=velocity*seconds
         growth=max(0.,float(obj.get('velocity_uncertainty',0.)))
         growth+=abs(float(obj.get('turn_rate',0.)))*float(np.linalg.norm(np.asarray(obj['size'])[:2]))/2
+        if not np.any(velocity!=0.) and growth==0.:
+            result.append(obj);continue
         predicted=dict(obj,center=center,extra_padding=float(obj.get('extra_padding',0.))+seconds*growth)
         if obj.get('polygon') is not None:predicted['polygon']=np.asarray(obj['polygon'])+velocity*seconds
         # The forecast cannot erase a currently occupied location merely
@@ -127,6 +143,7 @@ def guard_speed_preview(xy,yaw,pose,objects,envelope,requested_mps,sensor_age,se
     delta=np.diff(xy,axis=0);lengths=np.linalg.norm(delta,axis=1)
     if np.any(lengths<=1e-6):raise ValueError('Disconnected guard speed preview path')
     if len(objects)>200:raise ValueError('Guard speed preview obstacle overload')
+    objects=prepare_static_obstacles(objects)
     physical_limit=envelope.route_curvature_limit
     if not math.isfinite(envelope.front) or envelope.front<0:raise ValueError('Invalid preview front distance')
     arc=np.r_[0.,np.cumsum(lengths)]
@@ -154,7 +171,7 @@ def guard_speed_preview(xy,yaw,pose,objects,envelope,requested_mps,sensor_age,se
     observed=None if measured_curvature is None else float(np.clip(measured_curvature,-physical_limit,physical_limit))
     bias=0. if observed is None else observed-(held if pursuit_settings is not None and held is not None else nominal_current)
     speed=max(0.,float(pose[3]));limit=max(speed,float(requested_mps))
-    stopping=limit*(settings.reaction_s+sensor_age)+limit*limit/(2*settings.deceleration_mps2)+settings.clearance_m
+    stopping=limit*(settings.reaction_s+sensor_age)+limit*limit/(2*settings.planning_deceleration)+settings.clearance_m
     horizon=min(float(arc[-1]-progress),stopping+envelope.front)
     delay_reserve=max(envelope.front,limit*(settings.reaction_s+sensor_age))
     report=dict(speed_limit_mps=float(requested_mps),reason='GUARD_PREVIEW_CLEAR',samples=[],
@@ -164,6 +181,7 @@ def guard_speed_preview(xy,yaw,pose,objects,envelope,requested_mps,sensor_age,se
                 commanded_curvature=held,base_sample_budget=settings.max_samples,
                 near_sample_budget=len(settings.near_samples_m),
                 configured_near_sample_stations_m=[float(s) for s in settings.near_samples_m],
+                planning_deceleration_mps2=float(settings.planning_deceleration),
                 base_sample_stations_m=[],added_near_sample_stations_m=[],
                 controller_rollout_enabled=settings.controller_rollout,controller_rollout_samples=[],controller_rollout_skipped=[])
     if not objects or requested_mps==0:
@@ -240,7 +258,7 @@ def guard_speed_preview(xy,yaw,pose,objects,envelope,requested_mps,sensor_age,se
         # on the same reserve (max, not their sum). The future guardian limit's
         # own reaction budget remains intact for a future obstacle encounter.
         available=max(0.,station-delay_reserve)
-        entry=math.sqrt(future_limit*future_limit+2*settings.deceleration_mps2*available) if math.isfinite(future_limit) else float(requested_mps)
+        entry=math.sqrt(future_limit*future_limit+2*settings.planning_deceleration*available) if math.isfinite(future_limit) else float(requested_mps)
         cap=min(cap,entry)
         report['samples'].append(dict(station_m=station,arrival_s=float(seconds),curvature=k,
             controller_cases=[dict(curvature=item['curvature'],limit_mps=item['limit_mps'] if math.isfinite(item['limit_mps']) else None) for item in cases] if cases is not None else None,
@@ -250,8 +268,10 @@ def guard_speed_preview(xy,yaw,pose,objects,envelope,requested_mps,sensor_age,se
             guard_limit_mps=future_limit if math.isfinite(future_limit) else None,
             entry_limit_mps=entry,clearance_m=guard['clearance_m'],guard_emergency=bool(guard['emergency'])))
     if settings.controller_rollout:
-        near=sorted({float(s) for s in settings.near_samples_m if float(s)>0. and float(s) in stations})
-        rolled,skipped=_controller_rollouts(xy,arc,tracking_curvature,progress,pose,near,pursuit_settings,held,bias)
+        near=(sorted({float(s) for s in stations if float(s)>0.}) if settings.controller_rollout_full_horizon
+            else sorted({float(s) for s in settings.near_samples_m if float(s)>0. and float(s) in stations}))
+        rolled,skipped=_controller_rollouts(xy,arc,tracking_curvature,progress,pose,near,pursuit_settings,held,bias,
+            max_steps=1024 if settings.controller_rollout_full_horizon else 256)
         report['controller_rollout_skipped']=skipped
         for sample in rolled:
             predicted=_forecast(objects,sample['arrival_s'])
@@ -259,7 +279,7 @@ def guard_speed_preview(xy,yaw,pose,objects,envelope,requested_mps,sensor_age,se
                 settings.reaction_s,settings.deceleration_mps2,settings.clearance_m)
             report['evaluated_arcs']+=1
             future=float(guard['safe_speed_limit_mps']);available=max(0.,sample['station_m']-delay_reserve)
-            entry=math.sqrt(future*future+2.*settings.deceleration_mps2*available) if math.isfinite(future) else float(requested_mps)
+            entry=math.sqrt(future*future+2.*settings.planning_deceleration*available) if math.isfinite(future) else float(requested_mps)
             cap=min(cap,entry)
             report['controller_rollout_samples'].append(dict(
                 **{key:value for key,value in sample.items() if key!='pose'},pose=sample['pose'].tolist(),

@@ -96,3 +96,27 @@ def trajectory_collides(xy,yaw,obstacles,cfg,speed):
         faster=arrival_times(arc,abs(speed),getattr(cfg,'cruise_mps',30./3.6))+.25
         return collides(xy,yaw,obstacles,cfg,faster,.25)
     return False
+
+
+def trajectory_collision_obstacles(xy,yaw,obstacles,cfg,speed):
+    """Per-object trajectory evidence, equivalent to independent singleton checks.
+
+    Batch geometry without changing the present/arrival/fixed-cruise coverage.
+    Static objects retain their original present occupancy check only.
+    """
+    hits=collision_obstacles(xy,yaw,obstacles,cfg)
+    dynamic=[i for i,o in enumerate(obstacles) if np.linalg.norm(o.get('velocity',[0.,0.]))>1e-6
+        or o.get('velocity_uncertainty',0.)>0 or abs(o.get('turn_rate',0.))>1e-6]
+    if not dynamic:return hits
+    from .safety import arrival_times
+    xy=np.asarray(xy);yaw=np.asarray(yaw)
+    arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(xy,axis=0),axis=1))]
+    curvature=float(np.max(np.abs(np.gradient(yaw,arc))))
+    target=min(getattr(cfg,'cruise_mps',30./3.6),np.sqrt(1.5/max(curvature,1e-6)))
+    moving=[obstacles[i] for i in dynamic]
+    times=arrival_times(arc,abs(speed),target)+.25
+    hits[dynamic]|=collision_obstacles(xy,yaw,moving,cfg,times,.25)
+    if getattr(cfg,'fixed_cruise_speed',False):
+        faster=arrival_times(arc,abs(speed),getattr(cfg,'cruise_mps',30./3.6))+.25
+        hits[dynamic]|=collision_obstacles(xy,yaw,moving,cfg,faster,.25)
+    return hits

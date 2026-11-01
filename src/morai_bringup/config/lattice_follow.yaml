@@ -1,5 +1,17 @@
 lattice_inspector:
   ros__parameters:
+    collision_prefix_enabled: true
+    avoidance_distance_enabled: true
+    # Minimum defaults to transition+front; stopping range grows with speed.
+    avoidance_trigger_min_m: 0.0
+    prioritize_global_return: true
+    independent_return_confirmation: true
+    continuous_return_enabled: true
+    early_avoidance_search_enabled: true
+    cruise_lane_change_enabled: false
+    smooth_avoidance_enabled: true
+    swept_rejoin_enabled: true
+    road_geometry_cache_enabled: true
     maneuver_speed_kmh: 30.0
     return_enabled: true
     return_max_solve_s: 0.1
@@ -11,6 +23,9 @@ lattice_inspector:
     # Plan for the oldest still-valid scan, rather than assuming that a very
     # fresh scan stays equally fresh throughout computation and speed response.
     guard_preview_sensor_age_reserve_s: 0.5
+    # Recorded nominal velocity-following slowdown was ~1.02--1.24 m/s^2.
+    # Plan earlier with 1.0; independent emergency braking keeps its 2.0.
+    guard_planning_deceleration_mps2: 1.0
     # Keep 30 km/h on clear straights; anticipate actual active-path bends
     # using the existing speed policy, without changing Stage1 motion checks.
     tracking_curvature_speed_profile: true
@@ -25,6 +40,7 @@ lattice_inspector:
     guard_preview_near_samples_enabled: true
     guard_preview_near_samples_m: [0.5, 3.0]
     guard_preview_controller_rollout: true
+    guard_preview_full_controller_rollout: true
     update_period_s: 0.2
     turn_enabled: true
     turn_async_enabled: true
@@ -36,8 +52,29 @@ lattice_inspector:
     turn_max_iterations: 30
     turn_retry_s: 1.0
     turn_max_solve_s: 2.0
+global_planner:
+  ros__parameters:
+    route_regularization_sigma_m: 6.0
 path_tracker:
   ros__parameters:
+    resume_started_mission: true
+    # Optional simulation restart policy; the launch argument explicitly
+    # enables both tracker and independent bridge. Manual stops remain sticky.
+    auto_safety_recovery: false
+    safety_recovery_clear_s: 1.0
+    safety_recovery_max_per_route: 1
+    safety_recovery_rpc_timeout_s: 2.0
+    # Reacquire motion with a bounded target; the normal supervised profile
+    # takes over after fresh feedback and observed forward movement.
+    safety_recovery_probe_speed_mps: 1.0
+    corner_speed_hold_enabled: true
+    corner_hold_lateral_acceleration_mps2: 1.5
+    # Match the configured bridge acceleration ceiling when a bend clears.
+    corner_speed_release_accel_mps2: 1.0
+    corner_finite_clearance_recovery_enabled: true
+    corner_low_speed_ramp_enabled: true
+    speed_limit_release_s: 0.3
+    speed_limit_release_scans: 3
     # Recorded 30 km/h S bend needs 1.8795 normalized steering units/s.
     # Keep the physical tire-angle limit; remove the legacy 0.7/s software lag.
     steering_rate_per_second: 2.0
@@ -46,6 +83,41 @@ path_tracker:
     minimum_lookahead_m: 1.2
 local_path_executor:
   ros__parameters:
+    # Road-corner cap only: never on lateral avoidance / return proposals.
+    curve_speed_preview_enabled: true
+    curve_reference_only: true
+    smooth_terminal_stop_enabled: true
+    terminal_response_s: 0.5
+    curve_minimum_heading_change_rad: 0.35
+    curve_curvature_threshold: 0.012
+    curve_corner_speed_mps: 5.555555555555556
+    curve_lateral_acceleration_mps2: 1.0
+    curve_deceleration_mps2: 0.8
+    curve_response_s: 1.0
+    curve_front_m: 3.5
+    road_geometry_cache_enabled: true
+    collision_prefix_enabled: true
+    # Re-evaluate the guard's spatial braking envelope as the vehicle moves,
+    # rather than reusing one scalar speed from an older planning pose.
+    moving_guard_profile_enabled: true
+    planning_deceleration_mps2: 1.0
+    nominal_guard_enabled: true
+    nominal_cap_carry_enabled: true
+    # Normal comfort cap only: all objects remain in full-body collision,
+    # future emergency preview and the independent live guardian.
+    offroad_comfort_filter_enabled: true
+    offroad_comfort_map_margin_m: 0.25
+    nominal_guard_sensor_age_reserve_s: 0.5
     retain_validated_geometry: true
     update_period_s: 0.05
     candidate_timeout_s: 0.8
+
+vehicle_command_bridge:
+  ros__parameters:
+    # MORAI type3: direct bounded acceleration from fresh measured speed.
+    # Avoid the observed type2 full-brake/restart overshoot. Base launch
+    # remains velocity mode; stop/emergency packets still use type1 brake=1.
+    longitudinal_control_mode: acceleration
+    longitudinal_speed_gain: 3.0
+    longitudinal_max_accel_mps2: 1.0
+    longitudinal_max_decel_mps2: 2.0

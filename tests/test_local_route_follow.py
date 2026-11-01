@@ -32,7 +32,7 @@ def test_free_global_center_stays_yellow_and_side_obstacle_does_not_force_change
     ref,cfg,e=setup();o=obstacle();o['center'][1]=4.
     r,x=update(e,[0.,0.,0.,3.],[o],0.)
     assert x['state']=='FOLLOW_GLOBAL' and x['path']['offset']==0.
-    assert r['paths'][3]['state']=='YELLOW' and not any(p['state']=='BLUE' for p in r['paths'])
+    assert r['paths'][3]['state']=='BLUE' and sum(p['state']=='BLUE' for p in r['paths'])==1
 
 
 def test_selected_blue_is_exact_executable_path_and_world_curve_survives_new_samples():

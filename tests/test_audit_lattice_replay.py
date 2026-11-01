@@ -24,6 +24,13 @@ def test_serialization_preserves_geometry_and_handles_missing_finite_ranking():
     assert audit.plain(dict(x=np.array([1.,2.]),rank=float('inf'),v=np.float64(3)))==dict(x=[1.,2.],rank=None,v=3.)
 
 
+def test_ros_parameter_arrays_are_json_serializable():
+    from array import array
+    import json
+    value=dict(parameters={'near_samples':array('d',[.5,3.])},matrix=np.array([np.inf,np.nan]))
+    assert json.loads(json.dumps(audit.plain(value),allow_nan=False))==dict(parameters={'near_samples':[.5,3.]},matrix=[None,None])
+
+
 def test_execution_failure_does_not_leave_the_advisory_blue_choice_visible():
     result=dict(paths=[dict(state='BLUE',obstacle_blocked=False),dict(state='RED',obstacle_blocked=True)],selected_index=0,safe_path_exists=True)
     audit.apply_execution_result(result,dict(path=None))

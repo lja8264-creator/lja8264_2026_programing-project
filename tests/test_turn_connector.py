@@ -47,8 +47,8 @@ def test_recorded_corner_is_repaired_without_changing_map_or_physical_limits(sce
         car=np.r_[full['xy'][i],full['yaw'][i],0.]
         assert e.validate(fragment,car,[])[0]
     assert p['turn_connector']['max_deviation_m']<=1.3 and cfg.margin==.25
-    assert result['paths'][3]['state']=='YELLOW' and result['paths'][3]['geometry_valid']
-    assert not any(p['state']=='BLUE' for p in result['paths'])
+    assert result['paths'][3]['state']=='BLUE' and result['paths'][3]['geometry_valid']
+    assert sum(p['state']=='BLUE' for p in result['paths'])==1
     assert np.array_equal(ref,before) and road.allowed_links==allowed
 
 

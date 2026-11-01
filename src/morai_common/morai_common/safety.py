@@ -59,7 +59,9 @@ def braking_envelope(pose,obstacles,envelope,requested_speed,curvature=0.,sensor
     pose=np.asarray(pose,float);speed=max(0.,float(pose[3]));requested_speed=max(0.,float(requested_speed))
     if not np.isfinite(pose).all() or not all(math.isfinite(v) for v in (speed,requested_speed,curvature,sensor_age)):raise ValueError('Invalid safety state')
     delay=reaction+max(0.,sensor_age);limit=max(speed,requested_speed)
-    horizon=max(10.,min(45.,limit*limit/(2*deceleration)+delay*limit+clearance+3.))
+    # At 50 km/h the configured reaction + braking distance can exceed 45m.
+    # Never discard an observed obstacle inside that stopping distance.
+    horizon=max(10.,limit*limit/(2*deceleration)+delay*limit+clearance+3.)
     station=np.r_[np.arange(0.,horizon,.1),horizon]
     k=float(np.clip(curvature,-envelope.route_curvature_limit,envelope.route_curvature_limit))
     if abs(k)<1e-5:local=np.column_stack([station,np.zeros(len(station))])

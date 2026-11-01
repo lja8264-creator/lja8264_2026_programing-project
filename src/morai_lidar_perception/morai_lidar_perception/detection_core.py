@@ -244,13 +244,21 @@ def oriented_box(points):
     return center,size,np.array([0.,0.,math.sin(yaw/2),math.cos(yaw/2)])
 
 
+def grid_first_indices(keys):
+    """Same integer-row first indices as unique(axis=0), via stable lexsort."""
+    if not len(keys):return np.empty(0,dtype=np.intp)
+    order=np.lexsort(keys.T[::-1]);ordered=keys[order]
+    first=np.r_[True,np.any(ordered[1:]!=ordered[:-1],axis=1)]
+    return order[first]
+
+
 def support_vertices(points):
     """Retain real 3D extreme observations, including coplanar/single-ring cases."""
     if len(points)<=8:return points.copy()
     try:
         hull=ConvexHull(points,qhull_options='QJ').vertices
         # Retain samples on observed concave walls as well as convex extremes.
-        _,sample=np.unique(np.floor(points[:,:2]/.15).astype(int),axis=0,return_index=True)
+        sample=grid_first_indices(np.floor(points[:,:2]/.15).astype(int))
         return points[np.unique(np.r_[hull,sample])]
     except QhullError:
         return points.copy()

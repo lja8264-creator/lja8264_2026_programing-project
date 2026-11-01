@@ -3,7 +3,7 @@
 import os
 os.environ['ROS_DOMAIN_ID']='114';os.environ['ROS_AUTOMATIC_DISCOVERY_RANGE']='LOCALHOST';os.environ['OPENBLAS_NUM_THREADS']='1'
 os.environ.pop('ROS_STATIC_PEERS',None)
-import copy,json,math,signal,socket,struct,subprocess,tempfile,time
+import argparse,copy,json,math,signal,socket,struct,subprocess,tempfile,time
 from pathlib import Path
 import numpy as np
 import rclpy
@@ -17,6 +17,12 @@ from morai_common.collision import collides
 
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--speed-kmh',type=float,default=30.)
+    parser.add_argument('--require-continuous',action='store_true',help='Reject mid-mission planner/controller stops in this private fixture')
+    args=parser.parse_args()
+    if not math.isfinite(args.speed_kmh) or not 0<args.speed_kmh<=50.:
+        parser.error('speed must be in (0,50] km/h')
     root=Path(__file__).resolve().parents[1]
     sink=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);sink.bind(('127.0.0.1',0));sink.setblocking(False)
     with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as probe:probe.bind(('127.0.0.1',0));status_port=probe.getsockname()[1]
@@ -33,13 +39,23 @@ def main():
     log=(root/'verification/lattice_follow_integration.log').open('w')
     command=['ros2','launch','morai_bringup','navigation.launch.py','inspection_only:=false','follow_lattice_route:=true',
         'lattice_enabled:=true','drive_enabled:=true','auto_start:=true','fixed_speed:=false','camera:=false','rviz:=false',
-        f'map_path:={mapdir}',f'status_port:={status_port}',f'command_port:={sink.getsockname()[1]}',f'save_path:={mapdir}/route.json']
+        f'map_path:={mapdir}',f'status_port:={status_port}',f'command_port:={sink.getsockname()[1]}',f'global_curve_seed_path:={mapdir}/global_seed.json',f'save_path:={mapdir}/route.json']
+    if args.speed_kmh!=30.:
+        command+=['fixed_speed:=true',f'max_speed_kmh:={args.speed_kmh}',
+                  'maximum_horizon_m:=100.0','horizon_time_s:=8.0']
     proc=subprocess.Popen(command,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
-    rclpy.init();n=rclpy.create_node('local_follow_fixture');data={};states=[]
+    rclpy.init();n=rclpy.create_node('local_follow_fixture');data={};states=[];decision_events=[];control_stops=[]
+    fixture_started=time.monotonic()
     latch=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
     def status(key,msg):
-        value=json.loads(msg.data);data[key]=value
-        if key=='decision' and value.get('execution_state') and (not states or states[-1]!=value['execution_state']):states.append(value['execution_state'])
+        value=json.loads(msg.data);previous=data.get(key)or{};data[key]=value
+        if key=='decision' and value.get('execution_state') and (not states or states[-1]!=value['execution_state']):
+            states.append(value['execution_state'])
+            decision_events.append(dict(elapsed_s=time.monotonic()-fixture_started,pose_x=float(pose[0]),
+                state=value['execution_state'],reason=value.get('execution_reason'),
+                input_age_s=value.get('execution_obstacle_age_s'),processing_ms=value.get('total_processing_ms')))
+        if key=='controller' and previous.get('active') and not value.get('active'):
+            control_stops.append(dict(elapsed_s=time.monotonic()-fixture_started,pose_x=float(pose[0]),reason=value.get('message')))
     for key,topic in [('decision','/planning/decision_status'),('controller','/navigation/controller_status'),('safety','/safety/status')]:
         n.create_subscription(String,topic,lambda m,k=key:status(k,m),latch if key!='safety' else 1)
     n.create_subscription(LocalPlan,'/planning/local_plan_candidate',lambda m:data.update(candidate_stamp=m.header.stamp),1)
@@ -54,8 +70,13 @@ def main():
             try:packet=sink.recv(4096)
             except BlockingIOError:break
             ctrl,gear,kind,velocity,accel,throttle,brake,angle=struct.unpack_from('<BBBfffff',packet,30)
-            speed=velocity/3.6 if kind==2 else 0.;steer=-angle;packets+=1
-            if kind==2 and velocity>0:
+            # The production bridge also emits MORAI acceleration commands.
+            # Integrate those against measured plant speed, preserving the
+            # fixture's acceleration bounds below and stop/throttle authority.
+            speed=(velocity/3.6 if kind==2 else
+                   max(0.,pose[3]+accel*dt) if kind==3 else 0.)
+            steer=-angle;packets+=1
+            if speed>0:
                 assert goal_sent,'Moved without a destination';moving_packets+=1
         pose[3]+=np.clip(speed-pose[3],-3*dt,dt)
         pose[:2]+=pose[3]*np.array([math.cos(pose[2]),math.sin(pose[2])])*dt
@@ -74,7 +95,9 @@ def main():
         assert not data.get('safety',{}).get('emergency_latched'),data.get('safety')
     begin=time.monotonic();max_lateral=0.;paused_pid=None;pause_until=0.;pause_done=False;pause_packets=0
     try:
-        while time.monotonic()-begin<40.:
+        # Acceleration-mode startup is slower than instantaneous velocity
+        # commands; allow the same distance-based acceptance gates to finish.
+        while time.monotonic()-begin<65.:
             step();max_lateral=max(max_lateral,abs(pose[1]))
             if paused_pid is not None:
                 if time.monotonic()<pause_until:
@@ -96,11 +119,14 @@ def main():
         assert all(s in states for s in ('FOLLOW_LOCAL','RETURN_GLOBAL','FOLLOW_GLOBAL')),states
         assert moving_packets>50 and abs(pose[1])<.25 and abs(pose[2])<math.radians(8.),pose
         assert pause_done and pause_packets>10,'Bounded slow-planner continuity test did not run'
+        intermediate_stops=[e for e in control_stops if 2.<e['pose_x']<75.]
+        if args.require_continuous:assert not intermediate_stops,intermediate_stops
         assert stop.service_is_ready();future=stop.call_async(Trigger.Request());deadline=time.monotonic()+2.
         while not future.done() and time.monotonic()<deadline:step()
         assert future.done() and future.result().success
         result=dict(passed=True,synthetic_vehicle_only=True,domain=114,private_udp_port=sink.getsockname()[1],
-            auto_start_from_goal=True,states=states,final_pose=pose.tolist(),max_lateral_m=max_lateral,packets=packets,moving_packets=moving_packets,
+            requested_cruise_kmh=args.speed_kmh,auto_start_from_goal=True,states=states,final_pose=pose.tolist(),max_lateral_m=max_lateral,packets=packets,moving_packets=moving_packets,
+            decision_events=decision_events,intermediate_control_stops=intermediate_stops,strict_continuity=args.require_continuous,
             continuous_during_planner_pause_s=.65,planner_pause_samples=pause_packets)
         (root/'verification/lattice_follow_integration.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))
     finally:

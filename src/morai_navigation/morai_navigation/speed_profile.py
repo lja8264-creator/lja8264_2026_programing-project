@@ -82,3 +82,17 @@ def finite_prefix_speed_limit(xy,pose,limit,front,reaction=.85,deceleration=2.):
     remaining=float((1.-t[i])*length[i]+length[i+1:].sum())
     reserve=front+max(0.,pose[3])*reaction
     return min(limit,math.sqrt(2*deceleration*max(0.,remaining-reserve)))
+
+
+def terminal_speed_limit(xy,pose,limit,deceleration=1.,response_s=.5):
+    """Stop at the actual goal with response time, without moving its anchor."""
+    if not all(math.isfinite(v) and v>0 for v in (deceleration,response_s)):
+        raise ValueError('Invalid terminal response policy')
+    xy=np.asarray(xy,float);pose=np.asarray(pose,float)
+    d=np.diff(xy,axis=0);length=np.linalg.norm(d,axis=1)
+    if len(length)<2 or not np.isfinite(xy).all() or np.any(length<=1e-6):raise ValueError('Invalid terminal geometry')
+    f=np.clip(np.sum((pose[:2]-xy[:-1])*d,axis=1)/length**2,0.,1.)
+    i=int(np.argmin(np.linalg.norm(xy[:-1]+f[:,None]*d-pose[:2],axis=1)))
+    remaining=float((1-f[i])*length[i]+length[i+1:].sum())
+    delay=deceleration*response_s
+    return min(limit,max(0.,math.sqrt(delay*delay+2*deceleration*remaining)-delay))

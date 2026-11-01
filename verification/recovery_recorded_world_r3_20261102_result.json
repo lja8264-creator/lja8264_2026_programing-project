@@ -1,0 +1,134 @@
+{
+  "passed": true,
+  "synthetic_recorded_world_only": true,
+  "domain": 115,
+  "final_pose": [
+    106.079389691136,
+    1687.323376335497,
+    2.486394490969312,
+    0.09520667606266645
+  ],
+  "peak_speed_kmh": 43.19276127961781,
+  "events": [
+    {
+      "elapsed_s": 1.819986943002732,
+      "pose": [
+        13.823321637756433,
+        1099.8719948396174,
+        1.0642566103954247,
+        0.0
+      ],
+      "state": "STOPPED",
+      "reason": "WAIT_VALID_GLOBAL_PATH"
+    },
+    {
+      "elapsed_s": 4.414808599001844,
+      "pose": [
+        13.823321637756433,
+        1099.8719948396174,
+        1.0642566103954247,
+        0.0
+      ],
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path"
+    },
+    {
+      "elapsed_s": 24.344210042996565,
+      "pose": [
+        77.90771123619642,
+        1215.310385939987,
+        1.0636281647417172,
+        9.499794113176126
+      ],
+      "state": "FOLLOW_LOCAL",
+      "reason": "Select safe non-red candidate with smallest global deviation"
+    },
+    {
+      "elapsed_s": 30.702152338002634,
+      "pose": [
+        108.59151735421926,
+        1267.2622355770511,
+        0.8952230619727223,
+        10.223887466384399
+      ],
+      "state": "RETURN_GLOBAL",
+      "reason": "PRIORITY_GLOBAL_RETURN: passed blocker and checked full join on fresh scans"
+    },
+    {
+      "elapsed_s": 31.9646664230022,
+      "pose": [
+        115.92139101181111,
+        1277.0513528234726,
+        1.0063827620397345,
+        9.033226709082026
+      ],
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path"
+    },
+    {
+      "elapsed_s": 39.54161291699711,
+      "pose": [
+        137.87879595812157,
+        1333.0471779509671,
+        1.3811435045145153,
+        7.561615145546524
+      ],
+      "state": "FOLLOW_LOCAL",
+      "reason": "Select safe non-red candidate with smallest global deviation"
+    },
+    {
+      "elapsed_s": 52.3676111829991,
+      "pose": [
+        140.1812987377918,
+        1419.1882537975,
+        1.5725604853499733,
+        6.5335140685610105
+      ],
+      "state": "RETURN_GLOBAL",
+      "reason": "CONTINUOUS_GLOBAL_RETURN: fresh full join before finite window expires"
+    },
+    {
+      "elapsed_s": 61.24524167799973,
+      "pose": [
+        144.10980196027108,
+        1455.1664657935669,
+        1.5617543387194426,
+        4.4388312832395185
+      ],
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path"
+    },
+    {
+      "elapsed_s": 100.83267768399674,
+      "pose": [
+        106.31170838504627,
+        1687.1437643687382,
+        2.4806175341247507,
+        1.0375549502641706
+      ],
+      "state": "FINISHED",
+      "reason": "Destination reached"
+    }
+  ],
+  "stops": [],
+  "max_recorded_pose_distance_m": 6.564612519095928,
+  "conditioning": [
+    {
+      "accepted": true,
+      "reason": "FULL_BODY_ROAD_CERTIFIED",
+      "sigma_m": 6.0,
+      "max_deviation_m": 0.75,
+      "actual_max_deviation_m": 0.5325229863077839
+    },
+    {
+      "accepted": true,
+      "reason": "FULL_BODY_ROAD_CERTIFIED",
+      "sigma_m": 6.0,
+      "max_deviation_m": 0.75,
+      "actual_max_deviation_m": 0.48961068023573934
+    }
+  ],
+  "steering_lag_s": 0.25,
+  "max_loop_step_s": 0.06106616400211351,
+  "private_seed_path": true
+}

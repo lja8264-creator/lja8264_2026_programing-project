@@ -7,14 +7,13 @@ a stack restart. Data is written under verification, including first stop input.
 """
 import argparse,json,math,os,time
 from pathlib import Path
-os.environ['ROS_DOMAIN_ID']='13'
-os.environ['ROS_AUTOMATIC_DISCOVERY_RANGE']='LOCALHOST'
 import rclpy
 from rclpy.qos import QoSProfile,DurabilityPolicy,ReliabilityPolicy
 from rosidl_runtime_py.convert import message_to_ordereddict
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from geometry_msgs.msg import PoseStamped
+from diagnostic_msgs.msg import DiagnosticArray
 from vehicle_state_interface_msgs.msg import CmdAndPoseVel,TrackedObstacles,LidarObstacles,LocalPlan,RoutePlan,VehicleControl
 
 
@@ -34,7 +33,12 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('--resume',action='store_true');ap.add_argument('--restore-goal',action='store_true')
     ap.add_argument('--seconds',type=float,default=180.);ap.add_argument('--name',default='mission_audit')
     ap.add_argument('--goal',nargs=3,type=float,help='Explicit simulation test destination x y yaw; requires --restore-goal')
+    ap.add_argument('--record-inputs',action='store_true',help='Save full source-stamped planner/guardian inputs for corner replay')
     args=ap.parse_args()
+    # Importing resume_action in unit tests must never change their isolated
+    # DDS domain or expose synthetic inputs to the running simulator stack.
+    os.environ.setdefault('ROS_DOMAIN_ID','13')
+    os.environ.setdefault('ROS_AUTOMATIC_DISCOVERY_RANGE','LOCALHOST')
     root=Path(__file__).resolve().parents[1];out=root/'verification';out.mkdir(exist_ok=True)
     saved=json.loads((Path.home()/'.ros/morai_navigation/last_plan.json').read_text())
     (out/(args.name+'_original_route.json')).write_text(json.dumps(saved,indent=2))
@@ -43,6 +47,15 @@ def main():
     latest=QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT)
     def rx(key,msg):
         data[key]=msg;received[key]=time.monotonic()
+        if inputs is not None and key in ('state','objects','raw','lidar_diag','candidate','decision','selection','safety','control','occupancy_timing'):
+            if key=='raw':
+                # Timing diagnosis needs receipt/source times, not duplicate
+                # point arrays. Keep the recorder from adding heavy conversion
+                # work to the simulated drive being measured.
+                value=dict(header=dict(stamp=dict(sec=msg.header.stamp.sec,nanosec=msg.header.stamp.nanosec),
+                    frame_id=msg.header.frame_id),valid=msg.valid,status=msg.status,object_count=len(msg.objects))
+            else:value=json.loads(msg.data) if isinstance(msg,String) else message_to_ordereddict(msg)
+            inputs.write(json.dumps(dict(key=key,received_wall=time.time(),received_monotonic=received[key],data=value))+'\n')
         if key in ('plan','candidate'):
             if msg.valid and not msg.blocked:data['last_valid_'+key]=msg
             # Preserve pre-stop geometry as well as a later empty stop result.
@@ -61,11 +74,13 @@ def main():
                 stamp=[msg.header.stamp.sec,msg.header.stamp.nanosec],frame=msg.header.frame_id,xy=[p.x,p.y]))+'\n')
     for key,topic,kind,qos in [
         ('state','/vehicle/state',CmdAndPoseVel,latest),('raw','/perception/lidar_obstacles',LidarObstacles,latest),
+        ('lidar_diag','/lidar/status',DiagnosticArray,latest),
         ('objects','/safety/current_obstacles',TrackedObstacles,latest),('route','/planning/route',RoutePlan,latch),
         ('plan','/planning/local_plan',LocalPlan,latest),('control','/vehicle/control_cmd',VehicleControl,latest),
         ('safe_control','/safety/safe_control_cmd',VehicleControl,latest),
         ('candidate','/planning/local_plan_candidate',LocalPlan,latest),('lookahead','/planning/lookahead',PoseStamped,latest),
         ('selection','/planning/selection_status',String,latest),
+        ('occupancy_timing','/safety/occupancy_timing',String,latest),
         ('decision','/planning/decision_status',String,latch),('execution','/planning/execution_status',String,latest),
         ('controller','/navigation/controller_status',String,latch),('safety','/safety/status',String,latest)]:
         n.create_subscription(kind,topic,lambda m,k=key:rx(k,m),qos)
@@ -83,6 +98,7 @@ def main():
     active_seen=False;finished=False;goal_sent=False;goal_sent_at=0.;resumed=False;stop_since=None;last=0.;events=[];positions=[];peak=0.;end_reason='TIMEOUT'
     stream=(out/(args.name+'.jsonl')).open('w')
     paths=(out/(args.name+'_paths.jsonl')).open('w')
+    inputs=(out/(args.name+'_inputs.jsonl')).open('w') if args.record_inputs else None
     try:
         while time.monotonic()-started<args.seconds:
             rclpy.spin_once(n,timeout_sec=.01);now=time.monotonic()
@@ -116,6 +132,7 @@ def main():
             positions.append([now-started,p.x,p.y,yaw,speed]);peak=max(peak,speed*3.6)
             row=dict(elapsed_s=now-started,wall=time.time(),pose=[p.x,p.y,yaw,speed],controller=controller,safety=safety,execution=execution,
                      control=value('control'),safe_control=value('safe_control'),selection=value('selection'),
+                     occupancy_timing=value('occupancy_timing'),
                      decision={k:decision.get(k) for k in ('status','execution_state','execution_reason','selected_index','counts','reference','turn_connector',
                          'async_turn_fit','processing_ms','execution_processing_ms','total_processing_ms')},
                      candidates=[{k:c.get(k) for k in ('index','state','offset_m','blocking_obstacle_ids','execution_reason','first_collision_distance_m')} for c in decision.get('candidates',[])])
@@ -142,7 +159,9 @@ def main():
         if (args.resume or args.restore_goal) and not finished:
             try:call('/mgeo/stop')
             except RuntimeError as error:print(error,flush=True)
-        stream.close();paths.close();n.destroy_node();rclpy.shutdown()
+        stream.close();paths.close()
+        if inputs is not None:inputs.close()
+        n.destroy_node();rclpy.shutdown()
 
 
 if __name__=='__main__':main()

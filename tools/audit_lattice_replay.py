@@ -7,6 +7,7 @@ replay: use saved input, current source implementation, and plot its result.
 No actuator publishers, UDP packets, simulator relocation or ROS parameter writes.
 """
 import argparse
+from array import array
 from dataclasses import fields
 import json
 import math
@@ -17,11 +18,11 @@ import numpy as np
 COLORS={'RED':'#e83232','YELLOW':'#d6ab00','BLUE':'#1976e8'}
 
 def plain(value):
-    if isinstance(value,np.ndarray):return value.tolist()
+    if isinstance(value,np.ndarray):return plain(value.tolist())
     if isinstance(value,np.generic):return plain(value.item())
     if isinstance(value,float) and not math.isfinite(value):return None
     if isinstance(value,dict):return {k:plain(v) for k,v in value.items()}
-    if isinstance(value,(tuple,list)):return [plain(v) for v in value]
+    if isinstance(value,(tuple,list,array)):return [plain(v) for v in value]
     return value
 
 def marker_states(markers):

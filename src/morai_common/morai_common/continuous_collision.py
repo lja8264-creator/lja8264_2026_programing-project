@@ -7,6 +7,54 @@ prediction model and must not be passed to this static-only implementation.
 """
 import math
 import numpy as np
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class _PreparedPolygon:
+    source: np.ndarray
+    size_min: float
+    extra: float
+    lo: np.ndarray
+    hi: np.ndarray
+    convex: np.ndarray
+    axes: np.ndarray
+    origin: np.ndarray
+    projection_lo: np.ndarray
+    projection_hi: np.ndarray
+
+
+def prepare_static_obstacles(obstacles):
+    """Snapshot-local immutable polygon geometry, never cached collision proof."""
+    result=[]
+    for obstacle in obstacles:
+        if (obstacle.get('polygon') is None or np.linalg.norm(obstacle.get('velocity',[0.,0.]))!=0.
+                or float(obstacle.get('velocity_uncertainty',0.))!=0. or float(obstacle.get('turn_rate',0.))!=0.):
+            result.append(obstacle);continue
+        polygon=np.array(obstacle['polygon'],dtype=float,copy=True)
+        if polygon.ndim!=2 or polygon.shape[1]!=2 or not len(polygon) or not np.isfinite(polygon).all():
+            raise ValueError('Invalid observed polygon')
+        convex=_convex_polygon(polygon) if len(polygon)>1 else polygon
+        edges=np.roll(convex,-1,axis=0)-convex
+        axes=np.column_stack((-edges[:,1],edges[:,0]));lengths=np.linalg.norm(axes,axis=1)
+        axes=axes[lengths>0.]/lengths[lengths>0.,None]
+        origin=convex.mean(axis=0);projection=(convex-origin)@axes.T
+        lo=polygon.min(axis=0);hi=polygon.max(axis=0)
+        projection_lo=projection.min(axis=0);projection_hi=projection.max(axis=0)
+        for array in (polygon,convex,axes,origin,lo,hi,projection_lo,projection_hi):array.flags.writeable=False
+        cache=_PreparedPolygon(polygon,float(np.min(obstacle['size'][:2])),float(obstacle.get('extra_padding',0.)),
+            lo,hi,convex,axes,origin,projection_lo,projection_hi)
+        result.append(dict(obstacle,polygon=polygon,_sweep_polygon=cache))
+    return result
+
+
+def _matching_polygon(obstacle):
+    cached=obstacle.get('_sweep_polygon')
+    if (isinstance(cached,_PreparedPolygon) and obstacle.get('polygon') is cached.source
+            and not cached.source.flags.writeable
+            and float(np.min(obstacle['size'][:2]))==cached.size_min
+            and float(obstacle.get('extra_padding',0.))==cached.extra):return cached
+    return None
 
 
 def _hull(points):
@@ -129,7 +177,8 @@ def continuous_collision_mask(xy,yaw,obstacles,cfg,return_obstacles=False):
     lo=np.minimum(corners.min(axis=1),corners[following].min(axis=1))
     hi=np.maximum(corners.max(axis=1),corners[following].max(axis=1))
     swept=np.concatenate((corners,corners[following]),axis=1)
-    for j,obstacle in enumerate(obstacles):
+    prepared=[]
+    for obstacle in obstacles:
         if (obstacle.get('polygon') is None or np.linalg.norm(obstacle.get('velocity',[0.,0.]))!=0.
                 or float(obstacle.get('velocity_uncertainty',0.))!=0. or float(obstacle.get('turn_rate',0.))!=0.):
             raise ValueError('Continuous polygon sweep requires static observed polygons')
@@ -137,21 +186,36 @@ def continuous_collision_mask(xy,yaw,obstacles,cfg,return_obstacles=False):
         if polygon.ndim!=2 or polygon.shape[1]!=2 or not len(polygon) or not np.isfinite(polygon).all():
             raise ValueError('Invalid observed polygon')
         padding=max(0.,.15-float(np.min(obstacle['size'][:2]))/2)+max(0.,obstacle.get('extra_padding',0.))
-        clearance=padding+bound
-        nearby=np.flatnonzero(np.all(hi+clearance[:,None]>=polygon.min(axis=0),axis=1)
-                              &np.all(lo-clearance[:,None]<=polygon.max(axis=0),axis=1))
+        prepared.append((polygon,padding,_matching_polygon(obstacle)))
+    # The same original AABB tests, batched across all observations. Only this
+    # broad phase is shared; every surviving pair retains the exact original
+    # polygon axes and hull-distance proof below.
+    poly_lo=np.asarray([cache.lo if cache is not None else p.min(axis=0) for p,_,cache in prepared])
+    poly_hi=np.asarray([cache.hi if cache is not None else p.max(axis=0) for p,_,cache in prepared])
+    padding=np.asarray([value for _,value,_ in prepared])
+    clearances=bound[:,None]+padding[None,:]
+    nearby_pairs=np.all(hi[:,None,:]+clearances[:,:,None]>=poly_lo[None,:,:],axis=2)
+    nearby_pairs&=np.all(lo[:,None,:]-clearances[:,:,None]<=poly_hi[None,:,:],axis=2)
+    for j,(polygon,_,cache) in enumerate(prepared):
+        clearance=clearances[:,j]
+        nearby=np.flatnonzero(nearby_pairs[:,j])
         if len(nearby)>0 and len(polygon)>1:
-            polygon=_convex_polygon(polygon)
+            polygon=cache.convex if cache is not None else _convex_polygon(polygon)
             # Reject separated hulls in batches before constructing any hull.
             # All endpoint-corner projections bound their convex hull exactly.
-            edges=np.roll(polygon,-1,axis=0)-polygon
-            axes=np.column_stack((-edges[:,1],edges[:,0]))
-            lengths=np.linalg.norm(axes,axis=1);axes=axes[lengths>0.]/lengths[lengths>0.,None]
-            origin=polygon.mean(axis=0);projected=(polygon-origin)@axes.T
+            if cache is None:
+                edges=np.roll(polygon,-1,axis=0)-polygon
+                axes=np.column_stack((-edges[:,1],edges[:,0]))
+                lengths=np.linalg.norm(axes,axis=1);axes=axes[lengths>0.]/lengths[lengths>0.,None]
+                origin=polygon.mean(axis=0);projected=(polygon-origin)@axes.T
+                projection_lo=projected.min(axis=0);projection_hi=projected.max(axis=0)
+            else:
+                axes=cache.axes;origin=cache.origin
+                projection_lo=cache.projection_lo;projection_hi=cache.projection_hi
             endpoints=np.concatenate((corners[nearby],corners[following[nearby]]),axis=1)-origin
             extent=endpoints@axes.T
-            overlap=np.all((extent.max(axis=1)+clearance[nearby,None]>=projected.min(axis=0))
-                           &(extent.min(axis=1)-clearance[nearby,None]<=projected.max(axis=0)),axis=1)
+            overlap=np.all((extent.max(axis=1)+clearance[nearby,None]>=projection_lo)
+                           &(extent.min(axis=1)-clearance[nearby,None]<=projection_hi),axis=1)
             nearby=nearby[overlap]
         if len(nearby):
             distances=_sweep_distances2(swept[nearby],polygon)

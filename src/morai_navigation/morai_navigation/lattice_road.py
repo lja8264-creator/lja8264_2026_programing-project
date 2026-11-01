@@ -1,12 +1,18 @@
 """MGeo route lanes and explicitly permitted direct neighbors, not all map roads."""
 import json
+from collections import OrderedDict
+from threading import RLock
 import numpy as np
 from scipy.spatial import cKDTree
 from .road_corridor import LaneChangeBridges,JunctionBodySurface
 
 
 class LatticeRoad:
-    def __init__(self,rows,link_ids,allow_adjacent=True):
+    def __init__(self,rows,link_ids,allow_adjacent=True,cache_static_geometry=False,cache_capacity=16384):
+        if type(cache_capacity) is not int or cache_capacity<1:raise ValueError('Invalid road cache capacity')
+        self.cache_enabled=bool(cache_static_geometry);self.cache_capacity=cache_capacity
+        self.pose_certificates=OrderedDict();self.cache_hits=0;self.cache_misses=0
+        self.cache_lock=RLock()
         links={r['idx']:r for r in rows if not r.get('lazy_init') and not r.get('opp_traffic')}
         allowed=set(link_ids)
         if not allowed or not allowed<=links.keys():raise ValueError('Route contains unknown physical links')
@@ -49,9 +55,44 @@ class LatticeRoad:
         self.width=np.array(widths);self.direction=self.v/np.sqrt(self.l2[:,None])
         self.cover_radius=float(np.max(self.width)+np.max(np.sqrt(self.l2))/2)
         self.tree=cKDTree(self.a+self.v/2)
+        if self.cache_enabled:
+            # Certificates live only in this immutable route/map instance.
+            for component in (self,self.bridges,self.junction):
+                for value in vars(component).values():
+                    if isinstance(value,np.ndarray):value.flags.writeable=False
+                tree=getattr(component,'tree',None)
+                if tree is not None:tree.data.flags.writeable=False
 
     def contains(self,footprints,yaw):
         footprints=np.asarray(footprints);yaw=np.asarray(yaw)
+        if (not self.cache_enabled or not len(yaw) or footprints.dtype!=np.dtype('float64')
+                or yaw.dtype!=np.dtype('float64')):
+            return self._contains_uncached(footprints,yaw)
+        # Exact body samples AND heading form each key. Never cache sensors,
+        # obstacle checks, entry/freshness checks or a driving permission.
+        geometry=np.ascontiguousarray(np.c_[footprints.reshape(len(yaw),-1),yaw],dtype='<f8')
+        keys=[row.tobytes()for row in geometry];missing=[]
+        with self.cache_lock:
+            for index,key in enumerate(keys):
+                if key in self.pose_certificates:
+                    self.cache_hits+=1;self.pose_certificates.move_to_end(key)
+                else:self.cache_misses+=1;missing.append(index)
+        if missing:
+            if not self._contains_uncached(footprints[missing],yaw[missing]):return False
+            with self.cache_lock:
+                for index in missing:
+                    self.pose_certificates[keys[index]]=None
+                    self.pose_certificates.move_to_end(keys[index])
+                    while len(self.pose_certificates)>self.cache_capacity:self.pose_certificates.popitem(last=False)
+        return True
+
+    @property
+    def cache_statistics(self):
+        with self.cache_lock:
+            return dict(enabled=self.cache_enabled,hits=self.cache_hits,misses=self.cache_misses,
+                        entries=len(self.pose_certificates),capacity=self.cache_capacity)
+
+    def _contains_uncached(self,footprints,yaw):
         if len(yaw)>5:
             index=np.unique(np.linspace(0,len(yaw)-1,5).astype(int))
             if not self._contains_full(footprints[index],yaw[index]):return False

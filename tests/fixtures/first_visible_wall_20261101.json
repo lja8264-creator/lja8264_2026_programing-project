@@ -1,0 +1,168 @@
+{
+  "provenance": {
+    "source": "verification/corner_approach_after_20261101_inputs.jsonl",
+    "state_stamp": 1793515196.3295598,
+    "obstacle_stamp": 1793515196.107911,
+    "received_at": 1793515196.3733304,
+    "scene": "First newly visible corner-wall occupancy; this single limiting polygon reproduces the original full-scene hard clearance/limit and nominal speed cap. Other nonlimiting observations omitted.",
+    "omitted_intersecting_polygons": [
+      {
+        "source_id": 5,
+        "clearance_m": 8.4
+      }
+    ],
+    "measured_guard_processing_ms_observed": "Approximately6\u201310ms for originalfullscene; not a performance assertion."
+  },
+  "pose": [
+    179.3668212890625,
+    1481.4432373046875,
+    -0.8164477588096005,
+    3.836871518029107
+  ],
+  "requested_mps": 3.6315426385183667,
+  "curvature": -0.10521068013836056,
+  "sensor_age": 0.26541924476623535,
+  "modeled_sensor_age": 0.5,
+  "reaction": 0.35,
+  "clearance": 1.5,
+  "vehicle_envelope": {
+    "front": 3.5,
+    "rear": 1.2,
+    "half_width": 1.05,
+    "margin": 0.25,
+    "step": 0.1,
+    "wheelbase": 2.7,
+    "max_steer_deg": 36.25,
+    "steering_command_limit": 1.0,
+    "continuous_polygon_sweep": true
+  },
+  "objects": [
+    {
+      "id": 8,
+      "source_id": 8,
+      "center": [
+        179.80799778128858,
+        1469.8158661309676,
+        1.1139691012013975
+      ],
+      "size": [
+        1.6561012020258659,
+        1.0088037148113358,
+        2.402478319033074
+      ],
+      "yaw": -1.5188591860564244,
+      "polygon": [
+        [
+          179.33163806729425,
+          1469.3852661645026
+        ],
+        [
+          179.40628196609237,
+          1469.2050598516757
+        ],
+        [
+          179.54420590674522,
+          1469.067135911023
+        ],
+        [
+          179.72441221957206,
+          1468.9924920122248
+        ],
+        [
+          179.9194661270193,
+          1468.9924920122248
+        ],
+        [
+          180.09967243984613,
+          1469.067135911023
+        ],
+        [
+          180.23759638049899,
+          1469.2050598516757
+        ],
+        [
+          180.3122402792971,
+          1469.3852661645026
+        ],
+        [
+          180.31285561065226,
+          1469.6190164998711
+        ],
+        [
+          180.31285561065226,
+          1469.8140704073185
+        ],
+        [
+          180.29067936238386,
+          1470.2467947326809
+        ],
+        [
+          180.21603546358574,
+          1470.4270010455077
+        ],
+        [
+          180.0781115229329,
+          1470.5649249861606
+        ],
+        [
+          179.89790521010605,
+          1470.6395688849586
+        ],
+        [
+          179.70285130265881,
+          1470.6395688849586
+        ],
+        [
+          179.52264498983197,
+          1470.5649249861606
+        ],
+        [
+          179.38472104917912,
+          1470.4270010455077
+        ],
+        [
+          179.310077150381,
+          1470.2467947326809
+        ],
+        [
+          179.30739198987794,
+          1469.9247946066262
+        ],
+        [
+          179.30739198987794,
+          1469.7297406991788
+        ]
+      ],
+      "velocity": [
+        0.0,
+        0.0
+      ],
+      "velocity_uncertainty": 0.0,
+      "turn_rate": 0.0,
+      "extra_padding": 0.0,
+      "partial": false,
+      "surface_only": false,
+      "last_observed": 1793515196.107911
+    }
+  ],
+  "expected": {
+    "hard_current": {
+      "speed_cap_mps": 3.6315426385183667,
+      "safe_speed_limit_mps": 4.0526228179168955,
+      "clearance_m": 8.1,
+      "required_stopping_m": 7.5416803333562985,
+      "emergency": false,
+      "sensor_age_s": 0.26541924476623535,
+      "reason": "CLEAR"
+    },
+    "nominal_modeled": {
+      "speed_cap_mps": 2.881286641361127,
+      "safe_speed_limit_mps": 2.881286641361127,
+      "clearance_m": 8.1,
+      "required_stopping_m": 12.122132313256234,
+      "emergency": true,
+      "sensor_age_s": 0.5,
+      "reason": "EMERGENCY_BRAKE"
+    }
+  }
+}

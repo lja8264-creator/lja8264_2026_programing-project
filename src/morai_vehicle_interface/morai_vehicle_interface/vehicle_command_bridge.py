@@ -4,6 +4,7 @@ import socket
 import struct
 import time
 import json
+from pathlib import Path
 import numpy as np
 from dataclasses import asdict
 
@@ -17,6 +18,32 @@ from std_srvs.srv import Trigger
 from morai_common.occupancy import decode_occupancy,stamp_seconds
 from morai_common.safety import VehicleEnvelope,braking_envelope,arrival_times
 from morai_common.collision import collision_mask
+from .longitudinal_control import acceleration_command
+
+
+def load_safety_latch_event(path):
+    """Restore evidence as a latch only; the file grants no driving permission."""
+    try:event=json.loads(Path(path).expanduser().read_text())
+    except (OSError,UnicodeError,json.JSONDecodeError) as error:
+        raise ValueError('Cannot restore safety latch: '+str(error)) from error
+    finite=lambda value:isinstance(value,(int,float)) and not isinstance(value,bool) and math.isfinite(value)
+    if (not isinstance(event,dict) or event.get('reason')!='EMERGENCY_BRAKE'
+            or event.get('trigger') not in ('INSUFFICIENT_BRAKING_DISTANCE','CLEARANCE_ENVELOPE')
+            or not isinstance(event.get('frame_id'),str) or not event['frame_id']
+            or not isinstance(event.get('obstacle_frame_id'),str) or not event['obstacle_frame_id']
+            or type(event.get('map_id')) is not int or event['map_id']<0
+            or any(not finite(event.get(key)) or event[key]<=0
+                   for key in ('captured_at','state_stamp','obstacle_stamp','command_stamp'))
+            or any(not finite(event.get(key)) or event[key]<0 for key in ('speed_mps','requested_speed_mps'))
+            or not finite(event.get('measured_curvature'))
+            or not isinstance(event.get('pose'),list) or len(event['pose'])!=3 or not all(finite(v) for v in event['pose'])):
+        raise ValueError('Cannot restore safety latch: incomplete event evidence')
+    original=event.get('braking_result')
+    if (not isinstance(original,dict) or original.get('emergency') is not True
+            or any(not finite(original.get(key)) or original[key]<0
+                   for key in ('clearance_m','required_stopping_m','safe_speed_limit_mps','sensor_age_s'))):
+        raise ValueError('Cannot restore safety latch: incomplete braking evidence')
+    return event
 
 
 def safety_latch_evidence(state, command, tracked, objects, result, curvature, now, cfg, envelope):
@@ -73,17 +100,22 @@ def safety_latch_evidence(state, command, tracked, objects, result, curvature, n
 
 
 def control_packet(speed_mps, angle_rad, stop, packet_length, steer_sign=-1,
-                   max_steer_deg=36.25,steering_command_limit=1.,hold_steering_on_stop=False):
-    """Convert SI commands into the existing MORAI velocity-mode packet."""
+                   max_steer_deg=36.25,steering_command_limit=1.,hold_steering_on_stop=False,*,
+                   acceleration_mps2=None):
+    """MORAI type2 velocity or opt-in type3 signed acceleration; type1 full stop."""
     if not all(math.isfinite(x) for x in (speed_mps, angle_rad, max_steer_deg)):
         raise ValueError('Nonfinite command')
     if max_steer_deg <= 0 or packet_length not in (181, 245):
         raise ValueError('Unknown layout or invalid steering limit')
     if not 0<steering_command_limit<=1:raise ValueError('Invalid normalized steering limit')
     steering = max(-steering_command_limit, min(steering_command_limit, steer_sign*angle_rad/math.radians(max_steer_deg)))
-    payload = struct.pack('<BBBfffff', 2, 4, 1 if stop else 2,
-                          0. if stop else max(0., speed_mps*3.6),
-                          0., 0., 1. if stop else 0., steering if not stop or hold_steering_on_stop else 0.)
+    if acceleration_mps2 is not None and not math.isfinite(acceleration_mps2):
+        raise ValueError('Nonfinite acceleration command')
+    command_type=1 if stop else 2 if acceleration_mps2 is None else 3
+    payload = struct.pack('<BBBfffff', 2, 4, command_type,
+                          max(0.,speed_mps*3.6) if command_type==2 else 0.,
+                          acceleration_mps2 if command_type==3 else 0.,
+                          0., 1. if stop else 0., steering if not stop or hold_steering_on_stop else 0.)
     if packet_length == 245:
         payload += struct.pack('<f', 0.)
     return b'#MoraiCtrlCmd$' + struct.pack('<I', len(payload)) + bytes(12) + payload + b'\r\n'
@@ -96,7 +128,10 @@ class VehicleCommandBridge(Node):
                     'max_speed_kmh': 30.0, 'max_steer_deg': 36.25, 'steer_sign': -1,
                     'stale_timeout': .3, 'frame_id': 'mgeo_local',
                     'hold_steering_on_stop':False,
-                    'safety_enabled':False,'continuous_polygon_sweep':False,'wheelbase':2.7,'front':3.5,'rear':1.2,'half_width':1.05,
+                    'longitudinal_control_mode':'velocity','longitudinal_speed_gain':1.,
+                    'longitudinal_max_accel_mps2':1.,'longitudinal_max_decel_mps2':1.,
+                    'safety_enabled':False,'auto_safety_recovery':False,'safety_latch_restore_path':'',
+                    'continuous_polygon_sweep':False,'wheelbase':2.7,'front':3.5,'rear':1.2,'half_width':1.05,
                     'steering_command_limit':1.,'safety_reaction_s':.35,'safety_deceleration_mps2':2.,'safety_clearance_m':1.5}
         self.cfg = {key: self.declare_parameter(key, value, ParameterDescriptor(read_only=True)).value
                     for key, value in defaults.items()}
@@ -105,8 +140,16 @@ class VehicleCommandBridge(Node):
         for key in ('max_speed_kmh', 'max_steer_deg', 'stale_timeout','front','rear','half_width','safety_reaction_s','safety_deceleration_mps2','safety_clearance_m'):
             if not math.isfinite(self.cfg[key]) or self.cfg[key] <= 0:
                 raise ValueError('Invalid ' + key)
-        if self.cfg['max_speed_kmh'] > 40 or self.cfg['steer_sign'] not in (-1, 1):
-            raise ValueError('MORAI simulation speed limit must be <=40km/h; steering sign must be -1 or 1')
+        if self.cfg['max_speed_kmh'] > 50 or self.cfg['steer_sign'] not in (-1, 1):
+            raise ValueError('MORAI simulation speed limit must be <=50km/h; steering sign must be -1 or 1')
+        if self.cfg['longitudinal_control_mode'] not in ('velocity','acceleration'):
+            raise ValueError('Unknown longitudinal control mode')
+        acceleration_command(0.,0.,gain=self.cfg['longitudinal_speed_gain'],
+            max_accel=self.cfg['longitudinal_max_accel_mps2'],max_decel=self.cfg['longitudinal_max_decel_mps2'])
+        if (self.cfg['longitudinal_control_mode']=='acceleration' and (self.cfg['longitudinal_max_accel_mps2']>2.
+                or self.cfg['longitudinal_max_decel_mps2']>self.cfg['safety_deceleration_mps2'])):
+            raise ValueError('Nominal acceleration exceeds configured driving/braking policy')
+        self.last_sent_acceleration=None
         self.state = self.command = None
         self.state_rx = self.command_rx = 0.
         self.active = False
@@ -119,6 +162,13 @@ class VehicleCommandBridge(Node):
         self.last_sent_speed=None;self.last_sent_stop=None
         self.tracked=None;self.tracked_rx=0.;self.safety_latched=False;self.curvature=0.;self.last_pose=None;self.last_safety=None
         self.safety_latch_event=None
+        self.safety_recovery_count=0;self.last_safety_recovery=None
+        if self.cfg['safety_latch_restore_path']:
+            if not self.cfg['safety_enabled']:
+                raise ValueError('Cannot restore safety latch while safety is disabled')
+            self.safety_latch_event=load_safety_latch_event(self.cfg['safety_latch_restore_path'])
+            self.safety_latched=True
+            self.get_logger().warning('Restored original safety latch; fresh restart authorization is still required')
         self.envelope=VehicleEnvelope(front=self.cfg['front'],rear=self.cfg['rear'],half_width=self.cfg['half_width'],
                                       wheelbase=self.cfg['wheelbase'],max_steer_deg=self.cfg['max_steer_deg'],steering_command_limit=self.cfg['steering_command_limit'],
                                       continuous_polygon_sweep=self.cfg['continuous_polygon_sweep'])
@@ -130,6 +180,7 @@ class VehicleCommandBridge(Node):
         self.safety_pub=self.create_publisher(String,'/safety/status',10)
         self.safe_command_pub=self.create_publisher(VehicleControl,'/safety/safe_control_cmd',10)
         self.create_service(Trigger,'/safety/reset',self.reset_safety)
+        self.create_service(Trigger,'/safety/recover',self.recover_safety)
         self.create_timer(.05, self.tick)
         self.get_logger().info('UDP command bridge: drive_enabled=' + str(self.cfg['drive_enabled']))
 
@@ -164,6 +215,8 @@ class VehicleCommandBridge(Node):
                     sent_stamp_s=getattr(self,'last_sent_stamp',None),sent_map_id=getattr(self,'last_sent_map_id',None),
                     sent_target_speed_mps=getattr(self,'last_sent_speed',None),
                     sent_stop=getattr(self,'last_sent_stop',None),
+                    longitudinal_mode=self.cfg.get('longitudinal_control_mode','velocity'),
+                    sent_acceleration_mps2=getattr(self,'last_sent_acceleration',None),
                     commanded_curvature=math.tan(angle)/self.cfg['wheelbase'] if angle is not None and math.isfinite(angle) else None)
 
     def safety(self,command):
@@ -201,6 +254,9 @@ class VehicleCommandBridge(Node):
         if self.safety_latched and self.safety_latch_event is not None:
             result['latch_trigger']={key:value for key,value in self.safety_latch_event.items() if key!='objects'}
         result.update(self.motion_diagnostics(command))
+        result['auto_recovery_enabled']=bool(self.cfg.get('auto_safety_recovery',False))
+        result['recovery_count']=getattr(self,'safety_recovery_count',0)
+        if getattr(self,'last_safety_recovery',None) is not None:result['last_recovery']=dict(self.last_safety_recovery)
         self.last_safety=result;return result
 
     def reset_safety(self,request,response):
@@ -209,6 +265,110 @@ class VehicleCommandBridge(Node):
                  and abs(self.state.twist.linear.x)<.1 and (self.command is None or not self.command.active))
         if allowed:self.safety_latched=False;self.blocked=False
         response.success=bool(allowed);response.message='Safety latch reset' if allowed else 'Stop with fresh inputs and clear braking space before reset'
+        return response
+
+    def recover_safety(self,request,response):
+        """Opt-in check of an inactive, stopped prospective restart command.
+
+        This service neither sends UDP nor publishes a vehicle command. The
+        caller owns mission/manual-stop permission and stable fresh-path
+        confirmation. Every restart hypothesis uses the requested speed,
+        rather than mistaking a stopped zero-curvature CLEAR for clearance.
+        The discrete steering cases are conservative supplements, not a
+        certificate for all possible actuator trajectories between them.
+        """
+        response.success=False
+        try:
+            if not self.cfg.get('auto_safety_recovery',False):raise ValueError('Automatic safety recovery is disabled')
+            if not self.cfg['drive_enabled'] or not self.cfg['safety_enabled']:raise ValueError('Recovery requires enabled simulation driving and safety')
+            if not self.safety_latched:raise ValueError('No safety latch to recover')
+            event=self.safety_latch_event
+            if (not isinstance(event,dict) or event.get('diagnostic_error') is not None
+                    or event.get('reason')!='EMERGENCY_BRAKE' or event.get('trigger')!='INSUFFICIENT_BRAKING_DISTANCE'):
+                raise ValueError('This safety event requires manual reset')
+            finite=lambda value:isinstance(value,(int,float)) and not isinstance(value,bool) and math.isfinite(value)
+            original=event.get('braking_result')
+            if not isinstance(original,dict):raise ValueError('Incomplete original braking evidence requires manual reset')
+            distance=original.get('clearance_m')
+            if (original.get('emergency') is not True or not finite(distance) or distance<=self.cfg['safety_clearance_m']
+                    or not finite(event.get('captured_at')) or event['captured_at']<=0):
+                raise ValueError('Contact or incomplete safety evidence requires manual reset')
+            # Automatic recovery is narrower than the operator reset. Keep
+            # the original event's actual motion and source-time evidence;
+            # a partially populated diagnostic cannot grant this permission.
+            if (any(not finite(event.get(key)) or not 0<event[key]<=event['captured_at']
+                    for key in ('state_stamp','obstacle_stamp','command_stamp'))
+                    or any(not finite(event.get(key)) or event[key]<=0 for key in ('speed_mps','requested_speed_mps'))
+                    or not finite(original.get('required_stopping_m')) or original['required_stopping_m']<=distance
+                    or not finite(original.get('safe_speed_limit_mps')) or original['safe_speed_limit_mps']<0
+                    or not finite(original.get('sensor_age_s')) or original['sensor_age_s']<0):
+                raise ValueError('Incomplete original motion or timestamp evidence requires manual reset')
+            state=self.state;probe=self.command;tracked=self.tracked
+            now=self.get_clock().now().nanoseconds/1e9;received=time.monotonic()
+            if (state is None or probe is None or tracked is None or state.status!=CmdAndPoseVel.VALID
+                    or not self.recent(state.header.stamp) or not self.recent(probe.header.stamp)
+                    or not 0<=received-self.state_rx<=self.cfg['stale_timeout']
+                    or not 0<=received-self.command_rx<=self.cfg['stale_timeout']
+                    or not 0<=received-self.tracked_rx<=.5):
+                raise ValueError('Recovery inputs are missing or stale')
+            if (state.header.frame_id!=self.cfg['frame_id'] or probe.header.frame_id!=self.cfg['frame_id']
+                    or state.map_id<0 or probe.map_id!=state.map_id or event.get('map_id')!=state.map_id
+                    or event.get('frame_id')!=self.cfg['frame_id'] or event.get('obstacle_frame_id')!=self.cfg['frame_id']):
+                raise ValueError('Recovery frame or map mismatch')
+            if (not event['captured_at']<now or stamp_seconds(probe.header.stamp)<=event['captured_at']
+                    or not finite(event.get('state_stamp')) or stamp_seconds(state.header.stamp)<=event['state_stamp']
+                    or not finite(event.get('obstacle_stamp')) or stamp_seconds(tracked.header.stamp)<=event['obstacle_stamp']):
+                raise ValueError('Recovery requires observations and intent newer than the safety event')
+            if not finite(state.twist.linear.x) or abs(state.twist.linear.x)>=.1:raise ValueError('Recovery requires a stopped vehicle')
+            if probe.active or not probe.stop:raise ValueError('Recovery intent must remain inactive and stopped')
+            speed=probe.target_speed_mps;angle=probe.steering_tire_angle
+            maximum=math.radians(self.cfg['max_steer_deg'])*self.cfg['steering_command_limit']
+            if (not finite(speed) or not 0<speed<=self.cfg['max_speed_kmh']/3.6
+                    or not finite(angle) or abs(angle)>maximum
+                    or not finite(self.last_sent_angle) or abs(self.last_sent_angle)>maximum
+                    or self.last_sent_map_id!=state.map_id or self.last_sent_stamp is None
+                    or not finite(self.last_sent_stamp) or not 0<=now-self.last_sent_stamp<=self.cfg['stale_timeout']):
+                raise ValueError('Recovery speed or steering intent is invalid or stale')
+            q=state.pose.orientation;p=state.pose.position
+            if (not all(finite(v) for v in (p.x,p.y,p.z,q.x,q.y,q.z,q.w))
+                    or not .99<=q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w<=1.01):
+                raise ValueError('Recovery vehicle pose is invalid')
+            current=self.safety(probe)
+            if not current['input_valid'] or current['emergency']:raise ValueError('Current safety input or clearance is not safe for recovery')
+            objects,_=decode_occupancy(tracked,now,self.cfg['frame_id'],state.map_id,max_age=.5)
+            objects=[o for o in objects if o['center'][2]-o['size'][2]/2<=p.z+2.1 and o['center'][2]+o['size'][2]/2>=p.z+.1]
+            original_curve=event.get('measured_curvature')
+            if not finite(original_curve):raise ValueError('Original braking curvature is missing')
+            values=[0.,math.tan(angle)/self.cfg['wheelbase'],math.tan(self.last_sent_angle)/self.cfg['wheelbase'],
+                    float(np.clip(original_curve,-self.envelope.route_curvature_limit,self.envelope.route_curvature_limit))]
+            curves=sorted(set(values));curves=sorted(set(curves+[(a+b)/2 for a,b in zip(curves,curves[1:])]))
+            yaw=math.atan2(2*(q.w*q.z+q.x*q.y),q.w*q.w+q.x*q.x-q.y*q.y-q.z*q.z)
+            age=now-stamp_seconds(tracked.header.stamp);checks=[]
+            for curvature in curves:
+                result=braking_envelope([p.x,p.y,yaw,speed],objects,self.envelope,speed,curvature,age,
+                    self.cfg['safety_reaction_s'],self.cfg['safety_deceleration_mps2'],self.cfg['safety_clearance_m'])
+                limit=result['safe_speed_limit_mps']
+                checks.append(dict(curvature=curvature,safe_limit_mps=float(limit) if math.isfinite(limit) else None,
+                    clearance_m=result['clearance_m']))
+                # No use of the guardian's emergency overspeed tolerance: the
+                # entire prospective target must fit every checked envelope.
+                if result['emergency'] or limit<speed:raise ValueError('Prospective restart has insufficient braking space')
+            end=self.get_clock().now().nanoseconds/1e9;finished=time.monotonic()
+            if (self.state is not state or self.command is not probe or self.tracked is not tracked
+                    or not 0<=end-stamp_seconds(state.header.stamp)<=self.cfg['stale_timeout']
+                    or not 0<=end-stamp_seconds(probe.header.stamp)<=self.cfg['stale_timeout']
+                    or not 0<=end-stamp_seconds(tracked.header.stamp)<=.5
+                    or not 0<=finished-self.state_rx<=self.cfg['stale_timeout']
+                    or not 0<=finished-self.command_rx<=self.cfg['stale_timeout']
+                    or not 0<=finished-self.tracked_rx<=.5):
+                raise ValueError('Recovery inputs aged during validation')
+            self.safety_latched=False;self.blocked=False
+            self.safety_recovery_count+=1
+            self.last_safety_recovery=dict(stamp_s=end,event_stamp_s=event['captured_at'],
+                intent_stamp_s=stamp_seconds(probe.header.stamp),state_stamp_s=stamp_seconds(state.header.stamp),
+                obstacle_stamp_s=stamp_seconds(tracked.header.stamp),target_speed_mps=float(speed),checks=checks)
+            response.success=True;response.message='Conditional safety recovery validated; restart permission remains with the tracker'
+        except ValueError as error:response.message=str(error)
         return response
 
     def on_command(self, msg):
@@ -223,8 +383,19 @@ class VehicleCommandBridge(Node):
             return
         try:
             if stop:angle=self.last_sent_angle if self.cfg['hold_steering_on_stop'] else 0.
+            acceleration=None
+            if not stop and self.cfg.get('longitudinal_control_mode','velocity')=='acceleration':
+                # tick() has already verified current state/command/map and
+                # independent guardian. Never integrate a hidden speed error
+                # across a stop or switch back to the simulator velocity loop.
+                actual=self.state.twist.linear.x
+                if not math.isfinite(actual):raise ValueError('Nonfinite measured speed')
+                acceleration=acceleration_command(speed,max(0.,actual),
+                    gain=self.cfg['longitudinal_speed_gain'],max_accel=self.cfg['longitudinal_max_accel_mps2'],
+                    max_decel=self.cfg['longitudinal_max_decel_mps2'])
             data = control_packet(speed, angle, stop, self.layout,
-                                  self.cfg['steer_sign'], self.cfg['max_steer_deg'],self.cfg['steering_command_limit'],self.cfg['hold_steering_on_stop'])
+                                  self.cfg['steer_sign'], self.cfg['max_steer_deg'],self.cfg['steering_command_limit'],self.cfg['hold_steering_on_stop'],
+                                  acceleration_mps2=acceleration)
             self.sock.sendto(data, (self.cfg['sim_ip'], self.cfg['command_port']))
             limit=math.radians(self.cfg['max_steer_deg'])*self.cfg['steering_command_limit']
             self.last_sent_angle=max(-limit,min(limit,angle))
@@ -232,6 +403,7 @@ class VehicleCommandBridge(Node):
             self.last_sent_map_id=self.state.map_id if self.state is not None else None
             self.last_sent_speed=0. if stop else max(0.,float(speed))
             self.last_sent_stop=bool(stop)
+            self.last_sent_acceleration=acceleration
         except OSError as error:
             self.get_logger().error('UDP send failed: ' + str(error))
             self.active = False
@@ -252,6 +424,7 @@ class VehicleCommandBridge(Node):
                  and s.header.frame_id == c.header.frame_id == self.cfg['frame_id']
                  and s.map_id == c.map_id
                  and (not self.active or s.map_id == self.active_map)
+                 and math.isfinite(s.twist.linear.x)
                  and math.isfinite(c.target_speed_mps) and c.target_speed_mps >= 0
                  and math.isfinite(c.steering_tire_angle))
         if valid and not c.active:
