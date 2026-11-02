@@ -90,6 +90,7 @@ class LatticeRoutePlanner(LatticeInspector):
         self.early_avoidance_search_enabled=parameter(self,'early_avoidance_search_enabled',False)
         self.cruise_lane_change_enabled=parameter(self,'cruise_lane_change_enabled',False)
         self.continuous_return_enabled=parameter(self,'continuous_return_enabled',False)
+        self.immediate_safe_return_enabled=parameter(self,'immediate_safe_return_enabled',False)
         self.return_monitor=(ReturnConfirmation(lambda:self.get_clock().now().nanoseconds/1e9)
             if parameter(self,'independent_return_confirmation',False) else None)
         self.fast_return_state=None;self.fast_return_objects=None
@@ -127,7 +128,10 @@ class LatticeRoutePlanner(LatticeInspector):
             turn_preview_angle=parameter(self,'guard_pursuit_turn_preview_angle',.5),
             minimum_lookahead=parameter(self,'guard_pursuit_minimum_lookahead_m',1.2),
             acceleration_mps2=parameter(self,'guard_pursuit_acceleration_mps2',1.),
-            steering_rate_per_second=parameter(self,'guard_pursuit_steering_rate_per_second',.7)) if parameter(self,'guard_controller_preview',False) else None
+            steering_rate_per_second=parameter(self,'guard_pursuit_steering_rate_per_second',.7),
+            lookahead_base_m=parameter(self,'guard_pursuit_lookahead_base_m',2.),
+            lookahead_time_s=parameter(self,'guard_pursuit_lookahead_time_s',.8),
+            maximum_lookahead_m=parameter(self,'guard_pursuit_maximum_lookahead_m',30.)) if parameter(self,'guard_controller_preview',False) else None
         self.guard_envelope=VehicleEnvelope(**{k:getattr(self.cfg,k) for k in
             ('front','rear','half_width','wheelbase','max_steer_deg','steering_command_limit','continuous_polygon_sweep')})
         self.guard_feedback=None;self.guard_feedback_rx=0.
@@ -242,7 +246,8 @@ class LatticeRoutePlanner(LatticeInspector):
                     swept_rejoin_enabled=self.swept_rejoin_enabled,
                     early_avoidance_search_enabled=getattr(self,'early_avoidance_search_enabled',False),
                     cruise_lane_change_enabled=getattr(self,'cruise_lane_change_enabled',False),
-                    continuous_return_enabled=getattr(self,'continuous_return_enabled',False))
+                    continuous_return_enabled=getattr(self,'continuous_return_enabled',False),
+                    immediate_safe_return_enabled=getattr(self,'immediate_safe_return_enabled',False))
                 self.selector.external_return_confirmation=getattr(self,'return_monitor',None)
             except (ValueError,KeyError) as error:self.route_error='Road geometry: '+str(error)
             if self.selector is not None and self.global_seed_path is not None:
@@ -517,7 +522,7 @@ class LatticeRoutePlanner(LatticeInspector):
             swept_global_rejoin=result.get('swept_global_rejoin') if result is not None else None,
             unexecuted_avoidance=result.get('unexecuted_avoidance') if result is not None else None,
             return_guard_pass_station_m=self.selector.pass_station if self.selector is not None else None,
-            fsm_stop_input=None,fsm_connection='No traffic-light/stop-line FSM input in this follow stack; manual stop and safety authority are preserved')
+            fsm_stop_input=None,fsm_connection='Traffic-light constraints are enforced downstream by path_tracker when traffic_light_fsm_enabled; this planner does not grant a signal permission')
         if tracking!='NONE':self.selection_previous_path=tracking
         self.selection_pub.publish(String(data=json.dumps(trace,allow_nan=False)))
         if time.monotonic()-self.selection_last_log>=self.selection_log_period:

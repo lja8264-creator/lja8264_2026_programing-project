@@ -12,13 +12,15 @@ import rclpy
 from rclpy.node import Node
 from rcl_interfaces.msg import ParameterDescriptor
 from rclpy.executors import ExternalShutdownException
-from vehicle_state_interface_msgs.msg import CmdAndPoseVel, VehicleControl, TrackedObstacles
+from vehicle_state_interface_msgs.msg import CmdAndPoseVel, VehicleControl, TrackedObstacles, RoutePlan
+from rclpy.qos import QoSProfile, DurabilityPolicy
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from morai_common.occupancy import decode_occupancy,stamp_seconds
 from morai_common.safety import VehicleEnvelope,braking_envelope,arrival_times
 from morai_common.collision import collision_mask
-from .longitudinal_control import acceleration_command
+from morai_common.traffic_constraint import traffic_constraint_limit
+from .longitudinal_control import acceleration_command,SpeedPID
 
 
 def load_safety_latch_event(path):
@@ -127,8 +129,10 @@ class VehicleCommandBridge(Node):
         defaults = {'drive_enabled': False, 'sim_ip': '127.0.0.1', 'command_port': 9093,
                     'max_speed_kmh': 30.0, 'max_steer_deg': 36.25, 'steer_sign': -1,
                     'stale_timeout': .3, 'frame_id': 'mgeo_local',
-                    'hold_steering_on_stop':False,
+                    'hold_steering_on_stop':False,'traffic_light_fsm_enabled':False,
                     'longitudinal_control_mode':'velocity','longitudinal_speed_gain':1.,
+                    'longitudinal_pid_enabled':False,'speed_pid_kp':1.2,'speed_pid_ki':.25,'speed_pid_kd':.08,
+                    'speed_pid_integral_limit':.35,'speed_pid_derivative_tau':.15,
                     'longitudinal_max_accel_mps2':1.,'longitudinal_max_decel_mps2':1.,
                     'safety_enabled':False,'auto_safety_recovery':False,'safety_latch_restore_path':'',
                     'continuous_polygon_sweep':False,'wheelbase':2.7,'front':3.5,'rear':1.2,'half_width':1.05,
@@ -149,7 +153,14 @@ class VehicleCommandBridge(Node):
         if (self.cfg['longitudinal_control_mode']=='acceleration' and (self.cfg['longitudinal_max_accel_mps2']>2.
                 or self.cfg['longitudinal_max_decel_mps2']>self.cfg['safety_deceleration_mps2'])):
             raise ValueError('Nominal acceleration exceeds configured driving/braking policy')
+        self.speed_pid=(SpeedPID(self.cfg['speed_pid_kp'],self.cfg['speed_pid_ki'],self.cfg['speed_pid_kd'],
+            self.cfg['speed_pid_integral_limit'],self.cfg['speed_pid_derivative_tau'],
+            self.cfg['longitudinal_max_accel_mps2'],self.cfg['longitudinal_max_decel_mps2'])
+            if self.cfg['longitudinal_pid_enabled'] else None)
+        if self.speed_pid is not None and self.cfg['longitudinal_control_mode']!='acceleration':
+            raise ValueError('Speed PID requires MORAI acceleration mode')
         self.last_sent_acceleration=None
+        self.traffic_route=None;self.traffic_constraint=None;self.traffic_rx=0.;self.traffic_pause_key=None
         self.state = self.command = None
         self.state_rx = self.command_rx = 0.
         self.active = False
@@ -177,6 +188,10 @@ class VehicleCommandBridge(Node):
         self.create_subscription(CmdAndPoseVel, '/vehicle/state', self.on_state, 10)
         self.create_subscription(VehicleControl, '/vehicle/control_cmd', self.on_command, 10)
         self.create_subscription(TrackedObstacles,'/perception/planning_obstacles',self.on_obstacles,1)
+        if self.cfg['traffic_light_fsm_enabled']:
+            self.create_subscription(String,'/behavior/traffic_light_constraint',self.on_traffic_constraint,1)
+            self.create_subscription(RoutePlan,'/planning/route',self.on_traffic_route,
+                QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.safety_pub=self.create_publisher(String,'/safety/status',10)
         self.safe_command_pub=self.create_publisher(VehicleControl,'/safety/safe_control_cmd',10)
         self.create_service(Trigger,'/safety/reset',self.reset_safety)
@@ -184,7 +199,32 @@ class VehicleCommandBridge(Node):
         self.create_timer(.05, self.tick)
         self.get_logger().info('UDP command bridge: drive_enabled=' + str(self.cfg['drive_enabled']))
 
+    def on_traffic_route(self,msg):
+        if self.traffic_route is None or msg.header!=self.traffic_route.header or msg.map_id!=self.traffic_route.map_id:
+            self.traffic_pause_key=None
+        self.traffic_route=msg
+
+    def on_traffic_constraint(self,msg):
+        try:
+            self.traffic_constraint=json.loads(msg.data);self.traffic_rx=time.monotonic()
+        except (ValueError,TypeError):self.traffic_constraint=None
+
+    def traffic_hold_allowed(self):
+        if not self.cfg.get('traffic_light_fsm_enabled',False) or self.traffic_route is None:return False
+        route=self.traffic_route
+        if self.command is None or route.map_id!=self.command.map_id or route.header.frame_id!=self.command.header.frame_id:return False
+        key=(route.header.stamp.sec,route.header.stamp.nanosec,route.map_id)
+        if self.traffic_pause_key==key:return True  # Hold braking through the red/green message-order race.
+        cap,reason=traffic_constraint_limit(self.traffic_constraint,self.get_clock().now().nanoseconds/1e9,
+            time.monotonic()-self.traffic_rx,[route.header.stamp.sec,route.header.stamp.nanosec],
+            route.map_id,self.cfg['frame_id'],self.cfg['max_speed_kmh']/3.6)
+        allowed=(not reason.startswith('FSM_INPUT_INVALID') and
+            (reason.startswith('APPROACH_') or reason.startswith('STOPPED_') or reason=='PROCEED'))
+        if allowed:self.traffic_pause_key=key
+        return allowed
+
     def on_state(self, msg):
+        if self.state is not None and msg.map_id!=self.state.map_id and self.speed_pid is not None:self.speed_pid.reset()
         self.state, self.state_rx = msg, time.monotonic()
         if msg.status==CmdAndPoseVel.VALID and msg.status_packet_length in (181,245):self.layout=msg.status_packet_length
         q=msg.pose.orientation;p=msg.pose.position;t=stamp_seconds(msg.header.stamp)
@@ -216,6 +256,7 @@ class VehicleCommandBridge(Node):
                     sent_target_speed_mps=getattr(self,'last_sent_speed',None),
                     sent_stop=getattr(self,'last_sent_stop',None),
                     longitudinal_mode=self.cfg.get('longitudinal_control_mode','velocity'),
+                    speed_pid=getattr(self,'speed_pid',None).diagnostics if getattr(self,'speed_pid',None) is not None else None,
                     sent_acceleration_mps2=getattr(self,'last_sent_acceleration',None),
                     commanded_curvature=math.tan(angle)/self.cfg['wheelbase'] if angle is not None and math.isfinite(angle) else None)
 
@@ -379,6 +420,7 @@ class VehicleCommandBridge(Node):
         return sec > 0 and abs(self.get_clock().now().nanoseconds/1e9-sec) <= self.cfg['stale_timeout']
 
     def send(self, speed=0., angle=0., stop=True):
+        if stop and getattr(self,'speed_pid',None) is not None:self.speed_pid.reset()
         if self.layout not in (181, 245):
             return
         try:
@@ -390,9 +432,12 @@ class VehicleCommandBridge(Node):
                 # across a stop or switch back to the simulator velocity loop.
                 actual=self.state.twist.linear.x
                 if not math.isfinite(actual):raise ValueError('Nonfinite measured speed')
-                acceleration=acceleration_command(speed,max(0.,actual),
-                    gain=self.cfg['longitudinal_speed_gain'],max_accel=self.cfg['longitudinal_max_accel_mps2'],
-                    max_decel=self.cfg['longitudinal_max_decel_mps2'])
+                if self.cfg.get('longitudinal_pid_enabled',False):
+                    acceleration=self.speed_pid.update(speed,max(0.,actual),stamp_seconds(self.state.header.stamp))
+                else:
+                    acceleration=acceleration_command(speed,max(0.,actual),
+                        gain=self.cfg['longitudinal_speed_gain'],max_accel=self.cfg['longitudinal_max_accel_mps2'],
+                        max_decel=self.cfg['longitudinal_max_decel_mps2'])
             data = control_packet(speed, angle, stop, self.layout,
                                   self.cfg['steer_sign'], self.cfg['max_steer_deg'],self.cfg['steering_command_limit'],self.cfg['hold_steering_on_stop'],
                                   acceleration_mps2=acceleration)
@@ -405,6 +450,7 @@ class VehicleCommandBridge(Node):
             self.last_sent_stop=bool(stop)
             self.last_sent_acceleration=acceleration
         except OSError as error:
+            if getattr(self,'speed_pid',None) is not None:self.speed_pid.reset()
             self.get_logger().error('UDP send failed: ' + str(error))
             self.active = False
 
@@ -428,18 +474,27 @@ class VehicleCommandBridge(Node):
                  and math.isfinite(c.target_speed_mps) and c.target_speed_mps >= 0
                  and math.isfinite(c.steering_tire_angle))
         if valid and not c.active:
-            self.blocked = False
+            self.blocked = False;self.traffic_pause_key=None
         guarded=not safety['input_valid'] or safety['emergency_latched'] or safety['emergency']
         if c is not None:
             safe=VehicleControl();safe.header=c.header;safe.map_id=c.map_id;safe.active=bool(valid and c.active and not guarded and not self.blocked)
             safe.target_speed_mps=min(c.target_speed_mps,safety['speed_cap_mps']) if safe.active else 0.;safe.steering_tire_angle=c.steering_tire_angle;safe.stop=c.stop or not safe.active
             self.safe_command_pub.publish(safe)
         if guarded:
+            self.traffic_pause_key=None
             if self.active:self.get_logger().warning('Independent safety stop: '+safety['reason'])
             self.active=False
             if c is not None and c.active:self.blocked=True
             self.send();return
+        if (self.cfg.get('traffic_light_fsm_enabled',False) and valid and c.active and c.stop and c.target_speed_mps<=1e-6
+                and not self.blocked and not guarded and self.traffic_hold_allowed()):
+            # A fresh route-bound traffic wait is an intentional armed hold,
+            # not a command failure. Keep braking each tick, without clearing
+            # any prior safety block or changing manual activation authority.
+            self.layout=s.status_packet_length;self.active_map=s.map_id
+            self.active=True;self.brake_until=0.;self.send();return
         if valid and c.active and not c.stop and not self.blocked and not guarded:
+            self.traffic_pause_key=None
             self.layout = s.status_packet_length
             self.active_map = s.map_id
             self.active = True

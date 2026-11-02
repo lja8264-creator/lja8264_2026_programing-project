@@ -9,7 +9,7 @@ def angle_wrap(x):
 class Follower:
     def __init__(self, route, speed=5, wheelbase=2.7, max_steer=36.25, sign=-1, command_limit=1.,
                  curvature_lookahead=False,turn_preview_angle=.5,minimum_lookahead=1.2,terminal=True,
-                 steering_rate_per_second=STEERING_RATE_PER_SECOND):
+                 steering_rate_per_second=STEERING_RATE_PER_SECOND,lookahead_base_m=2.,lookahead_time_s=.8,maximum_lookahead_m=30.):
         self.route=route;self.xy=route[:,:2]
         self.lengths=np.linalg.norm(np.diff(self.xy,axis=0),axis=1)
         self.arc=np.r_[0,np.cumsum(self.lengths)]
@@ -20,6 +20,7 @@ class Follower:
         if not math.isfinite(steering_rate_per_second) or steering_rate_per_second<=0:
             raise ValueError('Invalid steering rate')
         self.steering_rate_per_second=steering_rate_per_second
+        self.lookahead_base_m=lookahead_base_m;self.lookahead_time_s=lookahead_time_s;self.maximum_lookahead_m=maximum_lookahead_m
         self.started=False;self.done=False;self.fault=False;self.steer=0.
         self.reason='WAIT';self.target=self.xy[0].copy();self.cross_track=0.
         self.last_position=None
@@ -106,7 +107,8 @@ class Follower:
         geometry=pursuit_geometry(self.xy,self.arc,self.curvature,self.progress,pose,
             PurePursuitSettings(self.wheelbase,self.max_steer,self.sign,self.command_limit,
                 self.curvature_lookahead,self.turn_preview_angle,self.minimum_lookahead,
-                steering_rate_per_second=self.steering_rate_per_second))
+                steering_rate_per_second=self.steering_rate_per_second,lookahead_base_m=self.lookahead_base_m,
+                lookahead_time_s=self.lookahead_time_s,maximum_lookahead_m=self.maximum_lookahead_m))
         self.target=geometry.target
         if geometry.tx<=.1:
             self.fault=True;return self.stop('Target behind vehicle')

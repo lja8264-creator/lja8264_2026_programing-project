@@ -7,7 +7,9 @@ lattice_inspector:
     prioritize_global_return: true
     independent_return_confirmation: true
     continuous_return_enabled: true
-    early_avoidance_search_enabled: true
+    immediate_safe_return_enabled: true
+    # Approach on a checked prefix until speed-dependent avoidance range.
+    early_avoidance_search_enabled: false
     cruise_lane_change_enabled: false
     smooth_avoidance_enabled: true
     swept_rejoin_enabled: true
@@ -79,8 +81,12 @@ path_tracker:
     # Keep the physical tire-angle limit; remove the legacy 0.7/s software lag.
     steering_rate_per_second: 2.0
     curvature_lookahead: true
-    turn_preview_angle: 0.5
-    minimum_lookahead_m: 1.2
+    # Shared with the guardian rollout; metres and speed in m/s.
+    lookahead_base_m: 2.0
+    lookahead_time_s: 0.55
+    maximum_lookahead_m: 12.0
+    turn_preview_angle: 0.35
+    minimum_lookahead_m: 1.5
 local_path_executor:
   ros__parameters:
     # Road-corner cap only: never on lateral avoidance / return proposals.
@@ -118,6 +124,12 @@ vehicle_command_bridge:
     # Avoid the observed type2 full-brake/restart overshoot. Base launch
     # remains velocity mode; stop/emergency packets still use type1 brake=1.
     longitudinal_control_mode: acceleration
+    longitudinal_pid_enabled: true
+    speed_pid_kp: 1.2
+    speed_pid_ki: 0.25
+    speed_pid_kd: 0.08
+    speed_pid_integral_limit: 0.35
+    speed_pid_derivative_tau: 0.15
     longitudinal_speed_gain: 3.0
     longitudinal_max_accel_mps2: 1.0
     longitudinal_max_decel_mps2: 2.0

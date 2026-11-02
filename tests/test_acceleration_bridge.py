@@ -94,3 +94,24 @@ def test_disabled_guardian_still_stops_instead_of_accelerating_on_nonfinite_spee
     assert not node.active and node.blocked and node.last_sent_acceleration is None
     assert len(safe_commands)==1 and not safe_commands[0].active and safe_commands[0].stop
     assert safe_commands[0].target_speed_mps==0.
+
+
+def test_pid_adapter_source_clock_and_stop_reset():
+    from morai_vehicle_interface.longitudinal_control import SpeedPID
+    packets=[];state=CmdAndPoseVel();state.header.stamp.sec=1;state.twist.linear.x=4.8
+    node=SimpleNamespace(layout=181,state=state,last_sent_angle=0.,speed_pid=SpeedPID(),
+        cfg=dict(hold_steering_on_stop=True,steer_sign=-1,max_steer_deg=36.25,steering_command_limit=1.,
+            sim_ip='127.0.0.1',command_port=12345,longitudinal_control_mode='acceleration',longitudinal_pid_enabled=True),
+        get_clock=lambda:SimpleNamespace(now=lambda:SimpleNamespace(nanoseconds=1000000000)),
+        sock=SimpleNamespace(sendto=lambda packet,address:packets.append(packet)))
+    VehicleCommandBridge.send(node,5.,.1,False)
+    state.header.stamp.nanosec=100000000
+    VehicleCommandBridge.send(node,5.,.1,False)
+    assert node.speed_pid.integral>0
+    before=node.speed_pid.integral
+    VehicleCommandBridge.send(node,5.,.1,False)
+    assert node.speed_pid.integral==before
+    assert fields(packets[-1])[2]==3
+    VehicleCommandBridge.send(node,0.,.1,True)
+    assert fields(packets[-1])[2:7]==(1,0.,0.,0.,1.)
+    assert node.speed_pid.last_stamp is None and node.speed_pid.integral==0

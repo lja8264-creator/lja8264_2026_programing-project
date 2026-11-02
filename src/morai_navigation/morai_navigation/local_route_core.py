@@ -22,7 +22,7 @@ from .lane_change_transition import transition_length
 
 
 class LocalRouteSelector:
-    def __init__(self,reference,road,cfg,maneuver_speed_kmh=10.,turn_settings=None,maneuver_settings=None,turn_executor=None,prefix_braking=None,fixed_cruise_speed=False,enable_global_geometry_seed=False,avoidance_distance_enabled=False,avoidance_trigger_min_m=0.,prioritize_global_return=False,smooth_avoidance_enabled=False,swept_rejoin_enabled=False,early_avoidance_search_enabled=False,cruise_lane_change_enabled=False,continuous_return_enabled=False):
+    def __init__(self,reference,road,cfg,maneuver_speed_kmh=10.,turn_settings=None,maneuver_settings=None,turn_executor=None,prefix_braking=None,fixed_cruise_speed=False,enable_global_geometry_seed=False,avoidance_distance_enabled=False,avoidance_trigger_min_m=0.,prioritize_global_return=False,smooth_avoidance_enabled=False,swept_rejoin_enabled=False,early_avoidance_search_enabled=False,cruise_lane_change_enabled=False,continuous_return_enabled=False,immediate_safe_return_enabled=False):
         self.reference=np.asarray(reference,float);self.road=road
         self.cfg=replace(cfg,fixed_cruise_speed=True) if fixed_cruise_speed else cfg
         self.arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(self.reference,axis=0),axis=1))]
@@ -39,6 +39,7 @@ class LocalRouteSelector:
         self.early_avoidance_search_enabled=early_avoidance_search_enabled
         self.cruise_lane_change_enabled=cruise_lane_change_enabled
         self.continuous_return_enabled=continuous_return_enabled
+        self.immediate_safe_return_enabled=immediate_safe_return_enabled
         self.turn_settings=turn_settings or TurnSettings();self.turn_settings.validate()
         self.turn_cache=None;self.turn_attempt=-float('inf')
         self.turn_job=TurnFitJob(turn_executor) if turn_executor is not None else None
@@ -206,6 +207,19 @@ class LocalRouteSelector:
         yaw=np.unwrap(np.arctan2(np.gradient(xy[:,1]),np.gradient(xy[:,0])))
         kept=dict(p,xy=xy,yaw=yaw,end_station=end,retained=True)
         if self.validate(kept,pose,objects)[0]:return kept
+        # A distant occupied tail does not invalidate the already selected
+        # local approach. Keep only a fully rechecked finite prefix, and only
+        # while enough space remains to initiate avoidance at the normal
+        # speed-dependent range. Never mask close or prediction-only hits.
+        if self.avoidance_distance_enabled and not p.get('global_follow',False):
+            prefix,speed,audit=checked_collision_prefix(kept,pose,objects,self.cfg,
+                self.validate,self.finite_prefix_speed,self.cfg.cruise_mps)
+            if (prefix is not None and audit['first_collision_station_m']>self.avoidance_trigger_distance(pose[3])
+                    and speed>=abs(pose[3])
+                    and not trajectory_collides(prefix['xy'],prefix['yaw'],objects,
+                        replace(self.cfg,cruise_mps=speed),pose[3])):
+                prefix['local_approach_validation']=audit
+                return prefix
         # Failure to extend a previously checked world curve is a search
         # failure, not proof that its remaining original portion is unsafe.
         # The speed profile below brakes before this finite prefix ends.
@@ -601,6 +615,12 @@ class LocalRouteSelector:
             else:
                 if monitor is not None:monitor.clear(self)
                 return_ready=self.confirm_return(eligible,now,scan_key)
+            immediate_return=bool(self.immediate_safe_return_enabled and eligible and full_join)
+            if immediate_return:
+                # This exact join was fully validated on this update, including
+                # remembered blockers and the extra tracking margin. Neither
+                # the pass-station gate nor confirmation debounce adds proof.
+                return_ready=True
             if (self.continuous_return_enabled and not return_ready and eligible and full_join
                     and self.active is not None):
                 # Consensus is a stability preference, not a reason to run a
@@ -615,7 +635,7 @@ class LocalRouteSelector:
                     v=abs(float(pose[3]));reserve=self.cfg.front+v*(self.prefix_reaction+.5)+v*v/(2*self.prefix_deceleration)+2.
                     if remaining<=reserve:
                         return_ready=True;continuity_return=True
-            if self.continuous_return_enabled and return_ready and central is not None and held is not None:
+            if (self.continuous_return_enabled or self.immediate_safe_return_enabled) and return_ready and central is not None and held is not None:
                 entry_cap=local_speed_limit(central['xy'],self.cfg.cruise_mps*3.6,
                     deceleration=self.prefix_deceleration,front_buffer=self.cfg.front)/3.6
                 if abs(pose[3])>entry_cap+.5:
@@ -630,6 +650,7 @@ class LocalRouteSelector:
                 clear_duration_s=None if self.return_clear_since is None else now-self.return_clear_since)
             result['priority_global_return'].update(external_audit,confirmed=bool(return_ready))
             result['priority_global_return']['continuity_return']=bool(continuity_return)
+            result['priority_global_return']['immediate_safe_return']=bool(immediate_return and return_ready)
             result['priority_global_return']['preparing_speed_mps']=preparing_return_cap
         if (global_valid and self.pass_station is None and not (held is not None and held.get('turn_connector') is not None
                 and not held['turn_connector'].get('geometry_seed') and station<held['turn_connector']['release_station'])):
@@ -646,6 +667,7 @@ class LocalRouteSelector:
             reason=('SWEPT_GLOBAL_RETURN: checked diagonal join on fresh scans'
                     if selected.get('swept_rejoin') else 'PRIORITY_GLOBAL_RETURN: passed blocker and checked full join on fresh scans')
             if continuity_return:reason='CONTINUOUS_GLOBAL_RETURN: fresh full join before finite window expires'
+            if immediate_return:reason='IMMEDIATE_SAFE_GLOBAL_RETURN: freshly validated full join'
         elif held is not None and held.get('swept_rejoin'):
             selected=held;self.mode='RETURN_GLOBAL';reason='Keep fully revalidated diagonal global join'
         elif held is not None and held.get('maneuver_connector') is not None:

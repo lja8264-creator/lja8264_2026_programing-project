@@ -18,6 +18,7 @@ from .speed_profile import SpeedProfile
 from .data_hold import DataHold
 from .speed_limit_hold import SpeedLimitHold
 from .corner_speed_hold import CornerSpeedHold
+from .traffic_constraint import traffic_constraint_limit
 
 
 class PathTracker(Node):
@@ -45,6 +46,8 @@ class PathTracker(Node):
         self.recovery_event=None;self.recovery_state='DISABLED' if not self.auto_safety_recovery else 'WAIT_MISSION'
         self.recovery_last_response=None
         self.safety_status=None;self.safety_rx=0.
+        self.traffic_enabled=parameter(self,'traffic_light_fsm_enabled',False)
+        self.traffic_constraint=None;self.traffic_rx=0.;self.traffic_reason='DISABLED'
         self.local=None;self.local_rx=0.;self.local_key=None;self.local_follower=None
         self.auto_pending_until=0.
         self.speed=parameter(self,'max_speed_kmh',30.0)
@@ -57,6 +60,7 @@ class PathTracker(Node):
         self.max_steer=parameter(self,'max_steer_deg',36.25)
         self.steering_limit=parameter(self,'steering_command_limit',1.)
         self.curvature_lookahead=parameter(self,'curvature_lookahead',False)
+        self.lookahead_policy={k:parameter(self,k,v)for k,v in [('lookahead_base_m',2.),('lookahead_time_s',.8),('maximum_lookahead_m',30.)]}
         self.turn_preview_angle=parameter(self,'turn_preview_angle',.5)
         self.minimum_lookahead=parameter(self,'minimum_lookahead_m',1.2)
         self.steering_rate_per_second=parameter(self,'steering_rate_per_second',.7)
@@ -97,11 +101,28 @@ class PathTracker(Node):
         latest=QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT)
         self.create_subscription(LocalPlan,'/planning/local_plan',self.on_local,latest)
         self.create_subscription(String,'/safety/status',self.on_safety,10)
+        if self.traffic_enabled:
+            self.create_subscription(String,'/behavior/traffic_light_constraint',self.on_traffic_constraint,1)
         self.create_service(Trigger,'/mgeo/start',self.start)
         self.create_service(Trigger,'/mgeo/stop',self.stop)
         self.create_service(Trigger,'/mgeo/status',self.status_service)
         self.recovery_client=self.create_client(Trigger,'/safety/recover')
         self.create_timer(.05,self.tick)
+
+    def on_traffic_constraint(self,msg):
+        try:
+            value=json.loads(msg.data)
+            if not isinstance(value,dict):raise ValueError('Invalid traffic constraint')
+            self.traffic_constraint=value;self.traffic_rx=time.monotonic()
+        except (ValueError,TypeError):self.traffic_constraint=None
+
+    def traffic_speed_limit(self):
+        if not self.traffic_enabled:return self.speed/3.6
+        route_stamp=[] if self.route is None else [self.route.header.stamp.sec,self.route.header.stamp.nanosec]
+        cap,self.traffic_reason=traffic_constraint_limit(self.traffic_constraint,
+            self.get_clock().now().nanoseconds/1e9,time.monotonic()-self.traffic_rx,
+            route_stamp,self.route.map_id if self.route else -1,self.frame,self.speed/3.6)
+        return cap
 
     def on_state(self,msg):
         self.state=msg;self.rx=time.monotonic()
@@ -111,7 +132,7 @@ class PathTracker(Node):
         data=np.column_stack([xy,np.zeros(len(xy)),np.full(len(xy),self.route.map_id)])
         # The bridge applies the simulator steering sign; tracker stays in ROS SI convention.
         self.follower=Follower(data,self.speed,self.wheelbase,self.max_steer,sign=1,command_limit=self.steering_limit,
-            steering_rate_per_second=self.steering_rate_per_second)
+            steering_rate_per_second=self.steering_rate_per_second,**self.lookahead_policy)
         self.profile=SpeedProfile(xy,self.speed,self.corner,deceleration=.5)
 
     def on_route(self,msg):
@@ -192,7 +213,7 @@ class PathTracker(Node):
             previous=self.local_follower
             self.local_follower=Follower(np.column_stack([xy,np.zeros(len(xy)),np.full(len(xy),msg.map_id)]),self.speed,self.wheelbase,self.max_steer,sign=1,command_limit=self.steering_limit,
                 curvature_lookahead=self.curvature_lookahead,turn_preview_angle=self.turn_preview_angle,minimum_lookahead=self.minimum_lookahead,terminal=msg.terminal,
-                steering_rate_per_second=self.steering_rate_per_second)
+                steering_rate_per_second=self.steering_rate_per_second,**self.lookahead_policy)
             self.local_follower.steer=self.last_emitted_steer
             if previous is not None:
                 # A refreshed geometry is not a restart of motion supervision.
@@ -481,7 +502,8 @@ class PathTracker(Node):
     def status_text(self):
         return json.dumps({'source_node':'path_tracker','message':self.reason,'active':self.active,'started':self.started,'last_stop_reason':self.last_stop_reason,'data_hold':bool(self.data_hold.deadline),'obstacle_wait':bool(self.obstacle_hold.deadline),
                            'active_target_speed_mps':self.command_speed/3.6 if self.active else 0.,
-                           'controller_inhibited':not self.active,'fsm_stop_input':None,
+                           'controller_inhibited':not self.active,'fsm_stop_input':(self.traffic_reason if self.traffic_enabled else None),
+                           'traffic_light_constraint':self.traffic_constraint if self.traffic_enabled else None,
                            'safety_recovery_state':self.recovery_state,'safety_recovery_count':self.recovery_successes,
                            'safety_recovery_last_response':self.recovery_last_response,
                            'restart_speed_ceiling_kmh':self.recovery_speed_ceiling,
@@ -556,8 +578,20 @@ class PathTracker(Node):
                             stamp=self.local.obstacle_stamp if self.lattice_enabled else self.state.header.stamp
                             speed=self.corner_speed_limit(speed/3.6,follower,pose,steer,now,(stamp.sec,stamp.nanosec))*3.6
                         speed=min(speed,self.command_speed+dt*(7.2 if self.fixed_speed else 3.6))
+                        # Traffic is an independent final ceiling, after fixed
+                        # cruise, curve caps and release ramps. A traffic wait
+                        # keeps the mission armed; manual/safety stops remain
+                        # under their existing authority.
+                        traffic_cap=self.traffic_speed_limit()
+                        speed=min(speed,traffic_cap*3.6)
+                        if self.traffic_enabled and traffic_cap<=1e-6:stop=True
                         self.command_speed=speed
+                    elif self.traffic_enabled:
+                        traffic_cap=self.traffic_speed_limit()
+                        speed=min(speed,traffic_cap*3.6)
+                        if traffic_cap<=1e-6:stop=True
                     self.reason=('ACTIVE' if self.active else 'PREVIEW')+f': {follower.reason}, target={speed:.2f}km/h'
+                    if self.traffic_enabled:self.reason+='; TRAFFIC: '+self.traffic_reason
                 else:
                     self.active=False;self.command_speed=0.
                     if not (self.data_hold.deadline or self.obstacle_hold.deadline):self.reason=follower.reason

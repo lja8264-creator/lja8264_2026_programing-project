@@ -1,0 +1,18 @@
+traffic_light_fsm:
+  ros__parameters:
+    camera_xyz_m: [3.589, 0.006, 0.444]
+    camera_rpy_deg: [0.0, 0.0, 0.0]
+    camera_width: 640
+    camera_height: 480
+    camera_horizontal_fov_deg: 90.0
+    camera_frame: camera_link
+    front_m: 3.5
+    stop_margin_m: 1.0
+    deceleration_mps2: 1.0
+    response_s: 0.5
+    approach_m: 130.0
+    signal_timeout_s: 0.5
+    minimum_confidence: 0.5
+    signal_height_uncertainty_m: 1.5
+    green_confirm_s: 0.15
+    green_confirm_frames: 2

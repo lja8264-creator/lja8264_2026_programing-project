@@ -23,9 +23,16 @@ class PurePursuitSettings:
     acceleration_mps2: float=1.
     steering_rate_per_second: float=STEERING_RATE_PER_SECOND
 
+    lookahead_base_m: float=2.
+    lookahead_time_s: float=.8
+    maximum_lookahead_m: float=30.
+
     def __post_init__(self):
         if not math.isfinite(self.steering_rate_per_second) or self.steering_rate_per_second<=0:
             raise ValueError('Invalid steering rate')
+        if (not all(math.isfinite(v) and v>0 for v in (self.lookahead_base_m,self.lookahead_time_s,self.maximum_lookahead_m))
+                or self.lookahead_base_m>self.maximum_lookahead_m or self.minimum_lookahead>self.maximum_lookahead_m):
+            raise ValueError('Invalid pursuit lookahead')
 
 
 @dataclass(frozen=True)
@@ -50,7 +57,7 @@ def pursuit_geometry(xy,arc,curvature,progress,pose,settings):
     actuator memory and the tx<=0.1 fault remain the caller's responsibility.
     """
     xy=np.asarray(xy,float);arc=np.asarray(arc,float);pose=np.asarray(pose,float)
-    lookahead=max(2.,2.+abs(pose[3])*.8)
+    lookahead=min(settings.maximum_lookahead_m,settings.lookahead_base_m+abs(pose[3])*settings.lookahead_time_s)
     if settings.curvature_lookahead:
         window=(arc>=progress)&(arc<=progress+lookahead+3.5)
         value=float(np.asarray(curvature)[window].max()) if window.any() else 0.

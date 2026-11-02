@@ -19,3 +19,9 @@ __pycache__/
 *.key
 vendor/velodyne/root/
 .vscode/
+
+.venv-traffic/
+.cache/ultralytics/
+data/traffic_dataset_6class/
+training/
+models/traffic_6class/*.pt
