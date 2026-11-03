@@ -36,7 +36,7 @@ FRAME = 'mgeo_local'
 
 
 class Scenario:
-    def __init__(self, scene, enabled=True, target=1., longitudinal_mode='velocity'):
+    def __init__(self, scene, enabled=True, target=1., longitudinal_mode='velocity',near_miss=False):
         if os.environ.get('ROS_DOMAIN_ID') != '193' or os.environ.get('ROS_AUTOMATIC_DISCOVERY_RANGE') != 'LOCALHOST':
             raise RuntimeError('Run the isolated harness in domain 193/LOCALHOST; refusing another domain')
         self.scene = scene
@@ -61,6 +61,7 @@ class Scenario:
         rclpy.init(args=['--ros-args', '-p', 'drive_enabled:=true', '-p', 'auto_start:=true',
             '-p', 'safety_enabled:=true', '-p', 'lattice_enabled:=true',
             '-p', 'auto_safety_recovery:='+str(enabled).lower(),
+            '-p', 'recover_clearance_near_miss:='+str(near_miss).lower(),
             '-p', 'safety_recovery_probe_speed_mps:='+str(target),
             '-p', 'longitudinal_control_mode:='+longitudinal_mode,
             '-p', 'continuous_polygon_sweep:=true', '-p', 'hold_steering_on_stop:=true',
@@ -241,10 +242,14 @@ class Scenario:
 def run_case(name, scene, longitudinal_mode='velocity'):
     enabled = name != 'disabled_default_policy'
     case = Scenario(scene, enabled=enabled, target=30/3.6 if name == 'dangerous_cruise' else 1.,
-        longitudinal_mode=longitudinal_mode)
+        longitudinal_mode=longitudinal_mode,near_miss=name=='cleared_near_miss')
     try:
         case.boot()
-        case.latch()
+        event=case.latch()
+        if name=='cleared_near_miss':
+            event['trigger']='CLEARANCE_ENVELOPE'
+            event['braking_result'].update(clearance_m=1.2,safe_speed_limit_mps=0.)
+            case.show_obstacles=False
         if name in ('explicit_start_after_stop', 'fresh_goal_after_stop'):
             assert case.call(case.stop_client).success
             case.phase = 'manual_stopped'
@@ -272,7 +277,7 @@ def run_case(name, scene, longitudinal_mode='velocity'):
             assert any(not s['active'] and s['stop'] and s['target_mps'] > 0
                 for s in case.samples if s['phase'] == 'new_intent_queued')
             assert not any(s['active'] for s in case.samples if s['phase'] == 'manual_stopped')
-        elif name == 'fresh_low_speed':
+        elif name in ('fresh_low_speed','cleared_near_miss'):
             assert case.pump(3., lambda: case.bridge.safety_recovery_count == 1 and case.tracker.active), case.tracker.recovery_state
             case.phase = 'resumed'
             # A subsequent planner update must not immediately exceed the
@@ -360,7 +365,7 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     for name in ('disabled_default_policy', 'fresh_low_speed', 'manual_stop',
                  'explicit_start_after_stop', 'fresh_goal_after_stop',
-                 'dropped_inputs', 'dangerous_cruise'):
+                 'dropped_inputs', 'dangerous_cruise','cleared_near_miss'):
         try:
             report['cases'][name] = run_case(name, scene,args.longitudinal_mode)
             print(name+': PASS', flush=True)

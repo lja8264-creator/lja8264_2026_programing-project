@@ -19,6 +19,7 @@ from std_srvs.srv import Trigger
 from morai_common.occupancy import decode_occupancy,stamp_seconds
 from morai_common.safety import VehicleEnvelope,braking_envelope,arrival_times
 from morai_common.collision import collision_mask
+from morai_common.body_clearance import observed_body_clearance
 from morai_common.traffic_constraint import traffic_constraint_limit
 from .longitudinal_control import acceleration_command,SpeedPID
 
@@ -134,7 +135,7 @@ class VehicleCommandBridge(Node):
                     'longitudinal_pid_enabled':False,'speed_pid_kp':1.2,'speed_pid_ki':.25,'speed_pid_kd':.08,
                     'speed_pid_integral_limit':.35,'speed_pid_derivative_tau':.15,
                     'longitudinal_max_accel_mps2':1.,'longitudinal_max_decel_mps2':1.,
-                    'safety_enabled':False,'auto_safety_recovery':False,'safety_latch_restore_path':'',
+                    'safety_enabled':False,'auto_safety_recovery':False,'recover_clearance_near_miss':False,'safety_latch_restore_path':'',
                     'continuous_polygon_sweep':False,'wheelbase':2.7,'front':3.5,'rear':1.2,'half_width':1.05,
                     'steering_command_limit':1.,'safety_reaction_s':.35,'safety_deceleration_mps2':2.,'safety_clearance_m':1.5}
         self.cfg = {key: self.declare_parameter(key, value, ParameterDescriptor(read_only=True)).value
@@ -185,8 +186,8 @@ class VehicleCommandBridge(Node):
                                       continuous_polygon_sweep=self.cfg['continuous_polygon_sweep'])
         self.envelope.route_curvature_limit
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.create_subscription(CmdAndPoseVel, '/vehicle/state', self.on_state, 10)
-        self.create_subscription(VehicleControl, '/vehicle/control_cmd', self.on_command, 10)
+        self.create_subscription(CmdAndPoseVel, '/vehicle/state', self.on_state, 1)
+        self.create_subscription(VehicleControl, '/vehicle/control_cmd', self.on_command, 1)
         self.create_subscription(TrackedObstacles,'/perception/planning_obstacles',self.on_obstacles,1)
         if self.cfg['traffic_light_fsm_enabled']:
             self.create_subscription(String,'/behavior/traffic_light_constraint',self.on_traffic_constraint,1)
@@ -324,14 +325,16 @@ class VehicleCommandBridge(Node):
             if not self.cfg['drive_enabled'] or not self.cfg['safety_enabled']:raise ValueError('Recovery requires enabled simulation driving and safety')
             if not self.safety_latched:raise ValueError('No safety latch to recover')
             event=self.safety_latch_event
+            near_miss=(self.cfg.get('recover_clearance_near_miss',False) and isinstance(event,dict)
+                and event.get('trigger')=='CLEARANCE_ENVELOPE')
             if (not isinstance(event,dict) or event.get('diagnostic_error') is not None
-                    or event.get('reason')!='EMERGENCY_BRAKE' or event.get('trigger')!='INSUFFICIENT_BRAKING_DISTANCE'):
+                    or event.get('reason')!='EMERGENCY_BRAKE' or not (event.get('trigger')=='INSUFFICIENT_BRAKING_DISTANCE' or near_miss)):
                 raise ValueError('This safety event requires manual reset')
             finite=lambda value:isinstance(value,(int,float)) and not isinstance(value,bool) and math.isfinite(value)
             original=event.get('braking_result')
             if not isinstance(original,dict):raise ValueError('Incomplete original braking evidence requires manual reset')
             distance=original.get('clearance_m')
-            if (original.get('emergency') is not True or not finite(distance) or distance<=self.cfg['safety_clearance_m']
+            if (original.get('emergency') is not True or not finite(distance) or distance<=(0. if near_miss else self.cfg['safety_clearance_m'])
                     or not finite(event.get('captured_at')) or event['captured_at']<=0):
                 raise ValueError('Contact or incomplete safety evidence requires manual reset')
             # Automatic recovery is narrower than the operator reset. Keep
@@ -339,7 +342,8 @@ class VehicleCommandBridge(Node):
             # a partially populated diagnostic cannot grant this permission.
             if (any(not finite(event.get(key)) or not 0<event[key]<=event['captured_at']
                     for key in ('state_stamp','obstacle_stamp','command_stamp'))
-                    or any(not finite(event.get(key)) or event[key]<=0 for key in ('speed_mps','requested_speed_mps'))
+                    or any(not finite(event.get(key)) or event[key]<0 or (not near_miss and event[key]==0)
+                           for key in ('speed_mps','requested_speed_mps'))
                     or not finite(original.get('required_stopping_m')) or original['required_stopping_m']<=distance
                     or not finite(original.get('safe_speed_limit_mps')) or original['safe_speed_limit_mps']<0
                     or not finite(original.get('sensor_age_s')) or original['sensor_age_s']<0):
@@ -384,6 +388,8 @@ class VehicleCommandBridge(Node):
                     float(np.clip(original_curve,-self.envelope.route_curvature_limit,self.envelope.route_curvature_limit))]
             curves=sorted(set(values));curves=sorted(set(curves+[(a+b)/2 for a,b in zip(curves,curves[1:])]))
             yaw=math.atan2(2*(q.w*q.z+q.x*q.y),q.w*q.w+q.x*q.x-q.y*q.y-q.z*q.z)
+            body_gap=observed_body_clearance([p.x,p.y,yaw],objects,self.envelope) if near_miss else None
+            if near_miss and body_gap<2.:raise ValueError('Near-miss recovery requires at least 2m observed body clearance')
             age=now-stamp_seconds(tracked.header.stamp);checks=[]
             for curvature in curves:
                 result=braking_envelope([p.x,p.y,yaw,speed],objects,self.envelope,speed,curvature,age,
@@ -407,7 +413,8 @@ class VehicleCommandBridge(Node):
             self.safety_recovery_count+=1
             self.last_safety_recovery=dict(stamp_s=end,event_stamp_s=event['captured_at'],
                 intent_stamp_s=stamp_seconds(probe.header.stamp),state_stamp_s=stamp_seconds(state.header.stamp),
-                obstacle_stamp_s=stamp_seconds(tracked.header.stamp),target_speed_mps=float(speed),checks=checks)
+                obstacle_stamp_s=stamp_seconds(tracked.header.stamp),target_speed_mps=float(speed),checks=checks,near_miss=bool(near_miss),
+                observed_body_gap_m=body_gap if body_gap is not None and math.isfinite(body_gap) else None)
             response.success=True;response.message='Conditional safety recovery validated; restart permission remains with the tracker'
         except ValueError as error:response.message=str(error)
         return response

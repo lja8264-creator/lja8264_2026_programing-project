@@ -274,3 +274,33 @@ def test_restored_latch_cannot_be_bypassed_by_disabled_safety_with_drive_enabled
     try:
         with pytest.raises(ValueError,match='Cannot restore safety latch while safety is disabled'):VehicleCommandBridge()
     finally:rclpy.shutdown()
+
+
+@pytest.mark.parametrize('enabled,distance,allowed',[(False,1.2,False),(True,0.,False),(True,1.2,True)])
+def test_noncontact_clearance_event_can_recover_only_with_opt_in_and_new_proof(bridge,enabled,distance,allowed):
+    n=bridge;n.cfg['recover_clearance_near_miss']=enabled
+    n.safety_latch_event['trigger']='CLEARANCE_ENVELOPE'
+    n.safety_latch_event['braking_result']['clearance_m']=distance
+    n.safety_latch_event['braking_result']['safe_speed_limit_mps']=0.
+    response=recover(n)
+    assert response.success is allowed
+    assert n.safety_latched is (not allowed)
+    if allowed:assert n.last_safety_recovery['near_miss']
+
+
+def test_clearance_recovery_requires_current_two_metre_body_gap_even_beside_path(bridge):
+    n=bridge;n.cfg['recover_clearance_near_miss']=True
+    n.safety_latch_event['trigger']='CLEARANCE_ENVELOPE'
+    n.safety_latch_event['braking_result']['clearance_m']=1.2
+    wall(n.tracked,0.,2.8,width=.5,length=2.)
+    response=recover(n)
+    assert not response.success and n.safety_latched
+    assert '2m' in response.message
+
+
+def test_stationary_noncontact_proximity_event_can_recover_after_object_clears(bridge):
+    n=bridge;n.cfg['recover_clearance_near_miss']=True
+    n.safety_latch_event.update(trigger='CLEARANCE_ENVELOPE',speed_mps=0.,requested_speed_mps=0.)
+    n.safety_latch_event['braking_result'].update(clearance_m=1.2,required_stopping_m=1.5,safe_speed_limit_mps=0.)
+    assert recover(n).success
+    assert not n.safety_latched and n.last_safety_recovery['near_miss']

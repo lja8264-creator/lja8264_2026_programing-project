@@ -22,7 +22,7 @@ from .lane_change_transition import transition_length
 
 
 class LocalRouteSelector:
-    def __init__(self,reference,road,cfg,maneuver_speed_kmh=10.,turn_settings=None,maneuver_settings=None,turn_executor=None,prefix_braking=None,fixed_cruise_speed=False,enable_global_geometry_seed=False,avoidance_distance_enabled=False,avoidance_trigger_min_m=0.,prioritize_global_return=False,smooth_avoidance_enabled=False,swept_rejoin_enabled=False,early_avoidance_search_enabled=False,cruise_lane_change_enabled=False,continuous_return_enabled=False,immediate_safe_return_enabled=False):
+    def __init__(self,reference,road,cfg,maneuver_speed_kmh=10.,turn_settings=None,maneuver_settings=None,turn_executor=None,prefix_braking=None,fixed_cruise_speed=False,enable_global_geometry_seed=False,avoidance_distance_enabled=False,avoidance_trigger_min_m=0.,prioritize_global_return=False,smooth_avoidance_enabled=False,swept_rejoin_enabled=False,early_avoidance_search_enabled=False,cruise_lane_change_enabled=False,continuous_return_enabled=False,immediate_safe_return_enabled=False,obstacle_follow_gap_m=0.):
         self.reference=np.asarray(reference,float);self.road=road
         self.cfg=replace(cfg,fixed_cruise_speed=True) if fixed_cruise_speed else cfg
         self.arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(self.reference,axis=0),axis=1))]
@@ -43,6 +43,9 @@ class LocalRouteSelector:
         self.turn_settings=turn_settings or TurnSettings();self.turn_settings.validate()
         self.turn_cache=None;self.turn_attempt=-float('inf')
         self.turn_job=TurnFitJob(turn_executor) if turn_executor is not None else None
+        self.obstacle_follow_gap_m=float(obstacle_follow_gap_m)
+        if not math.isfinite(self.obstacle_follow_gap_m) or self.obstacle_follow_gap_m<0:
+            raise ValueError("Invalid obstacle following gap")
         self.prefix_reaction,self.prefix_deceleration=prefix_braking or (.35+.5,2.)
         if not all(math.isfinite(v) and v>0 for v in (self.prefix_reaction,self.prefix_deceleration)):raise ValueError('Invalid finite-prefix braking policy')
         self.maneuver_settings=maneuver_settings or ManeuverSettings()
@@ -209,12 +212,14 @@ class LocalRouteSelector:
         if self.validate(kept,pose,objects)[0]:return kept
         # A distant occupied tail does not invalidate the already selected
         # local approach. Keep only a fully rechecked finite prefix, and only
-        # while enough space remains to initiate avoidance at the normal
-        # speed-dependent range. Never mask close or prediction-only hits.
+        # while measured-speed braking fits. Legacy mode also requires the
+        # ordinary avoidance range; the gap policy permits a closer low-speed
+        # approach. Never mask current-body or prediction-only hits.
         if self.avoidance_distance_enabled and not p.get('global_follow',False):
             prefix,speed,audit=checked_collision_prefix(kept,pose,objects,self.cfg,
-                self.validate,self.finite_prefix_speed,self.cfg.cruise_mps)
-            if (prefix is not None and audit['first_collision_station_m']>self.avoidance_trigger_distance(pose[3])
+                self.validate,self.finite_prefix_speed,self.cfg.cruise_mps,
+                allow_prediction=self.obstacle_follow_gap_m>0)
+            if (prefix is not None and (self.obstacle_follow_gap_m>0 or audit['first_collision_station_m']>self.avoidance_trigger_distance(pose[3]))
                     and speed>=abs(pose[3])
                     and not trajectory_collides(prefix['xy'],prefix['yaw'],objects,
                         replace(self.cfg,cruise_mps=speed),pose[3])):
@@ -333,7 +338,13 @@ class LocalRouteSelector:
         self.unexecuted_updated_at=None
 
     def finite_prefix_speed(self,path,pose,limit):
-        return finite_prefix_speed_limit(path['xy'],pose,limit,self.cfg.front,
+        # A collision-truncated endpoint already includes the complete front
+        # body and collision margin. Reserve the requested bumper gap only;
+        # ordinary finite windows still need their original front reserve.
+        reserve=self.cfg.front
+        if path.get('braking_prefix') and self.obstacle_follow_gap_m>0:
+            reserve=max(0.,self.obstacle_follow_gap_m-self.cfg.margin)
+        return finite_prefix_speed_limit(path['xy'],pose,limit,reserve,
             self.prefix_reaction,self.prefix_deceleration)
 
     def global_window(self,station,horizon):
@@ -426,7 +437,8 @@ class LocalRouteSelector:
         if (self.avoidance_distance_enabled and self.pass_station is None and global_reason=='FULL_BODY_COLLISION'
                 and abs(lateral)<.25 and abs(float(wrap(pose[2]-heading)))<math.radians(8.)):
             prefix,speed,evidence=checked_collision_prefix(global_path,pose,objects,self.cfg,
-                self.validate,self.finite_prefix_speed,self.cfg.cruise_mps)
+                self.validate,self.finite_prefix_speed,self.cfg.cruise_mps,
+                allow_prediction=self.obstacle_follow_gap_m>0)
             result['obstacle_interaction']['approach_validation']=evidence
             if prefix is not None:
                 # A braking prefix can request less than cruise. Also check

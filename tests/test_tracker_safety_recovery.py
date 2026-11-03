@@ -239,3 +239,46 @@ def test_recovery_probes_a_bounded_restart_not_the_entire_new_cruise_target(trac
     request_reset(n)
     assert n.recovery_probe_speed==1. and n.recovery_probe[0]==pytest.approx(1.)
     assert not n.active
+
+
+def test_follow_profile_allows_second_validated_recovery_and_remains_bounded(tracker):
+    from pathlib import Path
+    import yaml
+    from morai_navigation.data_hold import DataHold
+    profile=yaml.safe_load((Path(__file__).resolve().parents[1]/'src/morai_bringup/config/lattice_follow.yaml').read_text())['path_tracker']['ros__parameters']
+    n=tracker;n.recovery_limit=profile['safety_recovery_max_per_route']
+    n.recovery_hold=DataHold(profile['safety_recovery_clear_s'],3)
+    assert n.recovery_limit==3 and n.recovery_hold.clear_s==.6
+    n.recovery_successes=1;t=time.monotonic()
+    for elapsed in (0.,.2,.4,.61):observe(n,t+elapsed)
+    assert len(n.recovery_client.calls)==1 and not n.active
+    future=n.recovery_client.calls[0];approve(n,future);n.prepare_safety_recovery(time.monotonic())
+    assert n.active and n.recovery_successes==2
+    n.active=False;n.recovery_successes=3;n.safety_status['emergency_latched']=True
+    observe(n,time.monotonic())
+    assert n.recovery_state=='RECOVERY_LIMIT_REACHED' and len(n.recovery_client.calls)==1
+
+
+def test_opted_in_noncontact_clearance_event_requests_independent_recovery(tracker):
+    n=tracker;n.recover_clearance_near_miss=True
+    n.safety_status['latch_trigger'].update(trigger='CLEARANCE_ENVELOPE',braking_result=dict(emergency=True,clearance_m=1.2))
+    future=request_reset(n);assert not n.active
+    approve(n,future);n.prepare_safety_recovery(time.monotonic())
+    assert n.active and n.recovery_successes==1
+
+
+def test_contact_at_current_body_remains_manual_even_with_near_miss_policy(tracker):
+    n=tracker;n.recover_clearance_near_miss=True
+    n.safety_status['latch_trigger'].update(trigger='CLEARANCE_ENVELOPE',braking_result=dict(emergency=True,clearance_m=0.))
+    t=time.monotonic()
+    for elapsed in (0.,.2,.4,.6,.8,1.01):observe(n,t+elapsed)
+    assert not n.recovery_client.calls and not n.active
+
+
+def test_explicit_new_start_can_arm_recovery_for_a_cleared_near_miss(tracker):
+    n=tracker;n.recover_clearance_near_miss=True;n.cancel_recovery();n.started=False
+    n.safety_status['latch_trigger'].update(trigger='CLEARANCE_ENVELOPE',braking_result=dict(emergency=True,clearance_m=1.2))
+    result=n.start(Trigger.Request(),Trigger.Response())
+    assert result.success and n.recovery_armed and not n.active
+    future=request_reset(n);approve(n,future);n.prepare_safety_recovery(time.monotonic())
+    assert n.active and n.recovery_successes==1

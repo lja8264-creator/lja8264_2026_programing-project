@@ -1,6 +1,8 @@
 lattice_inspector:
   ros__parameters:
     collision_prefix_enabled: true
+    # Bumper gap at a collision-truncated endpoint, not a high-speed exemption.
+    obstacle_follow_gap_m: 2.0
     avoidance_distance_enabled: true
     # Minimum defaults to transition+front; stopping range grows with speed.
     avoidance_trigger_min_m: 0.0
@@ -63,8 +65,9 @@ path_tracker:
     # Optional simulation restart policy; the launch argument explicitly
     # enables both tracker and independent bridge. Manual stops remain sticky.
     auto_safety_recovery: false
-    safety_recovery_clear_s: 1.0
-    safety_recovery_max_per_route: 1
+    recover_clearance_near_miss: true
+    safety_recovery_clear_s: 0.6
+    safety_recovery_max_per_route: 3
     safety_recovery_rpc_timeout_s: 2.0
     # Reacquire motion with a bounded target; the normal supervised profile
     # takes over after fresh feedback and observed forward movement.
@@ -103,6 +106,8 @@ local_path_executor:
     curve_front_m: 3.5
     road_geometry_cache_enabled: true
     collision_prefix_enabled: true
+    # Bumper gap at a collision-truncated endpoint, not a high-speed exemption.
+    obstacle_follow_gap_m: 2.0
     # Re-evaluate the guard's spatial braking envelope as the vehicle moves,
     # rather than reusing one scalar speed from an older planning pose.
     moving_guard_profile_enabled: true
@@ -123,6 +128,7 @@ vehicle_command_bridge:
     # MORAI type3: direct bounded acceleration from fresh measured speed.
     # Avoid the observed type2 full-brake/restart overshoot. Base launch
     # remains velocity mode; stop/emergency packets still use type1 brake=1.
+    recover_clearance_near_miss: true
     longitudinal_control_mode: acceleration
     longitudinal_pid_enabled: true
     speed_pid_kp: 1.2

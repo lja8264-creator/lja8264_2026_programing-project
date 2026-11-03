@@ -326,3 +326,43 @@ def test_collision_in_projection_interval_is_not_certified_past_even_if_new_brid
     output, audit = checked_forward_remainder(path, pose, objects, core.cfg, validate)
     assert output is None and not audit['accepted']
     assert audit['reason'] == 'FUTURE_COLLISION_OR_NO_PRESENT_PAST_HIT'
+
+
+def crossing_scene(y=10.,velocity=-3.):
+    core,path,pose,_=scene();core.obstacle_follow_gap_m=2.
+    item=dict(id=99,center=np.array([25.,y,1.]),size=np.array([2.,1.,2.]),yaw=0.,
+        polygon=np.array([[24.,y-.5],[26.,y-.5],[26.,y+.5],[24.,y+.5]]),velocity=np.array([0.,velocity]))
+    return core,path,pose,[item]
+
+
+def test_distant_predicted_crossing_keeps_checked_approach_without_zero_target():
+    core,path,pose,objects=crossing_scene()
+    assert not apply(core,path,pose,objects)[0]  # unchanged legacy default
+    prefix,speed,audit=checked_collision_prefix(path,pose,objects,core.cfg,
+        core.validate,core.finite_prefix_speed,5.,allow_prediction=True)
+    assert prefix is not None and speed==5. and audit['prediction_only_hit']
+    assert core.validate(prefix,pose,objects)==(True,'VALIDATED')
+    assert prefix['xy'][-1,0]<24.-core.cfg.front
+    assert not prefix['terminal'] and prefix['braking_prefix']
+
+
+def test_slower_arrival_crossing_does_not_receive_approach_permission():
+    core,path,pose,objects=crossing_scene(y=10.,velocity=-2.)
+    prefix,speed,audit=checked_collision_prefix(path,pose,objects,core.cfg,
+        core.validate,core.finite_prefix_speed,5.,allow_prediction=True)
+    assert prefix is None and audit['reason']=='CAPPED_TARGET_MOTION_COLLISION'
+
+
+def test_predicted_prefix_cannot_bypass_road_check():
+    core,path,pose,objects=crossing_scene();core.road.contains=lambda *args:False
+    prefix,_,audit=checked_collision_prefix(path,pose,objects,core.cfg,
+        core.validate,core.finite_prefix_speed,5.,allow_prediction=True)
+    assert prefix is None and audit['reason']=='PREFIX_RECHECK_FAILED'
+
+
+def test_predicted_prefix_cannot_bypass_current_body_occupancy():
+    core,path,pose,objects=crossing_scene();objects[0]['center'][:2]=0.
+    objects[0]['polygon']=np.array([[-1.,-.5],[1.,-.5],[1.,.5],[-1.,.5]])
+    prefix,_,audit=checked_collision_prefix(path,pose,objects,core.cfg,
+        core.validate,core.finite_prefix_speed,5.,allow_prediction=True)
+    assert prefix is None and audit['reason']=='NOT_FULL_BODY_COLLISION'

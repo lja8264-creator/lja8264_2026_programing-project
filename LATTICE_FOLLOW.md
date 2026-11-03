@@ -113,3 +113,15 @@ ros2 service call /mgeo/stop std_srvs/srv/Trigger '{}'
 `tests/test_stage2_requested_scenarios.py`는 요청한 10개 시나리오의 합성 기하·격리 ROS 어댑터 회귀 검사입니다. 실제 후보 생성기를 사용한 우회전 측면 2개 RED·안전 GLOBAL 유지, 실제 중앙 차단·안전 LOCAL 선택, 기존 곡선 유지·복귀, 재계산 중 최신 입력 재검사, 연결된 stop·래치 권한을 구분합니다. 이 결과는 MORAI 물리 응답이나 연결되지 않은 교통 FSM을 검증한 결과가 아닙니다.
 
 기록된 실제 주행은 버전별로 구분해야 합니다. `verification/blue_follow_fixed_*`와 `stage2_global_priority_*`는 당시 설정의 입력 지연·독립 guardian 래치를 포함하며 현재 설정의 전체 성공 근거가 아닙니다. `stage2_priority_age_reserve_replay.json`은 같은 장애물·경로로 입력 나이 가정을 비교한 오프라인 반사실 재생입니다. 과거 차량 위치에는 나중에 기록한 정적 객체를 고정했으며 실제 재주행 결과로 볼 수 없습니다. `stage2_recovered_morai_result.json`은 당시 약 51초 주행 후 NPC 부근 래치로 종료된 과거 기록입니다. 이후 `stage2_rollout_morai_result.json`에서는 수동 재출발 없이 약 163m/48.47초를 주행해 실제 회피·RETURN·GLOBAL 복귀·다음 코너·목적지 도착을 확인했습니다. 비상 래치는 없었지만 진입 검사와 입력 만료에 따른 짧은 정차가 남아 있어, 무정지 주행 성공으로 해석하지 않습니다. 소스 변경 이후의 결과는 별도 이름의 주행 기록으로 다시 구분합니다.
+
+
+2026-11-02 후속 거리 정책: [가까운 회피 시작과 지역경로 유효 구간 유지](docs/CLOSER_OBSTACLE_APPROACH.md). 먼 객체 때문에 선택 경로 전체를 즉시 폐기하지 않으며 기존 속도별 제동·회피 공간은 유지한다.
+
+
+글로벌 복귀 후속 수정: [검증된 복귀 경로 즉시 선택](docs/IMMEDIATE_SAFE_RETURN.md). 새 설정은 실행 노드 재시작 후 적용된다.
+
+
+입력·경로 창 변경은 실제 회피 끊김 회귀 보고로 철회했다. [현재 롤백 상태](docs/AVOIDANCE_REGRESSION_ROLLBACK_20261102.md)를 확인한다.
+
+
+신호등 FSM: [경로 신호 매칭·정지선 정지·초록 재출발](docs/TRAFFIC_LIGHT_FSM.md). follow 스크립트는 새 FSM을 켜며, 카메라 신호가 불명확한 제어 정지선에도 정지 가능한 속도로 접근한다.

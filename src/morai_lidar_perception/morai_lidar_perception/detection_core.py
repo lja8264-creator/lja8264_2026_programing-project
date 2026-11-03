@@ -126,19 +126,27 @@ def _ransac_ground(points, config):
     if len(low)<config.min_ground_points:return None
     rng=np.random.default_rng(42);best=None;best_count=0
     cosine=math.cos(math.radians(config.ground_max_tilt_deg))
-    for _ in range(config.ransac_iterations):
-        sample=low[rng.choice(len(low),3,replace=False)]
-        normal=np.cross(sample[1]-sample[0],sample[2]-sample[0]);norm=np.linalg.norm(normal)
-        if norm<1e-7:continue
-        normal/=norm
-        if normal[2]<0:normal=-normal
-        if normal[2]<cosine:continue
-        d=-float(np.dot(normal,sample[0]))
-        if abs(-d/normal[2]-config.ground_z)>config.ground_height_tolerance:continue
-        plane=np.r_[normal,d]
-        mask=np.abs(plane_distance(low,plane))<=config.ground_distance
-        count=int(mask.sum())
-        if count>best_count:best_count=count;best=mask
+    # Keep every original RNG draw, candidate, arithmetic order and first-tie
+    # winner. Batch only independent candidate geometry/inlier evaluation.
+    # Sixteen candidates bound temporary memory even on the maximum cloud.
+    for begin in range(0,config.ransac_iterations,16):
+        samples=low[np.array([rng.choice(len(low),3,replace=False)
+                             for _ in range(min(16,config.ransac_iterations-begin))])]
+        normals=np.cross(samples[:,1]-samples[:,0],samples[:,2]-samples[:,0])
+        norms=np.array([np.linalg.norm(normal) for normal in normals])
+        good=norms>=1e-7
+        normals=normals[good]/norms[good,None];samples=samples[good]
+        normals[normals[:,2]<0]*=-1
+        good=normals[:,2]>=cosine
+        normals=normals[good];samples=samples[good]
+        offsets=np.array([-float(np.dot(normal,sample[0])) for normal,sample in zip(normals,samples)])
+        good=np.abs(-offsets/normals[:,2]-config.ground_z)<=config.ground_height_tolerance
+        normals=normals[good];offsets=offsets[good]
+        distance=(low[None,:,0]*normals[:,None,0]+low[None,:,1]*normals[:,None,1]
+                  +low[None,:,2]*normals[:,None,2]+offsets[:,None])
+        masks=np.abs(distance)<=config.ground_distance
+        for mask,count in zip(masks,masks.sum(axis=1)):
+            if count>best_count:best_count=int(count);best=mask
     if best is None or best_count<max(config.min_ground_points,len(low)*config.min_ground_ratio):
         return None
     support=low[best]
@@ -199,8 +207,13 @@ def local_ground_mask(points, plane, config):
     curb/obstacle steps are rejected; high returns sharing a road cell remain.
     """
     from collections import deque
-    cells,inverse,counts=np.unique(np.floor(points[:,:2]).astype(np.int64),
-                                  axis=0,return_inverse=True,return_counts=True)
+    if not len(points):return np.zeros(0,dtype=bool)
+    keys=np.floor(points[:,:2]).astype(np.int64)
+    order=np.lexsort(keys.T[::-1]);ordered=keys[order]
+    first=np.r_[True,np.any(ordered[1:]!=ordered[:-1],axis=1)]
+    cells=ordered[first]
+    inverse=np.empty(len(points),dtype=np.intp);inverse[order]=np.cumsum(first)-1
+    counts=np.diff(np.r_[np.flatnonzero(first),len(points)])
     floor=np.full(len(cells),np.inf)
     residual=np.full(len(cells),np.inf)
     np.minimum.at(floor,inverse,points[:,2])

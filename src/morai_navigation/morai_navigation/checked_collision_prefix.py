@@ -87,12 +87,13 @@ def checked_forward_remainder(path, pose, objects, cfg, validate):
         return None, audit
 
 
-def checked_collision_prefix(path, pose, objects, cfg, validate, finite_prefix_speed, speed_mps):
+def checked_collision_prefix(path, pose, objects, cfg, validate, finite_prefix_speed, speed_mps, *, allow_prediction=False):
     """Return (fully checked prefix or None, nonincreased target, JSON evidence).
 
     ``validate`` and ``finite_prefix_speed`` are the caller's original complete
-    validator and braking policy. Prediction-only hits without a present-body
-    collision mask are deliberately not rescued. A successful prefix contains
+    validator and braking policy. Opt-in prediction prefixes include every
+    original arrival-time hypothesis and revalidate the truncated geometry.
+    A successful prefix contains
     exactly original XY/yaw samples strictly before the first colliding swept
     interval, including its actual entry, and is revalidated with ALL objects.
     """
@@ -121,6 +122,22 @@ def checked_collision_prefix(path, pose, objects, cfg, validate, finite_prefix_s
             evidence['reason'] = 'CURRENT_BODY_OCCUPIED'
             return None, speed, evidence
         mask, hits = collision_mask(xy, yaw, objects, cfg, return_obstacles=True)
+        present_hit=bool(mask.any())
+        if allow_prediction:
+            # Match trajectory_collides' present, comfort-arrival and fixed
+            # cruise coverage, including 0.25 s motion uncertainty. A moving
+            # crossing in a distant tail does not invalidate its clear entry.
+            from morai_common.safety import arrival_times
+            curvature=float(np.max(np.abs(np.gradient(yaw,arc))))
+            target=min(getattr(cfg,'cruise_mps',30./3.6),np.sqrt(1.5/max(curvature,1e-6)))
+            targets=[target]
+            if getattr(cfg,'fixed_cruise_speed',False):targets.append(getattr(cfg,'cruise_mps',30./3.6))
+            for target in targets:
+                future=arrival_times(arc,abs(pose[3]),target)+.25
+                predicted,which=collision_mask(xy,yaw,objects,cfg,future,.25,return_obstacles=True)
+                mask|=predicted;hits|=which
+        evidence['prediction_approach_enabled']=bool(allow_prediction)
+        evidence['prediction_only_hit']=bool(mask.any() and not present_hit)
         indices = np.flatnonzero(mask)
         if not len(indices):
             evidence['reason'] = 'PREDICTION_ONLY_OR_NO_PRESENT_COLLISION'
@@ -152,6 +169,11 @@ def checked_collision_prefix(path, pose, objects, cfg, validate, finite_prefix_s
         if not math.isfinite(capped) or capped < 0. or capped > speed+1e-9:
             raise ValueError('Invalid finite-prefix speed cap')
         capped = min(speed, capped)
+        if allow_prediction:
+            from dataclasses import replace
+            if trajectory_collides(prefix['xy'],prefix['yaw'],objects,replace(cfg,cruise_mps=capped),pose[3]):
+                evidence['reason']='CAPPED_TARGET_MOTION_COLLISION'
+                return None, speed, evidence
         if capped <= 1e-6:
             evidence['reason'] = 'FINITE_PATH_BRAKING_LIMIT'
             return None, speed, evidence

@@ -84,6 +84,7 @@ class LatticeRoutePlanner(LatticeInspector):
         self.collision_prefix_enabled=parameter(self,'collision_prefix_enabled',False)
         self.avoidance_distance_enabled=parameter(self,'avoidance_distance_enabled',False)
         self.avoidance_trigger_min_m=parameter(self,'avoidance_trigger_min_m',0.)
+        self.obstacle_follow_gap_m=parameter(self,'obstacle_follow_gap_m',0.)
         self.prioritize_global_return=parameter(self,'prioritize_global_return',False)
         self.smooth_avoidance_enabled=parameter(self,'smooth_avoidance_enabled',False)
         self.swept_rejoin_enabled=parameter(self,'swept_rejoin_enabled',False)
@@ -247,7 +248,8 @@ class LatticeRoutePlanner(LatticeInspector):
                     early_avoidance_search_enabled=getattr(self,'early_avoidance_search_enabled',False),
                     cruise_lane_change_enabled=getattr(self,'cruise_lane_change_enabled',False),
                     continuous_return_enabled=getattr(self,'continuous_return_enabled',False),
-                    immediate_safe_return_enabled=getattr(self,'immediate_safe_return_enabled',False))
+                    immediate_safe_return_enabled=getattr(self,'immediate_safe_return_enabled',False),
+                    obstacle_follow_gap_m=getattr(self,'obstacle_follow_gap_m',0.))
                 self.selector.external_return_confirmation=getattr(self,'return_monitor',None)
             except (ValueError,KeyError) as error:self.route_error='Road geometry: '+str(error)
             if self.selector is not None and self.global_seed_path is not None:
@@ -311,7 +313,8 @@ class LatticeRoutePlanner(LatticeInspector):
             execution['reason']='CHECKED_FORWARD_REMAINDER: discard proven past-only hit after checked current entry'
             return forward
         prefix,speed,evidence=checked_collision_prefix(path,pose,objects,self.cfg,
-            self.selector.validate,self.selector.finite_prefix_speed,execution['speed_mps'])
+            self.selector.validate,self.selector.finite_prefix_speed,execution['speed_mps'],
+            allow_prediction=getattr(self,'obstacle_follow_gap_m',0.)>0)
         execution['collision_prefix']=evidence
         if prefix is not None:
             execution.update(speed_mps=speed,terminal=False,

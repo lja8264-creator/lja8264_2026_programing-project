@@ -162,3 +162,17 @@ def test_already_passed_body_collision_is_separated_from_actual_forward_sweep(ex
     for point in obj.occupied_footprint: point.x += .5
     n.tick()
     assert n.output.msg.blocked and not n.output.msg.valid
+
+
+def test_future_crossing_keeps_publishing_a_positive_checked_approach(executor):
+    n=executor;n.collision_prefix_enabled=True;n.obstacle_follow_gap_m=2.
+    n.validator.obstacle_follow_gap_m=2.;n.state.twist.linear.x=3.
+    obstacle(n,25.);obj=n.objects.objects[0]
+    obj.pose.position.y=10.;obj.motion_verified=True;obj.velocity.y=-3.
+    for point in obj.occupied_footprint:point.y+=10.
+    n.tick();message=n.output.msg
+    assert message.valid and not message.blocked and message.target_speed_mps>0
+    assert 3<=len(message.poses)<len(n.candidate.poses)
+    evidence=json.loads(n.status_pub.msg.data)['collision_braking_prefix']
+    assert evidence['accepted'] and evidence['prediction_only_hit']
+    assert n.count_publishers('/vehicle/control_cmd')==0

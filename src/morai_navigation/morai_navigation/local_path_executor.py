@@ -63,6 +63,7 @@ class LocalPathExecutor(Node):
         self.candidate_timeout=parameter(self,'candidate_timeout_s',.8)
         self.retain_validated_geometry=parameter(self,'retain_validated_geometry',False)
         self.collision_prefix_enabled=parameter(self,'collision_prefix_enabled',False)
+        self.obstacle_follow_gap_m=parameter(self,'obstacle_follow_gap_m',0.)
         self.moving_guard_profile_enabled=parameter(self,'moving_guard_profile_enabled',False)
         self.guard_profiles={};self.guard_profile_caps={};self.moving_guard_profile_reason='DISABLED'
         self.last_moving_output=None;self.moving_guard_identity=None
@@ -337,7 +338,8 @@ class LocalPathExecutor(Node):
             lengths=np.linalg.norm(np.diff(reference,axis=0),axis=1)
             if not np.isfinite(reference).all() or np.any(lengths<1e-5) or lengths.max()>3.:raise ValueError('INVALID_GLOBAL_ROUTE')
             self.validator=LocalRouteSelector(reference,LatticeRoad(self.rows,msg.link_ids,self.adjacent,
-                cache_static_geometry=self.road_geometry_cache_enabled),self.cfg,prefix_braking=self.prefix_braking)
+                cache_static_geometry=self.road_geometry_cache_enabled),self.cfg,prefix_braking=self.prefix_braking,
+                obstacle_follow_gap_m=self.obstacle_follow_gap_m)
         except (ValueError,KeyError) as error:self.hard_stop=str(error)
 
     def matches_route(self,msg):
@@ -469,7 +471,8 @@ class LocalPathExecutor(Node):
             prefix_evidence=None;prefix_limit=None
             if not valid and why=='FULL_BODY_COLLISION' and self.collision_prefix_enabled:
                 prefix,prefix_limit,prefix_evidence=checked_collision_prefix(path,pose,objects,self.cfg,
-                    self.validator.validate,self.validator.finite_prefix_speed,source.target_speed_mps)
+                    self.validator.validate,self.validator.finite_prefix_speed,source.target_speed_mps,
+                    allow_prediction=getattr(self,'obstacle_follow_gap_m',0.)>0)
                 status['collision_braking_prefix']=prefix_evidence
                 if prefix is not None:path=prefix;valid=True
             if not valid:raise ValueError('EXECUTION_RECHECK: '+why)

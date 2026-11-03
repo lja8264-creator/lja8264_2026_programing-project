@@ -21,6 +21,16 @@ from .corner_speed_hold import CornerSpeedHold
 from .traffic_constraint import traffic_constraint_limit
 
 
+def recoverable_safety_event(event,near_miss=False):
+    if not isinstance(event,dict):return False
+    if event.get('trigger')=='INSUFFICIENT_BRAKING_DISTANCE':return True
+    original=event.get('braking_result')
+    distance=original.get('clearance_m') if isinstance(original,dict) else None
+    return bool(near_miss and event.get('trigger')=='CLEARANCE_ENVELOPE' and isinstance(original,dict)
+        and original.get('emergency') is True and isinstance(distance,(int,float))
+        and not isinstance(distance,bool) and math.isfinite(distance) and distance>0)
+
+
 class PathTracker(Node):
     def __init__(self):
         super().__init__('path_tracker')
@@ -31,6 +41,7 @@ class PathTracker(Node):
         self.lattice_enabled=parameter(self,'lattice_enabled',False)
         self.safety_enabled=parameter(self,'safety_enabled',False)
         self.auto_safety_recovery=parameter(self,'auto_safety_recovery',False)
+        self.recover_clearance_near_miss=parameter(self,'recover_clearance_near_miss',False)
         self.recovery_hold=DataHold(parameter(self,'safety_recovery_clear_s',1.),3)
         self.recovery_limit=parameter(self,'safety_recovery_max_per_route',1)
         if not isinstance(self.recovery_limit,int) or isinstance(self.recovery_limit,bool) or self.recovery_limit<1:
@@ -96,7 +107,7 @@ class PathTracker(Node):
         self.publisher=self.create_publisher(VehicleControl,'/vehicle/control_cmd',10)
         self.target_pub=self.create_publisher(PoseStamped,'/planning/lookahead',10)
         self.status_pub=self.create_publisher(String,'/navigation/controller_status',qos)
-        self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.on_state,10)
+        self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.on_state,1)
         self.create_subscription(RoutePlan,'/planning/route',self.on_route,qos)
         latest=QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT)
         self.create_subscription(LocalPlan,'/planning/local_plan',self.on_local,latest)
@@ -289,7 +300,7 @@ class PathTracker(Node):
                 and isinstance(event,dict) and value.get('emergency_latched')
                 and value.get('input_valid') and not value.get('emergency')
                 and 0<=time.monotonic()-self.safety_rx<=.3
-                and event.get('trigger')=='INSUFFICIENT_BRAKING_DISTANCE'
+                and recoverable_safety_event(event,self.recover_clearance_near_miss)
                 and event.get('reason')=='EMERGENCY_BRAKE' and not event.get('diagnostic_error')):
             raise ValueError('SAFETY LATCH: conditional recovery unavailable')
         pose=self.values()
@@ -369,8 +380,9 @@ class PathTracker(Node):
         event=value.get('latch_trigger') or {}
         if not isinstance(event,dict):
             self.recovery_hold.cancel();self.recovery_observed_at=None;self.recovery_state='WAIT_ORIGINAL_EVIDENCE';return
+        allowed_trigger=recoverable_safety_event(event,self.recover_clearance_near_miss)
         if (self.active or now-self.safety_rx>.3 or not value.get('input_valid') or value.get('emergency')
-                or event.get('trigger')!='INSUFFICIENT_BRAKING_DISTANCE' or event.get('reason')!='EMERGENCY_BRAKE'
+                or not allowed_trigger or event.get('reason')!='EMERGENCY_BRAKE'
                 or event.get('diagnostic_error')):
             self.recovery_hold.cancel();self.recovery_observed_at=None;self.recovery_state='WAIT_SAFE_STOP';return
         try:
