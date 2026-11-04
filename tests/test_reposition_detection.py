@@ -4,6 +4,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest,rclpy
 from vehicle_state_interface_msgs.msg import CmdAndPoseVel
+from vehicle_state_interface_msgs.msg import RoutePlan
+from geometry_msgs.msg import PoseStamped
 from morai_navigation.lattice_route_planner import LatticeRoutePlanner
 
 
@@ -18,8 +20,11 @@ def state(stamp,x,speed,map_id=1):
 @pytest.fixture
 def node():
     rclpy.init();n=LatticeRoutePlanner()
-    n.route=object();n.reference=np.array([[0.,0.],[10.,0.],[20.,0.]])
-    n.selector=SimpleNamespace(turn_job=None);n.route_error=None
+    n.map_rows=[dict(idx='a',points=[[-10.,0.,0.],[110.,0.,0.]],width_start=8.,width_end=8.)]
+    route=RoutePlan();route.header.frame_id='mgeo_local';route.map_id=1;route.link_ids=['a']
+    for x in np.arange(0.,100.5,.5):
+        p=PoseStamped();p.pose.position.x=float(x);p.pose.orientation.w=1.;route.poses.append(p)
+    n.on_route(route)
     try:yield n
     finally:n.destroy_node();rclpy.shutdown()
 
@@ -41,12 +46,16 @@ def test_coalesced_deceleration_keeps_route_using_previous_speed(node):
     assert node.route is route and node.reference is not None
 
 
-def test_real_pose_jump_still_invalidates_route_and_selector(node):
+def test_pose_jump_preserves_destination_and_rebuilds_only_local_selector(node):
     node.on_state(state(100.,0.,8.))
+    route=node.route;reference=node.reference.copy();selector=node.selector
     node.last_pose=(np.array([0.,0.,0.,8.]),time.monotonic()-.1)
     node.on_state(state(100.1,20.,8.))
-    assert node.route is None and node.reference is None and node.selector is None
-    assert node.route_error.startswith('REPOSITIONED')
+    assert node.route is route and node.route_error is None
+    np.testing.assert_array_equal(node.reference,reference)
+    assert node.selector is not None and node.selector is not selector
+    assert node.progress is None and node.previous is None and node.last_pose is None
+    assert node.pose_recovery_stamp==pytest.approx(100.1)
 
 
 def test_delayed_old_state_cannot_falsely_clear_current_mission(node):

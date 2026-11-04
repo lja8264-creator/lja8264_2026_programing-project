@@ -19,6 +19,7 @@ from .data_hold import DataHold
 from .speed_limit_hold import SpeedLimitHold
 from .corner_speed_hold import CornerSpeedHold
 from .traffic_constraint import traffic_constraint_limit
+from .telemetry_motion import telemetry_repositioned
 
 
 def recoverable_safety_event(event,near_miss=False):
@@ -101,6 +102,7 @@ class PathTracker(Node):
             raise ValueError('Vehicle and speed parameters must be positive and finite')
         if not self.corner<=self.speed<=50:raise ValueError('Expected corner <= max speed <=50km/h')
         self.state=None;self.rx=0.;self.route=None;self.follower=None;self.profile=None
+        self.telemetry_state=None;self.pose_recovery_stamp=None
         self.active=False;self.started=False;self.command_speed=0.;self.last=time.monotonic()
         self.reason='WAIT ROUTE';self.route_stamp=None;self.last_stop_reason='';self.data_hold=DataHold();self.obstacle_hold=DataHold()
         qos=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -139,6 +141,23 @@ class PathTracker(Node):
         return cap
 
     def on_state(self,msg):
+        now=self.get_clock().now().nanoseconds/1e9
+        def stamp(m):return m.header.stamp.sec+m.header.stamp.nanosec/1e9
+        previous=self.state
+        if (previous is not None and previous.status==previous.VALID and stamp(previous)<=now+.3
+                and msg.map_id==previous.map_id and msg.header.frame_id==previous.header.frame_id
+                and stamp(msg)<stamp(previous)):
+            return
+        if (self.lattice_enabled and self.route is not None and stamp(msg)<=now+.3
+                and telemetry_repositioned(self.telemetry_state,msg,self.speed/3.6)):
+            self.cancel_steering_alignment();self.cancel_recovery()
+            self.local_follower=None;self.local_key=None;self.command_speed=0.
+            self.pose_recovery_stamp=stamp(msg)
+            # Keep active/started intent and actual steering memory. The
+            # ordinary blocked-plan hold will brake and confirm fresh scans.
+        if (msg.status==msg.VALID and stamp(msg)<=now+.3 and
+                (self.telemetry_state is None or stamp(self.telemetry_state)>now+.3
+                 or stamp(msg)>stamp(self.telemetry_state))):self.telemetry_state=msg
         self.state=msg;self.rx=time.monotonic()
 
     def make_follower(self):
@@ -150,6 +169,7 @@ class PathTracker(Node):
         self.profile=SpeedProfile(xy,self.speed,self.corner,deceleration=.5)
 
     def on_route(self,msg):
+        self.pose_recovery_stamp=None
         self.cancel_steering_alignment()
         if self.speed_limit_hold is not None:self.speed_limit_hold.reset()
         if self.corner_hold is not None:self.corner_hold.reset()
@@ -207,6 +227,11 @@ class PathTracker(Node):
 
     def ready_local(self):
         msg=self.local;now=self.get_clock().now().nanoseconds/1e9
+        barrier=getattr(self,'pose_recovery_stamp',None)
+        if barrier is not None and (msg is None or
+                msg.header.stamp.sec+msg.header.stamp.nanosec/1e9<barrier or
+                msg.obstacle_stamp.sec+msg.obstacle_stamp.nanosec/1e9<barrier):
+            raise ValueError('BLOCKED: WAIT_FRESH_PLAN_AFTER_POSE_CHANGE')
         if msg is None:raise ValueError('WAIT LATTICE')
         stamp=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
         obstacle=msg.obstacle_stamp.sec+msg.obstacle_stamp.nanosec/1e9

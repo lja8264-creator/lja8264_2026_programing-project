@@ -1,5 +1,6 @@
 """Real private UDP: queueing cannot erase pose history or freshen old data."""
 import socket
+import select
 import struct
 import time
 from types import SimpleNamespace
@@ -8,6 +9,7 @@ import pytest
 import rclpy
 from vehicle_state_interface_msgs.msg import CmdAndPoseVel
 from morai_vehicle_interface.vehicle_state_publisher import VehicleStatePublisher
+from morai_common.udp_timing import kernel_metadata
 
 
 def packet(sequence,x=0.):
@@ -27,7 +29,20 @@ def receiver():
     odom=[];states=[]
     node.publisher=SimpleNamespace(publish=odom.append)
     node.state_publisher=SimpleNamespace(publish=states.append)
-    try:yield node,sender,port,odom,states
+    # Establish ingress timestamping on this newly created private socket
+    # before the queued-packet experiment. Require the warm-up stamp to be
+    # inside sendto's interval; the delayed-drain assertions stay strict.
+    try:
+        until=time.monotonic()+.2
+        while True:
+            before=time.time_ns();sender.sendto(b'timestamp-warmup',('127.0.0.1',port));after=time.time_ns()
+            assert select.select([node.sock],[],[],.1)[0],'Private UDP warm-up was not received'
+            _,ancillary,_,_=node.sock.recvmsg(4096,socket.CMSG_SPACE(16)+socket.CMSG_SPACE(4))
+            stamp,_=kernel_metadata(ancillary)
+            if before<=stamp<=after:break
+            if time.monotonic()>until:raise AssertionError('Kernel ingress timestamping did not become ready')
+            time.sleep(.001)
+        yield node,sender,port,odom,states
     finally:sender.close();node.destroy_node();rclpy.shutdown()
 
 

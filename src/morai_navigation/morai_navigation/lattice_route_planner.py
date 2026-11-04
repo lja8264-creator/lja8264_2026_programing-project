@@ -31,6 +31,7 @@ from .speed_profile import route_speed_limit
 from .moving_guard_profile import build_guard_profile
 from .checked_collision_prefix import checked_collision_prefix,checked_forward_remainder
 from .return_confirmation import ReturnConfirmation
+from .telemetry_motion import telemetry_repositioned
 
 
 def guard_profile_payload(geometry,preview,deceleration):
@@ -51,28 +52,10 @@ def guard_profile_payload(geometry,preview,deceleration):
     return {'unavailable':True} if profile is None else dict(profile,no_constraints=False)
 
 
-def telemetry_repositioned(previous,current,configured_speed_mps):
-    """Compare telemetry, not a slow planning snapshot, across braking/queueing.
-
-    A car can travel at the previous speed before the newest sample reports a
-    stop. Sensor timestamps bound that travel even if callbacks are delayed or
-    coalesced. Invalid states and map changes have their own stop/reset policy.
-    """
-    if previous is None or previous.status!=previous.VALID or current.status!=current.VALID:return False
-    if previous.map_id!=current.map_id or previous.header.frame_id!=current.header.frame_id:return False
-    dt=stamp_seconds(current.header.stamp)-stamp_seconds(previous.header.stamp)
-    if dt<=0:return False
-    values=(previous.pose.position.x,previous.pose.position.y,current.pose.position.x,current.pose.position.y,
-            previous.twist.linear.x,current.twist.linear.x,configured_speed_mps)
-    if not all(math.isfinite(v) for v in values):return False
-    bound=max(abs(previous.twist.linear.x),abs(current.twist.linear.x),configured_speed_mps)*dt+1.
-    return math.hypot(current.pose.position.x-previous.pose.position.x,current.pose.position.y-previous.pose.position.y)>max(2.,bound)
-
-
 class LatticeRoutePlanner(LatticeInspector):
     def __init__(self):
         super().__init__(input_mailbox=LatestInputs())
-        self.advisory_only=False;self.selector=None;self.telemetry_state=None
+        self.advisory_only=False;self.selector=None;self.telemetry_state=None;self.pose_recovery_stamp=None
         self.cfg.cruise_mps=parameter(self,'max_speed_kmh',30.)/3.6
         self.allow_adjacent=parameter(self,'allow_lane_changes',True)
         self.road_geometry_cache_enabled=parameter(self,'road_geometry_cache_enabled',False)
@@ -197,15 +180,27 @@ class LatticeRoutePlanner(LatticeInspector):
                 and msg.map_id==previous.map_id and msg.header.frame_id==previous.header.frame_id
                 and stamp_seconds(msg.header.stamp)<stamp_seconds(previous.header.stamp)):
             return  # A delayed packet must not roll the frozen planning state back.
-        if telemetry_repositioned(self.telemetry_state,msg,self.cfg.cruise_mps):
-            if self.selector is not None and self.selector.turn_job is not None:self.selector.turn_job.close()
-            self.selector=None;self.route=None;self.reference=None;self.route_error='REPOSITIONED: request a new destination'
-            self.get_logger().warning(self.route_error)
+        if (stamp_seconds(msg.header.stamp)<=now+self.state_timeout
+                and telemetry_repositioned(self.telemetry_state,msg,self.cfg.cruise_mps)):
+            # A discontinuity invalidates pose-dependent proposals, not the
+            # user's immutable destination route or its waypoint order.
+            if self.route is not None:self.on_route(self.route)
+            self.previous=None;self.progress=None;self.last_pose=None;self.selection_context=None
+            self.raw=None;self.objects=None;self.effective_obstacle_stamp=None;self.scan_buffer.clear()
+            self.pose_recovery_stamp=stamp_seconds(msg.header.stamp)
+            self.get_logger().warning('Pose changed: destination route retained; refreshing local plan')
         if (msg.status==msg.VALID and stamp_seconds(msg.header.stamp)<=now+self.state_timeout
                 and (self.telemetry_state is None or stamp_seconds(self.telemetry_state.header.stamp)>now+self.state_timeout
                      or stamp_seconds(msg.header.stamp)>stamp_seconds(self.telemetry_state.header.stamp))):
             self.telemetry_state=msg
         super().on_state(msg)
+
+    def obstacle_snapshot(self,now):
+        objects,source,warning=super().obstacle_snapshot(now)
+        barrier=getattr(self,'pose_recovery_stamp',None)
+        if barrier is not None and stamp_seconds(self.effective_obstacle_stamp)<barrier:
+            raise ValueError('WAIT_FRESH_OCCUPANCY_AFTER_POSE_CHANGE')
+        return objects,source,warning
 
     def on_return_state(self,msg):self.fast_return_state=(msg,time.monotonic())
 
@@ -226,6 +221,7 @@ class LatticeRoutePlanner(LatticeInspector):
         except (ValueError,KeyError,IndexError):self.return_monitor.invalidate(now)
 
     def on_route(self,msg):
+        self.pose_recovery_stamp=None
         if getattr(self,'return_monitor',None) is not None:self.return_monitor.clear()
         previous_seed=None
         if (self.global_seed_path is not None and self.selector is not None
