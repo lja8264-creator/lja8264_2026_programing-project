@@ -1,0 +1,17 @@
+{
+  "frame_id": "mgeo_local",
+  "sensor_file": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/SaveFile/Sensor/26.R1.H3/parking_sensor_last.json",
+  "entrance_file": "~/.ros/morai_parking/entrance.json",
+  "calibration_file": "~/.ros/morai_parking/camera_calibration.json",
+  "use_simulator_sensor_preset": true,
+  "entrance_radius_m": 3.0,
+  "navigate_to_entrance": true,
+  "vehicle": {
+    "wheelbase": 2.7,
+    "front": 3.58,
+    "rear": 0.89,
+    "half_width": 0.91,
+    "max_steer": 0.6326818538479445,
+    "margin": 0.15
+  }
+}

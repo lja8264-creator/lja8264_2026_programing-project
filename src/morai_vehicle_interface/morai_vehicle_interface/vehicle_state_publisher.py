@@ -14,6 +14,8 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from tf2_ros import TransformBroadcaster
 from vehicle_state_interface_msgs.msg import CmdAndPoseVel
+from std_msgs.msg import String
+import json
 from morai_common.udp_timing import enable_kernel_timing,kernel_metadata
 
 
@@ -33,12 +35,19 @@ def parse_status(packet):
     pose = struct.unpack_from('<6f', packet, 77)
     if not all(math.isfinite(value) for value in (*pose, speed)):
         return None
+    auxiliary=None
+    dimensions=struct.unpack_from('<6f',packet,53)
+    if (packet[36] in (1,2,3,4,5) and all(math.isfinite(v) and 0<v<20 for v in dimensions)
+            and 1<dimensions[4]<8 and abs(dimensions[0]-sum(dimensions[3:]))<.3):
+        auxiliary=dict(gear=int(packet[36]),length_m=dimensions[0],width_m=dimensions[1],height_m=dimensions[2],
+                       front_overhang_m=dimensions[3],wheelbase_m=dimensions[4],rear_overhang_m=dimensions[5])
     return {
         'timestamp': packet[27:35],
         'map_id': struct.unpack_from('<i', packet, 41)[0],
         'pose': pose,
         'speed': speed,
         'packet_length': len(packet),
+        'parking_telemetry':auxiliary,
     }
 
 
@@ -92,6 +101,7 @@ class VehicleStatePublisher(Node):
         self.diagnostics = self.create_publisher(DiagnosticArray, '/vehicle/status', 10)
         self.tf = TransformBroadcaster(self) if cfg['publish_tf'] else None
         self.state_publisher = self.create_publisher(CmdAndPoseVel, '/vehicle/state', 10)
+        self.parking_telemetry_publisher=self.create_publisher(String,'/vehicle/parking_telemetry',1)
         self.last_odometry = None
         self.packet_length = 0
         self.last_rx = None
@@ -177,6 +187,10 @@ class VehicleStatePublisher(Node):
         q.x, q.y, q.z, q.w = quaternion
         msg.twist.twist.linear.x = latest['speed']
         self.last_odometry = msg
+        if latest.get('parking_telemetry') is not None:
+            telemetry=dict(latest['parking_telemetry'],stamp_sec=stamp_ns/1e9,map_id=latest['map_id'],
+                frame_id=cfg['frame_id'],packet_length=latest['packet_length'])
+            self.parking_telemetry_publisher.publish(String(data=json.dumps(telemetry,allow_nan=False)))
         self.packet_length = latest['packet_length']
         self.publisher.publish(msg)
         self.odom_published+=1

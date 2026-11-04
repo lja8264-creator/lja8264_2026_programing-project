@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Display independent MORAI camera streams and publish ROS images."""
 import json
+import argparse
 import errno
 import socket
 import time
@@ -11,13 +12,14 @@ import numpy as np
 import rclpy
 from cv_bridge import CvBridge
 from rclpy.node import Node
+from rclpy.executors import ExternalShutdownException
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image
 from morai_camera.lane_core import CameraReceiver
 
 
 class ParkingCameraViewer(Node):
-    def __init__(self):
+    def __init__(self, display=True):
         super().__init__('parking_camera_viewer')
         config = Path(__file__).resolve().parents[1] / 'config/parking_cameras.json'
         self.streams = []
@@ -47,10 +49,12 @@ class ParkingCameraViewer(Node):
                     Image, '/camera/image_raw', lambda msg, stream=camera: self.shared_front(stream, msg),
                     qos_profile_sensor_data)
             self.get_logger().info(f"{camera['name']}: UDP {camera['port']} -> {topic}")
-        cv2.namedWindow(self.window, cv2.WINDOW_NORMAL)
-        cv2.resizeWindow(self.window, 1440, 760)
+        if display:
+            cv2.namedWindow(self.window, cv2.WINDOW_NORMAL)
+            cv2.resizeWindow(self.window, 1440, 760)
         self.create_timer(.01, self.receive)
-        self.create_timer(.1, self.display)
+        if display:
+            self.create_timer(.1, self.display)
         self.create_timer(5., self.report)
 
     def shared_front(self, stream, msg):
@@ -121,12 +125,15 @@ class ParkingCameraViewer(Node):
 
 
 def main():
-    rclpy.init()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--headless', action='store_true')
+    options, ros_args = parser.parse_known_args()
+    rclpy.init(args=ros_args)
     node = None
     try:
-        node = ParkingCameraViewer()
+        node = ParkingCameraViewer(display=not options.headless)
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         if node is not None:

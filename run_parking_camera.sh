@@ -9,4 +9,4 @@ source "$workspace/install/setup.bash"
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-13}"
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-exec /usr/bin/python3 "$workspace/tools/parking_camera_viewer.py"
+exec /usr/bin/python3 "$workspace/tools/parking_camera_viewer.py" "$@"
