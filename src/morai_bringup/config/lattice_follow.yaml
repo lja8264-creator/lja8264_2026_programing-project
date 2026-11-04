@@ -51,7 +51,8 @@ lattice_inspector:
     turn_max_deviation_m: 1.3
     turn_preview_extension_m: 15.0
     turn_knot_spacing_m: 5.0
-    turn_road_buffer_m: 0.1
+    # Dense validated body clearance, retaining reserve for tracking error.
+    turn_road_buffer_m: 0.15
     turn_curvature_ratio: 0.98
     turn_max_iterations: 30
     turn_retry_s: 1.0

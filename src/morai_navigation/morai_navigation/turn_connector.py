@@ -159,6 +159,11 @@ def fit_turn(reference,pose,road,cfg,progress,horizon,settings):
         if np.any(ds<1e-5) or ds.max()>1.:continue
         if max(np.max(np.abs(np.gradient(angles,s))),np.max(np.abs(np.diff(angles)/ds)))>cfg.route_curvature_limit:continue
         if not road.contains(vehicle_samples(points,angles,cfg,0.),angles):continue
+        # A coarse optimization grid can meet the road buffer while dense
+        # controller samples lose it near a seam/rapid curvature transition.
+        # Refine on cfg.step before returning such a curve; never spend the
+        # configured tracking reserve merely by resampling the proposal.
+        if np.min(road.clearance(vehicle_samples(points,angles,cfg,0.),angles))<settings.road_buffer_m-.001:continue
         yaw_delta=abs(float(wrap(angles[0]-pose[2])))
         if yaw_delta>.25:continue
         baseline=np.abs(np.gradient(reference_yaw,arc));turns=arc[(arc>=station)&(arc<=station+length)&(baseline>cfg.max_curvature)]

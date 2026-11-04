@@ -11,6 +11,8 @@
 <depend>rcl_interfaces</depend>
 <depend>sensor_msgs</depend>
 <depend>sensor_msgs_py</depend>
+<depend>std_msgs</depend>
+<exec_depend>velodyne_msgs</exec_depend>
 <depend>geometry_msgs</depend>
 <depend>visualization_msgs</depend>
 <depend>diagnostic_msgs</depend>

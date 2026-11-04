@@ -136,7 +136,7 @@ class VehicleCommandBridge(Node):
                     'longitudinal_pid_enabled':False,'speed_pid_kp':1.2,'speed_pid_ki':.25,'speed_pid_kd':.08,
                     'speed_pid_integral_limit':.35,'speed_pid_derivative_tau':.15,
                     'longitudinal_max_accel_mps2':1.,'longitudinal_max_decel_mps2':1.,
-                    'safety_enabled':False,'auto_safety_recovery':False,'recover_clearance_near_miss':False,'safety_latch_restore_path':'',
+                    'safety_enabled':False,'safety_latch_enabled':True,'auto_safety_recovery':False,'recover_clearance_near_miss':False,'safety_latch_restore_path':'',
                     'continuous_polygon_sweep':False,'wheelbase':2.7,'front':3.5,'rear':1.2,'half_width':1.05,
                     'steering_command_limit':1.,'safety_reaction_s':.35,'safety_deceleration_mps2':2.,'safety_clearance_m':1.5}
         self.cfg = {key: self.declare_parameter(key, value, ParameterDescriptor(read_only=True)).value
@@ -179,6 +179,8 @@ class VehicleCommandBridge(Node):
         self.safety_latch_event=None
         self.safety_recovery_count=0;self.last_safety_recovery=None
         if self.cfg['safety_latch_restore_path']:
+            if not self.cfg['safety_latch_enabled']:
+                raise ValueError('Cannot restore a safety latch when safety_latch_enabled is false')
             if not self.cfg['safety_enabled']:
                 raise ValueError('Cannot restore safety latch while safety is disabled')
             self.safety_latch_event=load_safety_latch_event(self.cfg['safety_latch_restore_path'])
@@ -346,7 +348,7 @@ class VehicleCommandBridge(Node):
                 requested,curvature,now-stamp_seconds(self.tracked.header.stamp),
                 self.cfg['safety_reaction_s'],self.cfg['safety_deceleration_mps2'],self.cfg['safety_clearance_m'])
             if aligned:result['safe_speed_limit_mps']=min(result['safe_speed_limit_mps'],.6)
-            if result['emergency'] and command is not None and command.active:
+            if result['emergency'] and command is not None and command.active and self.cfg['safety_latch_enabled']:
                 first_trigger=not self.safety_latched
                 self.safety_latched=True
                 if first_trigger:
@@ -357,6 +359,7 @@ class VehicleCommandBridge(Node):
                         self.safety_latch_event=dict(captured_at=now,reason=result['reason'],diagnostic_error=str(error))
                     self.get_logger().warning('Safety latch trigger: '+json.dumps(self.safety_latch_event))
             result['steering_alignment_ready']=aligned
+            result['safety_latch_enabled']=self.cfg['safety_latch_enabled']
             result.update(input_valid=True,emergency_latched=self.safety_latched)
             result['safe_speed_limit_mps']=min(result['safe_speed_limit_mps'],self.cfg['max_speed_kmh']/3.6)
             if self.safety_latched:result.update(reason='EMERGENCY_LATCH: manual reset required',speed_cap_mps=0.)

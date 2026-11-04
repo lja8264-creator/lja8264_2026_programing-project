@@ -43,3 +43,15 @@ def test_ros_diagnostic_char_level_accepts_actual_byte_binding():
     assert recorder.diagnostic_level(b'\x01') == 1
     assert recorder.diagnostic_level(bytearray([2])) == 2
     assert recorder.diagnostic_level(0) == 0
+
+
+def test_invalid_heartbeat_does_not_improve_valid_delivery_measurement():
+    history=recorder.LatencyHistory()
+    history.receive('current',10**9,10.,1.2,dict(valid=True))
+    history.receive('current',2*10**9,10.1,2.001,dict(valid=False))
+    history.receive('current',2*10**9,10.2,2.2,dict(valid=True))
+    history.receive('current',3*10**9,10.4,3.25,dict(valid=True))
+    metrics=history.summary()['current']['metrics']
+    assert metrics['valid_stamp_age_s']['min']>.19
+    assert metrics['invalid_stamp_age_s']['max']<.01
+    assert .19<metrics['valid_scan_receive_gap_s']['min']<=metrics['valid_scan_receive_gap_s']['max']<.21

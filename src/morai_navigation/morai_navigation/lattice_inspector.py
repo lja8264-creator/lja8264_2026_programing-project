@@ -57,7 +57,7 @@ class LatticeInspector(Node):
         self.reference=None;self.previous=None;self.progress=None;self.last_pose=None;self.last_report=None;self.last_log=0.
         self.route_links=();self.last_road_check=None
         self.selection_context=None
-        self.scan_buffer=ScanObstacleBuffer(self.frame);self.raw=None;self.raw_rx=0.;self.effective_obstacle_stamp=None
+        self.scan_buffer=ScanObstacleBuffer(self.frame,cache_geometry=True);self.raw=None;self.raw_rx=0.;self.effective_obstacle_stamp=None
         latch=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.markers=self.create_publisher(MarkerArray,'/planning/lattice_candidates',latch)
         self.reference_pub=self.create_publisher(RosPath,'/planning/lattice_reference',latch)
