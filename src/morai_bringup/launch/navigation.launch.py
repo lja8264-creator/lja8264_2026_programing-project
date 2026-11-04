@@ -23,7 +23,7 @@ def start(context):
                   ('safety_reaction_s','safety_deceleration_mps2','safety_clearance_m')}
     follower_profile=dict(vehicle_geometry)
     follower_profile.update(yaml.safe_load(config.with_name('lattice_follow.yaml').read_text()).get('path_tracker',{}).get('ros__parameters',{}))
-    pursuit_policy={**{'guard_pursuit_'+k:follower_profile.get(k,v)for k,v in [('lookahead_base_m',2.),('lookahead_time_s',.8),('maximum_lookahead_m',30.)]},'guard_pursuit_curvature_lookahead':follower_profile.get('curvature_lookahead',False),
+    pursuit_policy={**{'guard_pursuit_'+k:follower_profile.get(k,v)for k,v in [('lookahead_base_m',2.),('lookahead_time_s',.8),('maximum_lookahead_m',30.),('minimum_lookahead_time_s',0.)]},'guard_pursuit_curvature_lookahead':follower_profile.get('curvature_lookahead',False),
                     'guard_pursuit_turn_preview_angle':follower_profile.get('turn_preview_angle',.5),
                     'guard_pursuit_minimum_lookahead_m':follower_profile.get('minimum_lookahead_m',1.2),
                     'guard_pursuit_steering_rate_per_second':follower_profile.get('steering_rate_per_second',.7),
@@ -91,7 +91,9 @@ def start(context):
     if traffic_fsm:
         nodes.append(Node(package='morai_navigation',executable='traffic_light_fsm',
             parameters=[str(config.with_name('traffic_fsm.yaml')),
-                {'frame_id':frame,'map_path':map_path,'max_speed_kmh':speed,'front_m':geometry['front'],'rear':geometry['rear']}],
+                {'frame_id':frame,'map_path':map_path,'max_speed_kmh':speed,'front_m':geometry['front'],'rear':geometry['rear'],
+                 'signal_source':value('traffic_signal_source'),
+                 'simulator_three_lamp_left_on_green':boolean('simulator_three_lamp_left_on_green')}],
             additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1'},output='screen'))
     if boolean('camera'):
         nodes += [Node(package='morai_camera',executable='camera_receiver',
@@ -106,7 +108,7 @@ def start(context):
 
 def generate_launch_description():
     defaults={'return_to_global_enabled':'true','return_to_global_clear_s':'0.0','lane_behavior_enabled':'true','lane_change_min_gain_s':'2.0','lane_change_cost_s':'2.0','fixed_speed':'false','lattice_enabled':'false','drive_enabled':'false','auto_start':'false','max_speed_kmh':'30.0','corner_speed_kmh':'30.0',
-              'rviz':'true','camera':'true','lane_window':'false','traffic_light_fsm':'false',
+              'rviz':'true','camera':'true','lane_window':'false','traffic_signal_source':'camera','simulator_three_lamp_left_on_green':'false','traffic_light_fsm':'false',
               'allow_lane_changes':'true','append_goals':'true','map_path':'','status_port':'9094','camera_port':'9092','command_port':'9093','recorded_route':'','save_path':'',
               'global_curve_seed_path':'~/.ros/morai_navigation/global_curve_seed.json',
               'emergency_braking_enabled':'true','safety_latch_restore_path':'','auto_safety_recovery':'false','follow_lattice_route':'false','inspection_only':'false','candidate_count':'7','candidate_spacing_m':'1.3','minimum_horizon_m':'35.0','maximum_horizon_m':'35.0','horizon_time_s':'3.0'}

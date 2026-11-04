@@ -46,8 +46,11 @@ def observed_footprint(points, longitudinal_axis):
             'size':np.r_[hi-lo,zhi-zlo],'yaw':yaw,'support':points}
     from scipy.spatial import ConvexHull,QhullError
     try:
-        hull=ConvexHull(points[:,:2]-origin)
-        if hull.volume>1e-6:result['polygon']=points[hull.vertices,:2]
+        from .fast_hull import hull_indices
+        indices=hull_indices(points[:,:2])
+        polygon=points[indices,:2]-origin
+        area=abs(np.sum(polygon[:,0]*np.roll(polygon[:,1],-1)-polygon[:,1]*np.roll(polygon[:,0],-1)))/2
+        if area>1e-6:result['polygon']=points[indices,:2]
     except QhullError:pass
     return result
 

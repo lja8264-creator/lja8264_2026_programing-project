@@ -32,7 +32,7 @@ class TrafficStopMap:
         ds = np.linalg.norm(v, axis=1)
         if np.any(ds <= 1e-5):raise ValueError('Repeated route samples')
         arc = np.r_[0., np.cumsum(ds)]
-        found = {}
+        found = {};scores = {};passages=set()
         for link_id in link_ids:
             if link_id not in self.links:raise ValueError('Unknown route link')
             if link_id not in self.controlled:continue
@@ -53,12 +53,28 @@ class TrafficStopMap:
             for group in groups:
                 i = int(group[np.argmin(distance[group])])
                 station = float(arc[i]+t[i]*ds[i])
+                passage=f'{node["idx"]}@{station:.3f}'
+                passages.add(passage)
+                # One route may revisit the same stop with another maneuver.
+                # Associate each passage with its own downstream geometry.
+                link_xy=np.asarray(link['points'],float)[:,:2]
+                link_arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(link_xy,axis=0),axis=1))]
+                extent=min(20.,float(link_arc[-1]),float(arc[-1]-station))
+                if extent<2.:raise ValueError('Insufficient route after controlled stop')
+                offsets=np.linspace(0.,extent,21)
+                expected=np.column_stack([np.interp(offsets,link_arc,link_xy[:,j]) for j in (0,1)])
+                actual=np.column_stack([np.interp(station+offsets,arc,xy[:,j]) for j in (0,1)])
+                score=float(np.sqrt(np.mean(np.sum((actual-expected)**2,axis=1))))
+                if score>1.5:continue
                 key = f'{node["idx"]}@{station:.3f}'
                 target = StopTarget(key, station, node['idx'], link_id,
                     tuple(self.controlled[link_id]), str(link.get('related_signal') or 'straight'))
-                if key in found and found[key].maneuver != target.maneuver:
-                    raise ValueError('Ambiguous route maneuver at stop line')
-                found[key] = target
+                if key in found:
+                    if found[key].maneuver != target.maneuver and abs(scores[key]-score)<.25:
+                        raise ValueError('Ambiguous route maneuver at stop line')
+                    if scores[key]<=score:continue
+                found[key] = target;scores[key]=score
+        if passages-set(found):raise ValueError('Ambiguous route maneuver at stop line')
         return sorted(found.values(), key=lambda x: x.station_m)
 
 

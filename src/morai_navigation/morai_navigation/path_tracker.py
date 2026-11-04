@@ -71,7 +71,7 @@ class PathTracker(Node):
         self.max_steer=parameter(self,'max_steer_deg',36.25)
         self.steering_limit=parameter(self,'steering_command_limit',1.)
         self.curvature_lookahead=parameter(self,'curvature_lookahead',False)
-        self.lookahead_policy={k:parameter(self,k,v)for k,v in [('lookahead_base_m',2.),('lookahead_time_s',.8),('maximum_lookahead_m',30.)]}
+        self.lookahead_policy={k:parameter(self,k,v)for k,v in [('lookahead_base_m',2.),('lookahead_time_s',.8),('maximum_lookahead_m',30.),('minimum_lookahead_time_s',0.)]}
         self.turn_preview_angle=parameter(self,'turn_preview_angle',.5)
         self.minimum_lookahead=parameter(self,'minimum_lookahead_m',1.2)
         self.steering_rate_per_second=parameter(self,'steering_rate_per_second',.7)
@@ -117,6 +117,9 @@ class PathTracker(Node):
         self.create_service(Trigger,'/mgeo/start',self.start)
         self.create_service(Trigger,'/mgeo/stop',self.stop)
         self.create_service(Trigger,'/mgeo/status',self.status_service)
+        self.alignment_future=None;self.alignment_pending=False
+        self.alignment_client=self.create_client(Trigger,'/safety/align_steering')
+        self.alignment_cancel_client=self.create_client(Trigger,'/safety/cancel_alignment')
         self.recovery_client=self.create_client(Trigger,'/safety/recover')
         self.create_timer(.05,self.tick)
 
@@ -147,6 +150,7 @@ class PathTracker(Node):
         self.profile=SpeedProfile(xy,self.speed,self.corner,deceleration=.5)
 
     def on_route(self,msg):
+        self.cancel_steering_alignment()
         if self.speed_limit_hold is not None:self.speed_limit_hold.reset()
         if self.corner_hold is not None:self.corner_hold.reset()
         self.corner_hold_context=None
@@ -171,7 +175,7 @@ class PathTracker(Node):
                     age=self.get_clock().now().nanoseconds/1e9-(msg.header.stamp.sec+msg.header.stamp.nanosec/1e9)
                     if not 0<=age<=1.:raise ValueError('Automatic start requires a newly generated route (<=1s)')
                     if self.lattice_enabled:self.auto_pending_until=time.monotonic()+5.-age
-                    self.activate_or_recover();self.auto_pending_until=0.
+                    self.activate_or_recover();self.auto_pending_until=0.;self.alignment_pending=False
                 except ValueError as error:
                     self.reason='READY: auto start blocked: '+str(error)
         except ValueError as error:
@@ -282,6 +286,13 @@ class PathTracker(Node):
             self.activate_or_recover();self.recovery_successes=0;res.success=True
         except ValueError as error:
             self.active=False;self.command_speed=0.;self.reason=str(error);res.success=False
+            if (self.drive_enabled and self.lattice_enabled and not (self.safety_status or {}).get('emergency_latched')
+                    and ('GUARD_PREVIEW_NO_BRAKING_SPACE' in str(error) or str(error)=='SAFETY: insufficient braking space')
+                    and self.state is not None and abs(self.state.twist.linear.x)<.05
+                    and self.alignment_client.service_is_ready()):
+                self.alignment_future=self.alignment_client.call_async(Trigger.Request());self.alignment_pending=True
+                self.auto_pending_until=time.monotonic()+5.
+                self.reason='ALIGN_STEERING: brakes held, waiting for checked steering';res.success=True
         res.message=self.reason;return res
 
     def activate_or_recover(self):
@@ -310,6 +321,7 @@ class PathTracker(Node):
         self.recovery_state='WAIT_SAFE_STOP';self.reason='Waiting for independently validated safety recovery'
 
     def stop(self,req,res):
+        self.cancel_steering_alignment()
         self.cancel_recovery()
         if self.speed_limit_hold is not None:self.speed_limit_hold.reset()
         if self.corner_hold is not None:self.corner_hold.reset()
@@ -317,6 +329,28 @@ class PathTracker(Node):
         self.data_hold.cancel();self.obstacle_hold.cancel()
         self.active=False;self.started=False;self.command_speed=0.;self.auto_pending_until=0.;self.reason='Stopped by user'
         res.success=True;res.message=self.reason;return res
+
+    def cancel_steering_alignment(self):
+        if hasattr(self,'alignment_cancel_client') and self.alignment_cancel_client.service_is_ready():
+            self.alignment_cancel_client.call_async(Trigger.Request())
+        self.alignment_pending=False;self.alignment_future=None
+
+    def update_steering_alignment(self):
+        if not self.alignment_pending:return
+        if not self.auto_pending_until or time.monotonic()>self.auto_pending_until:
+            self.cancel_steering_alignment();return
+        future=self.alignment_future
+        if future is not None and future.done():
+            response=future.result();self.alignment_future=None
+            if response is None or not response.success:
+                self.auto_pending_until=0.;self.reason='Steering alignment rejected: '+(response.message if response else 'no response')
+                self.cancel_steering_alignment();return
+        value=self.safety_status or {};now=self.get_clock().now().nanoseconds/1e9
+        k=value.get('sent_curvature');stamp=value.get('sent_stamp_s')
+        if (value.get('input_valid') is True and self.state is not None and value.get('sent_map_id')==self.state.map_id
+                and time.monotonic()-self.safety_rx<=.3 and isinstance(k,(int,float)) and math.isfinite(k)
+                and isinstance(stamp,(int,float)) and 0<=now-stamp<=.2):
+            self.last_emitted_steer=float(np.clip(math.atan(k*self.wheelbase)/math.radians(self.max_steer),-self.steering_limit,self.steering_limit))
 
     def cancel_recovery(self):
         self.recovery_armed=False;self.recovery_hold.cancel();self.recovery_probe=None
@@ -529,6 +563,7 @@ class PathTracker(Node):
                            'safety':self.safety_status,'route_stamp':self.route_stamp})
 
     def tick(self):
+        self.update_steering_alignment()
         self.prepare_safety_recovery(time.monotonic())
         was_active=self.active
         now=time.monotonic();dt=min(.2,max(.001,now-self.last));self.last=now
@@ -537,7 +572,7 @@ class PathTracker(Node):
             if time.monotonic()>self.auto_pending_until:
                 self.auto_pending_until=0.;self.reason='Automatic start timed out: local plan not ready'
             else:
-                try:self.activate_or_recover();self.auto_pending_until=0.
+                try:self.activate_or_recover();self.auto_pending_until=0.;self.alignment_pending=False
                 except ValueError as error:
                     reason=str(error)
                     if ((reason=='BLOCKED' or reason.startswith('BLOCKED:'))

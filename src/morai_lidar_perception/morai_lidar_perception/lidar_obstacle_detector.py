@@ -213,6 +213,7 @@ class LidarObstacleDetector(Node):
                 obj.support_points=[Point(x=float(x),y=float(y),z=float(z)) for x,y,z in item['support_points']]
                 obj.low_surface_candidate=item['low_surface_candidate']
                 obj.distance_m=item['distance_m'];obj.point_count=item['point_count'];msg.objects.append(obj)
+                if self.markers_pub.get_subscription_count()==0:continue
                 marker=Marker();marker.header=header;marker.ns='lidar_obstacles';marker.id=2*index
                 marker.type=Marker.CUBE;marker.action=Marker.ADD;marker.pose.position=obj.center;marker.pose.orientation=obj.orientation
                 marker.scale=Vector3(x=max(.05,obj.size.x),y=max(.05,obj.size.y),z=max(.05,obj.size.z))

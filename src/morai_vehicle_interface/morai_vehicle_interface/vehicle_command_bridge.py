@@ -21,6 +21,7 @@ from morai_common.safety import VehicleEnvelope,braking_envelope,arrival_times
 from morai_common.collision import collision_mask
 from morai_common.body_clearance import observed_body_clearance
 from morai_common.traffic_constraint import traffic_constraint_limit
+from morai_common.steering_alignment import checked_alignment
 from .longitudinal_control import acceleration_command,SpeedPID
 
 
@@ -169,6 +170,8 @@ class VehicleCommandBridge(Node):
         self.brake_until = 0.
         self.active_map = None
         self.layout = None
+        self.alignment_proposal=None;self.alignment=None
+        self.alignment_route=None
         self.last_sent_angle=0.
         self.last_sent_stamp=None;self.last_sent_map_id=None
         self.last_sent_speed=None;self.last_sent_stop=None
@@ -195,10 +198,62 @@ class VehicleCommandBridge(Node):
                 QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.safety_pub=self.create_publisher(String,'/safety/status',10)
         self.safe_command_pub=self.create_publisher(VehicleControl,'/safety/safe_control_cmd',10)
+        self.create_subscription(String,'/planning/steering_alignment',self.on_alignment_proposal,1)
+        self.create_subscription(RoutePlan,'/planning/route',self.on_alignment_route,
+            QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.create_service(Trigger,'/safety/align_steering',self.request_alignment)
+        self.create_service(Trigger,'/safety/cancel_alignment',self.cancel_alignment)
         self.create_service(Trigger,'/safety/reset',self.reset_safety)
         self.create_service(Trigger,'/safety/recover',self.recover_safety)
         self.create_timer(.05, self.tick)
         self.get_logger().info('UDP command bridge: drive_enabled=' + str(self.cfg['drive_enabled']))
+
+    def on_alignment_proposal(self,msg):
+        try:self.alignment_proposal=json.loads(msg.data)
+        except (ValueError,TypeError):self.alignment_proposal=None
+
+    def on_alignment_route(self,msg):
+        key=(msg.map_id,msg.header.frame_id,msg.header.stamp.sec,msg.header.stamp.nanosec)
+        if key!=self.alignment_route:self.alignment=None
+        self.alignment_route=key
+
+    def cancel_alignment(self,req,res):
+        self.alignment=None;res.success=True;res.message='Steering alignment canceled';return res
+
+    def alignment_pose(self):
+        s=self.state;q=s.pose.orientation;p=s.pose.position
+        return np.array([p.x,p.y,math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z)),s.twist.linear.x])
+
+    def alignment_clear(self,angle):
+        result=self.safety(None)
+        if not result['input_valid'] or self.safety_latched:raise ValueError('Alignment safety inputs unavailable or latched')
+        now=self.get_clock().now().nanoseconds/1e9
+        objects,_=decode_occupancy(self.tracked,now,self.cfg['frame_id'],self.state.map_id,max_age=.5)
+        z=self.state.pose.position.z
+        objects=[o for o in objects if o['center'][2]-o['size'][2]/2<=z+2.1 and o['center'][2]+o['size'][2]/2>=z+.1]
+        result=braking_envelope(self.alignment_pose(),objects,self.envelope,.6,
+            math.tan(angle)/self.cfg['wheelbase'],now-stamp_seconds(self.tracked.header.stamp),
+            self.cfg['safety_reaction_s'],self.cfg['safety_deceleration_mps2'],self.cfg['safety_clearance_m'])
+        if result['emergency'] or result['safe_speed_limit_mps']<.1:raise ValueError('Aligned arc has insufficient clearance')
+
+    def request_alignment(self,req,res):
+        try:
+            if (not self.cfg['drive_enabled'] or not self.cfg['safety_enabled'] or self.state is None or self.command is None
+                    or self.command.active or not self.command.stop or self.command.target_speed_mps>1e-6
+                    or time.monotonic()-self.command_rx>self.cfg['stale_timeout']
+                    or not self.recent(self.command.header.stamp)
+                    or self.command.header.frame_id!=self.cfg['frame_id'] or self.command.map_id!=self.state.map_id):
+                raise ValueError('Alignment requires a fresh inactive stopped command')
+            route=self.alignment_route
+            if route is None or route[:2]!=(self.state.map_id,self.cfg['frame_id']):raise ValueError('Alignment route unavailable')
+            now=self.get_clock().now().nanoseconds/1e9
+            angle=checked_alignment(self.alignment_proposal,now,self.cfg['frame_id'],self.state.map_id,
+                list(route[2:]),self.alignment_pose(),math.radians(self.cfg['max_steer_deg'])*self.cfg['steering_command_limit'])
+            self.alignment_clear(angle)
+            self.alignment=dict(angle=angle,deadline=time.monotonic()+5.,settled_at=None,route=route)
+            res.success=True;res.message='Braked steering alignment requested; no motion authorized'
+        except (ValueError,TypeError,KeyError) as error:res.success=False;res.message=str(error)
+        return res
 
     def on_traffic_route(self,msg):
         if self.traffic_route is None or msg.header!=self.traffic_route.header or msg.map_id!=self.traffic_route.map_id:
@@ -275,9 +330,22 @@ class VehicleCommandBridge(Node):
             objects=[o for o in objects if o['center'][2]-o['size'][2]/2<=z+2.1 and o['center'][2]+o['size'][2]/2>=z+.1]
             q=state.pose.orientation;p=state.pose.position;yaw=math.atan2(2*(q.w*q.z+q.x*q.y),q.w*q.w+q.x*q.x-q.y*q.y-q.z*q.z)
             if not .99<=q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w<=1.01:raise ValueError('Vehicle rotation invalid')
+            curvature=self.curvature;requested=command.target_speed_mps if command is not None else 0.
+            alignment=getattr(self,'alignment',None)
+            # Only a settled, explicitly requested braked alignment can bridge
+            # the low-speed interval where yaw-rate curvature is unobservable.
+            # This uses sent steering, never claims measured wheel telemetry.
+            aligned=bool(alignment and time.monotonic()<alignment['deadline']
+                and alignment['route']==self.alignment_route and alignment['settled_at'] is not None
+                and time.monotonic()-alignment['settled_at']>=.5 and abs(state.twist.linear.x)<.5
+                and self.last_sent_stamp is not None and 0<=now-self.last_sent_stamp<=.2
+                and (command is None or not command.active or abs(command.steering_tire_angle-self.last_sent_angle)<.15))
+            if aligned:
+                curvature=math.tan(self.last_sent_angle)/self.cfg['wheelbase'];requested=min(requested,.6)
             result=braking_envelope([p.x,p.y,yaw,state.twist.linear.x],objects,self.envelope,
-                command.target_speed_mps if command is not None else 0.,self.curvature,now-stamp_seconds(self.tracked.header.stamp),
+                requested,curvature,now-stamp_seconds(self.tracked.header.stamp),
                 self.cfg['safety_reaction_s'],self.cfg['safety_deceleration_mps2'],self.cfg['safety_clearance_m'])
+            if aligned:result['safe_speed_limit_mps']=min(result['safe_speed_limit_mps'],.6)
             if result['emergency'] and command is not None and command.active:
                 first_trigger=not self.safety_latched
                 self.safety_latched=True
@@ -288,6 +356,7 @@ class VehicleCommandBridge(Node):
                         # Evidence must never prevent or release an emergency.
                         self.safety_latch_event=dict(captured_at=now,reason=result['reason'],diagnostic_error=str(error))
                     self.get_logger().warning('Safety latch trigger: '+json.dumps(self.safety_latch_event))
+            result['steering_alignment_ready']=aligned
             result.update(input_valid=True,emergency_latched=self.safety_latched)
             result['safe_speed_limit_mps']=min(result['safe_speed_limit_mps'],self.cfg['max_speed_kmh']/3.6)
             if self.safety_latched:result.update(reason='EMERGENCY_LATCH: manual reset required',speed_cap_mps=0.)
@@ -426,12 +495,12 @@ class VehicleCommandBridge(Node):
         sec = stamp.sec + stamp.nanosec / 1e9
         return sec > 0 and abs(self.get_clock().now().nanoseconds/1e9-sec) <= self.cfg['stale_timeout']
 
-    def send(self, speed=0., angle=0., stop=True):
+    def send(self, speed=0., angle=0., stop=True,*,alignment=False):
         if stop and getattr(self,'speed_pid',None) is not None:self.speed_pid.reset()
         if self.layout not in (181, 245):
             return
         try:
-            if stop:angle=self.last_sent_angle if self.cfg['hold_steering_on_stop'] else 0.
+            if stop and not alignment:angle=self.last_sent_angle if self.cfg['hold_steering_on_stop'] else 0.
             acceleration=None
             if not stop and self.cfg.get('longitudinal_control_mode','velocity')=='acceleration':
                 # tick() has already verified current state/command/map and
@@ -446,7 +515,7 @@ class VehicleCommandBridge(Node):
                         gain=self.cfg['longitudinal_speed_gain'],max_accel=self.cfg['longitudinal_max_accel_mps2'],
                         max_decel=self.cfg['longitudinal_max_decel_mps2'])
             data = control_packet(speed, angle, stop, self.layout,
-                                  self.cfg['steer_sign'], self.cfg['max_steer_deg'],self.cfg['steering_command_limit'],self.cfg['hold_steering_on_stop'],
+                                  self.cfg['steer_sign'], self.cfg['max_steer_deg'],self.cfg['steering_command_limit'],self.cfg['hold_steering_on_stop'] or alignment,
                                   acceleration_mps2=acceleration)
             self.sock.sendto(data, (self.cfg['sim_ip'], self.cfg['command_port']))
             limit=math.radians(self.cfg['max_steer_deg'])*self.cfg['steering_command_limit']
@@ -480,6 +549,22 @@ class VehicleCommandBridge(Node):
                  and math.isfinite(s.twist.linear.x)
                  and math.isfinite(c.target_speed_mps) and c.target_speed_mps >= 0
                  and math.isfinite(c.steering_tire_angle))
+        alignment=getattr(self,'alignment',None)
+        if alignment and (now>=alignment['deadline'] or not valid or self.safety_latched
+                or alignment['route']!=self.alignment_route or abs(s.twist.linear.x)>=.5):
+            self.alignment=None;alignment=None
+        if alignment and valid and not c.active and c.stop and abs(s.twist.linear.x)<.05:
+            try:
+                self.alignment_clear(alignment['angle'])
+                step=2.*math.radians(self.cfg['max_steer_deg'])*.05
+                angle=float(np.clip(alignment['angle'],self.last_sent_angle-step,self.last_sent_angle+step))
+                self.layout=s.status_packet_length;self.active=False
+                self.send(0.,angle,True,alignment=True)
+                if abs(angle-alignment['angle'])<.005:
+                    if alignment['settled_at'] is None:alignment['settled_at']=now
+                else:alignment['settled_at']=None
+                return
+            except ValueError:self.alignment=None
         if valid and not c.active:
             self.blocked = False;self.traffic_pause_key=None
         guarded=not safety['input_valid'] or safety['emergency_latched'] or safety['emergency']

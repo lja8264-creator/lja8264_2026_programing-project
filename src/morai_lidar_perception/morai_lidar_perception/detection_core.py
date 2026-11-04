@@ -277,8 +277,8 @@ def support_vertices(points):
         return points.copy()
 
 
-def box_parts(points, config):
-    center,size,q=oriented_box(points)
+def box_parts(points, config, box=None):
+    center,size,q=oriented_box(points) if box is None else box
     if not config.split_large_clusters or max(size[:2])<=config.max_box_extent:
         return [points]
     # Partition in the structure's own axes, not the rotating vehicle axes.
@@ -331,14 +331,14 @@ def clusters(points, config, ground_plane=None):
     # Bound adjacency allocation before a batched C-level neighbor search.
     counts=tree.query_ball_point(search_points,radii,return_length=True)
     if int(np.sum(counts))>config.neighbor_budget:raise ValueError('CLUSTER_OVERLOAD')
-    adjacency=tree.query_ball_point(search_points,radii,return_sorted=False)
-    # Evaluate the exact same symmetric edges in arrays, then let SciPy walk
-    # the graph in compiled code. No radius, height or low-surface rule changes.
-    from itertools import chain
-    rows=np.repeat(np.arange(len(points)),counts)
-    cols=np.fromiter(chain.from_iterable(adjacency),dtype=np.int64,count=int(np.sum(counts)))
-    delta=search_points[rows]-search_points[cols]
-    keep=np.einsum('ij,ij->i',delta,delta)<=np.minimum(radii[rows],radii[cols])**2+1e-12
+    # Build adjacency in compiled code. Python lists of every neighbour used
+    # to spend an extra scan budget materializing and flattening Python ints.
+    # The original per-point allocation guard above and edge rules stay intact.
+    adjacency=tree.sparse_distance_matrix(tree,float(radii.max()),output_type='coo_matrix')
+    rows,cols=adjacency.row,adjacency.col
+    squared=adjacency.data**2
+    keep=(squared<=radii[rows]**2)
+    keep &= squared<=np.minimum(radii[rows],radii[cols])**2+1e-12
     keep &= np.abs(points[rows,2]-points[cols,2])<=np.minimum(vertical_gaps[rows],vertical_gaps[cols])
     groups=_component_groups(len(points),rows[keep],cols[keep],low if config.separate_low_surfaces else None)
     for indices in groups:
@@ -363,8 +363,9 @@ def clusters(points, config, ground_plane=None):
             vertical_evidence=np.ptp(observed_height)>=.25
             elevated_ring=np.median(observed_height)>=.6 and span_xy>=.25
             if not vertical_pair and (observed_height.max()<.6 or not (vertical_evidence or elevated_ring)):continue
-        for part in box_parts(selected,config):
-            center,size,orientation=oriented_box(part)
+        initial_box=oriented_box(selected)
+        for part in box_parts(selected,config,box=initial_box):
+            center,size,orientation=initial_box if part is selected else oriented_box(part)
             low_surface=False
             if ground_plane is not None:
                 heights=plane_distance(part,ground_plane)

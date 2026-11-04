@@ -176,3 +176,20 @@ def test_future_crossing_keeps_publishing_a_positive_checked_approach(executor):
     evidence=json.loads(n.status_pub.msg.data)['collision_braking_prefix']
     assert evidence['accepted'] and evidence['prediction_only_hit']
     assert n.count_publishers('/vehicle/control_cmd')==0
+
+
+@pytest.mark.parametrize('marked',[False,True])
+def test_transport_keeps_bumper_gap_policy_for_short_checked_prefix(executor,marked):
+    from morai_navigation.plan_contract import path_status
+    n=executor;n.collision_prefix_enabled=True;n.obstacle_follow_gap_m=2.
+    n.validator.obstacle_follow_gap_m=2.
+    candidate=copy.deepcopy(n.candidate);candidate.poses=candidate.poses[:16]
+    candidate.status=path_status('FOLLOW_GLOBAL',dict(braking_prefix=marked))
+    n.on_candidate(candidate);n.state.pose.position.x=.25;n.tick()
+    if marked:
+        assert n.output.msg.valid and 0<n.output.msg.target_speed_mps<=candidate.target_speed_mps
+        assert n.output.msg.status.endswith(':BRAKING_PREFIX')
+        obstacle(n,4.);n.tick()
+        assert n.output.msg.blocked and not n.output.msg.valid
+    else:
+        assert n.output.msg.blocked and 'EXECUTION_PATH_WINDOW_EXHAUSTED' in n.output.msg.status

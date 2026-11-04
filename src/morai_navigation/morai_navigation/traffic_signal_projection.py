@@ -74,9 +74,13 @@ def associate_signal(detections, signal_ids, all_signals, calibration, position,
             center_error_px=float(np.linalg.norm(projected[key]-center)), height_uncertainty_m=height_uncertainty_m))
     if not matched:return 'UNKNOWN', dict(reason='NO_UNAMBIGUOUS_ROUTE_SIGNAL', matches=[])
     names = {x['name'] for x in matched}
-    if names & {'red', 'red_yellow', 'yellow'}:color = 'STOP'
+    if names & {'red', 'red_yellow', 'yellow'}:
+        color = 'STOP';permission_reason = 'STOP_LAMP'
     elif 'left' in maneuver and 'unprotected' not in maneuver:
         color = 'GO' if names & {'left_only', 'left_and_green'} else 'STOP'
+        permission_reason = 'LEFT_ARROW_CONFIRMED' if color == 'GO' else 'WAIT_LEFT_ARROW'
     else:
         color = 'GO' if names & {'green', 'left_and_green'} else 'STOP'
-    return color, dict(reason='MAPPED_ROUTE_SIGNAL', matches=matched)
+        permission_reason = 'GREEN_CONFIRMED' if color == 'GO' else 'WAIT_GREEN'
+    return color, dict(reason='MAPPED_ROUTE_SIGNAL', matches=matched,
+        observed_classes=sorted(names), permission_reason=permission_reason)

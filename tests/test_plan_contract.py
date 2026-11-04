@@ -29,3 +29,15 @@ def test_global_curve_return_preserves_its_physical_limit_without_widening_local
     'BLOCKED: '+GLOBAL_RETURN_STATUS,'FOLLOW_GLOBAL_UNKNOWN','',GLOBAL_RETURN_STATUS+' '])
 def test_unknown_or_local_status_never_acquires_global_curvature_policy(status):
     assert not global_reference(status)
+
+
+@pytest.mark.parametrize('state',['FOLLOW_GLOBAL','FOLLOW_LOCAL','RETURN_GLOBAL'])
+def test_checked_braking_prefix_survives_transport_without_widening_unknown_status(state):
+    from morai_navigation.plan_contract import braking_prefix
+    path=dict(braking_prefix=True,global_follow=state!='FOLLOW_LOCAL')
+    status=path_status(state,path)
+    assert braking_prefix(status)
+    assert global_reference(status)==(state!='FOLLOW_LOCAL')
+    assert path_status(status,path)==status
+    assert not braking_prefix('FOLLOW_GLOBAL_UNKNOWN:BRAKING_PREFIX')
+    assert not global_reference('FOLLOW_GLOBAL_UNKNOWN:BRAKING_PREFIX')

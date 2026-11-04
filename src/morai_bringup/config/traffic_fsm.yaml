@@ -1,5 +1,10 @@
 traffic_light_fsm:
   ros__parameters:
+    # Simulator state is authoritative when rendered camera lamps disagree.
+    signal_source: camera
+    simulator_traffic_port: 7502
+    # Runtime three-lamp heads have no left-arrow lamp. Simulation policy only.
+    simulator_three_lamp_left_on_green: false
     camera_xyz_m: [3.589, 0.006, 0.444]
     camera_rpy_deg: [0.0, 0.0, 0.0]
     camera_width: 640

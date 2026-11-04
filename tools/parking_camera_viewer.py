@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Display independent MORAI camera streams and publish ROS images."""
 import json
+import errno
 import socket
 import time
 from pathlib import Path
@@ -28,24 +29,40 @@ class ParkingCameraViewer(Node):
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 * 1024 * 1024)
             try:
                 sock.bind(('0.0.0.0', camera['port']))
-            except OSError:
+            except OSError as error:
                 sock.close()
-                self.close()
-                raise
-            sock.setblocking(False)
-            camera.update(sock=sock, reader=CameraReceiver(), image=None, seen=None, count=0)
+                if camera['id'] == 1 and error.errno == errno.EADDRINUSE:
+                    sock = None
+                else:
+                    self.close()
+                    raise
+            if sock is not None:
+                sock.setblocking(False)
+            camera.update(sock=sock, reader=CameraReceiver(), image=None, seen=None, count=0, decoded_at=0.)
             topic = f"/parking/camera/{camera['name']}/image_raw"
             camera['publisher'] = self.create_publisher(Image, topic, qos_profile_sensor_data)
             self.streams.append(camera)
+            if sock is None:
+                camera['subscription'] = self.create_subscription(
+                    Image, '/camera/image_raw', lambda msg, stream=camera: self.shared_front(stream, msg),
+                    qos_profile_sensor_data)
             self.get_logger().info(f"{camera['name']}: UDP {camera['port']} -> {topic}")
         cv2.namedWindow(self.window, cv2.WINDOW_NORMAL)
         cv2.resizeWindow(self.window, 1440, 760)
         self.create_timer(.01, self.receive)
-        self.create_timer(.05, self.display)
+        self.create_timer(.1, self.display)
         self.create_timer(5., self.report)
+
+    def shared_front(self, stream, msg):
+        frame = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
+        stream.update(image=frame, seen=time.monotonic(), count=stream['count']+1)
+        if stream['publisher'].get_subscription_count() > 0:
+            stream['publisher'].publish(msg)
 
     def receive(self):
         for stream in self.streams:
+            if stream['sock'] is None:
+                continue
             latest = None
             deadline = time.monotonic() + .004
             for _ in range(1000):
@@ -53,13 +70,20 @@ class ParkingCameraViewer(Node):
                     packet, _ = stream['sock'].recvfrom(65535)
                 except BlockingIOError:
                     break
-                frame = stream['reader'].feed(packet)
+                interval = .05 if stream['id'] == 1 else .1
+                decode = time.monotonic()-stream['decoded_at'] >= interval
+                frame = stream['reader'].feed(packet, decode=decode)
                 if frame is not None:
                     latest = frame
+                    stream['decoded_at'] = time.monotonic()
                 if time.monotonic() > deadline:
                     break
             if latest is not None:
                 stream.update(image=latest, seen=time.monotonic(), count=stream['count'] + 1)
+                needed = stream['publisher'].get_subscription_count() > 0
+                front_needed = stream['id'] == 1 and self.front_publisher.get_subscription_count() > 0
+                if not (needed or front_needed):
+                    continue
                 msg = self.bridge.cv2_to_imgmsg(latest, encoding='bgr8')
                 msg.header.stamp = self.get_clock().now().to_msg()
                 msg.header.frame_id = 'camera_link' if stream['id'] == 1 else f"parking_camera_{stream['id']}"
@@ -92,7 +116,8 @@ class ParkingCameraViewer(Node):
 
     def close(self):
         for stream in self.streams:
-            stream['sock'].close()
+            if stream['sock'] is not None:
+                stream['sock'].close()
 
 
 def main():

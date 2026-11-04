@@ -2,6 +2,7 @@
 import json
 import math
 import time
+import socket
 from dataclasses import asdict
 from pathlib import Path
 import numpy as np
@@ -18,6 +19,7 @@ from .scan_obstacle_buffer import ScanObstacleBuffer
 from .traffic_stop_map import TrafficStopMap, route_progress
 from .traffic_signal_projection import CameraCalibration, associate_signal
 from .traffic_light_fsm import TrafficLightFSM, TrafficFsmSettings
+from .simulator_signal import parse_traffic_status, simulator_permission
 
 
 class TrafficLightFsmNode(Node):
@@ -30,6 +32,10 @@ class TrafficLightFsmNode(Node):
         self.rear = float(parameter(self, 'rear', 1.))
         self.settings = TrafficFsmSettings(**{name: parameter(self, name, value) for name, value in asdict(TrafficFsmSettings()).items()})
         self.fsm = TrafficLightFSM(self.settings)
+        self.signal_source=parameter(self,'signal_source','camera')
+        if self.signal_source not in ('camera','simulator_udp'):raise ValueError('Invalid signal source')
+        self.three_lamp_left=parameter(self,'simulator_three_lamp_left_on_green',False)
+        self.simulator_status=None;self.simulator_status_rx=None;self.traffic_socket=None
         self.camera = CameraCalibration(tuple(parameter(self, 'camera_xyz_m', [3.589, .006, .444])),
             tuple(parameter(self, 'camera_rpy_deg', [0., 0., 0.])), int(parameter(self, 'camera_width', 640)),
             int(parameter(self, 'camera_height', 480)), float(parameter(self, 'camera_horizontal_fov_deg', 90.)))
@@ -53,18 +59,29 @@ class TrafficLightFsmNode(Node):
         self.create_subscription(CmdAndPoseVel, '/vehicle/state', self.on_state, 10)
         self.create_subscription(Odometry, '/localization/kinematic_state', self.poses.add_pose, 50)
         self.create_subscription(String, '/camera/traffic_detections', self.on_detections, 1)
+        if self.signal_source=='simulator_udp':
+            port=parameter(self,'simulator_traffic_port',7502)
+            if not 1<=port<=65535:raise ValueError('Invalid simulator traffic port')
+            self.traffic_socket=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+            try:self.traffic_socket.bind(('127.0.0.1',port))
+            except OSError:
+                self.traffic_socket.close();raise
+            self.traffic_socket.setblocking(False)
+            self.create_timer(.01,self.receive_simulator_status)
         self.create_timer(.05, self.tick)
 
     def on_state(self, msg):
         if self.state is not None and msg.map_id != self.state.map_id:
             self.route = None;self.targets = [];self.poses.clear();self.detections = None
             self.fsm = TrafficLightFSM(self.settings)
+            self.simulator_status=None;self.simulator_status_rx=None
         self.state = msg;self.rx = time.monotonic()
 
     def on_route(self, msg):
         self.route = msg;self.reference = None;self.targets = [];self.index = 0;self.progress = None
         self.detections = None;self.last_detection_key = None;self.fsm = TrafficLightFSM(self.settings)
         self.route_error = None
+        self.simulator_status=None;self.simulator_status_rx=None
         try:
             if msg.header.frame_id != self.frame or msg.map_id < 0:raise ValueError('Route frame/map mismatch')
             self.reference = np.array([[p.pose.position.x, p.pose.position.y] for p in msg.poses], float)
@@ -89,7 +106,35 @@ class TrafficLightFsmNode(Node):
             self.detections = None
             self.association = dict(reason='INVALID_DETECTIONS', matches=[])
 
+    def receive_simulator_status(self):
+        for _ in range(100):
+            try:packet,peer=self.traffic_socket.recvfrom(4096)
+            except BlockingIOError:break
+            if peer[0]!='127.0.0.1':continue
+            try:value=parse_traffic_status(packet)
+            except (ValueError,UnicodeError):continue
+            self.simulator_status=value
+            self.simulator_status_rx=time.monotonic()
+            self.simulator_status_stamp=self.get_clock().now().nanoseconds/1e9
+
+    def observe_simulator_target(self,target,now):
+        value=self.simulator_status
+        if (value is None or self.simulator_status_rx is None
+                or not 0<=time.monotonic()-self.simulator_status_rx<=self.settings.signal_timeout_s
+                or not 0<=now-self.simulator_status_stamp<=self.settings.signal_timeout_s):
+            self.association=dict(reason='SIMULATOR_SIGNAL_STALE',matches=[])
+            self.fsm.observe('UNKNOWN',now,now);return
+        if value['signal_id'] not in target.signal_ids:
+            self.association=dict(reason='SIMULATOR_SIGNAL_ID_MISMATCH',matches=[],received_id=value['signal_id'])
+            self.fsm.observe('UNKNOWN',now,now);return
+        color,reason=simulator_permission(value,target.maneuver,self.three_lamp_left)
+        self.association=dict(reason='MATCHED_SIMULATOR_SIGNAL',permission_reason=reason,
+            source='simulator_udp',simulator_status=value.copy(),matches=[])
+        self.fsm.observe(color,self.simulator_status_stamp,now)
+
     def observe_target(self, target, now):
+        if self.signal_source=='simulator_udp':
+            self.observe_simulator_target(target,now);return
         data = self.detections
         if data is None:return
         stamp = data['stamp'];key = (stamp['sec'], stamp['nanosec']);t = key[0]+key[1]/1e9
@@ -108,7 +153,7 @@ class TrafficLightFsmNode(Node):
         route_stamp = [] if self.route is None else [self.route.header.stamp.sec, self.route.header.stamp.nanosec]
         payload = dict(stamp=now, frame_id=self.frame, map_id=self.route.map_id if self.route else -1,
             route_stamp=route_stamp, state_stamp=stamp_seconds(self.state.header.stamp) if self.state else 0.,
-            input_valid=False, state='WAIT_INPUT', speed_limit_mps=0., stop=True)
+            input_valid=False, state='WAIT_INPUT', speed_limit_mps=0., stop=True,signal_source=self.signal_source)
         try:
             pose = fresh_state(self, self.state, self.rx, self.frame)
             if self.route is None or self.reference is None or self.route_error:
@@ -144,9 +189,17 @@ class TrafficLightFsmNode(Node):
             payload.update(result, input_valid=True)
         except (ValueError, KeyError, TypeError) as error:payload['reason'] = str(error)
         self.output.publish(String(data=json.dumps(payload, allow_nan=False)))
-        if payload['state'] != self.last_reported_state:
+        association=payload.get('association',{})
+        report_key=(payload['state'],payload.get('target',{}).get('key'),
+            tuple(association.get('observed_classes',[])),association.get('permission_reason'),payload.get('reason'))
+        if report_key != self.last_reported_state:
             self.get_logger().info('TRAFFIC_FSM '+json.dumps(payload, allow_nan=False))
-            self.last_reported_state = payload['state']
+            self.last_reported_state = report_key
+
+
+    def destroy_node(self):
+        if self.traffic_socket is not None:self.traffic_socket.close()
+        return super().destroy_node()
 
 
 def main(args=None):run(TrafficLightFsmNode, args)

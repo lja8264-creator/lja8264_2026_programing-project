@@ -82,3 +82,32 @@ def test_changed_mission_cannot_use_an_old_local_path(executor):
 def test_finish_is_forwarded_as_finish_not_an_obstacle_wait(executor):
     n=executor;m=copy.deepcopy(n.candidate);m.blocked=True;m.terminal=True;m.status='FINISHED';n.on_candidate(m);n.tick()
     assert n.output.msg.status=='FINISHED' and n.output.msg.terminal and n.output.msg.blocked
+
+
+@pytest.mark.parametrize('reason',[
+    'INPUT_AGED_DURING_EXECUTION_RECHECK',
+    'Canonical obstacle input invalid: Canonical obstacle input stale',
+    'Canonical obstacle input invalid: Raw obstacle input invalid: DESKEW_POSE_GAP',
+    'Raw obstacle input invalid: STALE_AFTER_PROCESSING',
+])
+def test_wrapped_timing_failure_keeps_geometry_but_never_stale_permission(executor,reason):
+    n=executor;n.tick();assert n.output.msg.valid
+    candidate=n.candidate
+    failure=copy.deepcopy(candidate);failure.valid=False;failure.blocked=True
+    failure.status='BLOCKED: '+reason;n.on_candidate(failure)
+    assert n.candidate is candidate and n.hard_stop is None
+    n.objects.header.stamp.sec-=2;n.tick()
+    assert n.output.msg.blocked and not n.output.msg.valid
+    objects=copy.deepcopy(n.objects);objects.header.stamp=n.get_clock().now().to_msg();n.on_objects(objects)
+    state=copy.deepcopy(n.state);state.header.stamp=n.get_clock().now().to_msg();n.on_state(state)
+    n.tick();assert n.output.msg.valid and not n.output.msg.blocked
+    assert n.output.msg.obstacle_stamp==objects.header.stamp
+
+
+@pytest.mark.parametrize('reason',['FULL_BODY_COLLISION','STOP','FINISHED',
+    'Canonical obstacle input invalid: Raw obstacle input invalid: INVALID_CLOUD'])
+def test_non_timing_failure_still_revokes_geometry(executor,reason):
+    n=executor;n.tick();failure=copy.deepcopy(n.candidate)
+    failure.valid=False;failure.blocked=True;failure.status='BLOCKED: '+reason
+    n.on_candidate(failure);assert n.candidate is None
+    n.tick();assert n.output.msg.blocked and not n.output.msg.valid

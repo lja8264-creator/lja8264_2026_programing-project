@@ -65,3 +65,36 @@ def test_bounded_map_altitude_uncertainty_cannot_hide_arbitrary_or_ambiguous_hea
     assert associate_signal([far],['ours'],lights,c,p,q,'straight',height_uncertainty_m=1.5)[0]=='UNKNOWN'
     lights['other']=dict(point=[20.,0.,5.])
     assert associate_signal([shifted],['ours'],lights,c,p,q,'straight',height_uncertainty_m=1.5)[0]=='UNKNOWN'
+
+
+def test_revisited_stop_associates_maneuver_per_passage():
+    m=map_scene()
+    m.links['left']=dict(idx='left',from_node_idx='stop',to_node_idx='end',
+        points=[[60.,0.,0.],[65.,0.,0.],[70.,5.,0.],[70.,15.,0.]],related_signal='left')
+    m.controlled['left']=['ours']
+    corners=np.array([[0.,0.],[60.,0.],[65.,0.],[70.,5.],[70.,15.],
+                      [70.,25.],[40.,25.],[40.,0.],[60.,0.],[120.,0.]])
+    ref=np.vstack([a+np.linspace(0.,1.,max(2,int(np.linalg.norm(b-a)/.25)),endpoint=False)[:,None]*(b-a)
+                   for a,b in zip(corners[:-1],corners[1:])] + [corners[-1:]])
+    targets=m.route_targets(ref,['left','cross'])
+    assert [target.maneuver for target in targets]==['left','straight']
+    assert targets[1].station_m>targets[0].station_m+50
+
+
+def test_unmatched_downstream_route_does_not_remove_stop_obligation():
+    import pytest
+    m=map_scene()
+    ref=np.vstack([np.c_[np.arange(0.,61.),np.zeros(61)],
+                   np.c_[np.full(20,60.),np.arange(1.,21.)]])
+    with pytest.raises(ValueError,match='Ambiguous'):
+        m.route_targets(ref,['cross'])
+
+
+def test_plain_green_and_left_arrow_have_distinct_permission_diagnostics():
+    m=map_scene();c=CameraCalibration();p=np.zeros(3);q=[0,0,0,1]
+    uv=c.project(m.signals['ours']['point'],p,q)
+    color,audit=associate_signal([detection_at(uv,'green')],['ours'],m.signals,c,p,q,'left')
+    assert color=='STOP' and audit['observed_classes']==['green']
+    assert audit['permission_reason']=='WAIT_LEFT_ARROW'
+    color,audit=associate_signal([detection_at(uv,'left_and_green')],['ours'],m.signals,c,p,q,'left')
+    assert color=='GO' and audit['permission_reason']=='LEFT_ARROW_CONFIRMED'

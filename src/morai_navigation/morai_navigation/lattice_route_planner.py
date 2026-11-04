@@ -132,7 +132,8 @@ class LatticeRoutePlanner(LatticeInspector):
             steering_rate_per_second=parameter(self,'guard_pursuit_steering_rate_per_second',.7),
             lookahead_base_m=parameter(self,'guard_pursuit_lookahead_base_m',2.),
             lookahead_time_s=parameter(self,'guard_pursuit_lookahead_time_s',.8),
-            maximum_lookahead_m=parameter(self,'guard_pursuit_maximum_lookahead_m',30.)) if parameter(self,'guard_controller_preview',False) else None
+            maximum_lookahead_m=parameter(self,'guard_pursuit_maximum_lookahead_m',30.),
+            minimum_lookahead_time_s=parameter(self,'guard_pursuit_minimum_lookahead_time_s',0.)) if parameter(self,'guard_controller_preview',False) else None
         self.guard_envelope=VehicleEnvelope(**{k:getattr(self.cfg,k) for k in
             ('front','rear','half_width','wheelbase','max_steer_deg','steering_command_limit','continuous_polygon_sweep')})
         self.guard_feedback=None;self.guard_feedback_rx=0.
@@ -141,6 +142,7 @@ class LatticeRoutePlanner(LatticeInspector):
         self.active_pub=self.create_publisher(RosPath,'/planning/local_path',1)
         self.control_occupancy=self.create_publisher(TrackedObstacles,'/planning/control_obstacles',1)
         self.selection_pub=self.create_publisher(String,'/planning/selection_status',1)
+        self.alignment_pub=self.create_publisher(String,'/planning/steering_alignment',1)
         self.selection_log_period=parameter(self,'selection_log_period_s',2.)
         if not math.isfinite(self.selection_log_period) or self.selection_log_period<=0:
             raise ValueError('Invalid selection log period')
@@ -451,7 +453,27 @@ class LatticeRoutePlanner(LatticeInspector):
                     preview.update(revalidated_state_stamp_s=stamp_seconds(self.state.header.stamp),
                                    revalidated_obstacle_stamp_s=stamp_seconds(self.effective_obstacle_stamp))
                     if result is not None:result['guard_preview_revalidated_latest_inputs']=True
-                    if execution['speed_mps']<=1e-6:raise ValueError('GUARD_PREVIEW_NO_BRAKING_SPACE')
+                    if execution['speed_mps']<=1e-6:
+                        # A proposal is not an executable path or permission to
+                        # move. An explicit start must request braked alignment
+                        # from the independent bridge, which rechecks occupancy.
+                        if abs(latest_pose[3])<.05 and self.pursuit_settings is not None:
+                            k=preview['nominal_curvature_at_vehicle']
+                            aligned=guard_speed_preview(p['xy'],p['yaw'],latest_pose,checked,self.guard_envelope,
+                                .6,modeled_sensor_age,self.guard_preview_settings,pursuit_settings=self.pursuit_settings,
+                                commanded_curvature=k)
+                            if aligned['speed_limit_mps']>.1:
+                                self.alignment_pub.publish(String(data=json.dumps(dict(
+                                    stamp=stamp_seconds(self.state.header.stamp),frame_id=self.frame,map_id=self.state.map_id,
+                                    route_stamp=[self.route.header.stamp.sec,self.route.header.stamp.nanosec],
+                                    pose=latest_pose[:3].tolist(),angle_rad=math.atan(k*self.cfg.wheelbase)))))
+                        # A collision-free map curve can still be untrackable
+                        # under the actual controller. Fit geometry rather than
+                        # clearing the preview or relaxing the guardian.
+                        if result is not None and p.get('global_follow') and not result.get('global_path_safety',{}).get('blocked',True):
+                            requested=self.selector.request_controller_curve()
+                            if result is not None:result['controller_curve_requested']=requested
+                        raise ValueError('GUARD_PREVIEW_NO_BRAKING_SPACE')
                 if result is not None:
                     index=result.get('selected_index')
                     if isinstance(index,int) and 0<=index<len(result['paths']):

@@ -42,6 +42,7 @@ class LocalRouteSelector:
         self.immediate_safe_return_enabled=immediate_safe_return_enabled
         self.turn_settings=turn_settings or TurnSettings();self.turn_settings.validate()
         self.turn_cache=None;self.turn_attempt=-float('inf')
+        self.controller_curve_requested=False
         self.turn_job=TurnFitJob(turn_executor) if turn_executor is not None else None
         self.obstacle_follow_gap_m=float(obstacle_follow_gap_m)
         if not math.isfinite(self.obstacle_follow_gap_m) or self.obstacle_follow_gap_m<0:
@@ -402,6 +403,13 @@ class LocalRouteSelector:
             window_limited=True,finite_return_prefix=True)
         return path if self.validate(path,pose,objects)[0] else None
 
+    def request_controller_curve(self):
+        """Ask the geometry worker for a trackable alternative; grant no motion."""
+        if not self.turn_settings.enabled or self.turn_job is None:return False
+        self.controller_curve_requested=True
+        self.turn_cache=None
+        return True
+
     def update(self,result,pose,objects,now,scan_key):
         pose=np.asarray(pose,float);ref=result['reference'];station=ref['station'];horizon=ref['horizon_m']
         if (self.cruise_lane_change_enabled and self.pass_station is None
@@ -412,6 +420,9 @@ class LocalRouteSelector:
                 transition_length(self.cfg.cruise_mps,6.,self.cfg.transition,
                     lateral_acceleration_mps2=.8)+self.cfg.front+2.))
         station,lateral,heading,_=projection(self.reference,pose,station,forward_window=12.)
+        if (self.controller_curve_requested and self.turn_cache is not None
+                and station>=self.turn_cache['release_station']):
+            self.controller_curve_requested=False
         try:
             if not result.get('input_valid',True) or ref.get('source')!='GLOBAL_PATH':raise ValueError('Global input unavailable')
             global_path=self.global_window(station,horizon)
@@ -564,6 +575,10 @@ class LocalRouteSelector:
             join,audit=self.swept_rejoin(pose,objects,station,current_reference,lateral,heading)
             result['swept_global_rejoin']=audit
             if join is not None:central=join
+        # Road-boundary failures also need a constrained connector search.
+        # Keeping only an old finite prefix cannot make its future tail valid.
+        # Fitted proposals still pass the exact body/road/collision checks.
+        needs_geometry_fit=(not global_valid and global_reason in ('STEERING_LIMIT','OUTSIDE_MAPPED_ROAD')) or errors.get(center)=='STEERING_LIMIT'
         ready_turn=None
         if (self.enable_global_geometry_seed and self.pending_global_geometry_seed is not None and self.pass_station is None
                 and not global_blocked and not global_valid and global_reason in ('STEERING_LIMIT','ENTRY_MISMATCH','OUTSIDE_MAPPED_ROAD')
@@ -581,7 +596,7 @@ class LocalRouteSelector:
             tangent=np.unwrap(np.arctan2(np.gradient(self.reference[:,1]),np.gradient(self.reference[:,0])))
             curvature=np.abs(np.gradient(tangent,self.arc))
             ahead=(self.arc>=station)&(self.arc<=station+horizon+self.turn_settings.preview_extension_m)
-            need=(not global_valid and (errors.get(center)=='STEERING_LIMIT' or global_reason=='STEERING_LIMIT')) or bool(np.any(curvature[ahead]>self.cfg.route_curvature_limit))
+            need=self.controller_curve_requested or needs_geometry_fit or bool(np.any(curvature[ahead]>self.cfg.route_curvature_limit))
             if self.turn_cache is not None:
                 p=self.checked_turn_prefix(self.turn_cache,pose,objects,station,horizon)
                 if p is not None:ready_turn=p
@@ -598,7 +613,7 @@ class LocalRouteSelector:
         # A plain old global curve cannot win over this freshly validated
         # global window. Retain full committed-curve validation for avoidance,
         # return and turn connectors, where that evidence actually selects it.
-        plain_global_priority=(global_valid and self.pass_station is None
+        plain_global_priority=(global_valid and not self.controller_curve_requested and self.pass_station is None
             and (self.active is None or self.active.get('turn_connector') is None))
         held=None if plain_global_priority else self.committed(pose,objects,station,horizon)
         selected=None;reason=None
@@ -664,7 +679,8 @@ class LocalRouteSelector:
             result['priority_global_return']['continuity_return']=bool(continuity_return)
             result['priority_global_return']['immediate_safe_return']=bool(immediate_return and return_ready)
             result['priority_global_return']['preparing_speed_mps']=preparing_return_cap
-        if (global_valid and self.pass_station is None and not (held is not None and held.get('turn_connector') is not None
+        if (global_valid and self.pass_station is None
+                and not (self.controller_curve_requested and ready_turn is not None) and not (held is not None and held.get('turn_connector') is not None
                 and not held['turn_connector'].get('geometry_seed') and station<held['turn_connector']['release_station'])):
             selected=global_path;self.mode='FOLLOW_GLOBAL';reason='Follow safe immutable global path'
             if canceled:reason='Cancel unexecuted avoidance: original blocker observed clear on stable global path'
@@ -774,7 +790,7 @@ class LocalRouteSelector:
                     else:
                         self.pending_maneuver=None;self.maneuver_clear_since=None;self.maneuver_clear_scan=None;self.maneuver_clear_scans=0
             if (selected is None and (self.pass_station is None or passed) and self.turn_settings.enabled and paths and not global_blocked
-                    and (errors.get(center)=='STEERING_LIMIT' or global_reason=='STEERING_LIMIT')):
+                    and needs_geometry_fit):
                 if self.turn_job is None and self.turn_cache is None and now-self.turn_attempt>=self.turn_settings.retry_s:
                     self.turn_attempt=now
                     started=time.monotonic()

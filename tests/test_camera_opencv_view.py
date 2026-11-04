@@ -30,3 +30,17 @@ def test_raw_frame_window_and_stream_loss_are_distinct(monkeypatch):
         assert shown[-1].shape==(540,960,3)
     finally:
         node.destroy_node();rclpy.shutdown()
+
+
+def test_skipped_decode_keeps_fragment_assembly_ready_for_next_frame(monkeypatch):
+    from morai_camera.lane_core import CameraReceiver
+    reader=CameraReceiver();calls=[]
+    monkeypatch.setattr(cv2,'imdecode',lambda *args:calls.append(True) or np.zeros((2,2,3),np.uint8))
+    jpeg=b'\xff\xd8test'
+    def packet(frame,index,data,end):
+        return b'MOR'+struct.pack('<QII',frame,index,len(data))+data+end
+    assert reader.feed(packet(1,0,jpeg[:3],b'AI'),decode=False) is None
+    assert reader.feed(packet(1,1,jpeg[3:],b'EI'),decode=False) is None
+    assert not calls and not reader.parts
+    assert reader.feed(packet(2,0,jpeg,b'EI')) is not None
+    assert calls==[True]

@@ -33,6 +33,6 @@ def generate_launch_description():
                 confidence='0.35', device='0', image_size='640')
     handlers = [RegisterEventHandler(OnProcessExit(target_action=node,
         on_exit=[EmitEvent(event=Shutdown(reason=f'{name} exited'))]))
-        for node, name in [(camera, 'camera receiver'), (detector, 'traffic detector'), (viewer, 'traffic viewer')]]
+        for node, name in [(camera, 'camera receiver'), (detector, 'traffic detector')]]
     return LaunchDescription([*[DeclareLaunchArgument(k, default_value=v) for k, v in args.items()],
                               *handlers, camera, detector, viewer])

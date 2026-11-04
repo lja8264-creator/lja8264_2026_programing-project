@@ -7,6 +7,7 @@ import math
 import numpy as np
 from scipy.spatial import ConvexHull,QhullError
 from morai_common.collision import collision_obstacles,collision_mask
+from .fast_hull import hull_indices
 
 
 def occupied_polygon(ob):
@@ -25,7 +26,7 @@ def occupied_polygon(ob):
         angles=np.arange(16)*math.pi/8+math.pi/16
         offsets=padding/math.cos(math.pi/16)*np.column_stack([np.cos(angles),np.sin(angles)])
         poly=(poly[:,None,:]+offsets[None,:,:]).reshape(-1,2)
-    try:return poly[ConvexHull(poly).vertices]
+    try:return poly[hull_indices(poly)]
     except QhullError:
         half=np.maximum(size/2+padding,.15)
         return np.array([[-1.,-1.],[1.,-1.],[1.,1.],[-1.,1.]])*half@axes.T+np.asarray(ob['center'])[:2]

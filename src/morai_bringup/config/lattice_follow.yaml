@@ -87,6 +87,8 @@ path_tracker:
     # Shared with the guardian rollout; metres and speed in m/s.
     lookahead_base_m: 2.0
     lookahead_time_s: 0.55
+    # Account for steering response delay; 0.5s still oscillated at the fork.
+    minimum_lookahead_time_s: 1.2
     maximum_lookahead_m: 12.0
     turn_preview_angle: 0.35
     minimum_lookahead_m: 1.5

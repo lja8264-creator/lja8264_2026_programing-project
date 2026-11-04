@@ -42,7 +42,7 @@ class CameraReceiver:
         self.parts = {}
         self.last_index = None
 
-    def feed(self, packet):
+    def feed(self, packet, decode=True):
         if len(packet) < 21 or packet[:3] != b"MOR":
             return None
         if packet[-2:] not in (b"AI", b"EI"):
@@ -66,6 +66,8 @@ class CameraReceiver:
         jpeg = b"".join(self.parts[i] for i in range(self.last_index + 1))
         self.parts = {}
         self.last_index = None
+        if not decode:
+            return None
         if not jpeg.startswith(b"\xff\xd8"):
             return None
         return cv2.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv2.IMREAD_COLOR)

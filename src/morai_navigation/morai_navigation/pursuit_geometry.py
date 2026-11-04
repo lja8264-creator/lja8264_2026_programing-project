@@ -26,8 +26,11 @@ class PurePursuitSettings:
     lookahead_base_m: float=2.
     lookahead_time_s: float=.8
     maximum_lookahead_m: float=30.
+    minimum_lookahead_time_s: float=0.
 
     def __post_init__(self):
+        if not math.isfinite(self.minimum_lookahead_time_s) or self.minimum_lookahead_time_s<0:
+            raise ValueError('Invalid minimum lookahead time')
         if not math.isfinite(self.steering_rate_per_second) or self.steering_rate_per_second<=0:
             raise ValueError('Invalid steering rate')
         if (not all(math.isfinite(v) and v>0 for v in (self.lookahead_base_m,self.lookahead_time_s,self.maximum_lookahead_m))
@@ -62,6 +65,11 @@ def pursuit_geometry(xy,arc,curvature,progress,pose,settings):
         window=(arc>=progress)&(arc<=progress+lookahead+3.5)
         value=float(np.asarray(curvature)[window].max()) if window.any() else 0.
         lookahead=max(settings.minimum_lookahead,min(lookahead,settings.turn_preview_angle/max(value,1e-6)))
+    # A sharp upcoming bend must not collapse the controller's time horizon
+    # at speed. The lower bound preserves steering stability; speed/road and
+    # collision supervision remain independent and may still stop the car.
+    lookahead=max(lookahead,min(settings.maximum_lookahead_m,
+        abs(pose[3])*settings.minimum_lookahead_time_s))
     target_s=min(arc[-1],progress+lookahead)
     target=np.array([np.interp(target_s,arc,xy[:,i]) for i in (0,1)])
     delta=target-pose[:2];c=math.cos(pose[2]);s=math.sin(pose[2])

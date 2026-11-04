@@ -22,7 +22,7 @@ from .lattice_inspection import InspectionConfig
 from .lattice_road import LatticeRoad
 from .local_route_core import LocalRouteSelector
 from .speed_profile import route_speed_limit,finite_prefix_speed_limit,terminal_speed_limit
-from .plan_contract import global_reference
+from .plan_contract import global_reference, braking_prefix, path_status
 from .latest_inputs import LatestInputs
 from .moving_guard_profile import moving_guard_limit
 from .nominal_speed_governor import nominal_speed_ceiling
@@ -33,9 +33,19 @@ from .curve_speed_preview import CurveSpeedSettings,curve_speed_preview
 
 def transient_search_failure(status):
     reason=status.removeprefix('BLOCKED: ')
+    # Source adapters wrap the same timing failure; do not revoke geometry
+    # because its spelling changed on the way through an occupancy adapter.
+    prefixes=('Canonical obstacle input invalid: ', 'Raw obstacle input invalid: ')
+    while True:
+        prefix=next((p for p in prefixes if reason.startswith(p)),None)
+        if prefix is None:break
+        reason=reason[len(prefix):]
     return reason in ('OBSTACLE_INPUT_UNAVAILABLE','INPUT_AGED_DURING_EXECUTION_CHECK',
+                      'INPUT_AGED_DURING_EXECUTION_RECHECK',
                       'Vehicle state stale','Canonical obstacle input stale','Raw obstacle input stale',
-                      'Tracked obstacle input missing/stale','Vehicle state missing or invalid')
+                      'Tracked obstacle input missing/stale','Vehicle state missing or invalid',
+                      'LIDAR STALE','STALE_LIDAR','STALE_AFTER_PROCESSING','DESKEW_POSE_GAP')
+
 
 
 def candidate_search_failure(status):
@@ -433,7 +443,8 @@ class LocalPathExecutor(Node):
                     raise ValueError('WAIT_REJECTED_SEARCH_OCCUPANCY')
             xy,yaw=self.geometry
             i=int(np.argmin(np.linalg.norm(xy-pose[:2],axis=1)));begin=max(0,i-1)
-            path=dict(xy=xy[begin:],yaw=yaw[begin:],global_follow=global_reference(source.status))
+            path=dict(xy=xy[begin:],yaw=yaw[begin:],global_follow=global_reference(source.status),
+                      braking_prefix=self.collision_prefix_enabled and braking_prefix(source.status))
             if not math.isfinite(source.target_speed_mps) or not 0<source.target_speed_mps<=self.speed/3.6+.001:raise ValueError('INVALID_EXECUTION_SPEED')
             valid,why=self.validator.validate(path,pose,objects)
             geometry=self.geometry;received=self.candidate_rx;pending=False
@@ -457,7 +468,8 @@ class LocalPathExecutor(Node):
                 if not math.isfinite(source.target_speed_mps) or not 0<source.target_speed_mps<=self.speed/3.6+.001:raise ValueError('INVALID_EXECUTION_SPEED')
                 xy,yaw=geometry
                 i=int(np.argmin(np.linalg.norm(xy-pose[:2],axis=1)));begin=max(0,i-1)
-                path=dict(xy=xy[begin:],yaw=yaw[begin:],global_follow=global_reference(source.status))
+                path=dict(xy=xy[begin:],yaw=yaw[begin:],global_follow=global_reference(source.status),
+                      braking_prefix=self.collision_prefix_enabled and braking_prefix(source.status))
                 valid,why=self.validator.validate(path,pose,objects)
                 pending=True;status.update(candidate_age_s=age,pending_candidate_reason='ENTRY_MISMATCH')
                 if held:status['held_generation_age_s']=age
@@ -548,7 +560,7 @@ class LocalPathExecutor(Node):
                 elif self.nominal_guard_reason=='GUARD_FEEDBACK_UNAVAILABLE' and self.last_nominal_ceiling is not None:
                     msg.target_speed_mps=min(msg.target_speed_mps,self.last_nominal_ceiling)
                     status['nominal_cap_carry_mps']=self.last_nominal_ceiling
-            msg.status=source.status
+            msg.status=path_status(source.status,path)
             # Only complete world curves enter the fallback cache. A checked
             # braking prefix does not certify its obstructed parent tail.
             if prefix_limit is None and forward_evidence is None:
