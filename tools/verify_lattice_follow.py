@@ -20,6 +20,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--speed-kmh',type=float,default=30.)
     parser.add_argument('--require-continuous',action='store_true',help='Reject mid-mission planner/controller stops in this private fixture')
+    parser.add_argument('--progressive-wall',action='store_true',help='Start with all complete lanes blocked; remove the wall after 10m of checked progress')
     args=parser.parse_args()
     if not math.isfinite(args.speed_kmh) or not 0<args.speed_kmh<=50.:
         parser.error('speed must be in (0,50] km/h')
@@ -62,9 +63,10 @@ def main():
     n.create_subscription(CmdAndPoseVel,'/vehicle/state',lambda m:data.update(state_stamp=m.header.stamp),1)
     goal_pub=n.create_publisher(PoseStamped,'/goal_pose',1);obs_pub=n.create_publisher(TrackedObstacles,'/perception/planning_obstacles',1)
     stop=n.create_client(Trigger,'/mgeo/stop');pose=np.zeros(4);speed=0.;steer=0.;counter=0;last=time.monotonic();last_obs=0.
-    packets=0;moving_packets=0;goal_sent=False;cfg=InspectionConfig();ob=dict(id=1,center=np.array([25.,0.,1.]),size=np.array([4.,1.8,1.5]),yaw=0.)
+    packets=0;moving_packets=0;goal_sent=False;command_kind=1;acceleration=0.;cfg=InspectionConfig();ob=dict(id=1,center=np.array([25.,0.,1.]),size=np.array([4.,1.8,1.5]),yaw=0.)
+    if args.progressive_wall:ob['size'][1]=24.
     def step():
-        nonlocal last,speed,steer,counter,last_obs,packets,moving_packets
+        nonlocal last,speed,steer,counter,last_obs,packets,moving_packets,command_kind,acceleration
         rclpy.spin_once(n,timeout_sec=.01);now=time.monotonic();dt=min(.1,now-last);last=now
         while True:
             try:packet=sink.recv(4096)
@@ -73,15 +75,19 @@ def main():
             # The production bridge also emits MORAI acceleration commands.
             # Integrate those against measured plant speed, preserving the
             # fixture's acceleration bounds below and stop/throttle authority.
-            speed=(velocity/3.6 if kind==2 else
-                   max(0.,pose[3]+accel*dt) if kind==3 else 0.)
+            command_kind=kind;acceleration=accel
+            speed=velocity/3.6 if kind==2 else 0. if kind==1 else max(0.,pose[3]+accel*dt)
             steer=-angle;packets+=1
             if speed>0:
                 assert goal_sent,'Moved without a destination';moving_packets+=1
+        # Acceleration is held between UDP packets, as in the plant. Applying
+        # it only on receipt incorrectly scales acceleration by receive duty.
+        if command_kind==3:speed=max(0.,pose[3]+acceleration*dt)
         pose[3]+=np.clip(speed-pose[3],-3*dt,dt)
         pose[:2]+=pose[3]*np.array([math.cos(pose[2]),math.sin(pose[2])])*dt
         pose[2]+=pose[3]/2.7*math.tan(steer*math.radians(36.25))*dt
-        assert not collides(pose[None,:2],pose[None,2],[ob],cfg),('Collision',pose)
+        present=not args.progressive_wall or pose[0]<10.
+        assert not collides(pose[None,:2],pose[None,2],[ob] if present else [],cfg),('Collision',pose)
         counter+=1;packet=bytearray(245);packet[:11]=b'#MoraiInfo$';struct.pack_into('<I',packet,11,216)
         struct.pack_into('<Q',packet,27,counter);struct.pack_into('<f',packet,37,pose[3]*3.6);struct.pack_into('<i',packet,41,1)
         struct.pack_into('<6f',packet,77,pose[0],pose[1],0.,0.,0.,math.degrees(pose[2]));packet[-2:]=b'\r\n'
@@ -90,7 +96,10 @@ def main():
             last_obs=now;msg=TrackedObstacles();msg.header.frame_id='mgeo_local';msg.header.stamp=n.get_clock().now().to_msg();msg.valid=True;msg.map_id=1
             item=TrackedObstacle();item.id=1;item.pose.position=Point(x=25.,z=1.);item.pose.orientation.w=1.;item.size=Vector3(x=4.,y=1.8,z=1.5)
             item.last_observed_stamp=msg.header.stamp;item.occupied_footprint=[Point(x=x,y=y) for x,y in [(23.,-.9),(27.,-.9),(27.,.9),(23.,.9)]]
-            msg.objects=[item];obs_pub.publish(msg)
+            if args.progressive_wall:
+                item.size.y=24.
+                item.occupied_footprint=[Point(x=x,y=y) for x,y in [(23.,-12.),(27.,-12.),(27.,12.),(23.,12.)]]
+            msg.objects=[item] if present else [];obs_pub.publish(msg)
         assert proc.poll() is None,'Launch failed'
         assert not data.get('safety',{}).get('emergency_latched'),data.get('safety')
     begin=time.monotonic();max_lateral=0.;paused_pid=None;pause_until=0.;pause_done=False;pause_packets=0
@@ -115,8 +124,10 @@ def main():
                 goal=PoseStamped();goal.header.frame_id='mgeo_local';goal.header.stamp=n.get_clock().now().to_msg();goal.pose.position.x=130.;goal.pose.orientation.w=1.
                 goal_pub.publish(goal);goal_sent=True
             if pose[0]>75. and data.get('decision',{}).get('execution_state')=='FOLLOW_GLOBAL':break
-        assert pose[0]>75. and max_lateral>2.,(pose,data)
-        assert all(s in states for s in ('FOLLOW_LOCAL','RETURN_GLOBAL','FOLLOW_GLOBAL')),states
+        assert pose[0]>75. and (args.progressive_wall or max_lateral>2.),(pose,data)
+        if args.progressive_wall:
+            assert any(e['reason'].startswith(('PROGRESS_PREFIX:','ROLLING_PROGRESS:')) for e in decision_events),decision_events
+        else:assert all(s in states for s in ('FOLLOW_LOCAL','RETURN_GLOBAL','FOLLOW_GLOBAL')),states
         assert moving_packets>50 and abs(pose[1])<.25 and abs(pose[2])<math.radians(8.),pose
         assert pause_done and pause_packets>10,'Bounded slow-planner continuity test did not run'
         intermediate_stops=[e for e in control_stops if 2.<e['pose_x']<75.]
@@ -125,6 +136,7 @@ def main():
         while not future.done() and time.monotonic()<deadline:step()
         assert future.done() and future.result().success
         result=dict(passed=True,synthetic_vehicle_only=True,domain=114,private_udp_port=sink.getsockname()[1],
+            progressive_wall=args.progressive_wall,
             requested_cruise_kmh=args.speed_kmh,auto_start_from_goal=True,states=states,final_pose=pose.tolist(),max_lateral_m=max_lateral,packets=packets,moving_packets=moving_packets,
             decision_events=decision_events,intermediate_control_stops=intermediate_stops,strict_continuity=args.require_continuous,
             continuous_during_planner_pause_s=.65,planner_pause_samples=pause_packets)

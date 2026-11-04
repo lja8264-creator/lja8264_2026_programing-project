@@ -1,5 +1,6 @@
 lattice_inspector:
   ros__parameters:
+    rolling_planner_enabled: true
     collision_prefix_enabled: true
     # Bumper gap at a collision-truncated endpoint, not a high-speed exemption.
     obstacle_follow_gap_m: 2.0
@@ -10,9 +11,12 @@ lattice_inspector:
     independent_return_confirmation: true
     continuous_return_enabled: true
     immediate_safe_return_enabled: true
-    # Approach on a checked prefix until speed-dependent avoidance range.
-    early_avoidance_search_enabled: false
-    cruise_lane_change_enabled: false
+    # Search while the blocker is still distant, before braking consumes the
+    # available approach. Prefer a gentle cruise-sized transition; close
+    # obstacles still require a fully checked shorter option.
+    early_avoidance_search_enabled: true
+    cruise_lane_change_enabled: true
+    progressive_prefix_enabled: true
     smooth_avoidance_enabled: true
     swept_rejoin_enabled: true
     road_geometry_cache_enabled: true
@@ -61,6 +65,7 @@ global_planner:
     route_regularization_sigma_m: 6.0
 path_tracker:
   ros__parameters:
+    immediate_validated_resume: true
     resume_started_mission: true
     # Optional simulation restart policy; the launch argument explicitly
     # enables both tracker and independent bridge. Manual stops remain sticky.
@@ -94,6 +99,7 @@ path_tracker:
     minimum_lookahead_m: 1.5
 local_path_executor:
   ros__parameters:
+    validate_on_candidate: true
     # Road-corner cap only: never on lateral avoidance / return proposals.
     curve_speed_preview_enabled: true
     curve_reference_only: true

@@ -21,9 +21,9 @@
         "commType": 1,
         "udpConfig": {
           "hostIP": "127.0.0.1",
-          "hostPort": 9091,
+          "hostPort": 9211,
           "destinationIP": "127.0.0.1",
-          "destinationPort": 9092,
+          "destinationPort": 9212,
           "receiveTimeout": 50,
           "isBufferThreadActivated": false,
           "receiveBufferSize": 0,

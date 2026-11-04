@@ -15,6 +15,7 @@ def generate_launch_description():
     lidar=Path(get_package_share_directory('morai_lidar_perception'))
     return LaunchDescription([
         DeclareLaunchArgument('start_driver',default_value='true'),
+        DeclareLaunchArgument('morai_bursts',default_value='true'),
         DeclareLaunchArgument('save_path',default_value=''),
         DeclareLaunchArgument('lidar_x_max',default_value='50.0'),
         *[DeclareLaunchArgument(k,default_value=v) for k,v in {
@@ -28,6 +29,7 @@ def generate_launch_description():
                                                    **{k:LaunchConfiguration(k) for k in ('traffic_signal_source','simulator_three_lamp_left_on_green','emergency_braking_enabled','traffic_light_fsm','global_curve_seed_path','safety_latch_restore_path','auto_safety_recovery','follow_lattice_route','inspection_only','candidate_count','candidate_spacing_m','minimum_horizon_m','maximum_horizon_m','horizon_time_s','return_to_global_enabled','return_to_global_clear_s','lane_behavior_enabled','lane_change_min_gain_s','lane_change_cost_s','fixed_speed','lattice_enabled','drive_enabled','auto_start','max_speed_kmh','corner_speed_kmh','allow_lane_changes','append_goals','map_path','status_port','command_port','save_path')}}.items())],scoped=True),
         GroupAction([IncludeLaunchDescription(PythonLaunchDescriptionSource(str(lidar/'launch/lidar.launch.py')),
                                  launch_arguments={'rviz':'false','start_driver':LaunchConfiguration('start_driver'),
+                                                   'morai_bursts':LaunchConfiguration('morai_bursts'),
                                                    'x_max':LaunchConfiguration('lidar_x_max')}.items())],scoped=True),
         Node(package='morai_lidar_perception',executable='map_obstacle_view',
              additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1'},

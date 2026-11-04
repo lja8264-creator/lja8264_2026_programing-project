@@ -17,11 +17,11 @@ export LD_LIBRARY_PATH="$lidar_vendor/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PYTHONPATH="$lidar_vendor/lib/python3.12/site-packages${PYTHONPATH:+:$PYTHONPATH}"
 # MORAI uses local UDP here. Do not mix same-domain nodes from other PCs.
 # Explicit distributed operation can opt in with MORAI_DISCOVERY_RANGE=SUBNET.
-export ROS_AUTOMATIC_DISCOVERY_RANGE="${MORAI_DISCOVERY_RANGE:-LOCALHOST}"
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 if [[ "$ROS_AUTOMATIC_DISCOVERY_RANGE" == LOCALHOST ]]; then
   unset ROS_STATIC_PEERS
 fi
-export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-13}"
+export ROS_DOMAIN_ID=23
 printf '%s\n' "$$" > "$workspace/.map_obstacles.pid"
 # Persist the requested default even when an old command passes 3km/h.
 launch_args=("$@")

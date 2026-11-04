@@ -244,6 +244,25 @@ def test_job_snapshots_inputs_and_failed_fit_has_bounded_retry():
     assert executor.futures[-1].cancelled()
 
 
+def test_successful_but_outdated_proposal_does_not_delay_current_pose_refit():
+    executor = ControlledExecutor()
+    job = TurnFitJob(executor)
+    reference = np.c_[np.arange(40.), np.zeros(40)]
+    pose = np.zeros(4)
+    args = (reference, pose, BroadRoad(), InspectionConfig(), 0., 35., TurnSettings())
+    job.poll(*args, 0.)
+    proposal = {'xy': reference.copy()}
+    executor.futures[0].set_result(proposal)
+    assert job.poll(*args, .2) is proposal
+    # The consumer rejects old entry geometry after the car advances. The
+    # replacement must use the latest pose, without a one-second idle gap.
+    pose[0] = 3.
+    assert job.poll(*args, .21) is None
+    assert len(executor.calls) == 2
+    assert executor.calls[-1][1][1][0] == 3.
+    job.close()
+
+
 @pytest.fixture(scope='module')
 def recorded_corner():
     folder = Path(__file__).resolve().parents[1]/'src/morai_navigation/maps/katri'

@@ -203,6 +203,9 @@ class LatticeInspector(Node):
                 callbacks[key](msg)
                 if key in ('state','objects','raw'):setattr(self,key+'_rx',received)
 
+    def inspection_config(self,pose,now):
+        return self.cfg
+
     def tick(self):
         self.drain_inputs()
         start=time.monotonic();stamp=self.get_clock().now().to_msg()
@@ -223,7 +226,8 @@ class LatticeInspector(Node):
             z=self.state.pose.position.z
             objects=[o for o in objects if o['center'][2]-o['size'][2]/2<=z+self.max_height and o['center'][2]+o['size'][2]/2>=z+self.min_height]
         except (ValueError,TransformException) as failure:error=str(failure)
-        horizon=float(np.clip(abs(pose[3])*self.cfg.horizon_time_s,self.cfg.minimum_horizon_m,self.cfg.maximum_horizon_m))
+        cfg=self.inspection_config(pose,stamp_seconds(stamp))
+        horizon=float(np.clip(abs(pose[3])*cfg.horizon_time_s,cfg.minimum_horizon_m,cfg.maximum_horizon_m))
         reference,links,source,progress,metadata=self.choose_reference(pose,horizon)
         context=(source,links[0] if links else None)
         if context!=self.selection_context:self.previous=None;self.selection_context=context
@@ -231,7 +235,7 @@ class LatticeInspector(Node):
         if road_check!=self.last_road_check:
             self.get_logger().info(road_check)
             self.last_road_check=road_check
-        result=inspect_candidates(pose,objects,self.cfg,reference,road,self.previous,progress,error,source)
+        result=inspect_candidates(pose,objects,cfg,reference,road,self.previous,progress,error,source)
         # Keep classification evidence frozen: the automatic adapter can ingest
         # a newer scan during its final execution recheck. Its timestamp must
         # not be presented as the scan that colored these seven candidates.

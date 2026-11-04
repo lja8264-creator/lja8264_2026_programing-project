@@ -1,10 +1,10 @@
 {
-  "sensor_file": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/SaveFile/Sensor/26.R1.H3/parking_sensor.json",
+  "sensor_file": "/home/a/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/SaveFile/Sensor/26.R1.H3/parking_sensor.json",
   "cameras": [
     {
       "id": 1,
       "name": "front_original",
-      "port": 9092,
+      "port": 9212,
       "position": {
         "x": "3.589",
         "y": "0.006",

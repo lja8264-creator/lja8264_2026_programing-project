@@ -38,7 +38,7 @@ class ParkingCameraViewer(Node):
                     raise
             if sock is not None:
                 sock.setblocking(False)
-            camera.update(sock=sock, reader=CameraReceiver(), image=None, seen=None, count=0, decoded_at=0.)
+            camera.update(sock=sock, reader=CameraReceiver(), image=None, seen=None, count=0, packets=0, decoded_at=0.)
             topic = f"/parking/camera/{camera['name']}/image_raw"
             camera['publisher'] = self.create_publisher(Image, topic, qos_profile_sensor_data)
             self.streams.append(camera)
@@ -70,6 +70,9 @@ class ParkingCameraViewer(Node):
                     packet, _ = stream['sock'].recvfrom(65535)
                 except BlockingIOError:
                     break
+                stream['packets'] += 1
+                if stream['packets'] == 1:
+                    self.get_logger().info(f"{stream['name']}: first packet bytes={len(packet)}, header={packet[:24].hex()}, tail={packet[-4:].hex()}")
                 interval = .05 if stream['id'] == 1 else .1
                 decode = time.monotonic()-stream['decoded_at'] >= interval
                 frame = stream['reader'].feed(packet, decode=decode)
@@ -112,7 +115,7 @@ class ParkingCameraViewer(Node):
             self.context.try_shutdown()
 
     def report(self):
-        self.get_logger().info(' | '.join(f"{s['name']}={s['count']} frames" for s in self.streams))
+        self.get_logger().info(' | '.join(f"{s['name']}={s['count']} frames/{s['packets']} packets" for s in self.streams))
 
     def close(self):
         for stream in self.streams:

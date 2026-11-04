@@ -56,7 +56,7 @@ def candidate_search_failure(status):
     executor before that curve can be considered again.
     """
     reason=status.removeprefix('BLOCKED: ')
-    if reason=='ALL_CANDIDATES_OBSTRUCTED':return True
+    if reason in ('ALL_CANDIDATES_OBSTRUCTED','ROLLING_NO_EXECUTABLE_CORRIDOR'):return True
     if reason in ('POST_PREVIEW_RECHECK: ENTRY_MISMATCH','LATEST_INPUT_RECHECK: ENTRY_MISMATCH'):return True
     prefix='NO_EXECUTABLE_PATH: '
     known={'NO_PATH','DISCONNECTED_PATH','STEERING_LIMIT','ENTRY_MISMATCH',
@@ -70,6 +70,7 @@ class LocalPathExecutor(Node):
         super().__init__('local_path_executor')
         self.frame=parameter(self,'frame_id','mgeo_local')
         self.period=parameter(self,'update_period_s',.05)
+        self.validate_on_candidate=parameter(self,'validate_on_candidate',False)
         self.candidate_timeout=parameter(self,'candidate_timeout_s',.8)
         self.retain_validated_geometry=parameter(self,'retain_validated_geometry',False)
         self.collision_prefix_enabled=parameter(self,'collision_prefix_enabled',False)
@@ -386,6 +387,7 @@ class LocalPathExecutor(Node):
                     and self.hard_stop is None and age>self.candidate_timeout):return
             self.geometry=(xy,np.unwrap(yaw));self.candidate=msg;self.candidate_rx=time.monotonic();self.hard_stop=None
             self.validated_candidate=None
+            if self.validate_on_candidate:self.tick()
         except ValueError as error:self.clear_candidate(str(error))
 
     def tick(self):

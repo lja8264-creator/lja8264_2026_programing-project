@@ -71,6 +71,30 @@ def test_optimizer_cannot_create_a_road_when_constraints_are_infeasible(scene):
     _,result=update(e,pose,[],0.);assert result['path'] is None
 
 
+def test_fit_reuses_exact_samples_without_changing_checked_geometry(scene, monkeypatch):
+    import morai_navigation.turn_connector as turns
+    ref, road, cfg, pose = scene
+
+    class CountedRoad:
+        def __init__(self):self.calls=0
+        def contains(self, points, yaw):return road.contains(points,yaw)
+        def clearance(self, points, yaw):
+            self.calls+=1
+            return road.clearance(points,yaw)
+
+    settings=TurnSettings(max_solve_s=10.)
+    cached_road=CountedRoad()
+    cached=turns.fit_turn(ref,pose,cached_road,cfg,0.,35.,settings)
+    monkeypatch.setattr(turns,'lru_cache',lambda **kwargs:lambda function:function)
+    uncached_road=CountedRoad()
+    uncached=turns.fit_turn(ref,pose,uncached_road,cfg,0.,35.,settings)
+    assert cached is not None and uncached is not None
+    for key in ('xy','yaw','stations'):
+        np.testing.assert_array_equal(cached[key],uncached[key])
+    assert cached['iterations']==uncached['iterations']
+    assert cached_road.calls<uncached_road.calls
+
+
 def test_junction_pavement_accepts_body_corner_but_not_an_extra_centerline(scene):
     _,road,cfg,_=scene
     car=np.array([139.732452,1604.744263,math.radians(75.72),0.])

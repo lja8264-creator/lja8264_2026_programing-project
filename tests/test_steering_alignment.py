@@ -37,6 +37,31 @@ def test_valid_proposal_is_only_an_angle_not_motion_permission():
     assert checked_alignment(proposal(),10.1,'mgeo_local',1,[1,2],np.zeros(4),.6)==-.2
 
 
+@pytest.mark.parametrize('fault',[None,'manual_stop','moving','latch','wrong_reason','disabled'])
+def test_auto_mission_requests_only_braked_alignment_and_keeps_stop_gates(fault):
+    from concurrent.futures import Future
+    from types import SimpleNamespace
+    from morai_navigation.path_tracker import PathTracker
+    calls=[]
+    node=SimpleNamespace(immediate_validated_resume=True,started=True,drive_enabled=True,
+        lattice_enabled=True,auto_start=True,resume_started_mission=True,
+        alignment_pending=False,alignment_retry_at=0.,safety_status={},
+        state=SimpleNamespace(twist=SimpleNamespace(linear=SimpleNamespace(x=0.))),
+        alignment_client=SimpleNamespace(service_is_ready=lambda:True,
+            call_async=lambda request:(calls.append(request) or Future())))
+    reason='BLOCKED: GUARD_PREVIEW_NO_BRAKING_SPACE'
+    if fault=='manual_stop':node.started=False
+    if fault=='moving':node.state.twist.linear.x=.1
+    if fault=='latch':node.safety_status={'emergency_latched':True}
+    if fault=='wrong_reason':reason='BLOCKED: FULL_BODY_COLLISION'
+    if fault=='disabled':node.immediate_validated_resume=False
+    assert PathTracker.request_auto_alignment(node,reason)==(fault is None)
+    assert len(calls)==(1 if fault is None else 0)
+    if fault is None:
+        assert node.alignment_pending and node.auto_pending_until>time.monotonic()
+        assert not PathTracker.request_auto_alignment(node,reason)
+
+
 @pytest.fixture
 def stopped_bridge():
     data=json.loads((Path(__file__).parents[1]/'tests/fixtures/guard_start_alignment.json').read_text())

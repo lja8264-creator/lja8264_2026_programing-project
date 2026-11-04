@@ -3,7 +3,8 @@ from dataclasses import asdict
 import copy
 import time
 import signal
-from threading import Event, Thread, current_thread
+from threading import Event, Thread, current_thread, Lock
+from collections import deque
 
 import numpy as np
 import rclpy
@@ -64,6 +65,8 @@ class LidarObstacleDetector(Node):
         self.buffer=Buffer(cache_time=Duration(seconds=3.))
         self.listener=TransformListener(self.buffer,self)
         self.latest=None;self.received=None;self.input_snapshot=None;self.processed_key=None
+        self.scan_lock=Lock();self.pending_scans=deque(maxlen=3)
+        self.pose_ready_selections=0
         self.last_status='WAITING_FOR_LIDAR';self.last_count=0;self.last_processing_ms=0.;self.last_publish_ms=0.;self.stage_ms={}
         self.last_invalid=None
         self.processing_requested=Event();self.processing_stop=Event();self.processing_worker=None;self.processing_error=None
@@ -84,15 +87,18 @@ class LidarObstacleDetector(Node):
             if not self.processing_requested.wait(.5):continue
             self.processing_requested.clear()
             if self.processing_stop.wait(max(0.,next_allowed-time.monotonic())):break
-            before=time.monotonic();next_allowed=before+1./self.rate
+            before=time.monotonic()
             waiting=self.waiting_scans
             try:
-                self.tick()
-                # A pose-coverage wait is not a processed scan. Retry this light
-                # synchronization promptly rather than losing a full 100ms slot.
+                result=self.tick()
+                # An odometry wake-up that finds the already processed scan must
+                # not postpone the next cloud by another complete period.
+                # Invalid heartbeat output still consumes the normal budget.
+                next_allowed=time.monotonic() if result is False else before+1./self.rate
+                # A pose wait is not a processed scan. Incoming odometry or
+                # a new scan wakes it; do not poll full cloud decoding.
                 if self.waiting_scans>waiting:
-                    next_allowed=time.monotonic()+.01
-                    self.processing_requested.set()
+                    next_allowed=time.monotonic()
             except Exception as error:
                 self.processing_error=error;self.processing_stop.set()
                 self.get_logger().error('Processing worker failed: '+str(error));return
@@ -112,10 +118,51 @@ class LidarObstacleDetector(Node):
         p=msg.pose.pose.position;q=msg.pose.pose.orientation
         self.poses.add(msg.header.stamp.sec+msg.header.stamp.nanosec/1e9,
                        (p.x,p.y,p.z),(q.x,q.y,q.z,q.w),msg.header.frame_id,msg.child_frame_id)
+        self.processing_requested.set()
 
     def on_cloud(self,msg):
         self.latest=msg;self.received=time.monotonic();self.input_snapshot=(msg,self.received)
+        with self.scan_lock:self.pending_scans.append(self.input_snapshot)
         self.processing_requested.set()
+
+    def scan_time_bounds(self,msg):
+        if msg.point_step<=0 or msg.row_step<msg.point_step*msg.width or len(msg.data)<msg.row_step*msg.height:
+            raise ValueError('INVALID_CLOUD_LAYOUT')
+        times=point_cloud2.read_points(msg,field_names=('time',),skip_nans=False)['time'].reshape(-1)
+        if not len(times):return np.array([0.,0.])
+        if not np.isfinite(times).all():raise ValueError('INVALID_POINT_TIMES')
+        low,high=float(times.min()),float(times.max())
+        if high-low>.2 or max(abs(low),abs(high))>.25:raise ValueError('INVALID_SCAN_DURATION')
+        return np.array([min(0.,low),max(0.,high)])
+
+    def pose_ready_snapshot(self):
+        """Newest covered scan, never extrapolate or relabel an older scan.
+
+        Three bounded snapshots prevent a newer not-yet-covered scan from
+        displacing a ready one. Invalid inputs and pose gaps still fail closed.
+        Only time bounds are read while waiting, not XYZ decoding/detection.
+        """
+        latest=self.input_snapshot
+        if not self.deskew_enabled:return latest
+        with self.scan_lock:pending=tuple(self.pending_scans)
+        now=self.get_clock().now().nanoseconds/1e9;received_now=time.monotonic()
+        for candidate in reversed(pending):
+            msg,received=candidate
+            key=(msg.header.frame_id,msg.header.stamp.sec,msg.header.stamp.nanosec)
+            if self.processed_key is not None and key[0]==self.processed_key[0] and key[1:]<=self.processed_key[1:]:continue
+            stamp=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
+            if candidate is latest and (stamp<=0 or abs(now-stamp)>self.timeout):return latest
+            if not 0<=now-stamp<=self.timeout or received_now-received>self.timeout:continue
+            try:
+                bounds=self.scan_time_bounds(msg)
+                self.poses.interpolate(stamp+bounds)
+            except ValueError as error:
+                if str(error)=='POSE_COVERAGE':continue
+                return latest
+            except (AssertionError,KeyError,TypeError,IndexError):return latest
+            if candidate is not latest:self.pose_ready_selections+=1
+            return candidate
+        return latest
 
     def header(self):
         header=Header();header.frame_id=self.frame
@@ -127,28 +174,40 @@ class LidarObstacleDetector(Node):
         stamp=self.latest.header.stamp.sec+self.latest.header.stamp.nanosec/1e9
         return self.get_clock().now().nanoseconds/1e9-stamp
 
-    def invalid(self,reason):
+    def invalid(self,reason,header=None):
         self.last_status=reason
         # Heartbeat invalid outputs retain the scan timestamp and clear old boxes.
-        self.publish(Result(status=reason,input_count=self.last_count),self.header())
+        self.publish(Result(status=reason,input_count=self.last_count),self.header() if header is None else header)
         if reason!=self.last_invalid:
             self.get_logger().warning(reason);self.last_invalid=reason
 
     def tick(self):
         if self.input_snapshot is None:
             self.invalid('WAITING_FOR_LIDAR');return
-        msg,received=self.input_snapshot
+        msg,received=self.pose_ready_snapshot()
         stamp=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
+        source_header=Header();source_header.frame_id=self.frame;source_header.stamp=msg.header.stamp
+        def invalid(reason):self.invalid(reason,source_header)
         age=self.get_clock().now().nanoseconds/1e9-stamp
         if not msg.header.frame_id or (msg.header.stamp.sec==0 and msg.header.stamp.nanosec==0):
-            self.invalid('INVALID_HEADER');return
+            invalid('INVALID_HEADER');return
         if time.monotonic()-received>self.timeout or abs(age)>self.timeout:
-            self.invalid('STALE_LIDAR');return
+            invalid('STALE_LIDAR');return
         key=(msg.header.frame_id,msg.header.stamp.sec,msg.header.stamp.nanosec)
-        if key==self.processed_key:return
+        if key==self.processed_key:return False  # No work/output; no scan budget spent.
+        # Cheap pose coverage preflight precedes XYZ decoding and transforms.
+        if self.deskew_enabled:
+            try:self.poses.interpolate(stamp+self.scan_time_bounds(msg))
+            except ValueError as error:
+                if str(error)=='POSE_COVERAGE' and age<.2:
+                    self.waiting_scans+=1;self.deskew_status='POSE_COVERAGE';return
+                self.deskew_status=str(error);invalid('DESKEW_'+str(error));return
+            except (AssertionError,KeyError,TypeError,IndexError):
+                # The normal schema validation below supplies the fault reason.
+                pass
         self.last_count=int(msg.width)*int(msg.height)
         if self.last_count>self.cfg.max_input_points:
-            self.processed_key=key;self.invalid('INPUT_OVERLOAD');return
+            self.processed_key=key;invalid('INPUT_OVERLOAD');return
         start=time.monotonic()
         try:
             # Check row/field metadata before interpreting raw bytes.
@@ -156,7 +215,7 @@ class LidarObstacleDetector(Node):
                 raise ValueError('PointCloud2 data layout is incomplete')
             names=('x','y','z','time') if self.deskew_enabled else ('x','y','z')
             if self.deskew_enabled and 'time' not in [f.name for f in msg.fields]:
-                self.deskew_status='MISSING_POINT_TIME';self.invalid(self.deskew_status);return
+                self.deskew_status='MISSING_POINT_TIME';invalid(self.deskew_status);return
             fields=point_cloud2.read_points(msg,field_names=names,skip_nans=True)
             points=np.column_stack([fields[name].reshape(-1) for name in ('x','y','z')]).astype(float)
             finite=np.isfinite(points).all(axis=1)
@@ -179,7 +238,7 @@ class LidarObstacleDetector(Node):
                     # mark processed or silently publish uncompensated points.
                     if age<.2:
                         self.waiting_scans+=1;return
-                    self.invalid('DESKEW_'+str(error));return
+                    invalid('DESKEW_'+str(error));return
                 self.deskew_status='COMPENSATED_HOST_TIME'
                 self.compensated_scans+=1
             self.stage_ms['transform_deskew']=(time.monotonic()-stage_start)*1000.;stage_start=time.monotonic()
@@ -187,13 +246,13 @@ class LidarObstacleDetector(Node):
             self.stage_ms['detection']=(time.monotonic()-stage_start)*1000.
             result.input_count=self.last_count
         except TransformException as error:
-            self.invalid('TF_UNAVAILABLE: '+str(error));return
+            invalid('TF_UNAVAILABLE: '+str(error));return
         except (ValueError,AssertionError,KeyError,TypeError,IndexError) as error:
-            self.processed_key=key;self.invalid('INVALID_CLOUD: '+str(error));return
+            self.processed_key=key;invalid('INVALID_CLOUD: '+str(error));return
         self.last_processing_ms=(time.monotonic()-start)*1000.
         self.processed_key=key
         if abs(self.get_clock().now().nanoseconds/1e9-stamp)>self.timeout:
-            self.invalid('STALE_AFTER_PROCESSING');return
+            invalid('STALE_AFTER_PROCESSING');return
         self.last_status=result.status
         self.last_invalid=None if result.valid else result.status
         header=Header();header.frame_id=self.frame;header.stamp=msg.header.stamp
@@ -243,7 +302,8 @@ class LidarObstacleDetector(Node):
                 'detection_ms':self.stage_ms.get('detection'),'target_frame':self.frame,
                 'deskew':self.deskew_status,'point_time_span_seconds':self.point_time_span,
                 'scan_to_latest_pose_seconds':self.pose_lag,'clock_basis':'host_receive_time',
-                'compensated_scans':self.compensated_scans,'pose_wait_attempts':self.waiting_scans}
+                'compensated_scans':self.compensated_scans,'pose_wait_attempts':self.waiting_scans,
+                'pose_ready_selections':self.pose_ready_selections}
         status.values=[KeyValue(key=k,value=str(v)) for k,v in values.items()]
         msg=DiagnosticArray();msg.header.stamp=self.get_clock().now().to_msg();msg.status=[status]
         self.diag_pub.publish(msg)

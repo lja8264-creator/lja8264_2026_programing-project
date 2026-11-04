@@ -45,6 +45,25 @@ def add_wall(objects):
     objects.objects=[item]
 
 
+def test_zero_preview_cap_does_not_hide_available_finite_stopping_space(node):
+    n,state,objects,route=node
+    state.twist.linear.x=0.;n.on_state(state);n.drain_inputs()
+    path=n.selector.global_window(0.,4.25);path.update(window_limited=True,braking_prefix=True)
+    execution=dict(path=path,speed_mps=0.,terminal=False,state='FOLLOW_GLOBAL')
+    n.revalidate_after_preview(execution,route)
+    assert execution['speed_mps']==0.  # The guard remains a stop authority.
+    assert n.selector.finite_prefix_speed(execution['path'],np.zeros(4),n.cfg.cruise_mps)>0.
+
+
+def test_actual_finite_stopping_space_exhaustion_still_blocks(node):
+    n,state,objects,route=node
+    state.twist.linear.x=0.;state.pose.position.x=3.5;n.on_state(state);n.drain_inputs()
+    path=n.selector.global_window(0.,4.25);path.update(window_limited=True,braking_prefix=True)
+    execution=dict(path=path,speed_mps=0.,terminal=False,state='FOLLOW_GLOBAL')
+    with pytest.raises(ValueError,match='FINITE_PATH_BRAKING_LIMIT'):
+        n.revalidate_after_preview(execution,route)
+
+
 @pytest.mark.parametrize('arrival',['clear','obstacle','entry','invalid','missing','new_route','map'])
 def test_slow_preview_rechecks_latest_inputs_without_reselecting(monkeypatch,node,arrival):
     n,state,objects,route=node;old_stamp=copy.deepcopy(objects.header.stamp)

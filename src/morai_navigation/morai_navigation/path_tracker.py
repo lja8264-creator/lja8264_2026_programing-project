@@ -38,6 +38,7 @@ class PathTracker(Node):
         self.drive_enabled=parameter(self,'drive_enabled',False)
         self.auto_start=parameter(self,'auto_start',False)
         self.resume_started_mission=parameter(self,'resume_started_mission',False)
+        self.immediate_validated_resume=parameter(self,'immediate_validated_resume',False)
         self.lattice_enabled=parameter(self,'lattice_enabled',False)
         self.safety_enabled=parameter(self,'safety_enabled',False)
         self.auto_safety_recovery=parameter(self,'auto_safety_recovery',False)
@@ -118,6 +119,7 @@ class PathTracker(Node):
         self.create_service(Trigger,'/mgeo/stop',self.stop)
         self.create_service(Trigger,'/mgeo/status',self.status_service)
         self.alignment_future=None;self.alignment_pending=False
+        self.alignment_retry_at=0.
         self.alignment_client=self.create_client(Trigger,'/safety/align_steering')
         self.alignment_cancel_client=self.create_client(Trigger,'/safety/cancel_alignment')
         self.recovery_client=self.create_client(Trigger,'/safety/recover')
@@ -186,6 +188,9 @@ class PathTracker(Node):
             old=self.local.header.stamp;new=msg.header.stamp
             if (new.sec,new.nanosec)<(old.sec,old.nanosec):return
         self.local=msg;self.local_rx=time.monotonic()
+        if (self.immediate_validated_resume and self.route is not None
+                and not self.active and msg.valid and not msg.blocked):
+            self.tick()
 
     def on_safety(self,msg):
         try:
@@ -351,6 +356,21 @@ class PathTracker(Node):
                 and time.monotonic()-self.safety_rx<=.3 and isinstance(k,(int,float)) and math.isfinite(k)
                 and isinstance(stamp,(int,float)) and 0<=now-stamp<=.2):
             self.last_emitted_steer=float(np.clip(math.atan(k*self.wheelbase)/math.radians(self.max_steer),-self.steering_limit,self.steering_limit))
+
+    def request_auto_alignment(self,reason):
+        """Already armed missions may request checked steering, never motion."""
+        now=time.monotonic()
+        if (not self.immediate_validated_resume or not self.started or not self.drive_enabled
+                or not self.lattice_enabled or not (self.auto_start or self.resume_started_mission)
+                or 'GUARD_PREVIEW_NO_BRAKING_SPACE' not in reason or self.alignment_pending
+                or now<self.alignment_retry_at or self.state is None
+                or abs(self.state.twist.linear.x)>=.05
+                or (self.safety_status or {}).get('emergency_latched')
+                or not self.alignment_client.service_is_ready()):return False
+        self.alignment_retry_at=now+.5
+        self.alignment_future=self.alignment_client.call_async(Trigger.Request())
+        self.alignment_pending=True;self.auto_pending_until=now+5.
+        return True
 
     def cancel_recovery(self):
         self.recovery_armed=False;self.recovery_hold.cancel();self.recovery_probe=None
@@ -576,6 +596,7 @@ class PathTracker(Node):
                 except ValueError as error:
                     reason=str(error)
                     if ((reason=='BLOCKED' or reason.startswith('BLOCKED:'))
+                            and not self.alignment_pending
                             and not (self.auto_safety_recovery and (self.safety_status or {}).get('emergency_latched'))):
                         # A newly requested auto mission can begin with a car
                         # blocking it. Keep the obstacle wait armed, rather than
@@ -608,7 +629,10 @@ class PathTracker(Node):
                 hold=self.obstacle_hold if self.obstacle_hold.deadline else self.data_hold
                 if not stop and hold.waiting(now):
                     stamp=self.local.obstacle_stamp
-                    if hold.ready(now,(stamp.sec,stamp.nanosec)):
+                    immediate=(self.immediate_validated_resume and hold is self.obstacle_hold
+                        and self.started and self.drive_enabled and self.lattice_enabled
+                        and (self.auto_start or self.resume_started_mission))
+                    if immediate or hold.ready(now,(stamp.sec,stamp.nanosec)):
                         self.activate()
                     else:
                         speed=0.;steer=0.;stop=True
@@ -669,6 +693,7 @@ class PathTracker(Node):
                     self.data_hold.interrupted(now,was_active or was_waiting)
                 else:self.data_hold.cancel();self.obstacle_hold.cancel()
                 self.active=False;self.command_speed=0.;self.reason=reason
+                self.request_auto_alignment(reason)
         if was_active and not self.active:
             self.last_stop_reason=self.reason
             self.get_logger().warning('Driving stopped: '+self.reason)

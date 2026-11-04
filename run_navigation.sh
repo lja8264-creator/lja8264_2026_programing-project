@@ -28,10 +28,10 @@ fi
 source "$workspace/install/setup.bash"
 # MORAI uses local UDP here. Do not mix same-domain nodes from other PCs.
 # Explicit distributed operation can opt in with MORAI_DISCOVERY_RANGE=SUBNET.
-export ROS_AUTOMATIC_DISCOVERY_RANGE="${MORAI_DISCOVERY_RANGE:-LOCALHOST}"
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 if [[ "$ROS_AUTOMATIC_DISCOVERY_RANGE" == LOCALHOST ]]; then
   unset ROS_STATIC_PEERS
 fi
-export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-13}"
+export ROS_DOMAIN_ID=23
 printf '%s\n' "$$" > "$workspace/.navigation.pid"
 exec ros2 launch morai_bringup navigation.launch.py "$@"

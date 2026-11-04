@@ -17,7 +17,11 @@ class TurnFitJob:
         if self.future is not None and self.future.done():
             try:result=self.future.result();self.error=None
             except Exception as error:self.error=str(error)
-            self.future=None;self.retry_at=now+settings.retry_s
+            self.future=None
+            # A successful proposal can be behind a moving vehicle by the
+            # time it is consumed. If fresh entry validation rejects it, do
+            # not add a failure cooldown before fitting the current pose.
+            self.retry_at=now if result is not None else now+settings.retry_s
         if result is None and self.future is None and now>=self.retry_at:
             self.error=None
             # Snapshot the entry and settings; a new mission gets a different

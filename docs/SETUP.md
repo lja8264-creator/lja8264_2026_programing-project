@@ -5,7 +5,7 @@
 ## 기준 환경
 
 - Ubuntu 24.04 계열 / ROS 2 Jazzy / Python 3.12
-- ROS_DOMAIN_ID=13
+- ROS_DOMAIN_ID=23
 - MORAI 시뮬레이터는 별도 설치. 소스 저장소 안에 설치할 필요가 없습니다.
 - Runtime Manager/Autoware.AI는 과거 ROS 1 환경이며 현재 Jazzy 노드와 다른 실행 체계입니다.
 
@@ -29,11 +29,11 @@ python3 scripts/restore_velodyne.py
 ## 빌드
 
 ```bash
-cd ~/lja8264_2026_programing-project
+cd ~/morai_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --packages-up-to morai_bringup morai_lidar_perception
 source install/setup.bash
-export ROS_DOMAIN_ID=13
+export ROS_DOMAIN_ID=23
 ```
 
 `colcon build`는 기본적으로 현재 터미널에 환경을 자동 적용하지 않습니다. 빌드 뒤 `source install/setup.bash`가 필요합니다. alias는 이 명령을 줄일 뿐이며 노드를 자동으로 실행시키지 않습니다.
@@ -94,3 +94,37 @@ ros2 topic info /perception/lidar_obstacles -v
 ```
 
 `WAITING_FOR_LIDAR`는 UDP/드라이버 입력을 기다리는 상태입니다. `valid=false` 또는 오류 때 빈 장애물 목록은 빈 도로를 뜻하지 않습니다.
+
+## 이 컴퓨터의 로컬 연결 설정
+
+현행 실행 스크립트는 ROS_DOMAIN_ID=23과 LOCALHOST 검색을 고정합니다.
+MORAI와 ROS 노드를 같은 컴퓨터에서 실행하며, 센서는 ROS2 Native가 아닌 UDP를 사용합니다.
+ROS 도메인 ID는 UDP 포트 번호와 다릅니다.
+
+| MORAI 송신 항목 | Host IP | Host Port (권장) | Destination IP | Destination Port |
+|---|---|---:|---|---:|
+| EgoVehicleStatus 차량 상태, 50Hz | 127.0.0.1 | 9095 | 127.0.0.1 | 9094 |
+| VLP16 LiDAR | 127.0.0.1 | 2369 | 127.0.0.1 | 2368 |
+| 카메라 (선택) | 127.0.0.1 | 9091 | 127.0.0.1 | 9092 |
+
+Host Port는 MORAI 송신 측의 사용하지 않는 포트를 지정한 권장값이며,
+Destination Port는 코드의 수신 포트와 반드시 일치해야 합니다.
+Network Settings의 Publisher에서 UDP를 선택하고 차량 상태 송신을 연결합니다.
+Sensor Settings에서는 VLP16의 UDP 설정을 적용하고 송신을 활성화합니다.
+현재 Lattice 1단계는 차량 제어 연결과 카메라 수신이 필요하지 않습니다.
+센서 수신을 위해 Cmd Control을 연결할 필요는 없습니다.
+
+진단 터미널도 아래 설정을 사용합니다(빌드 후):
+
+```bash
+cd ~/morai_ws
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+export ROS_DOMAIN_ID=23
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+unset ROS_STATIC_PEERS
+```
+
+이 컴퓨터에서는 기존 작업 폴더에서 공식 서명과 SHA256을 검증해 복원한 Velodyne 2.5.1 패키지를 복사해 사용합니다. 실제 빌드 버전은 vendor/velodyne/packages.lock.json에 기록했습니다.
+
+최신 코드 적용(2026-11-04): 이 컴퓨터의 카메라 실행 스크립트 기본 도메인도 23으로 맞췄습니다. 주차 카메라 설정의 sensor_file은 /home/a/MORAI 아래 실제 설치 경로를 사용합니다.

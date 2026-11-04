@@ -48,11 +48,11 @@
 ## 실행
 
 ```bash
-cd ~/lja8264_2026_programing-project
+cd ~/morai_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --packages-up-to morai_bringup morai_lidar_perception
 source install/setup.bash
-export ROS_DOMAIN_ID=13
+export ROS_DOMAIN_ID=23
 ./run_lattice_stage1.sh
 ```
 
