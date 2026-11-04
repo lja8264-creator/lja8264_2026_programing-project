@@ -125,3 +125,35 @@ ros2 service call /mgeo/stop std_srvs/srv/Trigger '{}'
 
 
 신호등 FSM: [경로 신호 매칭·정지선 정지·초록 재출발](docs/TRAFFIC_LIGHT_FSM.md). follow 스크립트는 새 FSM을 켜며, 카메라 신호가 불명확한 제어 정지선에도 정지 가능한 속도로 접근한다.
+
+
+## 순서대로 경유점 지정
+
+`./run_lattice_follow.sh`는 경유점을 누적하며, 기본적으로 자동 출발하지 않습니다.
+RViz의 `2D Goal Pose`로 원하는 도로 위 지점들을 순서대로 클릭하고 드래그하여
+각 지점의 진행 방향을 지정하세요. 마지막 지점이 최종 목적지입니다.
+주황색 화살표는 선택한 경유점, 계획 경로는 경유점 사이의 도로 링크 경로입니다.
+도로와 방향이 맞지 않는 목표는 거절되며 기존 경로가 유지됩니다.
+주차장 등 도로 링크가 없는 공간의 자유 경로 생성은 지원하지 않습니다.
+
+경로를 모두 확인한 뒤 같은 ROS 환경에서 출발합니다.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/morai_ws/install/setup.bash
+export ROS_DOMAIN_ID=13 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 service call /mgeo/start std_srvs/srv/Trigger '{}'
+```
+
+경로를 다시 만들려면 먼저 `/mgeo/stop`을 호출하고 실제 정지를 확인한 뒤
+`/mgeo/clear_route`를 호출하고 경유점을 다시 지정하세요.
+기존 단일 목적지 동작은 `append_goals:=false`, 자동 출발은 `auto_start:=true`로
+명시적으로 선택할 수 있습니다. 경유점을 편집할 때는 자동 출발을 끄세요.
+
+
+경유점 모드는 클릭한 차선과 지도에서 차선 변경을 허용하는 같은 방향의
+인접 차선(클릭 위치에서 기본 5m 이내)을 비교해 경로를 선택합니다.
+교차로 직후 특정 차선에 붙어서 큰 우회가 생기는 것을 줄이기 위한 동작이며,
+실제 선택된 위치와 방향은 주황색 경유점 화살표로 표시합니다.
+각 후보의 경로는 기존 방향성 도로 그래프를 그대로 따릅니다.
+엄격한 차선 지정을 원하면 global_planner의 `waypoint_lane_tolerance_m`을 0으로 설정합니다.

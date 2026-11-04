@@ -107,7 +107,7 @@ def start(context):
 def generate_launch_description():
     defaults={'return_to_global_enabled':'true','return_to_global_clear_s':'0.0','lane_behavior_enabled':'true','lane_change_min_gain_s':'2.0','lane_change_cost_s':'2.0','fixed_speed':'false','lattice_enabled':'false','drive_enabled':'false','auto_start':'false','max_speed_kmh':'30.0','corner_speed_kmh':'30.0',
               'rviz':'true','camera':'true','lane_window':'false','traffic_light_fsm':'false',
-              'allow_lane_changes':'true','append_goals':'false','map_path':'','status_port':'9094','camera_port':'9092','command_port':'9093','recorded_route':'','save_path':'',
+              'allow_lane_changes':'true','append_goals':'true','map_path':'','status_port':'9094','camera_port':'9092','command_port':'9093','recorded_route':'','save_path':'',
               'global_curve_seed_path':'~/.ros/morai_navigation/global_curve_seed.json',
               'emergency_braking_enabled':'true','safety_latch_restore_path':'','auto_safety_recovery':'false','follow_lattice_route':'false','inspection_only':'false','candidate_count':'7','candidate_spacing_m':'1.3','minimum_horizon_m':'35.0','maximum_horizon_m':'35.0','horizon_time_s':'3.0'}
     return LaunchDescription([DeclareLaunchArgument(k,default_value=v) for k,v in defaults.items()]+[OpaqueFunction(function=start)])

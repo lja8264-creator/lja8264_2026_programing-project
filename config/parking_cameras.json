@@ -1,0 +1,80 @@
+{
+  "sensor_file": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/SaveFile/Sensor/26.R1.H3/parking_sensor.json",
+  "cameras": [
+    {
+      "id": 1,
+      "name": "front_original",
+      "port": 9092,
+      "position": {
+        "x": "3.589",
+        "y": "0.006",
+        "z": "0.444"
+      },
+      "rotation": {
+        "roll": "0.000",
+        "pitch": "0.000",
+        "yaw": "0.000"
+      }
+    },
+    {
+      "id": 5,
+      "name": "front",
+      "port": 9202,
+      "position": {
+        "x": "1.776",
+        "y": "-0.025",
+        "z": "1.094"
+      },
+      "rotation": {
+        "roll": "0.000",
+        "pitch": "0.000",
+        "yaw": "0.000"
+      }
+    },
+    {
+      "id": 6,
+      "name": "right",
+      "port": 9204,
+      "position": {
+        "x": "1.094",
+        "y": "-0.804",
+        "z": "0.939"
+      },
+      "rotation": {
+        "roll": "357.865",
+        "pitch": "27.109",
+        "yaw": "265.323"
+      }
+    },
+    {
+      "id": 7,
+      "name": "left",
+      "port": 9206,
+      "position": {
+        "x": "1.092",
+        "y": "0.753",
+        "z": "0.857"
+      },
+      "rotation": {
+        "roll": "0.000",
+        "pitch": "25.929",
+        "yaw": "88.438"
+      }
+    },
+    {
+      "id": 8,
+      "name": "rear_mount",
+      "port": 9208,
+      "position": {
+        "x": "-0.844",
+        "y": "-0.014",
+        "z": "0.789"
+      },
+      "rotation": {
+        "roll": "0.000",
+        "pitch": "339.709",
+        "yaw": "0.000"
+      }
+    }
+  ]
+}

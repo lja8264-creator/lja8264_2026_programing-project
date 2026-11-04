@@ -17,8 +17,8 @@ def test_runtime_policy_override_reaches_inspection_and_route_selector(fixed):
         node=LatticeRoutePlanner()
         assert node.cfg.fixed_cruise_speed is fixed
         assert node.cfg.continuous_polygon_sweep is False
-        snapshot=Path(__file__).resolve().parents[1]/'verification/current_candidate3_red.json'
-        data=json.loads(snapshot.read_text())['messages']['route']
+        snapshot=Path(__file__).resolve().parents[1]/'tests/fixtures/runtime_cruise_route.json'
+        data=json.loads(snapshot.read_text())
         route=RoutePlan();set_message_fields(route,data);node.on_route(route)
         assert node.selector is not None
         assert node.selector.fixed_cruise_speed is fixed

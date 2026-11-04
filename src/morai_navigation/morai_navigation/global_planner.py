@@ -37,7 +37,10 @@ class GlobalPlanner(Node):
             steering_command_limit=1.,margin=.25).items()})
         self.lane_change_penalty=parameter(self,'lane_change_penalty_m',30./3.6*2.)
         if not math.isfinite(self.lane_change_penalty) or self.lane_change_penalty<0:raise ValueError('Invalid lane change penalty')
-        self.append_goals=parameter(self,'append_goals',False)
+        self.waypoint_lane_tolerance=parameter(self,'waypoint_lane_tolerance_m',5.0)
+        if not math.isfinite(self.waypoint_lane_tolerance) or self.waypoint_lane_tolerance<0:
+            raise ValueError('Invalid waypoint lane tolerance')
+        self.append_goals=parameter(self,'append_goals',True)
         self.save_path=Path(parameter(self,'save_path',str(Path.home()/'.ros/morai_navigation/last_plan.json')))
         self.state=None;self.rx=0.;self.points=None;self.waypoints=[];self.links=[]
         self.plan_map=None;self.started=False;self.active=False;self.lane_changes=[];self.reason='WAIT GOAL'
@@ -83,14 +86,18 @@ class GlobalPlanner(Node):
             x,y,z,w=[v/norm for v in (q.x,q.y,q.z,q.w)]
             target=[p.x,p.y,math.atan2(2*(w*z+x*y),1-2*(y*y+z*z))]
             if self.started:self.reset('Stopped mission replaced by new goal')
-            # A new RViz destination replaces the previous one by default.
-            # Chaining destinations is an explicit waypoint mode.
+            # Keep user-selected waypoints in order; replacement remains an opt-out mode.
             previous_waypoints=self.waypoints if self.append_goals else []
             previous_points=self.points if self.append_goals else None
             previous_links=self.links if self.append_goals else []
             previous_changes=self.lane_changes if self.append_goals else []
             origin=previous_waypoints[-1] if previous_waypoints else pose
-            segment,ids=self.planner.route(origin,target,lane_change_penalty_m=self.lane_change_penalty)
+            requested_target=list(target)
+            if self.append_goals:
+                segment,ids,target=self.planner.route_waypoint(origin,target,
+                    tolerance_m=self.waypoint_lane_tolerance,lane_change_penalty_m=self.lane_change_penalty)
+            else:
+                segment,ids=self.planner.route(origin,target,lane_change_penalty_m=self.lane_change_penalty)
             conditioning=dict(accepted=False,reason='DISABLED')
             if getattr(self,'route_regularization_sigma',0.):
                 road=LatticeRoad(list(self.planner.links.values()),ids,self.planner.allow_lane_changes)
@@ -106,6 +113,8 @@ class GlobalPlanner(Node):
                      'route_cost':'distance_plus_lane_change_penalty','lane_change_penalty_m':self.lane_change_penalty,
                      'links':links,'points':points.tolist(),'waypoints':previous_waypoints+[target],
                      'append_goals':self.append_goals,
+                     'last_requested_waypoint':requested_target,
+                     'waypoint_lane_tolerance_m':self.waypoint_lane_tolerance,
                      'lane_changes':previous_changes+self.planner.last_lane_changes,
                      'reference_conditioning':conditioning,
                      'length_m':float(np.linalg.norm(np.diff(points,axis=0),axis=1).sum())}
@@ -113,7 +122,7 @@ class GlobalPlanner(Node):
             temp=self.save_path.with_suffix('.tmp');temp.write_text(json.dumps(payload,indent=2));temp.replace(self.save_path)
             self.points=points;self.links=links;self.waypoints=previous_waypoints+[target];self.plan_map=self.state.map_id
             self.lane_changes=payload['lane_changes']
-            self.reason=f'READY: {len(links)} links, {len(points)} points, {payload["length_m"]:.1f}m; manual start required'
+            self.reason=f'READY: {len(self.waypoints)} waypoints, {len(links)} links, {len(points)} points, {payload["length_m"]:.1f}m; manual start required'
             self.publish_path()
         except (ValueError,OSError) as error:
             self.reason=str(error)

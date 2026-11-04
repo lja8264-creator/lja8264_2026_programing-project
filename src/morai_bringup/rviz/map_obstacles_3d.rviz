@@ -97,6 +97,17 @@ Visualization Manager:
         Value: /planning/lattice_candidates
         Reliability Policy: Reliable
         Durability Policy: Transient Local
+    - Class: rviz_default_plugins/PoseArray
+      Name: Selected waypoints (ordered)
+      Enabled: true
+      Topic:
+        Value: /mgeo/waypoints
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Color: 255; 120; 0
+      Shape: Arrow (Flat)
+      Arrow Length: 3
   Views:
     Current:
       Class: rviz_default_plugins/Orbit

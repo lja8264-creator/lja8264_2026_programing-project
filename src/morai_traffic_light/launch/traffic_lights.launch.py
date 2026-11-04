@@ -21,7 +21,7 @@ def generate_launch_description():
         parameters=[{'camera_port': ParameterValue(value('camera_port'), value_type=int),
                      'show_window': ParameterValue(value('camera_window'), value_type=bool)}], output='screen')
     detector = Node(package='morai_traffic_light', executable='traffic_light_detector',
-        prefix=value('inference_python'), parameters=[config, {
+        prefix=value('inference_python'), remappings=[('/camera/image_raw', value('image_topic'))], parameters=[config, {
             'weights': value('weights'),
             'confidence': ParameterValue(value('confidence'), value_type=float),
             'device': ParameterValue(value('device'), value_type=str),
@@ -29,7 +29,7 @@ def generate_launch_description():
     viewer = Node(package='morai_traffic_light', executable='traffic_light_viewer',
         condition=IfCondition(value('show_window')), parameters=[config], output='screen')
     args = dict(weights='', inference_python=sys.executable, start_camera='true',
-                camera_port='9092', camera_window='false', show_window='true',
+                image_topic='/camera/image_raw', camera_port='9092', camera_window='false', show_window='true',
                 confidence='0.35', device='0', image_size='640')
     handlers = [RegisterEventHandler(OnProcessExit(target_action=node,
         on_exit=[EmitEvent(event=Shutdown(reason=f'{name} exited'))]))

@@ -157,6 +157,73 @@ class Planner:
                     self.graph[(key,int(i))].append(((target_key,end_index),cost,curve,target_key,None))
                     self.lane_change_edges+=1
 
+    def route_waypoint(self, start, goal, tolerance_m=5., lane_change_penalty_m=0.):
+        """Select a reachable waypoint on the selected lane or its permitted neighbour.
+
+        This is road waypoint selection, not a lane-change shortcut: every
+        candidate route still traverses the existing directed graph.
+        """
+        if not math.isfinite(tolerance_m) or tolerance_m < 0:
+            raise ValueError('Invalid waypoint lane tolerance')
+        match = self.match(np.asarray(goal[:2]), float(goal[2]))
+        # At a junction a short approach link may have no lateral metadata.
+        # Walk only nearby, aligned, physically connected link endpoints to
+        # reach the adjacent-lane metadata on the next/previous road segment.
+        keys = []
+        pending = [match[1]]
+        visited = set()
+        incoming = {}
+        for key, link in self.links.items():
+            incoming.setdefault(link['to_node_idx'], []).append(key)
+        while pending:
+            key = pending.pop()
+            if key in visited:
+                continue
+            visited.add(key)
+            link = self.links[key]
+            vectors, _, _, distances = self.project(link, np.asarray(goal[:2]))
+            index = int(np.argmin(distances))
+            yaw = math.atan2(vectors[index, 1], vectors[index, 0])
+            if key != match[1] and (distances[index] > tolerance_m or
+                    abs(wrap(yaw-goal[2])) > math.pi/3):
+                continue
+            keys.append(key)
+            for side in ('left', 'right'):
+                neighbour = link.get(f'{side}_lane_change_dst_link_idx')
+                if link.get(f'can_move_{side}_lane', False) and neighbour in self.links:
+                    pending.append(neighbour)
+            for following in self.out[link['to_node_idx']]:
+                if np.linalg.norm(link['xy'][-1]-self.links[following]['xy'][0]) <= 3.:
+                    pending.append(following)
+            for previous in incoming.get(link['from_node_idx'], []):
+                if np.linalg.norm(link['xy'][0]-self.links[previous]['xy'][-1]) <= 3.:
+                    pending.append(previous)
+        options = []
+        for key in keys:
+            link = self.links[key]
+            vectors, fractions, projected, distances = self.project(link, np.asarray(goal[:2]))
+            index = int(np.argmin(distances))
+            yaw = math.atan2(vectors[index, 1], vectors[index, 0])
+            if abs(wrap(yaw-goal[2])) > math.pi/3:
+                continue
+            if key != match[1] and distances[index] > tolerance_m:
+                continue
+            target = [float(projected[index, 0]), float(projected[index, 1]), yaw]
+            try:
+                points, ids = self.route(start, target, lane_change_penalty_m=lane_change_penalty_m)
+            except ValueError:
+                continue
+            cost = self.last_distance_m + 10.*float(distances[index])
+            options.append((cost, target, points, ids, list(self.last_nodes),
+                            list(self.last_lane_changes), self.last_distance_m))
+        if not options:
+            raise ValueError('No directed route to waypoint or permitted adjacent lane')
+        _, target, points, ids, nodes, changes, distance = min(options, key=lambda item: item[0])
+        self.last_nodes = nodes
+        self.last_lane_changes = changes
+        self.last_distance_m = distance
+        return points, ids, target
+
     def route(self, start, goal, start_link=None, min_lane_change_distance=0., lane_change_penalty_m=0.):
         self.last_nodes=[];self.last_lane_changes=[];self.last_distance_m=None
         if not all(math.isfinite(v) and v>=0 for v in (min_lane_change_distance,lane_change_penalty_m)):
