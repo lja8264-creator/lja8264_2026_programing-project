@@ -14,13 +14,19 @@ def start(context):
     nodes=[]
     if flag('start_driver'):
         calibration=Path(get_package_share_directory('velodyne_pointcloud'))/'params/VLP16db.yaml'
-        nodes += [Node(package='velodyne_driver',executable='velodyne_driver_node',output='screen',
+        if flag('morai_bursts'):
+            nodes.append(Node(package='morai_lidar_perception',executable='morai_burst_receiver',output='screen',
+                              parameters=[{'device_ip':value('device_ip'),'port':int(value('port')),
+                                           'frame_id':value('sensor_frame') }]))
+        else:
+            nodes.append(Node(package='velodyne_driver',executable='velodyne_driver_node',output='screen',
                        parameters=[{'device_ip':value('device_ip'),'port':int(value('port')),
-                                    'model':'VLP16','rpm':600.,'frame_id':value('sensor_frame'),'gps_time':False}]),
-                  Node(package='velodyne_pointcloud',executable='velodyne_transform_node',output='screen',
+                                    'model':'VLP16','rpm':600.,'frame_id':value('sensor_frame'),'gps_time':False,
+                                    'cut_angle':float(value('cut_angle'))}]))
+        nodes.append(Node(package='velodyne_pointcloud',executable='velodyne_transform_node',output='screen',
                        parameters=[{'calibration':str(calibration),'model':'VLP16','min_range':.9,
                                     'max_range':100.,'fixed_frame':'','target_frame':'','organize_cloud':True}],
-                       remappings=[('/velodyne_points',value('input_topic'))])]
+                       remappings=[('/velodyne_points',value('input_topic'))]))
     if flag('publish_sensor_tf'):
         # MORAI sensor panel supplied by user: position metres, zero rotation.
         arguments=[]
@@ -42,6 +48,6 @@ def start(context):
 def generate_launch_description():
     defaults={'x_max':'50.0','deskew_enabled':'true','start_driver':'false','publish_sensor_tf':'true','rviz':'true',
               'input_topic':'/velodyne_points','target_frame':'base_link','sensor_frame':'velodyne',
-              'device_ip':'127.0.0.1','port':'2368','sensor_x':'1.07','sensor_y':'-0.01','sensor_z':'1.38',
+              'device_ip':'127.0.0.1','port':'2368','cut_angle':'-1.0','morai_bursts':'false','sensor_x':'1.07','sensor_y':'-0.01','sensor_z':'1.38',
               'sensor_roll':'0.0','sensor_pitch':'0.0','sensor_yaw':'0.0'}
     return LaunchDescription([DeclareLaunchArgument(k,default_value=v) for k,v in defaults.items()]+[OpaqueFunction(function=start)])

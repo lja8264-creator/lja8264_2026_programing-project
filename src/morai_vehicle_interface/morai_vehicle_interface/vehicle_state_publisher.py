@@ -14,6 +14,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from tf2_ros import TransformBroadcaster
 from vehicle_state_interface_msgs.msg import CmdAndPoseVel
+from morai_common.udp_timing import enable_kernel_timing,kernel_metadata
 
 
 def parse_status(packet):
@@ -66,6 +67,7 @@ class VehicleStatePublisher(Node):
             'frame_id': 'morai_local', 'child_frame_id': 'base_link',
             'offset_x': 0.0, 'offset_y': 0.0, 'offset_z': 0.0,
             'yaw_offset_deg': 0.0, 'stale_timeout': 0.3, 'publish_tf': False,
+            'receive_period_s': 0.02,
         }
         self.config = {
             key: self.declare_parameter(
@@ -73,11 +75,15 @@ class VehicleStatePublisher(Node):
             for key, value in defaults.items()
         }
         cfg = self.config
+        if self.get_parameter('use_sim_time').value:
+            raise ValueError('Kernel receipt timestamps require host ROS time')
         if not 1 <= cfg['status_port'] <= 65535:
             raise ValueError('status_port must be between 1 and 65535')
         for key in ('offset_x', 'offset_y', 'offset_z', 'yaw_offset_deg', 'stale_timeout'):
             if not math.isfinite(cfg[key]):
                 raise ValueError(key + ' must be finite')
+        if not math.isfinite(cfg['receive_period_s']) or not .001<=cfg['receive_period_s']<=.1:
+            raise ValueError('receive_period_s must be between 0.001 and 0.1 seconds')
         if cfg['stale_timeout'] <= 0:
             raise ValueError('stale_timeout must be positive')
         if not cfg['frame_id'] or not cfg['child_frame_id'] or cfg['frame_id'] == cfg['child_frame_id']:
@@ -93,9 +99,12 @@ class VehicleStatePublisher(Node):
         self.map_id = None
         self.fault = None
         self.received = 0
+        self.udp_packets=0;self.duplicate_packets=0
+        self.odom_published=0;self.metadata_errors=0;self.kernel_drops=0
         self.invalid = 0
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
+            enable_kernel_timing(self.sock)
             self.sock.bind((cfg['bind_ip'], cfg['status_port']))
         except OSError as error:
             self.sock.close()
@@ -103,20 +112,29 @@ class VehicleStatePublisher(Node):
                 f"Cannot bind UDP {cfg['bind_ip']}:{cfg['status_port']}: {error}. "
                 'Close any other MORAI status receiver using this port.') from error
         self.sock.setblocking(False)
-        self.create_timer(0.02, self.receive)
+        self.create_timer(cfg['receive_period_s'], self.receive)
         self.create_timer(0.1, self.publish_diagnostics)
         self.get_logger().info(
             f"Listening on UDP {cfg['bind_ip']}:{cfg['status_port']}; "
             f"frame={cfg['frame_id']}; no vehicle commands are sent.")
 
     def receive(self):
-        """Drain bounded input, publishing the newest valid sample this tick."""
-        latest = None
+        """Preserve real pose history; deliver only the newest control state."""
+        observations=[]
         for _ in range(100):
             try:
-                packet, _ = self.sock.recvfrom(4096)
+                packet, ancillary, flags, _ = self.sock.recvmsg(4096,socket.CMSG_SPACE(16)+socket.CMSG_SPACE(4))
             except BlockingIOError:
                 break
+            self.udp_packets+=1
+            if flags&(socket.MSG_TRUNC|socket.MSG_CTRUNC):
+                self.metadata_errors+=1;continue
+            try:stamp_ns,drops=kernel_metadata(ancillary)
+            except ValueError:
+                self.metadata_errors+=1;continue
+            if drops is not None:self.kernel_drops=drops
+            age=(self.get_clock().now().nanoseconds-stamp_ns)/1e9
+            if age<0:self.metadata_errors+=1;continue
             data = parse_status(packet)
             if data is None:
                 self.invalid += 1
@@ -127,22 +145,31 @@ class VehicleStatePublisher(Node):
                 if self.fault is None:
                     self.fault = 'Map changed; verify coordinate alignment and restart node'
                     self.get_logger().error(self.fault)
-                latest = None
-            if self.fault is not None or data['timestamp'] == self.last_timestamp:
-                continue
+                observations.clear()
+            if self.fault is not None:continue
+            if data['timestamp'] == self.last_timestamp:
+                self.duplicate_packets+=1;continue
             self.last_timestamp = data['timestamp']
-            self.last_rx = time.monotonic()
+            self.last_rx = time.monotonic()-age
             self.received += 1
-            latest = data
-        if latest is None or self.fault is not None:
+            observations.append((data,stamp_ns))
+        if not observations or self.fault is not None:
             return
+        for data,stamp_ns in observations:self.publish_odometry(data,stamp_ns)
+        # Command consumers receive the newest observation once per drain.
+        age=time.monotonic()-self.last_rx
+        condition=CmdAndPoseVel.STALE if age>self.config['stale_timeout'] else CmdAndPoseVel.VALID
+        self.publish_vehicle_state(condition,'STALE: vehicle status lost' if condition==CmdAndPoseVel.STALE else 'RECEIVING')
+
+    def publish_odometry(self,latest,stamp_ns):
         cfg = self.config
         position, quaternion = transform_state(
             latest['pose'], [cfg['offset_x'], cfg['offset_y'], cfg['offset_z']],
             cfg['yaw_offset_deg'])
         msg = Odometry()
-        # ROS receipt time, not a claim of simulator/ROS clock synchronization.
-        msg.header.stamp = self.get_clock().now().to_msg()
+        # Original kernel host receipt, shared with the LiDAR time basis.
+        # A delayed drain must not mint a fresh timestamp or erase real poses.
+        msg.header.stamp.sec,msg.header.stamp.nanosec=divmod(stamp_ns,10**9)
         msg.header.frame_id = cfg['frame_id']
         msg.child_frame_id = cfg['child_frame_id']
         msg.pose.pose.position.x, msg.pose.pose.position.y, msg.pose.pose.position.z = position
@@ -152,6 +179,7 @@ class VehicleStatePublisher(Node):
         self.last_odometry = msg
         self.packet_length = latest['packet_length']
         self.publisher.publish(msg)
+        self.odom_published+=1
         if self.tf is not None:
             transform = TransformStamped()
             transform.header = msg.header
@@ -174,31 +202,32 @@ class VehicleStatePublisher(Node):
         else:
             state.level, state.message = DiagnosticStatus.OK, 'RECEIVING'
         fields = {'map_id': self.map_id, 'received_packets': self.received,
-                  'invalid_packets': self.invalid, 'status_age_seconds': age}
+                  'invalid_packets': self.invalid, 'status_age_seconds': age,
+                  'udp_packets':self.udp_packets,'duplicate_packets':self.duplicate_packets,
+                  'odometry_samples':self.odom_published,'kernel_dropped_packets':self.kernel_drops,
+                  'metadata_errors':self.metadata_errors,'clock_basis':'kernel_host_receipt',
+                  'receive_period_s':self.config['receive_period_s']}
         state.values = [KeyValue(key=key, value=str(value)) for key, value in fields.items()]
         msg = DiagnosticArray()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.status = [state]
         self.diagnostics.publish(msg)
-        state_msg = CmdAndPoseVel()
-        state_msg.header.frame_id = self.config['frame_id']
-        state_msg.child_frame_id = self.config['child_frame_id']
+        if self.fault:condition=CmdAndPoseVel.MAP_CHANGED
+        elif age is None:condition=CmdAndPoseVel.WAITING_FOR_DATA
+        elif age>self.config['stale_timeout']:condition=CmdAndPoseVel.STALE
+        else:condition=CmdAndPoseVel.VALID
+        self.publish_vehicle_state(condition,state.message)
+
+    def publish_vehicle_state(self,condition,reason):
+        state_msg=CmdAndPoseVel()
+        state_msg.header.frame_id=self.config['frame_id'];state_msg.child_frame_id=self.config['child_frame_id']
         if self.last_odometry is not None:
-            # Preserve observation time when reporting stale or invalid state.
-            state_msg.header = self.last_odometry.header
-            state_msg.pose = self.last_odometry.pose.pose
-            state_msg.twist = self.last_odometry.twist.twist
-        state_msg.map_id = self.map_id if self.map_id is not None else -1
-        state_msg.status_packet_length = self.packet_length
-        if self.fault:
-            state_msg.status = CmdAndPoseVel.MAP_CHANGED
-        elif age is None:
-            state_msg.status = CmdAndPoseVel.WAITING_FOR_DATA
-        elif age > self.config['stale_timeout']:
-            state_msg.status = CmdAndPoseVel.STALE
-        else:
-            state_msg.status = CmdAndPoseVel.VALID
-        state_msg.status_message = state.message
+            state_msg.header=self.last_odometry.header
+            state_msg.pose=self.last_odometry.pose.pose
+            state_msg.twist=self.last_odometry.twist.twist
+        state_msg.map_id=self.map_id if self.map_id is not None else -1
+        state_msg.status_packet_length=self.packet_length
+        state_msg.status=condition;state_msg.status_message=reason
         self.state_publisher.publish(state_msg)
 
     def destroy_node(self):

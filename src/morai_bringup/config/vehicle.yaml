@@ -5,6 +5,8 @@ vehicle_state_publisher:
   ros__parameters:
     frame_id: mgeo_local
     child_frame_id: base_link
+    # Poll real packets promptly; observation timestamps are never fabricated.
+    receive_period_s: 0.005
     offset_x: 0.0
     offset_y: 0.0
     offset_z: 0.0
