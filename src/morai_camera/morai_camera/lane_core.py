@@ -16,6 +16,7 @@ import time
 
 import cv2
 import numpy as np
+from morai_common.udp_timing import sensor_timestamp_ns
 
 # 영상 아래쪽 40%만 색상 추출과 버드아이뷰 입력으로 사용한다.
 ROAD_HEIGHT_RATIO = 0.40
@@ -41,6 +42,7 @@ class CameraReceiver:
         self.frame_id = None
         self.parts = {}
         self.last_index = None
+        self.decoded_stamp_ns=None
 
     def feed(self, packet, decode=True):
         if len(packet) < 21 or packet[:3] != b"MOR":
@@ -70,7 +72,10 @@ class CameraReceiver:
             return None
         if not jpeg.startswith(b"\xff\xd8"):
             return None
-        return cv2.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv2.IMREAD_COLOR)
+        image=cv2.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv2.IMREAD_COLOR)
+        try:self.decoded_stamp_ns=sensor_timestamp_ns(frame_id)
+        except ValueError:self.decoded_stamp_ns=None
+        return image
 
 
 class LaneDetector:

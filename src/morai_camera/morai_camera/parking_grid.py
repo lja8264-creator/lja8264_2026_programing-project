@@ -25,11 +25,15 @@ class ParkingVehicle:
                 not 0<self.max_steer<1.2 or not .05<=self.margin<=.5):
             raise ValueError('Invalid parking vehicle geometry')
 
-    def footprint(self,pose):
-        p=np.asarray(pose,float);m=self.margin
+    def footprint(self,pose,clearance=None):
+        p=np.asarray(pose,float);m=self.margin if clearance is None else float(clearance)
         body=np.array([[self.front+m,self.half_width+m],[self.front+m,-self.half_width-m],
                        [-self.rear-m,-self.half_width-m],[-self.rear-m,self.half_width+m]])
         return body@rotation(p[2]).T+p[:2]
+
+    def body_footprint(self,pose):
+        """Physical body for painted-bay containment; no obstacle inflation."""
+        return self.footprint(pose,clearance=0.)
 
 
 class ParkingGrid:
@@ -55,7 +59,14 @@ class ParkingGrid:
 
     def polygon_clear(self,polygon):
         cells,inside=self.polygon_cells(polygon)
-        return cells is not None and bool(inside.any()) and bool(np.all(cells[inside]==0))
+        clear=cells is not None and bool(inside.any()) and bool(np.all(cells[inside]==0))
+        if not clear and hasattr(self,'map_source') and cells is not None and inside.any():
+            # Coarse static-map rasterization can overlap an adjacent bay by
+            # one pixel despite a geometrically contained car. Recheck only
+            # thin boundary disagreements; sensor occupancy remains mandatory.
+            if np.mean(cells[inside]!=0)<=.03 and self.map_source.polygon_clear(polygon):
+                return self.map_check(polygon)
+        return clear
 
     def classify(self,polygon):
         cells,inside=self.polygon_cells(polygon)
@@ -70,6 +81,21 @@ class ParkingGrid:
     def pose_clear(self,pose,vehicle):
         return self.polygon_clear(vehicle.footprint(pose))
 
+    def within_boundary(self,polygon):
+        """Copy observations and block all cells outside a surveyed boundary.
+
+        Keep an entire cell inside the boundary so raster rounding cannot
+        permit the body to cross an edge. Never create new free observations.
+        """
+        polygon=np.asarray(polygon,np.float32)
+        if polygon.ndim!=2 or polygon.shape[1]!=2 or len(polygon)<3 or not np.isfinite(polygon).all():
+            raise ValueError('Invalid parking boundary')
+        mask=np.zeros(self.data.shape,np.uint8)
+        cv2.fillPoly(mask,[self.pixels(polygon)],1)
+        mask=cv2.erode(mask,np.ones((3,3),np.uint8),borderType=cv2.BORDER_CONSTANT,borderValue=0)
+        data=self.data.copy();data[mask==0]=100
+        return ParkingGrid(data,self.origin,self.resolution,self.stamp,self.map_id,self.frame)
+
     def sweep_clear(self,poses,vehicle):
         previous=None
         for pose in poses:
@@ -81,12 +107,13 @@ class ParkingGrid:
         return True
 
 
-def observed_grid(ground,obstacles,pose,sensor_xy,vehicle,stamp,map_id,frame='mgeo_local',resolution=.2,extent=40.):
+def observed_grid(ground,obstacles,pose,sensor_xy,vehicle,stamp,map_id,frame='mgeo_local',resolution=.2,extent=40.,obstacle_padding_m=.2,occlusion_clearance_m=.3,obstacle_ray_carving=False):
     """Ray carving capped by the nearest observed obstacle in each azimuth bin.
 
     A fresh empty obstacle array alone never creates free space. Ground returns
     and ray visibility are required; occluded/unsampled regions remain unknown.
     """
+    if not 0<=obstacle_padding_m<=.5 or not 0<=occlusion_clearance_m<=.5:raise ValueError('Invalid parking observation uncertainty')
     g=np.asarray(ground,float).reshape(-1,3);o=np.asarray(obstacles,float).reshape(-1,3)
     if len(g)<30 or not np.isfinite(g).all() or not np.isfinite(o).all():
         raise ValueError('Insufficient valid ground observations')
@@ -102,13 +129,36 @@ def observed_grid(ground,obstacles,pose,sensor_xy,vehicle,stamp,map_id,frame='mg
     if len(o):np.minimum.at(near,bins(o),obstacle_dist)
     starts=grid.pixels([sensor@r.T+pose[:2]])[0]
     free=np.zeros_like(grid.data,np.uint8)
-    for i in np.flatnonzero(far>.5):
-        distance=min(far[i],near[i]-.3,extent/2-1.)
-        if distance<=.3:continue
+    visible=np.minimum(np.minimum(far,near-occlusion_clearance_m),extent/2-1.)
+    if obstacle_ray_carving and len(o):
+        # A nearby parked vehicle may intercept every downward beam, leaving
+        # no ground return in that azimuth. Repeated actual obstacle returns
+        # still support 2-D ray clearing up to the FIRST hit, never behind it.
+        hits=np.bincount(bins(o),minlength=720)
+        supported=hits>=2
+        visible[supported]=np.maximum(visible[supported],np.minimum(near[supported]-occlusion_clearance_m,extent/2-1.))
+    endpoints={}
+    for i in np.flatnonzero(visible>.3):
         angle=(i+.5)*2*np.pi/720-np.pi
-        end=sensor+distance*np.array([math.cos(angle),math.sin(angle)])
+        end=sensor+visible[i]*np.array([math.cos(angle),math.sin(angle)])
         pixel=grid.pixels([end@r.T+pose[:2]])[0]
+        endpoints[i]=pixel
         cv2.line(free,tuple(starts),tuple(pixel),255,1)
+    # Rasterize the narrow observed wedge between adjacent supported rays.
+    # A 0.5-degree beam gap is smaller than a 20 cm grid cell nearby; drawing
+    # only 1-pixel centerlines left aliased unknown holes in observed asphalt.
+    # Both rays need real ground support, and their nearer obstacle/range
+    # clips the whole wedge. Unsupported bins and occluded space stay unknown.
+    for i in endpoints:
+        j=(i+1)%720
+        if j not in endpoints:continue
+        distance=min(visible[i],visible[j])
+        points=[starts]
+        for k in (i,j):
+            angle=(k+.5)*2*np.pi/720-np.pi
+            end=sensor+distance*np.array([math.cos(angle),math.sin(angle)])
+            points.append(grid.pixels([end@r.T+pose[:2]])[0])
+        cv2.fillConvexPoly(free,np.array(points,np.int32),255)
     grid.data[free>0]=0
     # The physical vehicle footprint is observed by its own state; clear only
     # that footprint, then let any external occupied cells override it below.
@@ -118,7 +168,8 @@ def observed_grid(ground,obstacles,pose,sensor_xy,vehicle,stamp,map_id,frame='mg
         pixels=grid.pixels(o[:,:2]@r.T+pose[:2])
         good=(pixels[:,0]>=0)&(pixels[:,0]<size)&(pixels[:,1]>=0)&(pixels[:,1]<size)
         occupied[pixels[good,1],pixels[good,0]]=255
-        occupied=cv2.dilate(occupied,np.ones((3,3),np.uint8))
+        padding_cells=max(0,math.ceil(obstacle_padding_m/resolution-1e-9))
+        occupied=cv2.dilate(occupied,np.ones((2*padding_cells+1,2*padding_cells+1),np.uint8))
         grid.data[occupied>0]=100
     return grid
 

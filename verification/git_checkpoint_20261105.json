@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-05",
+  "branch": "work/parking-camera-pose-fusion-20261105",
+  "source_workspace": "/home/a/morai_ws",
+  "initial_full_suite": {
+    "passed": 2148,
+    "skipped": 58,
+    "failed": 1,
+    "seconds": 143.49,
+    "isolated_ros_domain": 189,
+    "failure": "Missing packaged entry_stop_replay.npz regression fixture"
+  },
+  "fixture_correction": {
+    "added": [
+      "verification/auto_parking/entry_stop_replay.npz",
+      "verification/auto_parking/entry_stop_entrance.json"
+    ],
+    "scope": "Small processed occupancy/route/pose fixture required by the entry regression; no raw camera recordings",
+    "focused_recheck": {
+      "file": "tests/test_parking_entry.py",
+      "passed": 18,
+      "failed": 0
+    },
+    "full_suite_repeated_after_fixture_copy": false
+  },
+  "previous_perception_and_parking_regressions": {
+    "passed": 217,
+    "failed": 0
+  },
+  "separately_loaded_judgment": {
+    "branch": "work/rolling-navigation-20261105",
+    "commit": "736019b20984d341360b771f1452be79ff210e68",
+    "checkout": "/home/a/morai_decision_ws",
+    "packages_built": 8,
+    "focused_tests_passed": 75,
+    "focused_tests_skipped": 1,
+    "isolated_ros_domain": 190
+  },
+  "vehicle_commands_sent": false,
+  "excluded": [
+    "build/install/log and runtime PID/lock files",
+    "raw driving recordings",
+    "training weights and virtual environments",
+    "credentials"
+  ]
+}

@@ -106,6 +106,27 @@ def test_ground_motion_fits_paint_translation_and_rejects_frame_gap():
     assert motion.update(moved,moved_mask,2.) is None
 
 
+def test_native_image_flow_preserves_metric_motion_under_perspective():
+    rng=np.random.default_rng(17)
+    texture=rng.integers(20,180,(300,500),dtype=np.uint8)
+    texture=cv2.GaussianBlur(texture,(3,3),0)
+    ground=cv2.cvtColor(texture,cv2.COLOR_GRAY2BGR)
+    perspective=np.array([[.9,.12,35.],[0.,.8,15.],[0.,-.0007,1.]])
+    inverse=np.linalg.inv(perspective)
+    expected=cv2.getRotationMatrix2D((250,150),1.,1.);expected[:,2]+=[3.,2.]
+    image=cv2.warpPerspective(ground,perspective,(640,480))
+    moved=cv2.warpPerspective(cv2.warpAffine(ground,expected,(500,300)),perspective,(640,480))
+    visible=cv2.warpPerspective(np.full((300,500),255,np.uint8),perspective,(640,480))
+    tracker=GroundMotionTracker()
+    tracker.update(image,visible,1.,feature_mask=visible,image_to_bev=inverse)
+    actual=tracker.update(moved,visible,1.2,feature_mask=visible,image_to_bev=inverse)
+    assert actual is not None
+    points=np.array([[100.,100.],[300.,200.]])
+    assert points@actual[:,:2].T+actual[:,2]==pytest.approx(points@expected[:,:2].T+expected[:,2],abs=.7)
+    # Objects / no visible ground cannot furnish current motion support.
+    assert tracker.update(moved,visible,1.4,feature_mask=np.zeros_like(visible),image_to_bev=inverse) is None
+
+
 def slot(identifier,x,y=0.,stamp=1.,**overrides):
     corners=np.array([[x-2.,y-1.],[x+2.,y-1.],[x+2.,y+1.],[x-2.,y+1.]])
     value=dict(id=identifier,camera='right',state='MARKING_CONFIRMED',extent_complete=True,
@@ -164,3 +185,12 @@ def test_missing_or_occupied_selected_target_clears_immediately():
     assert selector.update([],1.2)['selected_preview'] is None
     selector.update([slot('a',3,stamp=1.4)],1.4)
     assert selector.update([slot('a',3,stamp=1.6,occupancy='OCCUPIED')],1.6)['selected_preview'] is None
+
+
+def test_camera_occupancy_uses_image_objects_and_requires_visible_bay():
+    from morai_camera.parking_selection import visual_slot_occupancy
+    polygon=[[100,100],[300,100],[300,300],[100,300]]
+    assert visual_slot_occupancy(polygon,[],(480,640,3))=='VISUALLY_CLEAR'
+    assert visual_slot_occupancy(polygon,[[130,120,270,290]],(480,640,3))=='OCCUPIED'
+    assert visual_slot_occupancy(polygon,[[400,100,500,300]],(480,640,3))=='VISUALLY_CLEAR'
+    assert visual_slot_occupancy([[-5,100],[300,100],[300,300],[-5,300]],[],(480,640,3))=='UNKNOWN'

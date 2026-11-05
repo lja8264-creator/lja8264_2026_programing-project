@@ -1,0 +1,106 @@
+{
+  "checked_at": "2026-11-05T02:40:37.546481+09:00",
+  "full_suite": "2097 passed in 137.01s; isolated ROS domain 188",
+  "parking_tests": "31 passed; isolated ROS domain 189",
+  "closed_loop_ros": {
+    "success": true,
+    "domain": 190,
+    "world": "synthetic measured-ground and camera observations",
+    "modes": [
+      "NORMAL",
+      "ENTRY_BRAKE",
+      "PLANNING",
+      "FOLLOW",
+      "FINALIZE",
+      "PARKED"
+    ],
+    "final_pose": [
+      -7.097655797644681,
+      0.0,
+      0.0
+    ],
+    "elapsed_sec": 16.99290836599903,
+    "vehicle_packets_sent": 0
+  },
+  "installed_packages": [
+    "morai_camera",
+    "morai_vehicle_interface"
+  ],
+  "entrance": {
+    "xy": [
+      5.416316986083984,
+      1067.6072998046875
+    ],
+    "map_id": 1,
+    "frame_id": "mgeo_local",
+    "source": "RViz Publish Point"
+  },
+  "live_preview": {
+    "stamp_sec": 1793814037.5157008,
+    "mode": "NORMAL",
+    "drive_enabled": false,
+    "command": null,
+    "reason": "DRIVE_TO_ENTRANCE",
+    "grid_reason": "OBSERVED_GRID_VALID",
+    "frame_id": "mgeo_local",
+    "vehicle_state_valid": true,
+    "gear_feedback_valid": true,
+    "parking_grid_fresh": true,
+    "control_owner": "ROAD_PROXY",
+    "proxy_configuration_verified": null,
+    "entrance": {
+      "xy": [
+        5.416316986083984,
+        1067.6072998046875
+      ],
+      "map_id": 1,
+      "frame": "mgeo_local"
+    },
+    "calibration_cameras": [
+      "front_original",
+      "front",
+      "right",
+      "left",
+      "rear_mount"
+    ],
+    "ground_plane": [
+      0.002374844608965797,
+      -0.0013118572927236505,
+      -0.3352588429633928
+    ],
+    "calibration_source": "MORAI_SENSOR_PRESET_AND_MEASURED_LIDAR_PLANE",
+    "selected_slot": null,
+    "road_status": "START: No aligned lane within 3m/60deg; nearest lane: 0.51m, heading error 173.2deg",
+    "geometry": {
+      "wheelbase": 2.7,
+      "front": 3.58,
+      "rear": 0.89,
+      "half_width": 0.91,
+      "max_steer": 0.6326818538479445,
+      "margin": 0.15
+    }
+  },
+  "lifecycle": "Verified owned process cleanup, lock release, UDP 9094/2368/19093 release; existing camera preserved",
+  "simulator_execution": "Preview only; actual MORAI reverse parking completion has not been tested",
+  "source_files": [
+    "src/morai_camera/morai_camera/parking_grid.py",
+    "src/morai_camera/morai_camera/parking_planner.py",
+    "src/morai_camera/morai_camera/parking_mission_core.py",
+    "src/morai_camera/morai_camera/parking_mission_node.py",
+    "src/morai_camera/morai_camera/parking_transport.py",
+    "src/morai_camera/setup.py",
+    "src/morai_camera/package.xml",
+    "src/morai_vehicle_interface/morai_vehicle_interface/vehicle_state_publisher.py",
+    "src/morai_vehicle_interface/package.xml",
+    "config/auto_parking.json",
+    "config/auto_parking.rviz",
+    "run_auto_parking.sh",
+    "stop_auto_parking.sh",
+    "tools/run_auto_parking.py",
+    "tools/validate_auto_parking.py",
+    "tools/calibrate_parking_camera.py",
+    "tests/test_auto_parking.py",
+    "docs/AUTO_PARKING.md",
+    "docs/PARKING_CAMERA_RECOGNITION.md"
+  ]
+}

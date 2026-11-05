@@ -1,0 +1,98 @@
+{
+  "success": true,
+  "mission": {
+    "stamp_sec": 1793865564.0523496,
+    "mode": "PARKED",
+    "drive_enabled": true,
+    "command": {
+      "speed_mps": 0.0,
+      "steering_rad": 0.0,
+      "gear": 1,
+      "stop": true,
+      "done": true,
+      "reason": "PARKED"
+    },
+    "reason": "PARKED",
+    "grid_reason": "OBSERVED_GRID_VALID",
+    "frame_id": "mgeo_local",
+    "vehicle_state_valid": true,
+    "gear_feedback_valid": true,
+    "parking_grid_fresh": true,
+    "control_owner": "PARKING",
+    "proxy_configuration_verified": true,
+    "entrance": {
+      "xy": [
+        4.214701022980078,
+        1068.5796239810684
+      ],
+      "map_id": 1,
+      "frame": "mgeo_local",
+      "yaw": -0.49300302076382235
+    },
+    "calibration_cameras": [
+      "front_original",
+      "right",
+      "left",
+      "rear_mount"
+    ],
+    "ground_plane": [
+      0.010625237074132196,
+      -0.0031327610864299027,
+      -0.3988299125853847
+    ],
+    "calibration_source": "MORAI_SENSOR_PRESET_AND_MEASURED_LIDAR_PLANE",
+    "selected_slot": "camera:angled_06",
+    "road_status": "WAIT GOAL",
+    "start_status": "WAIT_NEW_ENTRANCE",
+    "start_attempts": 0,
+    "road_endpoint": null,
+    "entry_connector_target": null,
+    "search": {
+      "strategy": "CAMERA_MARKINGS_AND_VISUAL_OCCUPANCY",
+      "distance_m": 0.0,
+      "visited_cells": 1,
+      "confirmed_candidates": 0,
+      "target": null,
+      "limit_reason": null
+    },
+    "parking_marking_display": {
+      "projected": 1,
+      "eligible": 0,
+      "rejections": [
+        "GROUND_RAY_OUT_OF_RANGE"
+      ],
+      "selection_rejections": []
+    },
+    "parking_space_mode": "camera_markings",
+    "geometry": {
+      "wheelbase": 2.7,
+      "front": 3.58,
+      "rear": 0.89,
+      "half_width": 0.91,
+      "max_steer": 0.6326818538479445,
+      "margin": 0.15
+    }
+  },
+  "telemetry": {
+    "gear": 1,
+    "length_m": 4.46999979019165,
+    "width_m": 1.8200000524520874,
+    "height_m": 1.4500000476837158,
+    "front_overhang_m": 0.8799999952316284,
+    "wheelbase_m": 2.700000047683716,
+    "rear_overhang_m": 0.8899999856948853,
+    "stamp_sec": 1793865564.0736623,
+    "map_id": 1,
+    "frame_id": "mgeo_local",
+    "packet_length": 245
+  },
+  "pose": [
+    25.27842140197754,
+    1047.0059814453125,
+    -1.4934626561128486
+  ],
+  "speed_mps": -2.875177074201929e-07,
+  "physical_body_inside": true,
+  "registered_goal_error_m": 0.03510765179673366,
+  "registered_goal_heading_error_deg": 2.8472326144679716
+}

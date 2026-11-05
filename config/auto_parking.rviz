@@ -92,7 +92,7 @@ Visualization Manager:
       Line Width: 0.22
     - Class: rviz_default_plugins/MarkerArray
       Name: Stage 1 lattice (yellow clear, red detected obstacle, blue selected avoidance)
-      Enabled: true
+      Enabled: false
       Topic:
         Value: /planning/lattice_candidates
         Reliability Policy: Reliable
@@ -132,6 +132,29 @@ Visualization Manager:
         Durability Policy: Transient Local
       Color: 255; 50; 255
       Line Width: 0.15
+    - Class: rviz_default_plugins/MarkerArray
+      Name: MGeo parking AREA boundaries (cyan outlines)
+      Enabled: false
+      Topic:
+        Value: /mgeo/parking_spaces
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Topdown parking layout (white bays, amber hatching)
+      Enabled: true
+      Topic:
+        Value: /parking/paint_map
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/Path
+      Name: Parking aisle centerline (blue)
+      Enabled: true
+      Topic:
+        Value: /parking/search_corridor
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+      Color: 60; 140; 255
+      Line Width: 0.08
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
@@ -145,13 +168,10 @@ Visualization Manager:
         Y: 0
         Z: 0
   Tools:
-    - Class: rviz_default_plugins/PublishPoint
-      Topic: /parking/entrance
-      Single click: true
     - Class: rviz_default_plugins/Interact
     - Class: rviz_default_plugins/MoveCamera
     - Class: rviz_default_plugins/SetGoal
-      Topic: /goal_pose
+      Topic: /parking/entrance_pose
 Window Geometry:
   Width: 1280
   Height: 850

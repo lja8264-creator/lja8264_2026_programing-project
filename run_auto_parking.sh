@@ -16,6 +16,9 @@ source /opt/ros/jazzy/setup.bash
 source "$workspace/install/setup.bash"
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-13}" ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+if ! python3 "$workspace/tools/morai_sensor_cpu.py" --apply; then
+  echo "MORAI 센서 CPU 배치 조정을 적용하지 못했습니다. 기본 배치로 실행합니다." >&2
+fi
 mission_args=()
 [[ "$drive" == false ]] || mission_args+=(--drive)
 exec /usr/bin/python3 "$workspace/tools/run_auto_parking.py" "${mission_args[@]}"

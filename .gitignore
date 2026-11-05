@@ -25,3 +25,4 @@ vendor/velodyne/root/
 data/traffic_dataset_6class/
 training/
 models/traffic_6class/*.pt
+/.parking_pose_source.json

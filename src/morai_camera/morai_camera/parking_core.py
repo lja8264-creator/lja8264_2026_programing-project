@@ -1,6 +1,7 @@
 """Camera-only parking-marking candidates. No ROS, maps, or vehicle commands.
 
-Ground coordinates are estimates from the saved pinhole calibration on z=0.
+Ground coordinates use the saved pinhole calibration and a reference plane
+(default z=0); they do not replace current measured mission calibration.
 They are deliberately not approved parking goals or evidence of vacant space.
 """
 from dataclasses import dataclass
@@ -25,9 +26,12 @@ class CameraModel:
     position: np.ndarray
     yaw: float
 
-    def project(self, ground):
+    def project(self, ground,ground_plane=None):
         points = np.asarray(ground, dtype=float).reshape(-1, 2)
-        xyz = np.column_stack((points, np.zeros(len(points))))
+        plane=np.zeros(3) if ground_plane is None else np.asarray(ground_plane,float)
+        if plane.shape!=(3,) or not np.isfinite(plane).all():raise ValueError('Invalid camera ground reference')
+        z=np.column_stack((points,np.ones(len(points))))@plane
+        xyz = np.column_stack((points,z))
         optical = (xyz - self.position) @ self.optical_to_vehicle
         homogeneous = optical @ self.intrinsic.T
         with np.errstate(divide='ignore', invalid='ignore'):
@@ -69,27 +73,48 @@ class GroundView:
     resolution = .04
     width, height = 500, 300
 
-    def __init__(self, camera):
+    def __init__(self, camera,ground_plane=None):
         self.camera = camera
+        self.plane=np.zeros(3) if ground_plane is None else np.asarray(ground_plane,float)
+        if (self.plane.shape!=(3,) or not np.isfinite(self.plane).all() or
+                np.linalg.norm(self.plane[:2])>math.tan(math.radians(12)) or
+                camera.position[2]-np.r_[camera.position[:2],1.]@self.plane<.15):
+            raise ValueError('Invalid camera ground reference')
         self.forward = np.array([math.cos(camera.yaw), math.sin(camera.yaw)])
         self.left = np.array([-math.sin(camera.yaw), math.cos(camera.yaw)])
         u, v = np.meshgrid(np.arange(self.width), np.arange(self.height))
         world = self.to_ground(np.stack((u, v), axis=-1).reshape(-1, 2))
-        pixels, front = camera.project(world)
+        pixels, front = self.project(world)
         valid = (front & np.isfinite(pixels).all(axis=1) & (pixels[:, 0] >= 1) &
-                 (pixels[:, 0] < camera.width-1) & (pixels[:, 1] >= camera.height*.23) &
+                 (pixels[:, 0] < camera.width-1) & (pixels[:, 1] >= 1) &
                  (pixels[:, 1] < camera.height-1))
         self.valid = (valid.reshape(self.height, self.width).astype(np.uint8)*255)
         pixels[~valid] = -1
         self.map_x = pixels[:, 0].reshape(self.height, self.width).astype(np.float32)
         self.map_y = pixels[:, 1].reshape(self.height, self.width).astype(np.float32)
+        # Track texture before BEV resampling stretches distant camera pixels.
+        corners=np.array([[100.,100.],[400.,100.],[400.,250.],[100.,250.]])
+        image_corners,_=self.project(self.to_ground(corners))
+        self.image_to_bev=cv2.getPerspectiveTransform(image_corners.astype(np.float32),corners.astype(np.float32))
+
+    def project(self,points):
+        return self.camera.project(points,ground_plane=self.plane)
+
+    def image_visibility(self,visible):
+        return cv2.warpPerspective(visible,np.linalg.inv(self.image_to_bev),
+            (self.camera.width,self.camera.height),flags=cv2.INTER_NEAREST)
 
     def to_ground(self, pixels):
         p = np.asarray(pixels)
         return (self.camera.position[:2] + (self.height-p[..., 1, None])*self.resolution*self.forward +
                 (self.width/2-p[..., 0, None])*self.resolution*self.left)
 
-    def warp(self, image):
+    def to_pixels(self,ground):
+        delta=np.asarray(ground)-self.camera.position[:2]
+        return np.stack((self.width/2-delta@self.left/self.resolution,
+            self.height-delta@self.forward/self.resolution),axis=-1)
+
+    def warp(self, image,include_weak=False):
         if image.shape[:2] != (self.camera.height, self.camera.width):
             raise ValueError(f'{self.camera.name}: image resolution does not match sensor file')
         bev = cv2.remap(image, self.map_x, self.map_y, cv2.INTER_LINEAR)
@@ -104,6 +129,12 @@ class GroundView:
         mask = cv2.remap(white, self.map_x, self.map_y, cv2.INTER_NEAREST)
         mask = cv2.bitwise_and(mask, self.valid)
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+        if include_weak:
+            weak=cv2.inRange(hsv,(0,0,70),(179,90,255));weak[contrast<12]=0
+            weak=cv2.remap(weak,self.map_x,self.map_y,cv2.INTER_NEAREST)
+            weak=cv2.bitwise_and(weak,self.valid)
+            reliable=cv2.remap((hsv[:,:,2]>=60).astype(np.uint8)*255,self.map_x,self.map_y,cv2.INTER_NEAREST)
+            return bev,mask,weak,cv2.bitwise_and(reliable,self.valid)
         return bev, mask
 
 

@@ -108,6 +108,20 @@ Visualization Manager:
       Color: 255; 120; 0
       Shape: Arrow (Flat)
       Arrow Length: 3
+    - Class: rviz_default_plugins/MarkerArray
+      Name: MGeo parking AREA boundaries (cyan outlines)
+      Enabled: false
+      Topic:
+        Value: /mgeo/parking_spaces
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Topdown parking layout (white bays, amber hatching)
+      Enabled: true
+      Topic:
+        Value: /parking/paint_map
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
   Views:
     Current:
       Class: rviz_default_plugins/Orbit

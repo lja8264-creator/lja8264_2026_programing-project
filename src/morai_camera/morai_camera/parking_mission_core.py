@@ -104,7 +104,32 @@ def fit_camera_calibration(sensor_file,camera,fit_pixels,fit_vehicle,validation_
             held_out_points=len(v),max_error_m=float(error.max()),mean_error_m=float(error.mean())))})
 
 
-def calibrated_free_slots(payload,calibration,pose_at,grid,vehicle,now):
+def projected_parking_markings(payload,calibration,pose_at,ground_plane,now):
+    """Display observed paint independently of parking eligibility.
+
+    Partial/unconfirmed geometry is never promoted to a parking target here.
+    Only the observed edges will be drawn by the ROS adapter.
+    """
+    observations=[];reasons=set()
+    for slot in payload.get('slots',[]):
+        try:
+            stamp=float(slot['input_stamp_sec'])
+            if not 0<=now-stamp<=.8:continue
+            local=calibration.corners(slot,payload.get('sensor_sha256'),ground_plane)
+            pose=pose_at(stamp);corners=local@rotation(pose[2]).T+pose[:2]
+            edges=slot['observed_edges']
+            if len(edges)!=4:raise ValueError('INVALID_OBSERVED_EDGES')
+            observations.append(dict(id=slot['id'],corners=corners,observed_edges=edges,
+                confirmed=slot.get('state')=='MARKING_CONFIRMED',complete=bool(slot.get('extent_complete')),
+                stamp=stamp,occupancy=slot.get('occupancy'),occupancy_source=slot.get('occupancy_source'),
+                evidence_source=slot.get('evidence_source','CURRENT_FRAME_PAINT'),
+                temporal_verified=bool(slot.get('temporal_verified')),coverage_fraction=slot.get('coverage_fraction'),
+                confidence=slot.get('confidence',0.)))
+        except (ValueError,KeyError,TypeError) as error:reasons.add(str(error))
+    return observations,sorted(reasons)
+
+
+def calibrated_free_slots(payload,calibration,pose_at,grid,vehicle,now,camera_only=False):
     candidates=[];reasons=set()
     if not 0<=now-grid.stamp<=.5:return [],['WAIT_FRESH_GRID']
     for slot in payload.get('slots',[]):
@@ -115,13 +140,20 @@ def calibrated_free_slots(payload,calibration,pose_at,grid,vehicle,now):
             local=calibration.corners(slot,payload.get('sensor_sha256'),getattr(grid,'ground_plane',None))
             pose=pose_at(stamp)
             world=local@rotation(pose[2]).T+pose[:2]
-            occupancy=grid.classify(world)
-            if occupancy!='FREE':reasons.add('SLOT_'+occupancy);continue
+            if camera_only:
+                if (slot.get('occupancy')!='VISUALLY_CLEAR' or
+                        slot.get('occupancy_source') not in ('CAMERA_OBJECT_DETECTOR','CAMERA_TEMPORAL_OBJECT_EVIDENCE') or
+                        (slot.get('evidence_source')=='TEMPORAL_OBSERVED_PAINT' and not slot.get('temporal_verified'))):
+                    reasons.add('WAIT_CAMERA_CLEAR_SLOT');continue
+            else:
+                occupancy=grid.classify(world)
+                if occupancy!='FREE':reasons.add('SLOT_'+occupancy);continue
             goals=slot_goals(world,slot['observed_edges'],vehicle,pose)
             for goal,entrance in goals:
-                if grid.pose_clear(goal,vehicle):
+                if camera_only or grid.pose_clear(goal,vehicle):
                     candidates.append(dict(id=slot['id'],corners=world,goal=goal,entrance=entrance,
-                        distance=float(np.linalg.norm(entrance-pose[:2])),observed_stamp=stamp))
+                        distance=float(np.linalg.norm(entrance-pose[:2])),observed_stamp=stamp,
+                        source='CAMERA_MARKINGS_AND_VISUAL_OCCUPANCY' if camera_only else 'CAMERA_MARKINGS_LIDAR_FREE'))
                 else:reasons.add('GOAL_FOOTPRINT_NOT_FREE')
             if not goals:reasons.add('SLOT_TOO_SMALL_FOR_VEHICLE')
         except (ValueError,KeyError) as error:reasons.add(str(error))
@@ -129,24 +161,26 @@ def calibrated_free_slots(payload,calibration,pose_at,grid,vehicle,now):
 
 
 class ParkingMission:
-    def __init__(self,vehicle,entry_radius=3.):
-        vehicle.validate();self.vehicle=vehicle;self.radius=entry_radius
+    def __init__(self,vehicle,entry_radius=3.,max_speed_mps=.5):
+        vehicle.validate();self.vehicle=vehicle;self.radius=entry_radius;self.max_speed_mps=max_speed_mps
         self.entrance=None;self.phase='NORMAL';self.reason='WAIT_ENTRANCE_POINT'
         self.target=None;self.path=None;self.follower=None;self.plan_epoch=0
         self.enter_hits=0;self.previous=None;self.stopped_since=None;self.search_since=None
-        self.rearm_outside=True;self.gear_ack_since=None
+        self.rearm_outside=True;self.gear_ack_since=None;self.blocked_since=None
 
-    def set_entrance(self,xy,map_id,frame):
+    def set_entrance(self,xy,map_id,frame,yaw=None):
         xy=np.asarray(xy,float)
         if xy.shape!=(2,) or not np.isfinite(xy).all() or map_id<0 or not frame:raise ValueError('Invalid parking entrance')
         if self.phase not in ('NORMAL','CANCELLED','PARKED'):raise ValueError('Cancel current parking mission before replacing entrance')
-        self.entrance=dict(xy=xy.copy(),map_id=int(map_id),frame=frame)
+        if yaw is not None and not math.isfinite(yaw):raise ValueError('Invalid entrance direction')
+        self.entrance=dict(xy=xy.copy(),map_id=int(map_id),frame=frame,yaw=yaw)
+        self.gate_armed=False
         self.target=None;self.path=None;self.follower=None
         self.phase='NORMAL';self.reason='DRIVE_TO_ENTRANCE';self.enter_hits=0
         self.previous=None;self.rearm_outside=True;self.plan_epoch+=1
 
     def cancel(self):
-        if self.phase!='NORMAL':self.phase='CANCELLED'
+        self.phase='CANCELLED'
         self.reason='PARKING_CANCELLED';self.path=None;self.target=None;self.follower=None;self.plan_epoch+=1
 
     def reset(self,speed):
@@ -174,7 +208,15 @@ class ParkingMission:
         distance=np.linalg.norm(pose[:2]-self.entrance['xy'])
         if not self.rearm_outside and distance>self.radius+5:self.rearm_outside=True
         if self.phase=='NORMAL' and self.rearm_outside:
-            self.enter_hits=self.enter_hits+1 if distance<=self.radius else 0
+            inside=distance<=self.radius
+            yaw=self.entrance.get('yaw')
+            if yaw is not None:
+                forward=np.array([math.cos(yaw),math.sin(yaw)])
+                signed=float((pose[:2]-self.entrance['xy'])@forward)
+                if signed<-.2 and distance<self.radius+5:self.gate_armed=True
+                inside=(inside and self.gate_armed and signed>=0 and
+                        abs(wrap(pose[2]-yaw))<math.radians(60))
+            self.enter_hits=self.enter_hits+1 if inside else 0
             if self.enter_hits>=2:
                 self.phase='ENTRY_BRAKE';self.reason='ENTRANCE_REACHED_STOPPING';self.stopped_since=None
         if self.phase=='ENTRY_BRAKE':
@@ -187,6 +229,7 @@ class ParkingMission:
 
     def begin_plan(self,candidate):
         if self.phase!='SEARCH':return None
+        if self.target is not None and self.target['id']!=candidate['id']:return None
         self.phase='PLANNING';self.target=candidate;self.reason='PLANNING_REVERSE_PARKING'
         self.plan_epoch+=1;return self.plan_epoch
 
@@ -196,11 +239,14 @@ class ParkingMission:
             self.phase='SEARCH';self.reason='NO_COLLISION_FREE_PARKING_PATH';return False
         if (np.linalg.norm(path.poses[0,:2]-pose[:2])>.3 or
                 not grid.sweep_clear(path.poses,self.vehicle) or
-                not all(cv2.pointPolygonTest(self.target['corners'].astype(np.float32),tuple(p.astype(float)),True)>=0
-                        for p in self.vehicle.footprint(path.poses[-1]))):
+                (path.complete and not all(cv2.pointPolygonTest(self.target['corners'].astype(np.float32),tuple(p.astype(float)),True)>=0
+                        for p in self.vehicle.footprint(path.poses[-1])))):
             self.phase='SEARCH';self.reason='PARKING_PLAN_RECHECK_FAILED';return False
-        self.path=path;self.follower=ParkingFollower(path,self.vehicle)
-        self.phase='FOLLOW';self.reason='PARKING_PATH_READY';return True
+        self.path=path;self.follower=ParkingFollower(path,self.vehicle,self.max_speed_mps)
+        self.depth_overshoot=False
+        goal=self.target['goal']
+        self.last_goal_depth=float((pose[:2]-goal[:2])@np.array([math.cos(goal[2]),math.sin(goal[2])]))
+        self.phase='FOLLOW';self.reason='PARKING_PATH_READY';self.blocked_since=None;return True
 
     def command(self,pose,speed,gear,grid,now,map_id,frame):
         if self.phase=='NORMAL':return None
@@ -212,18 +258,57 @@ class ParkingMission:
         if self.phase!='FOLLOW':return self.stop(gear)
         if grid is None or not grid.fresh(now,map_id,frame):
             self.reason='WAIT_FRESH_PARKING_GRID';return self.stop(gear)
+        if self.path.complete:
+            goal=self.target['goal'];outward=np.array([math.cos(goal[2]),math.sin(goal[2])])
+            depth=float((pose[:2]-goal[:2])@outward)
+            previous_depth=getattr(self,'last_goal_depth',depth);self.last_goal_depth=depth
+            # Rear axle passed the desired depth while reversing. Brake first,
+            # then replan the same bay; the next segment may pull forward.
+            if (depth<-.15 and previous_depth>=-.15 and gear==2 and
+                    np.linalg.norm(pose[:2]-goal[:2])<2.):
+                self.depth_overshoot=True
+                self.reason='STOP_PARKING_DEPTH_OVERSHOOT'
+                if abs(speed)<.05:
+                    self.phase='SEARCH';self.reason='REPLAN_SAME_SLOT_AFTER_OVERSHOOT'
+                    self.path=None;self.follower=None;self.plan_epoch+=1
+                return self.stop(gear)
+        if getattr(self,'depth_overshoot',False):
+            self.reason='STOP_PARKING_DEPTH_OVERSHOOT'
+            if abs(speed)<.05:
+                self.phase='SEARCH';self.reason='REPLAN_SAME_SLOT_AFTER_OVERSHOOT'
+                self.path=None;self.follower=None;self.plan_epoch+=1
+            return self.stop(gear)
         future=self.path.poses[self.follower.index:]
         station=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(future[:,:2],axis=0),axis=1))]
         # Recheck current body and both travel directions on the actual path.
         horizon=future[station<=max(2.,abs(speed)*.5+speed*speed/2+1.)]
         if not grid.sweep_clear(np.vstack((pose,horizon)),self.vehicle):
-            self.reason='PARKING_PATH_BLOCKED';return self.stop(gear)
+            self.reason='PARKING_PATH_BLOCKED'
+            if self.blocked_since is None:self.blocked_since=now
+            if now-self.blocked_since>=3. and abs(speed)<.05:
+                self.phase='SEARCH';self.reason='REPLAN_BLOCKED_PARKING_PATH'
+                self.path=None;self.follower=None;self.plan_epoch+=1
+            return self.stop(gear)
         result=self.follower.command(pose,speed,gear,now);self.reason=result['reason']
+        if result['reason']=='TRACKING_ERROR':
+            if self.blocked_since is None:self.blocked_since=now
+            if now-self.blocked_since>=1. and abs(speed)<.05:
+                self.phase='SEARCH';self.reason='REPLAN_TRACKING_ERROR'
+                self.path=None;self.follower=None;self.plan_epoch+=1
+            return result
+        self.blocked_since=None
         if result['done']:
+            if not self.path.complete:
+                self.phase='SEARCH';self.reason='REPLAN_SAME_SLOT_AFTER_ADJUSTMENT'
+                self.path=None;self.follower=None;self.plan_epoch+=1
+                return self.stop(gear,self.reason)
             inside=all(cv2.pointPolygonTest(self.target['corners'].astype(np.float32),tuple(p.astype(float)),True)>=0
-                       for p in self.vehicle.footprint(pose))
+                       for p in self.vehicle.body_footprint(pose))
             if inside:
                 self.phase='FINALIZE';self.reason='WAIT_PARK_GEAR_ACK'
                 result=dict(result,done=False,reason=self.reason)
-            else:result=self.stop(gear,'FINAL_FOOTPRINT_OUTSIDE_SLOT')
+            else:
+                self.phase='SEARCH';self.reason='REPLAN_FINAL_ALIGNMENT_SAME_SLOT'
+                self.path=None;self.follower=None;self.plan_epoch+=1
+                result=self.stop(gear,self.reason)
         return result

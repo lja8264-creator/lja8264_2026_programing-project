@@ -244,6 +244,16 @@ def test_ros_adapter_clears_stale_output_and_has_no_vehicle_command_publishers(t
         assert s['rejected']==1
         own_topics=[p.topic_name for p in node.publishers]
         assert not any('cmd' in topic or 'goal' in topic or 'control' in topic for topic in own_topics)
+        # Manual sensor edits must clear output, even with fresh camera input.
+        original=p.read_text();c['pos']['z']=float(c['pos']['z'])+.2
+        p.write_text(json.dumps(dict(cameraList=[c])))
+        node.last_sensor_check=0.
+        s['slots']=[dict(state='MARKING_CONFIRMED')]
+        node.receive(s,good);node.process()
+        assert not messages[-1]['slots']
+        assert statuses[-1]['cameras']['right']['status']=='SENSOR_PRESET_CHANGED_RESTART_RECOGNITION'
+        p.write_text(original);node.last_sensor_check=0.;node.process()
+        assert statuses[-1]['cameras']['right']['status']=='SENSOR_PRESET_CHANGED_RESTART_RECOGNITION'
     finally:
         node.destroy_node();rclpy.shutdown()
 
@@ -302,3 +312,70 @@ def test_isolated_ros_images_produce_confirmed_marks_then_expire_over_dds(tmp_pa
         assert output[-1]['cameras']['right']['status']=='STALE_CAMERA'
     finally:
         executor.shutdown();probe.destroy_node();detector.destroy_node();rclpy.shutdown()
+
+
+def test_downward_wide_left_camera_keeps_visible_upper_ground_and_close_bay():
+    from pathlib import Path
+    root=Path(__file__).resolve().parents[1]
+    profile=root/'config/parking_sensor_left_side.json'
+    camera=load_cameras(profile)['left'];ground=GroundView(camera)
+    # A downward-facing camera can see valid ground above 23% of the image.
+    # Rejecting those pixels discards the actual far paint of nearby bays.
+    u,v=np.meshgrid(np.arange(ground.width),np.arange(ground.height))
+    points=ground.to_ground(np.stack((u,v),-1).reshape(-1,2))
+    pixels,front=camera.project(points)
+    upper=front&(pixels[:,0]>2)&(pixels[:,0]<camera.width-2)&(pixels[:,1]>2)&(pixels[:,1]<camera.height*.23)
+    assert np.count_nonzero(upper)>1000
+    assert np.all(ground.valid.reshape(-1)[upper]>0)
+    # A 2.6 x 5 m bay beside the camera. The new geometry sees all four.
+    # Parallel bays can still require motion; do not trade body visibility
+    # for fitting a long parallel bay in a single image.
+    polygon=np.array([[-.208,1.8],[-.208,6.8],[2.392,6.8],[2.392,1.8]])
+    def visible(model):
+        model.position[2]+=.4  # Flat reference plane z=-0.4, not a live measurement.
+        p,front=model.project(polygon)
+        return front&(p[:,0]>=1)&(p[:,0]<model.width-1)&(p[:,1]>=1)&(p[:,1]<model.height-1)
+    assert visible(camera).all()
+
+
+def test_side_camera_image_rays_stay_outside_the_vehicle():
+    from pathlib import Path
+    root=Path(__file__).resolve().parents[1]
+    camera=load_cameras(root/'config/parking_sensor_left_side.json')['left']
+    pixels=np.array([[0.,0.],[639.,0.],[639.,479.],[0.,479.]])
+    rays=np.column_stack((pixels,np.ones(4)))@np.linalg.inv(camera.intrinsic).T@camera.optical_to_vehicle.T
+    assert camera.position[1]>1.1 and camera.position[2]<=1.2
+    # All rays travel outwards; wide-FOV bottom rays cannot look backwards
+    # under the sensor across the car roof/door as the first preset did.
+    assert np.min(rays[:,1])>.1
+
+
+def test_low_side_camera_recovers_real_bay_size_on_reference_ground_plane():
+    from pathlib import Path
+    root=Path(__file__).resolve().parents[1]
+    model=load_cameras(root/'config/parking_sensor_user_current.json')['left']
+    plane=np.array([0.,0.,-.4])
+    # Actual paint is rendered below the vehicle reference, not at sensor z=0.
+    corners=np.array([[-.208,3.0],[-.208,8.0],[2.392,8.0],[2.392,3.0]])
+    frame=np.full((480,640,3),80,np.uint8)
+    for a,b in zip(corners,np.roll(corners,-1,axis=0)):
+        direction=(b-a)/np.linalg.norm(b-a);normal=np.array([-direction[1],direction[0]])*.06
+        pixels,valid=model.project([a+normal,b+normal,b-normal,a-normal],plane)
+        assert valid.all()
+        cv2.fillConvexPoly(frame,np.rint(pixels).astype(np.int32),(240,240,240))
+    reference=GroundView(model,plane);_,mask=reference.warp(frame)
+    candidates=marking_candidates(mask,valid_mask=reference.valid)
+    complete=[c for c in candidates if c['extent_complete']]
+    assert complete and complete[0]['width_m']==pytest.approx(2.6,abs=.2)
+    assert complete[0]['depth_m']==pytest.approx(5.,abs=.3)
+    # The old z=0 assumption compresses a complete bay into an undersized
+    # rectangle, despite the image containing all of its actual paint.
+    wrong=GroundView(model);_,wrong_mask=wrong.warp(frame)
+    wrong_candidates=marking_candidates(wrong_mask,valid_mask=wrong.valid)
+    assert wrong_candidates and all(c['width_m']<1.8 and c['depth_m']<3.5 for c in wrong_candidates)
+
+
+@pytest.mark.parametrize('plane',[[float('nan'),0.,0.],[0.,0.,2.],[1.,0.,0.]])
+def test_invalid_ground_reference_is_rejected(tmp_path,plane):
+    p,_=config_file(tmp_path)
+    with pytest.raises(ValueError):GroundView(load_cameras(p)['right'],plane)

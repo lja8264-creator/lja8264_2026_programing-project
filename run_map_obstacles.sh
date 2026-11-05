@@ -38,4 +38,5 @@ if [[ "$fixed_mode" == true && "$follow_mode" == false ]]; then
   done
   launch_args=("${normalized[@]}" max_speed_kmh:=30.0 fixed_speed:=true)
 fi
+/usr/bin/python3 "$workspace/tools/parking_pose_owner.py" --handoff
 exec ros2 launch morai_bringup map_obstacles.launch.py "${launch_args[@]}"
