@@ -6,6 +6,7 @@ also requires the full body, entry, curvature and permitted mapped road checks.
 import math,time
 from copy import deepcopy
 from dataclasses import replace
+from contextlib import contextmanager
 import numpy as np
 from scipy.interpolate import BPoly
 from morai_common.collision import collides,trajectory_collides,collision_mask,trajectory_collision_obstacles
@@ -19,6 +20,8 @@ from .lattice_inspection import resample_curve
 from .global_curve_seed import build_global_connector
 from .checked_collision_prefix import checked_collision_prefix
 from .lane_change_transition import transition_length
+from .validation_batch import ValidationBatch
+from .plan_contract import RECOVERY_TARGET_MPS,RECOVERY_MAX_MEASURED_MPS,RECOVERY_TRACKING_BUFFER_M
 
 
 class LocalRouteSelector:
@@ -108,22 +111,88 @@ class LocalRouteSelector:
         except (ValueError,TypeError,KeyError):
             self.pending_global_geometry_seed=None;self.global_geometry_seed_context=None;return False
 
+    @contextmanager
+    def validation_batch(self,pose,objects):
+        """Share repeated work only within this frozen selection snapshot.
+
+        Latest-input adapter/executor checks are outside this scope and remain
+        independent. A new pose, policy, road or occupancy bypasses the cache.
+        """
+        previous=getattr(self,'_validation_batch',None)
+        batch=ValidationBatch(self,pose,objects)
+        self._validation_batch=batch
+        try:yield batch.objects
+        finally:
+            self._validation_batch=previous
+            self.last_validation_batch=dict(batch.stats)
+
+    def current_body_collision(self,pose,objects):
+        batch=getattr(self,'_validation_batch',None)
+        if batch is not None and batch.matches(self,pose,objects):
+            if batch.body_collision is None:
+                batch.stats['current_collision_checks']+=1
+                batch.body_collision=bool(collides(pose[None,:2],pose[None,2],objects,self.cfg))
+            return batch.body_collision
+        return collides(pose[None,:2],pose[None,2],objects,self.cfg)
+
+    def current_body_onroad(self,pose,objects):
+        batch=getattr(self,'_validation_batch',None)
+        if batch is not None and batch.matches(self,pose,objects):
+            if batch.body_onroad is None:
+                batch.stats['current_road_checks']+=1
+                batch.body_onroad=bool(self.road.contains(vehicle_samples(pose[None,:2],pose[None,2],self.cfg,0.),pose[None,2]))
+            return batch.body_onroad
+        return self.road.contains(vehicle_samples(pose[None,:2],pose[None,2],self.cfg,0.),pose[None,2])
+
+    def trajectory_collision(self,xy,yaw,objects,cfg,speed):
+        batch=getattr(self,'_validation_batch',None)
+        if batch is None or not batch.matches(self,batch.pose,objects):
+            return trajectory_collides(xy,yaw,objects,cfg,speed)
+        key=batch.trajectory_key(xy,yaw,cfg,speed)
+        if key in batch.trajectories:
+            batch.stats['trajectory_cache_hits']+=1
+            return batch.trajectories[key]
+        batch.stats['trajectory_checks']+=1
+        answer=trajectory_collides(xy,yaw,objects,cfg,speed)
+        batch.trajectories[key]=answer
+        return answer
+
     def validate(self,path,pose,objects):
+        batch=getattr(self,'_validation_batch',None)
+        if batch is None or not batch.matches(self,pose,objects):
+            return self._validate_path(path,pose,objects)
+        batch.stats['path_requests']+=1
+        key=batch.path_key(path)
+        if key in batch.paths:
+            batch.stats['path_cache_hits']+=1
+            return batch.paths[key]
+        batch.stats['path_checks']+=1
+        answer=self._validate_path(path,pose,objects)
+        batch.paths[key]=answer
+        return answer
+
+    def _validate_path(self,path,pose,objects):
         if path is None:return False,'NO_PATH'
         xy=path['xy'];yaw=path['yaw'];ds=np.linalg.norm(np.diff(xy,axis=0),axis=1)
         if len(xy)<3 or not np.isfinite(xy).all() or np.any(ds<1e-5) or ds.max()>1.:return False,'DISCONNECTED_PATH'
-        limit=self.cfg.route_curvature_limit if path.get('global_follow') else min(self.cfg.max_curvature,self.cfg.route_curvature_limit)
+        recovery=bool(path.get('close_recovery'))
+        if recovery and abs(pose[3])>RECOVERY_MAX_MEASURED_MPS:return False,'CLOSE_RECOVERY_SPEED_LIMIT'
+        limit=self.cfg.route_curvature_limit if path.get('global_follow') or recovery else min(self.cfg.max_curvature,self.cfg.route_curvature_limit)
         if not bounded_curvature(xy,yaw,limit):return False,'STEERING_LIMIT'
         i=int(np.argmin(np.linalg.norm(xy-pose[:2],axis=1)))
         if np.linalg.norm(xy[i]-pose[:2])>.5 or abs(float(wrap(yaw[i]-pose[2])))>.25:return False,'ENTRY_MISMATCH'
-        if collides(pose[None,:2],pose[None,2],objects,self.cfg):return False,'CURRENT_BODY_OCCUPIED'
-        if trajectory_collides(xy,yaw,objects,self.cfg,pose[3]):return False,'FULL_BODY_COLLISION'
-        if path.get('swept_rejoin') and trajectory_collides(xy,yaw,objects,
+        if self.current_body_collision(pose,objects):return False,'CURRENT_BODY_OCCUPIED'
+        policy=replace(self.cfg,cruise_mps=min(self.cfg.cruise_mps,RECOVERY_TARGET_MPS)) if recovery else self.cfg
+        if self.trajectory_collision(xy,yaw,objects,policy,pose[3]):return False,'FULL_BODY_COLLISION'
+        if recovery and self.trajectory_collision(xy,yaw,objects,
+                replace(policy,margin=self.cfg.margin+RECOVERY_TRACKING_BUFFER_M),pose[3]):
+            return False,'CLOSE_RECOVERY_TRACKING_MARGIN'
+        if path.get('swept_rejoin') and self.trajectory_collision(xy,yaw,objects,
                 replace(self.cfg,margin=self.cfg.margin+.5),pose[3]):
             return False,'REJOIN_TRACKING_MARGIN'
         if self.road is None:return False,'MAPPED_ROAD_UNAVAILABLE'
         if not self.road.contains(vehicle_samples(xy,yaw,self.cfg,0.),yaw):return False,'OUTSIDE_MAPPED_ROAD'
-        if not self.road.contains(vehicle_samples(pose[None,:2],pose[None,2],self.cfg,0.),pose[None,2]):return False,'CURRENT_BODY_OUTSIDE_ROAD'
+        if not self.current_body_onroad(pose,objects):return False,'CURRENT_BODY_OUTSIDE_ROAD'
         return True,'VALIDATED'
 
     def checked_avoidance_prefix(self,path,pose,objects,station):
@@ -169,10 +238,11 @@ class LocalRouteSelector:
         cfg=replace(self.cfg,margin=self.cfg.margin+tracking_buffer)
         def validate(proposal,current,occupancy):
             ok,why=self.validate(proposal,current,occupancy)
-            if ok and tracking_buffer>0 and trajectory_collides(proposal['xy'],proposal['yaw'],occupancy,cfg,current[3]):
+            if ok and tracking_buffer>0 and self.trajectory_collision(proposal['xy'],proposal['yaw'],occupancy,cfg,current[3]):
                 return False,'FULL_BODY_COLLISION'
             return ok,why
         ok,why=validate(candidate,pose,objects)
+        geometry_cut=False
         if not ok and why in ('STEERING_LIMIT','OUTSIDE_MAPPED_ROAD'):
             # A later bend/road edge is not an execution permission for its
             # tail. Try the ordinary local window, with the exact entry and
@@ -182,12 +252,15 @@ class LocalRouteSelector:
             if end<3 or end>=len(arc):return None,None
             candidate.update(xy=candidate['xy'][:end].copy(),yaw=candidate['yaw'][:end].copy())
             ok,why=validate(candidate,pose,objects)
+            geometry_cut=ok
         if not ok:
             if why!='FULL_BODY_COLLISION':return None,None
             candidate,cap,evidence=checked_collision_prefix(candidate,pose,objects,cfg,
                 validate,self.finite_prefix_speed,self.cfg.cruise_mps,allow_prediction=True)
             if candidate is None:return None,evidence
+            candidate.update(shape_prefix=False,collision_limited=True)
         else:
+            if geometry_cut:candidate.update(shape_prefix=True,collision_limited=False)
             cap=self.finite_prefix_speed(candidate,pose,self.cfg.cruise_mps)
             evidence=dict(model='CHECKED_PROGRESS_PREFIX',accepted=True,reason='CLEAR_FINITE_WINDOW')
         if cap<=1e-6 or cap+1e-6<abs(pose[3]):
@@ -195,7 +268,7 @@ class LocalRouteSelector:
             return None,evidence
         # A slower target changes arrival times at crossing objects. Recheck
         # it as well as the original cruise-time prediction.
-        if trajectory_collides(candidate['xy'],candidate['yaw'],objects,
+        if self.trajectory_collision(candidate['xy'],candidate['yaw'],objects,
                 replace(cfg,cruise_mps=cap),pose[3]):
             evidence.update(accepted=False,reason='CAPPED_TARGET_MOTION_COLLISION')
             return None,evidence

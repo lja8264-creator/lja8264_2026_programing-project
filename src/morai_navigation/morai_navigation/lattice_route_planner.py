@@ -34,6 +34,7 @@ from .speed_profile import route_speed_limit
 from .moving_guard_profile import build_guard_profile
 from .checked_collision_prefix import checked_collision_prefix,checked_forward_remainder
 from .return_confirmation import ReturnConfirmation
+from .entry_anchor import anchor_local_entry
 
 
 def guard_profile_payload(geometry,preview,deceleration):
@@ -95,6 +96,7 @@ class LatticeRoutePlanner(LatticeInspector):
         self.cruise_lane_change_enabled=parameter(self,'cruise_lane_change_enabled',False)
         self.progressive_prefix_enabled=parameter(self,'progressive_prefix_enabled',False)
         self.rolling_planner_enabled=parameter(self,'rolling_planner_enabled',False)
+        self.close_recovery_enabled=parameter(self,'close_recovery_enabled',False)
         self.continuous_return_enabled=parameter(self,'continuous_return_enabled',False)
         self.immediate_safe_return_enabled=parameter(self,'immediate_safe_return_enabled',False)
         self.return_monitor=(ReturnConfirmation(lambda:self.get_clock().now().nanoseconds/1e9)
@@ -258,7 +260,9 @@ class LatticeRoutePlanner(LatticeInspector):
                     continuous_return_enabled=getattr(self,'continuous_return_enabled',False),
                     immediate_safe_return_enabled=getattr(self,'immediate_safe_return_enabled',False),
                     obstacle_follow_gap_m=getattr(self,'obstacle_follow_gap_m',0.),
-                    progressive_prefix_enabled=getattr(self,'progressive_prefix_enabled',False))
+                    progressive_prefix_enabled=getattr(self,'progressive_prefix_enabled',False),
+                    **({'close_recovery_enabled':self.close_recovery_enabled} if self.rolling_planner_enabled else {}))
+                if isinstance(self.selector,RollingRouteSelector):self.selector.recovery_pursuit=self.pursuit_settings
                 if self.guard_preview_enabled:self.selector.progress_guard=self.progress_guard_limit
                 self.selector.external_return_confirmation=getattr(self,'return_monitor',None)
             except (ValueError,KeyError) as error:self.route_error='Road geometry: '+str(error)
@@ -348,7 +352,8 @@ class LatticeRoutePlanner(LatticeInspector):
     def inspection_config(self,pose,now):
         if not self.rolling_planner_enabled or not isinstance(self.selector,RollingRouteSelector):return self.cfg
         station=projection(self.selector.reference,pose,self.selector.progress,
-            forward_window=max(12.,abs(pose[3])*2.+5.))[0]
+            forward_window=self.selector.projection_window(pose,now))[0]
+        self.progress=station  # advisory classification must use the fresh progress too
         horizon=max(3.,self.selector.horizon_at(pose[3],now,float(self.selector.arc[-1]-station)))
         return replace(self.cfg,minimum_horizon_m=horizon,maximum_horizon_m=horizon)
 
@@ -432,6 +437,8 @@ class LatticeRoutePlanner(LatticeInspector):
                 selection_obstacle_stamp=stamp_seconds(self.effective_obstacle_stamp)
                 result['selection_input_source']=selection_source
                 selector_started=time.monotonic()
+                if isinstance(self.selector,RollingRouteSelector):
+                    self.selector.recovery_initial_curvature=self.commanded_guard_curvature(now,self.state.map_id)
                 execution=self.selector.update(result,pose,checked,now,key)
                 result['geometry_selection_ms']=(time.monotonic()-selector_started)*1000.
                 if result.get('global_path_safety') is not None:
@@ -449,7 +456,9 @@ class LatticeRoutePlanner(LatticeInspector):
             occupancy=occupancy_message(latest_objects,self.effective_obstacle_stamp,self.frame,self.state.map_id,now)
             checked,_=decode_occupancy(occupancy,now,self.frame,self.state.map_id,self.obstacle_timeout)
             if execution['path'] is not None:
-                p=execution['path'];i=int(np.argmin(np.linalg.norm(p['xy']-latest_pose[:2],axis=1)))
+                p=anchor_local_entry(execution['path'],latest_pose,self.cfg.step)
+                if result is not None:result['entry_anchored_to_latest_pose']=bool(p.get('entry_anchored'))
+                i=int(np.argmin(np.linalg.norm(p['xy']-latest_pose[:2],axis=1)))
                 p=dict(p,xy=p['xy'][max(0,i-1):],yaw=p['yaw'][max(0,i-1):])
                 valid,why=self.selector.validate(p,latest_pose,checked)
                 if not valid:
@@ -523,6 +532,7 @@ class LatticeRoutePlanner(LatticeInspector):
             msg.valid=True;msg.blocked=execution['path'] is None;msg.terminal=bool(execution['terminal']);msg.target_speed_mps=float(execution['speed_mps'])
             if execution['path'] is not None:
                 p=execution['path'];active=self.path_message(p['xy'],p['yaw'],stamp);msg.poses=active.poses
+                self.selector.active=p
         except (ValueError,TransformException) as failure:
             finished=False
             # Rejected-proposal occupancy barriers need the original stamp

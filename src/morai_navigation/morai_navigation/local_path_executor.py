@@ -22,7 +22,7 @@ from .lattice_inspection import InspectionConfig
 from .lattice_road import LatticeRoad
 from .local_route_core import LocalRouteSelector
 from .speed_profile import route_speed_limit,finite_prefix_speed_limit,terminal_speed_limit
-from .plan_contract import global_reference, braking_prefix, path_status
+from .plan_contract import global_reference, braking_prefix, path_status,close_recovery,RECOVERY_TARGET_MPS
 from .latest_inputs import LatestInputs
 from .moving_guard_profile import moving_guard_limit
 from .nominal_speed_governor import nominal_speed_ceiling
@@ -446,6 +446,7 @@ class LocalPathExecutor(Node):
             xy,yaw=self.geometry
             i=int(np.argmin(np.linalg.norm(xy-pose[:2],axis=1)));begin=max(0,i-1)
             path=dict(xy=xy[begin:],yaw=yaw[begin:],global_follow=global_reference(source.status),
+                      close_recovery=close_recovery(source.status),
                       braking_prefix=self.collision_prefix_enabled and braking_prefix(source.status))
             if not math.isfinite(source.target_speed_mps) or not 0<source.target_speed_mps<=self.speed/3.6+.001:raise ValueError('INVALID_EXECUTION_SPEED')
             valid,why=self.validator.validate(path,pose,objects)
@@ -471,6 +472,7 @@ class LocalPathExecutor(Node):
                 xy,yaw=geometry
                 i=int(np.argmin(np.linalg.norm(xy-pose[:2],axis=1)));begin=max(0,i-1)
                 path=dict(xy=xy[begin:],yaw=yaw[begin:],global_follow=global_reference(source.status),
+                          close_recovery=close_recovery(source.status),
                       braking_prefix=self.collision_prefix_enabled and braking_prefix(source.status))
                 valid,why=self.validator.validate(path,pose,objects)
                 pending=True;status.update(candidate_age_s=age,pending_candidate_reason='ENTRY_MISMATCH')
@@ -531,6 +533,7 @@ class LocalPathExecutor(Node):
             msg.valid=True;msg.blocked=False;msg.terminal=source.terminal if prefix_limit is None else False
             msg.target_speed_mps=min(source.target_speed_mps,route_speed_limit(path['xy'],self.speed,msg.terminal,
                 deceleration=self.prefix_braking[1],front_buffer=self.cfg.front,fixed_cruise_speed=self.cfg.fixed_cruise_speed)/3.6)
+            if path.get('close_recovery'):msg.target_speed_mps=min(msg.target_speed_mps,RECOVERY_TARGET_MPS)
             if curve_preview is not None:msg.target_speed_mps=min(msg.target_speed_mps,curve_preview['limit_mps'])
             if prefix_limit is not None:msg.target_speed_mps=min(msg.target_speed_mps,prefix_limit)
             if nominal is not None:
