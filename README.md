@@ -1,5 +1,7 @@
 # MORAI ROS 2 자율주행 프로젝트
 
+판단 작업용 명령은 [DECISION_WORK_COMMANDS.md](docs/DECISION_WORK_COMMANDS.md)에 정리했습니다. `./decision.sh`는 기본 미리보기이고, 실제 자동 추종은 `./decision.sh drive`로 실행합니다. 사용자 요청에 따라 MORAI 판단 시험의 `drive`에서는 독립 긴급제동·수동 리셋 잠금을 끄고, 경로 검증과 신호·입력 정지는 유지합니다.
+
 기본 실행은 **1단계 수동 주행 검사 모드**이며, 별도 실행 스크립트로 실험 중인 2단계 추종 코드를 보존했습니다. MORAI 차량 상태와 LiDAR 장애물을 MGeo 지도에 표시하고, 전방 Lattice 후보의 장애물 충돌과 선택 결과를 RViz에서 확인합니다. Ubuntu 24.04·ROS 2 Jazzy·Python 3.12 환경입니다.
 
 ## 카메라 신호등 검출

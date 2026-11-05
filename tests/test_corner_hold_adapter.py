@@ -171,6 +171,53 @@ def test_gentle_following_curve_can_recover_speed_without_declaring_straight():
     assert n.corner_hold.status['state']=='TURN_RAMP'
 
 
+def executor_observed(n,now,scan,*,fault=None,request=5.):
+    from vehicle_state_interface_msgs.msg import LocalPlan
+    from builtin_interfaces.msg import Time
+    n.clock_s=1000.+now;n.safety_rx=now;n.safety_enabled=False;n.lattice_enabled=True
+    n.frame='mgeo_local';n.route_stamp=[1,0]
+    n.safety_status=dict(input_valid=True,map_id=1,stamp_s=n.clock_s,state_stamp_s=n.clock_s,
+        measured_curvature=.03,emergency=False,emergency_latched=False,
+        safe_speed_limit_mps=30/3.6,reason='DISABLED')
+    path=gentle_curve();n.local_follower=path;n.local_rx=now
+    msg=LocalPlan();sec=int(n.clock_s);ns=round((n.clock_s-sec)*1e9)
+    msg.header.frame_id=n.frame;msg.header.stamp=Time(sec=sec,nanosec=ns)
+    msg.route_header.frame_id=n.frame;msg.route_header.stamp=Time(sec=1)
+    msg.obstacle_stamp=copy.deepcopy(msg.header.stamp);msg.map_id=1
+    msg.valid=True;msg.blocked=False;msg.target_speed_mps=5.
+    n.local=msg;n.local_key=(sec,ns)
+    if fault=='missing_plan':n.local=None
+    elif fault=='blocked':msg.blocked=True
+    elif fault=='stale_geometry':msg.header.stamp.sec-=1
+    elif fault=='stale_obstacle':msg.obstacle_stamp.sec-=1
+    elif fault=='wrong_route':msg.route_header.stamp.sec=2
+    elif fault=='foreign_map':msg.map_id=2
+    elif fault=='undecoded':n.local_key=None
+    elif fault=='other_follower':n.local_follower=gentle_curve()
+    elif fault=='independent_enabled':n.safety_enabled=True
+    elif fault=='old_reception':n.local_rx-=1.
+    elif fault=='speed_cap':msg.target_speed_mps=1.
+    return PathTracker.corner_speed_limit(n,request,path,np.array([0.,0.,.00625,2.]),0.,now,scan)
+
+
+def test_disabled_guardian_does_not_pin_an_old_crawl_with_fresh_executor_authority():
+    n=armed()
+    values=[executor_observed(n,t,i) for i,t in enumerate((.1,.2,.3,.41,.51,.61,.71),1)]
+    assert values[:3]==[2.]*3 and 2.<values[-1]<3.
+    assert all(0.<=b-a<=.111 for a,b in zip(values[3:],values[4:]))
+    assert n.corner_hold_context['validated_local_recovery']
+    assert n.safety_status['reason']=='DISABLED' and not n.corner_hold_context['release_ready']
+    assert executor_observed(n,.81,8,request=.8)==.8
+
+
+@pytest.mark.parametrize('fault',['missing_plan','blocked','stale_geometry','stale_obstacle','wrong_route',
+    'foreign_map','undecoded','other_follower','independent_enabled','old_reception','speed_cap'])
+def test_disabled_guardian_alone_cannot_authorize_speed_recovery(fault):
+    n=armed()
+    assert [executor_observed(n,t,i,fault=fault) for i,t in enumerate((.1,.2,.41,.51),1)]==[2.]*4
+    assert not n.corner_hold_context['validated_local_recovery']
+
+
 def test_finite_braking_clearance_cannot_unlock_corner_ceiling():
     n=armed()
     assert [ramp_observed(n,t,i,finite_clearance=True)for i,t in enumerate((.1,.2,.41,.51),1)]==[2.]*4

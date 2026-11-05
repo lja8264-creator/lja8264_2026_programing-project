@@ -1,0 +1,50 @@
+{
+  "scope": "Synthetic bicycle/controller response replay; no vehicle commands",
+  "results": [
+    {
+      "delay_s": 0.0,
+      "response_tau_s": 0.0,
+      "target_kmh": 16.957668426551994,
+      "passed": true,
+      "collision": false,
+      "max_cross_track_m": 0.19862395718092674,
+      "max_steer_rate_per_s": 2.0,
+      "end_pose": [
+        20.019918844887783,
+        -3.291809521055645,
+        0.012201451174221079,
+        3.575512745742656
+      ]
+    },
+    {
+      "delay_s": 0.15,
+      "response_tau_s": 0.15,
+      "target_kmh": 16.957668426551994,
+      "passed": true,
+      "collision": false,
+      "max_cross_track_m": 0.08053506819547296,
+      "max_steer_rate_per_s": 1.1111111111111112,
+      "end_pose": [
+        20.104527871282595,
+        -3.2404061402985396,
+        0.0005531379875928814,
+        3.5308068043704806
+      ]
+    },
+    {
+      "delay_s": 0.25,
+      "response_tau_s": 0.2,
+      "target_kmh": 16.957668426551994,
+      "passed": true,
+      "collision": false,
+      "max_cross_track_m": 0.06389596049981927,
+      "max_steer_rate_per_s": 0.8938889894837521,
+      "end_pose": [
+        20.041757432040985,
+        -3.2433956641421706,
+        -0.01823596772515265,
+        3.5697590768638428
+      ]
+    }
+  ]
+}

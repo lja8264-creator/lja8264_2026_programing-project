@@ -1,0 +1,101 @@
+{
+  "date": "2026-11-05",
+  "scope": "Smooth entry geometry, removal of retained fixed crawl cap, bounded speed recovery using validated local plans, and explicit goal-overlap diagnostics",
+  "tests": {
+    "passed": 1952,
+    "skipped": 58,
+    "failed": 0,
+    "seconds": 143.5,
+    "ros_domain": 190
+  },
+  "build": "7-package build passed; navigation rebuilt after diagnostic addition",
+  "closed_loop": {
+    "scope": "Synthetic bicycle/controller response replay; no vehicle commands",
+    "results": [
+      {
+        "delay_s": 0.0,
+        "response_tau_s": 0.0,
+        "target_kmh": 16.957668426551994,
+        "passed": true,
+        "collision": false,
+        "max_cross_track_m": 0.19862395718092674,
+        "max_steer_rate_per_s": 2.0,
+        "end_pose": [
+          20.019918844887783,
+          -3.291809521055645,
+          0.012201451174221079,
+          3.575512745742656
+        ]
+      },
+      {
+        "delay_s": 0.15,
+        "response_tau_s": 0.15,
+        "target_kmh": 16.957668426551994,
+        "passed": true,
+        "collision": false,
+        "max_cross_track_m": 0.08053506819547296,
+        "max_steer_rate_per_s": 1.1111111111111112,
+        "end_pose": [
+          20.104527871282595,
+          -3.2404061402985396,
+          0.0005531379875928814,
+          3.5308068043704806
+        ]
+      },
+      {
+        "delay_s": 0.25,
+        "response_tau_s": 0.2,
+        "target_kmh": 16.957668426551994,
+        "passed": true,
+        "collision": false,
+        "max_cross_track_m": 0.06389596049981927,
+        "max_steer_rate_per_s": 0.8938889894837521,
+        "end_pose": [
+          20.041757432040985,
+          -3.2433956641421706,
+          -0.01823596772515265,
+          3.5697590768638428
+        ]
+      }
+    ]
+  },
+  "straight_tail_test": "Retained short-entry curve exceeds 30km/h only with clear straight geometry and sufficient stopping distance in a 30km/h test profile",
+  "same_user_goal_replanned": {
+    "previous_user_goal": [
+      135.67269897460938,
+      1431.558349609375,
+      1.7591311468115205
+    ],
+    "restored_same_goal": true,
+    "reused_old_geometry": false,
+    "current_map_id": 1,
+    "route_points": 80
+  },
+  "actual_live_scope": {
+    "max_observed_kmh": 12.672,
+    "final_stop": "EXECUTION_PATH_WINDOW_EXHAUSTED / FINITE_PATH_BRAKING_LIMIT near occupied requested goal",
+    "goal_world_xy_m": [
+      137.10885729859848,
+      1431.5830454533846
+    ],
+    "observed_occupied_center_xy_m": [
+      136.7887719903569,
+      1432.2269556636506
+    ],
+    "goal_footprint_overlaps_observed_object": true,
+    "full_route_success_claimed": false
+  },
+  "current_session": "Latest code restarted; WAIT ROUTE for a new explicitly selected unobstructed goal; old requested goal preserved in log/mission_before_speed_fix.json",
+  "vehicle_commands_in_synthetic_tests": false,
+  "independent_brake_disabled_by_user_request": true,
+  "limits": [
+    "Closed-loop response trials are synthetic bicycle/controller replays, not a MORAI success-rate study",
+    "No force to hold 30km/h on every tight curve; curvature, current occupancy, finite stopping space and signals still cap speed",
+    "Operator destination was inside observed occupancy; no automatic replacement of that destination with an adjacent lane"
+  ],
+  "sha256": {
+    "src/morai_navigation/morai_navigation/rolling_route_core.py": "3cb51a4d2d5850f164466bbc254a5127c84e49abcf7928e2298149d3c81d7408",
+    "src/morai_navigation/morai_navigation/path_tracker.py": "12f12208d3dc738a53766a337d942ec4351bd8c64e8dd64680460f187b530ceb",
+    "src/morai_navigation/morai_navigation/lane_change_transition.py": "0d16576da3f73c4aff49e7cdb92c888fe8e00f79cdffba266a8a12ec2211ae50"
+  }
+}

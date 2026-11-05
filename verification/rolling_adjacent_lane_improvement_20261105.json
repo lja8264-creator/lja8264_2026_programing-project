@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-05",
+  "scope": "Rolling adjacent lane entry improvements; ROS-free tests and MORAI input readiness",
+  "tests": {
+    "passed": 1936,
+    "skipped": 58,
+    "failed": 0,
+    "duration_sec": 130.58,
+    "domain": 190
+  },
+  "build": {
+    "packages": 7,
+    "succeeded": true
+  },
+  "closed_loop": {
+    "scope": "ROS-free closed-loop bicycle replay of new short entry; no vehicle commands",
+    "transition_m": 12.0,
+    "offset_m": -3.25,
+    "speed_cap_mps": 2.0,
+    "passed_obstacle": true,
+    "collision": false,
+    "max_cross_track_m": 0.1194981667004937,
+    "steps": 331,
+    "end_pose": [
+      20.03464070552039,
+      -3.252598581730707,
+      0.004530431594106525,
+      1.9388762099991905
+    ],
+    "follower_reason": "TRACK"
+  },
+  "recorded_scene_scope": "Original actual stationary pose remains blocked; the start shifted 8m backwards is a hypothetical replay with fixed captured objects, not a live moved-pose observation.",
+  "live_scope": {
+    "planning_samples": 224,
+    "controller": "WAIT ROUTE",
+    "execution_reason": "WAIT_VALID_GLOBAL_PATH",
+    "independent_brake": "DISABLED",
+    "moved_pose_confirmed_m": [
+      84.8,
+      1226.83
+    ],
+    "actual_avoidance_completion": false
+  },
+  "changes": [
+    "Earlier avoidance: max(30m, speed-sized transition + body + gap + one second travel)",
+    "Low-speed short entries: measured speed <=3m/s; transitions 8/10/12/14m subject to dynamics floor; selected target <=2m/s",
+    "Bounded short search: <=8 fresh attempts and a soft 120ms extra-search budget per cycle with cursor continuation",
+    "Checked finite prefix for distant road/curvature tails; full entry/body/road/motion/stopping checks remain",
+    "Safe committed world geometry is rechecked before advisory colors can trigger another search"
+  ],
+  "source_sha256": {
+    "src/morai_navigation/morai_navigation/rolling_route_core.py": "88339aca600ebaeb76efaecc79ad5b19f23db54449730431d8301c9cb909abd5",
+    "src/morai_navigation/morai_navigation/lane_change_transition.py": "0d16576da3f73c4aff49e7cdb92c888fe8e00f79cdffba266a8a12ec2211ae50"
+  }
+}

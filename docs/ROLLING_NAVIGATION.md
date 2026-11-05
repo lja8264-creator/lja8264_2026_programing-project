@@ -83,3 +83,7 @@ Launch the built code with `./run_lattice_follow.sh` or `./run_all.sh`.
 An already running Python node needs a restart to load the new coordinator.
 Legacy selector comparisons can set `rolling_planner_enabled: false` in the
 Stage 2 YAML, then rebuild/restart. Do not start concurrent navigation sessions.
+
+## Adjacent lane entry update (2026-11-05)
+
+Earlier avoidance, bounded low-speed short entries, checked finite shape prefixes and committed-path retention are documented in [ROLLING_ADJACENT_LANE_ENTRY.md](ROLLING_ADJACENT_LANE_ENTRY.md). Verification distinguishes closed-loop replay from live MORAI input readiness.

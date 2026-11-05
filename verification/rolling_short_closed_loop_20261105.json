@@ -1,0 +1,17 @@
+{
+  "scope": "ROS-free closed-loop bicycle replay of new short entry; no vehicle commands",
+  "transition_m": 12.0,
+  "offset_m": -3.25,
+  "speed_cap_mps": 2.0,
+  "passed_obstacle": true,
+  "collision": false,
+  "max_cross_track_m": 0.1194981667004937,
+  "steps": 331,
+  "end_pose": [
+    20.03464070552039,
+    -3.252598581730707,
+    0.004530431594106525,
+    1.9388762099991905
+  ],
+  "follower_reason": "TRACK"
+}

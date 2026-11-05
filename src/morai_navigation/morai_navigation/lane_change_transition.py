@@ -16,3 +16,15 @@ def transition_length(speed_mps, lateral_delta_m, minimum_m=16.,
     duration=max(minimum_time_s,math.sqrt((10/math.sqrt(3))*delta/lateral_acceleration_mps2),
                  (60*delta/lateral_jerk_mps3)**(1/3))
     return max(minimum_m,abs(speed_mps)*duration)
+
+
+def low_speed_transitions(speed_mps,lateral_delta_m,nominal_m):
+    """Bounded shorter alternatives, still sized for measured-speed dynamics.
+
+    Exact curvature, swept body, road and controller checks remain mandatory.
+    These alternatives do not authorize a high-speed last-second lane change.
+    """
+    if not math.isfinite(nominal_m) or nominal_m<=0:raise ValueError('Invalid nominal transition')
+    floor=transition_length(speed_mps,lateral_delta_m,8.)
+    if abs(speed_mps)>3. or abs(lateral_delta_m)<.25:return ()
+    return tuple(length for length in (14.,12.,10.,8.) if floor<=length<nominal_m-.1)

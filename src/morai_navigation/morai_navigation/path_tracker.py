@@ -474,6 +474,26 @@ class PathTracker(Node):
             self.recovery_future=self.recovery_client.call_async(Trigger.Request())
             self.recovery_state='REQUESTED'
 
+    def validated_local_ramp_evidence(self,requested,follower,now,clock):
+        """Fresh executor authority for bounded recovery in explicit SIM mode.
+
+        Disabled independent braking is not a claim of clear space. Use the
+        already decoded, route-bound executor result, with its real obstacle
+        stamp and speed ceiling, rather than retaining an old crawl forever.
+        """
+        if getattr(self,'safety_enabled',True) or not getattr(self,'lattice_enabled',False):return False
+        msg=getattr(self,'local',None)
+        if msg is None or follower is not getattr(self,'local_follower',None):return False
+        key=(msg.header.stamp.sec,msg.header.stamp.nanosec)
+        if (not msg.valid or msg.blocked or getattr(self,'local_key',None)!=key
+                or msg.map_id!=self.state.map_id or msg.header.frame_id!=self.frame
+                or msg.route_header.frame_id!=self.frame
+                or [msg.route_header.stamp.sec,msg.route_header.stamp.nanosec]!=self.route_stamp):return False
+        stamp=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
+        obstacle=msg.obstacle_stamp.sec+msg.obstacle_stamp.nanosec/1e9
+        return bool(0<=now-self.local_rx<=.3 and 0<=clock-stamp<=.3 and 0<=clock-obstacle<=.5
+            and math.isfinite(msg.target_speed_mps) and 0<requested<=msg.target_speed_mps+1e-6)
+
     def corner_speed_limit(self,requested,follower,pose,steer,now,scan):
         if self.corner_hold is None:return requested
         heading=np.unwrap(np.arctan2(np.gradient(follower.xy[:,1]),np.gradient(follower.xy[:,0])))
@@ -521,6 +541,8 @@ class PathTracker(Node):
         active_episode=held.get('state') in ('TURN_HOLD','TURN_RAMP') and finite(held_cap)
         unbounded_clearance=(feedback.get('reason')=='CLEAR' and 'clearance_m' in feedback
             and feedback['clearance_m'] is None)
+        local_recovery=bool(normal and feedback.get('reason')=='DISABLED' and
+            PathTracker.validated_local_ramp_evidence(self,requested,follower,now,clock))
         finite_recovery=False;finite_headroom=None;finite_reserve=None
         # Optional finite-clearance increases keep an additional speed reserve
         # for one reaction/sensor interval. This only tightens the increase
@@ -545,10 +567,10 @@ class PathTracker(Node):
         low_speed_ramp=bool(getattr(self,'corner_low_speed_ramp_enabled',False) and normal and active_episode
             and held_cap<=.5 and abs(pose[3])<=.5 and aligned and enough
             and finite(sent) and finite(sent_stamp) and 0<=clock-sent_stamp<=.3
-            and abs(sent-commanded)<=.01 and (unbounded_clearance or finite_recovery))
+            and abs(sent-commanded)<=.01 and (unbounded_clearance or finite_recovery or local_recovery))
         if low_speed_ramp:ramp_limit=min(ramp_limit,.75)
         ramp_ready=bool(normal and active_episode and ramp_limit>held_cap and aligned and enough and (abs(pose[3])>.5 or low_speed_ramp) and abs(pose[3])<=ramp_limit
-            and (unbounded_clearance or finite_recovery))
+            and (unbounded_clearance or finite_recovery or local_recovery))
         # Upcoming curvature restricts an increase; the existing distance-based
         # speed profile still schedules deceleration before the bend. Do not
         # replace that profile with the minimum speed of the entire window.
@@ -559,7 +581,8 @@ class PathTracker(Node):
             sufficient_path_window=bool(enough),heading_aligned=bool(aligned),turning=turning,release_ready=release,
             ramp_ready=ramp_ready,ramp_limit_mps=ramp_limit,curvature_limit_mps=curvature_limit,
             finite_clearance_recovery=bool(finite_recovery),finite_clearance_headroom_mps=finite_headroom,
-            finite_clearance_reserve_s=finite_reserve,low_speed_ramp=low_speed_ramp)
+            finite_clearance_reserve_s=finite_reserve,low_speed_ramp=low_speed_ramp,
+            validated_local_recovery=local_recovery)
         return value
 
     def status_service(self,req,res):
