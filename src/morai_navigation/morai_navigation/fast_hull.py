@@ -11,13 +11,14 @@ def hull_indices(points):
     if indices is not None and len(indices) >= 3:
         indices = indices[:, 0]
         polygon = local[indices]
-        edges = np.roll(polygon, -1, axis=0) - polygon
+        following = np.concatenate((polygon[1:],polygon[:1]),axis=0)
+        edges = following - polygon
         # OpenCV proposes indices only. Keep original float64 coordinates and
         # reject any proposal which omits even a small outward observation.
         delta = local[:, None, :] - polygon[None, :, :]
         cross = edges[None, :, 0]*delta[:, :, 1] - edges[None, :, 1]*delta[:, :, 0]
-        area = np.sum(polygon[:, 0]*np.roll(polygon[:, 1], -1)
-                      - polygon[:, 1]*np.roll(polygon[:, 0], -1))
+        area = np.sum(polygon[:, 0]*following[:, 1]
+                      - polygon[:, 1]*following[:, 0])
         if area > 0 and np.all(cross >= 0):
             return indices
     return ConvexHull(local).vertices

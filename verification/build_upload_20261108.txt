@@ -1,0 +1,47 @@
+Starting >>> morai_common
+Starting >>> vehicle_state_interface_msgs
+--- stderr: morai_common
+/usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for pytest-repeat [unknown version] (/usr/lib/python3/dist-packages)
+  self.local_index = Environment(self.shadow_path + sys.path)
+---
+Finished <<< morai_common [1.91s]
+Finished <<< vehicle_state_interface_msgs [22.4s]
+Starting >>> morai_vehicle_interface
+Starting >>> morai_camera
+--- stderr: morai_camera
+/usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for pytest-repeat [unknown version] (/usr/lib/python3/dist-packages)
+  self.local_index = Environment(self.shadow_path + sys.path)
+---
+Finished <<< morai_camera [2.96s]
+Starting >>> morai_traffic_light
+--- stderr: morai_vehicle_interface
+/usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for pytest-repeat [unknown version] (/usr/lib/python3/dist-packages)
+  self.local_index = Environment(self.shadow_path + sys.path)
+---
+Finished <<< morai_vehicle_interface [2.99s]
+Starting >>> morai_navigation
+--- stderr: morai_traffic_light
+/usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for pytest-repeat [unknown version] (/usr/lib/python3/dist-packages)
+  self.local_index = Environment(self.shadow_path + sys.path)
+---
+Finished <<< morai_traffic_light [2.94s]
+--- stderr: morai_navigation
+/usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for pytest-repeat [unknown version] (/usr/lib/python3/dist-packages)
+  self.local_index = Environment(self.shadow_path + sys.path)
+---
+Finished <<< morai_navigation [2.97s]
+Starting >>> morai_lidar_perception
+--- stderr: morai_lidar_perception
+/usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for pytest-repeat [unknown version] (/usr/lib/python3/dist-packages)
+  self.local_index = Environment(self.shadow_path + sys.path)
+---
+Finished <<< morai_lidar_perception [2.53s]
+Starting >>> morai_bringup
+--- stderr: morai_bringup
+/usr/lib/python3/dist-packages/setuptools/command/easy_install.py:363: UserWarning: Unbuilt egg for pytest-repeat [unknown version] (/usr/lib/python3/dist-packages)
+  self.local_index = Environment(self.shadow_path + sys.path)
+---
+Finished <<< morai_bringup [2.62s]
+
+Summary: 8 packages finished [33.7s]
+  7 packages had stderr output: morai_bringup morai_camera morai_common morai_lidar_perception morai_navigation morai_traffic_light morai_vehicle_interface

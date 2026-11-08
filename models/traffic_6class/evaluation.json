@@ -1,0 +1,32 @@
+{
+  "weights": "/home/a/morai_ws/training/traffic_6class/weights/best.pt",
+  "weights_sha256": "b1e0c80e258d39a64f6e819121596f5b4fb44f9d9c52982c21b43945d3b4df97",
+  "test_metrics": {
+    "metrics/precision(B)": 0.9901093281852585,
+    "metrics/recall(B)": 0.9920036244195266,
+    "metrics/mAP50(B)": 0.9941794932745217,
+    "metrics/mAP50-95(B)": 0.8321082600145159,
+    "fitness": 0.8321082600145159
+  },
+  "held_out_classes": {
+    "red": {
+      "map50": 0.9947810218978103,
+      "map50_95": 0.8721554991379925
+    },
+    "yellow": {
+      "map50": 0.9928899082568806,
+      "map50_95": 0.7951489418775345
+    },
+    "green": {
+      "map50": 0.9948675496688743,
+      "map50_95": 0.8290203390280203
+    }
+  },
+  "not_evaluated": [
+    "left_only",
+    "left_and_green",
+    "red_yellow"
+  ],
+  "torch": "2.7.1+cu128",
+  "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU"
+}

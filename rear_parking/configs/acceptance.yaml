@@ -1,0 +1,7 @@
+# Proposed development gate; validate the criteria for your intended deployment.
+minimum_attempts_per_stage: 100
+stages: [1, 2, 3, 4, 5]
+sources: [truth, noisy]
+minimum_success_rate: 0.9
+maximum_collision_rate: 0.01
+maximum_timeout_rate: 0.05

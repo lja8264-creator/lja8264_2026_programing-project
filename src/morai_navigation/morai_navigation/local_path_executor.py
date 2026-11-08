@@ -14,7 +14,7 @@ from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.qos import QoSProfile,DurabilityPolicy,ReliabilityPolicy
 from std_msgs.msg import String
 from nav_msgs.msg import Path as RosPath
-from vehicle_state_interface_msgs.msg import CmdAndPoseVel,RoutePlan,LocalPlan,TrackedObstacles
+from vehicle_state_interface_msgs.msg import CmdAndPoseVel,RoutePlan,LocalPlanCandidates,LocalPlan,TrackedObstacles
 from morai_common.occupancy import stamp_seconds,decode_occupancy
 from morai_common.safety import VehicleEnvelope
 from .common import parameter,fresh_state,run
@@ -22,13 +22,14 @@ from .lattice_inspection import InspectionConfig
 from .lattice_road import LatticeRoad
 from .local_route_core import LocalRouteSelector
 from .speed_profile import route_speed_limit,finite_prefix_speed_limit,terminal_speed_limit
-from .plan_contract import global_reference, braking_prefix, path_status,close_recovery,RECOVERY_TARGET_MPS
+from .plan_contract import global_reference, braking_prefix, path_status,returning_path,body_checked_local
 from .latest_inputs import LatestInputs
 from .moving_guard_profile import moving_guard_limit
 from .nominal_speed_governor import nominal_speed_ceiling
 from .offroad_comfort_filter import OffroadComfortFilter
 from .checked_collision_prefix import checked_collision_prefix,checked_forward_remainder
-from .curve_speed_preview import CurveSpeedSettings,curve_speed_preview
+from .curve_speed_preview import CurveSpeedSettings,curve_speed_preview,selected_tight_curve_preview
+from .candidate_handoff import line_clearance
 
 
 def transient_search_failure(status):
@@ -56,11 +57,11 @@ def candidate_search_failure(status):
     executor before that curve can be considered again.
     """
     reason=status.removeprefix('BLOCKED: ')
-    if reason in ('ALL_CANDIDATES_OBSTRUCTED','ROLLING_NO_EXECUTABLE_CORRIDOR'):return True
+    if reason=='ALL_CANDIDATES_OBSTRUCTED':return True
     if reason in ('POST_PREVIEW_RECHECK: ENTRY_MISMATCH','LATEST_INPUT_RECHECK: ENTRY_MISMATCH'):return True
     prefix='NO_EXECUTABLE_PATH: '
     known={'NO_PATH','DISCONNECTED_PATH','STEERING_LIMIT','ENTRY_MISMATCH',
-           'CURRENT_BODY_OCCUPIED','FULL_BODY_COLLISION','MAPPED_ROAD_UNAVAILABLE',
+           'CURRENT_BODY_OCCUPIED','FULL_BODY_COLLISION','POLYLINE_OBSTACLE_CONTACT','MAPPED_ROAD_UNAVAILABLE',
            'OUTSIDE_MAPPED_ROAD','CURRENT_BODY_OUTSIDE_ROAD'}
     return reason.startswith(prefix) and set(reason[len(prefix):].split(','))<=known
 
@@ -70,9 +71,18 @@ class LocalPathExecutor(Node):
         super().__init__('local_path_executor')
         self.frame=parameter(self,'frame_id','mgeo_local')
         self.period=parameter(self,'update_period_s',.05)
-        self.validate_on_candidate=parameter(self,'validate_on_candidate',False)
         self.candidate_timeout=parameter(self,'candidate_timeout_s',.8)
         self.retain_validated_geometry=parameter(self,'retain_validated_geometry',False)
+        self.candidate_handoff_enabled=parameter(self,'candidate_handoff_enabled',False)
+        self.retain_avoidance_until_blocked=parameter(self,'retain_avoidance_until_blocked',False)
+        self.switch_clearance=parameter(self,'candidate_switch_clearance_m',0.)
+        self.replacement_clearance=parameter(self,'candidate_replacement_clearance_m',.3)
+        if not all(math.isfinite(v) for v in (self.switch_clearance,self.replacement_clearance)) or not 0<=self.switch_clearance<self.replacement_clearance<=1.:
+            raise ValueError('Invalid candidate clearance hysteresis')
+        self.alternatives=[];self.bundle_primary=None;self.active_band=-1;self.active_index=-1
+        self.last_validated_index=-1
+        self.last_validated_band=-1
+        self.proposal_watermark=0.
         self.collision_prefix_enabled=parameter(self,'collision_prefix_enabled',False)
         self.obstacle_follow_gap_m=parameter(self,'obstacle_follow_gap_m',0.)
         self.moving_guard_profile_enabled=parameter(self,'moving_guard_profile_enabled',False)
@@ -88,7 +98,8 @@ class LocalPathExecutor(Node):
         self.last_nominal_ceiling=None
         if not .02<=self.period<=.2 or not self.period<self.candidate_timeout<=1.:raise ValueError('Invalid execution timing')
         self.cfg=InspectionConfig(**{k:parameter(self,k,v) for k,v in dict(front=3.5,rear=1.2,half_width=1.05,
-            wheelbase=2.7,max_steer_deg=36.25,steering_command_limit=1.,margin=.25,step=.25,max_curvature=.13,continuous_polygon_sweep=True).items()})
+            wheelbase=2.7,max_steer_deg=36.25,steering_command_limit=1.,margin=.25,step=.25,max_curvature=.13,continuous_polygon_sweep=True,polyline_local_paths=False,return_full_body_checks=False,
+            global_entry_distance_m=.5,global_entry_heading_rad=.25).items()})
         self.speed=parameter(self,'max_speed_kmh',30.);self.cfg.cruise_mps=self.speed/3.6;self.cfg.validate()
         self.cfg.fixed_cruise_speed=parameter(self,'fixed_cruise_speed',False)
         self.curve_preview_enabled=parameter(self,'curve_speed_preview_enabled',False)
@@ -134,6 +145,7 @@ class LocalPathExecutor(Node):
         latest=QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT)
         self.create_subscription(RoutePlan,'/planning/route',self.on_route,latch)
         self.create_subscription(LocalPlan,'/planning/local_plan_candidate',self.on_candidate,latest)
+        self.create_subscription(LocalPlanCandidates,'/planning/local_plan_candidates',self.on_candidates,latest)
         self.create_subscription(String,'/planning/selection_status',self.on_speed_profile,1)
         self.create_subscription(String,'/safety/status',self.on_guard_feedback,1)
         self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.queue_state,1,callback_group=self.sensor_group)
@@ -225,6 +237,8 @@ class LocalPathExecutor(Node):
     def moving_speed_limit(self,source,geometry,pose,now):
         self.moving_guard_profile_reason='DISABLED'
         self.moving_guard_identity=None
+        if self.cfg.polyline_local_paths and not global_reference(source.status):
+            self.moving_guard_profile_reason='POLYLINE_LOCAL_PATH';return None
         if not self.moving_guard_profile_enabled:return None
         key=source.header.stamp.sec*10**9+source.header.stamp.nanosec
         digest=hashlib.sha256(np.asarray(geometry[0],dtype='<f8').tobytes()).hexdigest()
@@ -332,8 +346,15 @@ class LocalPathExecutor(Node):
     def clear_candidate(self,reason):
         self.candidate=None;self.geometry=None;self.validated_candidate=None;self.hard_stop=reason
         self.last_validated=None
+        self.alternatives=[];self.bundle_primary=None;self.active_band=-1;self.active_index=-1
+        self.last_validated_index=-1
+        self.last_validated_band=-1
 
     def on_route(self,msg):
+        self.alternatives=[];self.bundle_primary=None;self.active_band=-1;self.active_index=-1
+        self.proposal_watermark=0.
+        self.last_validated_index=-1
+        self.last_validated_band=-1
         self.guard_profiles.clear()
         self.guard_profile_caps.clear()
         self.last_moving_output=None
@@ -359,12 +380,22 @@ class LocalPathExecutor(Node):
 
     def on_candidate(self,msg):
         if not self.matches_route(msg):return  # A delayed previous mission cannot affect this one.
+        if self.candidate_handoff_enabled:
+            if stamp_seconds(msg.header.stamp)<self.proposal_watermark:return
+            # The bundle and compatibility single-path topic can arrive in either order.
+            if self.bundle_primary is not None and msg==self.bundle_primary:return
+            self.proposal_watermark=stamp_seconds(msg.header.stamp)
         self.search_status=msg.status
         if not msg.valid or msg.blocked:
             if transient_search_failure(msg.status):return
             collision_recheck=(self.collision_prefix_enabled and msg.status.removeprefix('BLOCKED: ') in
                 ('POST_PREVIEW_RECHECK: FULL_BODY_COLLISION','LATEST_INPUT_RECHECK: FULL_BODY_COLLISION'))
-            if candidate_search_failure(msg.status) or collision_recheck:
+            handoff_search_failure=(self.candidate_handoff_enabled and
+                (msg.status.removeprefix('BLOCKED: ').startswith('DISTANCE_CANDIDATES_UNAVAILABLE: ')
+                 or msg.status.removeprefix('BLOCKED: ') in ('LATEST_INPUT_RECHECK: POLYLINE_OBSTACLE_CONTACT',
+                    'POST_PREVIEW_RECHECK: POLYLINE_OBSTACLE_CONTACT','POST_HANDOFF_RECHECK: POLYLINE_OBSTACLE_CONTACT',
+                    'POST_HANDOFF_RECHECK: ENTRY_MISMATCH')))
+            if candidate_search_failure(msg.status) or collision_recheck or handoff_search_failure:
                 rejected=stamp_seconds(msg.obstacle_stamp)
                 if math.isfinite(rejected) and rejected>0:
                     self.rejected_obstacle_stamp=max(rejected,self.rejected_obstacle_stamp or rejected)
@@ -372,23 +403,94 @@ class LocalPathExecutor(Node):
             self.clear_candidate(msg.status or 'PLANNER_BLOCKED')
             return
         try:
-            if not 3<=len(msg.poses)<=1000:raise ValueError('INVALID_EXECUTION_PATH')
-            if any(p.header.frame_id and p.header.frame_id!=self.frame for p in msg.poses):raise ValueError('EXECUTION_PATH_FRAME_MISMATCH')
-            xy=np.array([[p.pose.position.x,p.pose.position.y] for p in msg.poses]);yaw=[]
-            for p in msg.poses:
-                q=p.pose.orientation;norm=q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w
-                if not math.isfinite(norm) or not .99<=norm<=1.01:raise ValueError('INVALID_EXECUTION_HEADING')
-                yaw.append(math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z)))
+            geometry=self.decode_geometry(msg)
             # An expired proposal cannot replace geometry already validated by
             # this executor. Its original generation time is never rewritten.
             age=self.get_clock().now().nanoseconds/1e9-stamp_seconds(msg.header.stamp)
             if (self.retain_validated_geometry and stamp_seconds(msg.header.stamp)>0 and self.last_validated is not None
                     and self.matches_route(self.last_validated[0])
                     and self.hard_stop is None and age>self.candidate_timeout):return
-            self.geometry=(xy,np.unwrap(yaw));self.candidate=msg;self.candidate_rx=time.monotonic();self.hard_stop=None
+            self.geometry=geometry;self.candidate=msg;self.candidate_rx=time.monotonic();self.hard_stop=None
+            self.active_index=-1
             self.validated_candidate=None
-            if self.validate_on_candidate:self.tick()
         except ValueError as error:self.clear_candidate(str(error))
+
+    def decode_geometry(self,msg):
+        if not 3<=len(msg.poses)<=1000:raise ValueError('INVALID_EXECUTION_PATH')
+        if any(p.header.frame_id and p.header.frame_id!=self.frame for p in msg.poses):raise ValueError('EXECUTION_PATH_FRAME_MISMATCH')
+        xy=np.array([[p.pose.position.x,p.pose.position.y] for p in msg.poses]);yaw=[]
+        for p in msg.poses:
+            q=p.pose.orientation;norm=q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w
+            if not math.isfinite(norm) or not .99<=norm<=1.01:raise ValueError('INVALID_EXECUTION_HEADING')
+            yaw.append(math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z)))
+        if not np.isfinite(xy).all():raise ValueError('INVALID_EXECUTION_PATH')
+        return xy,np.unwrap(yaw)
+
+    def on_candidates(self,bundle):
+        if not self.candidate_handoff_enabled or not bundle.plans:return
+        now=self.get_clock().now().nanoseconds/1e9;generation=stamp_seconds(bundle.header.stamp)
+        if generation<self.proposal_watermark or not 0<=now-generation<=self.candidate_timeout:return
+        if self.hard_stop is not None and self.proposal_watermark>0 and generation<=self.proposal_watermark:return
+        if not 1<=len(bundle.plans)<=7 or len(bundle.plans)!=len(bundle.indices):return
+        if len(set(bundle.indices))!=len(bundle.indices) or bundle.preferred_band not in (-1,0,1,2):return
+        if len(bundle.plans)==1 and (not bundle.plans[0].valid or bundle.plans[0].blocked):
+            if bundle.plans[0].header==bundle.header:self.on_candidate(bundle.plans[0])
+            return
+        offers=[];received=time.monotonic()
+        try:
+            for plan,index in zip(bundle.plans,bundle.indices):
+                if (not self.matches_route(plan) or plan.header!=bundle.header or not plan.valid or plan.blocked
+                        or not -1<=index<=6 or not math.isfinite(plan.target_speed_mps)
+                        or not 0<plan.target_speed_mps<=self.speed/3.6+.001
+                        or not 0<stamp_seconds(plan.obstacle_stamp)<=generation):return
+                offers.append((plan,self.decode_geometry(plan),received,index))
+        except ValueError:return
+        keep=(self.retain_validated_geometry and self.last_validated is not None
+            and self.matches_route(self.last_validated[0]) and not global_reference(self.last_validated[0].status)
+            and ((self.last_validated_band==bundle.preferred_band and bundle.preferred_band>=0)
+                 or (self.retain_avoidance_until_blocked and self.last_validated[0].status=='FOLLOW_LOCAL'
+                     and bundle.plans[0].status=='FOLLOW_LOCAL')))
+        previous_index=self.last_validated_index
+        self.on_candidate(bundle.plans[0])
+        if self.candidate is None:return
+        self.bundle_primary=bundle.plans[0];self.alternatives=offers
+        self.active_band=bundle.preferred_band;self.active_index=bundle.indices[0]
+        if keep:
+            self.candidate,self.geometry,self.candidate_rx=self.last_validated
+            self.validated_candidate=self.candidate;self.active_index=previous_index
+
+    def rechecked_alternative(self,source,pose,objects,now,started,status,minimum_limit=0.,minimum_clearance=0.):
+        """No stop output between rejecting one curve and checking its replacements."""
+        offers=list(self.alternatives);audit=[]
+        if self.retain_validated_geometry and self.last_validated is not None and self.last_validated[0] is not source:
+            offers.insert(0,(*self.last_validated,self.last_validated_index))
+        if self.retain_avoidance_until_blocked and self.last_validated_index in (0,1,2,4,5,6):
+            index=self.last_validated_index
+            offers.sort(key=lambda offer:((offer[3]-3)*(index-3)<0,abs(offer[3]-index)))
+        for proposal,geometry,received,index in offers:
+            if proposal is source or not self.matches_route(proposal):continue
+            validated=self.last_validated is not None and proposal is self.last_validated[0]
+            age=now-stamp_seconds(proposal.header.stamp)
+            if age<0 or stamp_seconds(proposal.header.stamp)<=0:continue
+            if (age>self.candidate_timeout or started-received>self.candidate_timeout) and not validated:continue
+            if not 0<stamp_seconds(proposal.obstacle_stamp)<=stamp_seconds(self.objects.header.stamp):continue
+            if not math.isfinite(proposal.target_speed_mps) or not 0<proposal.target_speed_mps<=self.speed/3.6+.001:continue
+            xy,yaw=geometry;begin=max(0,int(np.argmin(np.linalg.norm(xy-pose[:2],axis=1)))-1)
+            path=dict(xy=xy[begin:],yaw=yaw[begin:],global_follow=global_reference(proposal.status),
+                return_path=returning_path(proposal.status),
+                body_checked_recovery=body_checked_local(proposal.status),
+                braking_prefix=self.collision_prefix_enabled and braking_prefix(proposal.status))
+            valid,why=self.validator.validate(path,pose,objects)
+            clearance=line_clearance(path['xy'],objects) if valid and minimum_clearance>0 else None
+            limit=(proposal.target_speed_mps if proposal.terminal else
+                self.validator.finite_prefix_speed(path,pose,proposal.target_speed_mps)) if valid else 0.
+            audit.append(dict(index=index,valid=valid,reason=why,finite_limit_mps=limit,line_clearance_m=clearance))
+            if valid and limit>minimum_limit+1e-6 and (clearance is None or clearance>=minimum_clearance):
+                status.update(alternative_checks=audit,handoff_selected_index=index,
+                    handoff_source_stamp_s=stamp_seconds(proposal.header.stamp))
+                return proposal,geometry,received,path,begin,index
+        status['alternative_checks']=audit
+        return None
 
     def tick(self):
         self._tick(True,time.monotonic())
@@ -402,6 +504,7 @@ class LocalPathExecutor(Node):
         msg=LocalPlan();msg.header.frame_id=self.frame;msg.header.stamp=stamp
         if self.route is not None:msg.route_header=self.route.header;msg.map_id=self.route.map_id
         status={'active_path_valid':False,'search_status':self.search_status,'retained_while_replanning':False}
+        status['return_full_body_checks']=self.cfg.return_full_body_checks
         self.nominal_guard_reason='NOT_EVALUATED'
         self.nominal_guard_feedback_audit=None
         self.offroad_comfort_audit=None
@@ -412,17 +515,18 @@ class LocalPathExecutor(Node):
             if self.hard_stop:raise ValueError(self.hard_stop)
             if self.candidate is None or self.validator is None:raise ValueError('WAIT_PLANNING_CANDIDATE')
             source=self.candidate
+            status['returning_candidate']=returning_path(source.status)
             if not self.matches_route(source):raise ValueError('PLANNING_ROUTE_CHANGED')
             age=now-stamp_seconds(source.header.stamp);status['candidate_age_s']=age
             expired=age>self.candidate_timeout or started-self.candidate_rx>self.candidate_timeout
             discarded_pending=False
             if (expired and age>=0 and stamp_seconds(source.header.stamp)>0 and self.retain_validated_geometry
-                    and self.last_validated is not None and self.validated_candidate is self.last_validated[0]
+                    and self.last_validated is not None and self.matches_route(self.last_validated[0])
                     and source is not self.validated_candidate and math.isfinite(source.target_speed_mps)
                     and 0<source.target_speed_mps<=self.speed/3.6+.001):
-                # A successful ENTRY_MISMATCH fallback already revalidated this
-                # previous curve. Discard the expired, unaccepted proposal;
-                # restore its predecessor with original timestamps and evidence.
+                # A new proposal may expire before its first execution tick.
+                # Restore the preceding geometry with its original timestamps;
+                # all current state/occupancy/body checks below still apply.
                 status['discarded_pending_candidate_age_s']=age
                 self.candidate,self.geometry,self.candidate_rx=self.last_validated
                 source=self.candidate
@@ -430,7 +534,7 @@ class LocalPathExecutor(Node):
                 age=now-stamp_seconds(source.header.stamp);status['candidate_age_s']=age
                 expired=age>self.candidate_timeout or started-self.candidate_rx>self.candidate_timeout
                 discarded_pending=True
-            held=expired and self.retain_validated_geometry and self.validated_candidate is source
+            held=expired and self.retain_validated_geometry and (self.validated_candidate is source or discarded_pending)
             if age<0 or stamp_seconds(source.header.stamp)<=0 or expired and not held:raise ValueError('PLANNING_CANDIDATE_STALE')
             if held:status['held_generation_age_s']=age
             pose=np.array(fresh_state(self,self.state,self.state_rx,self.frame))
@@ -446,7 +550,8 @@ class LocalPathExecutor(Node):
             xy,yaw=self.geometry
             i=int(np.argmin(np.linalg.norm(xy-pose[:2],axis=1)));begin=max(0,i-1)
             path=dict(xy=xy[begin:],yaw=yaw[begin:],global_follow=global_reference(source.status),
-                      close_recovery=close_recovery(source.status),
+                      return_path=returning_path(source.status),
+                      body_checked_recovery=body_checked_local(source.status),
                       braking_prefix=self.collision_prefix_enabled and braking_prefix(source.status))
             if not math.isfinite(source.target_speed_mps) or not 0<source.target_speed_mps<=self.speed/3.6+.001:raise ValueError('INVALID_EXECUTION_SPEED')
             valid,why=self.validator.validate(path,pose,objects)
@@ -472,27 +577,53 @@ class LocalPathExecutor(Node):
                 xy,yaw=geometry
                 i=int(np.argmin(np.linalg.norm(xy-pose[:2],axis=1)));begin=max(0,i-1)
                 path=dict(xy=xy[begin:],yaw=yaw[begin:],global_follow=global_reference(source.status),
-                          close_recovery=close_recovery(source.status),
+                          return_path=returning_path(source.status),
+                          body_checked_recovery=body_checked_local(source.status),
                       braking_prefix=self.collision_prefix_enabled and braking_prefix(source.status))
                 valid,why=self.validator.validate(path,pose,objects)
                 pending=True;status.update(candidate_age_s=age,pending_candidate_reason='ENTRY_MISMATCH')
                 if held:status['held_generation_age_s']=age
+            handoff=None
+            if (not valid and why=='CURRENT_BODY_OCCUPIED'
+                    and (self.cfg.return_full_body_checks and path['return_path'] or path['body_checked_recovery'])):
+                raise ValueError('EXECUTION_RECHECK: '+why)
+            extension_limit=None;narrow=False
+            if valid and self.candidate_handoff_enabled and not source.terminal and not path['braking_prefix']:
+                limit=self.validator.finite_prefix_speed(path,pose,source.target_speed_mps)
+                if limit+1e-6<source.target_speed_mps:extension_limit=limit
+                if self.switch_clearance>0 and self.cfg.polyline_local_paths and source.status=='FOLLOW_LOCAL':
+                    clearance=line_clearance(path['xy'],objects)
+                    status['active_line_clearance_m']=clearance if math.isfinite(clearance) else None
+                    narrow=clearance<self.switch_clearance
+            if self.candidate_handoff_enabled and (not valid or extension_limit is not None or narrow):
+                status['handoff_rejected_reason']=why if not valid else 'NARROWING_LINE_CLEARANCE' if narrow else 'FINITE_WINDOW_EXTENSION'
+                handoff=self.rechecked_alternative(source,pose,objects,now,started,status,
+                    minimum_limit=extension_limit if valid and extension_limit is not None else 0.,
+                    minimum_clearance=self.replacement_clearance if valid and narrow else 0.)
+                if handoff is not None:
+                    source,geometry,received,path,begin,index=handoff
+                    xy,yaw=geometry;valid=True;pending=False
+                    age=now-stamp_seconds(source.header.stamp)
+                    held=age>self.candidate_timeout or started-received>self.candidate_timeout
+                    status['candidate_age_s']=age
             forward_evidence=None
-            if not valid and why=='FULL_BODY_COLLISION' and self.collision_prefix_enabled:
+            if (not valid and why=='FULL_BODY_COLLISION' and self.collision_prefix_enabled
+                    and not (self.cfg.return_full_body_checks and path.get('return_path'))):
                 forward,forward_audit=checked_forward_remainder(path,pose,objects,self.cfg,self.validator.validate)
                 status['checked_forward_remainder']=forward_audit
                 if forward is not None:
                     path=forward;begin+=forward_audit['source_start_index'];valid=True
                     forward_evidence=forward_audit
             prefix_evidence=None;prefix_limit=None
-            if not valid and why=='FULL_BODY_COLLISION' and self.collision_prefix_enabled:
+            if (not valid and why=='FULL_BODY_COLLISION' and self.collision_prefix_enabled
+                    and not (self.cfg.return_full_body_checks and path.get('return_path'))):
                 prefix,prefix_limit,prefix_evidence=checked_collision_prefix(path,pose,objects,self.cfg,
                     self.validator.validate,self.validator.finite_prefix_speed,source.target_speed_mps,
                     allow_prediction=getattr(self,'obstacle_follow_gap_m',0.)>0)
                 status['collision_braking_prefix']=prefix_evidence
                 if prefix is not None:path=prefix;valid=True
             if not valid:raise ValueError('EXECUTION_RECHECK: '+why)
-            curve_preview=None
+            curve_preview=None;selected_preview=None
             if self.curve_preview_enabled:
                 reference_preview=curve_speed_preview(self.validator.reference,pose,self.speed/3.6,self.curve_settings)
                 # Road turning and a lateral out-and-back maneuver are
@@ -505,12 +636,15 @@ class LocalPathExecutor(Node):
                     else curve_speed_preview(path['xy'],pose,self.speed/3.6,self.curve_settings))
                 status['curve_speed_preview']=curve_preview
                 status['road_curve_preview']=reference_preview
-            if curve_preview is not None:
-                if curve_preview['limit_mps']<source.target_speed_mps:
-                    # A slower target changes crossing arrival time as well.
-                    if trajectory_collides(path['xy'],path['yaw'],objects,
-                            replace(self.cfg,cruise_mps=curve_preview['limit_mps']),pose[3]):
-                        raise ValueError('CURVE_TARGET_MOTION_COLLISION')
+                if self.curve_settings.angle_curvature_weighting:
+                    selected_preview=selected_tight_curve_preview(path['xy'],path['yaw'],pose,self.speed/3.6,self.curve_settings)
+                    status['selected_tracking_curve_preview']=selected_preview
+            preview_limit=min((v['limit_mps']for v in (curve_preview,selected_preview)if v is not None),default=source.target_speed_mps)
+            if preview_limit<source.target_speed_mps:
+                # A slower target changes crossing arrival time as well.
+                if trajectory_collides(path['xy'],path['yaw'],objects,
+                        replace(self.cfg,cruise_mps=preview_limit),pose[3]):
+                    raise ValueError('CURVE_TARGET_MOTION_COLLISION')
             # A newly visible footprint must affect the speed target without
             # waiting for the slow path search. This is a nominal speed cap;
             # the independent bridge alone owns emergency/latch authority.
@@ -533,8 +667,8 @@ class LocalPathExecutor(Node):
             msg.valid=True;msg.blocked=False;msg.terminal=source.terminal if prefix_limit is None else False
             msg.target_speed_mps=min(source.target_speed_mps,route_speed_limit(path['xy'],self.speed,msg.terminal,
                 deceleration=self.prefix_braking[1],front_buffer=self.cfg.front,fixed_cruise_speed=self.cfg.fixed_cruise_speed)/3.6)
-            if path.get('close_recovery'):msg.target_speed_mps=min(msg.target_speed_mps,RECOVERY_TARGET_MPS)
             if curve_preview is not None:msg.target_speed_mps=min(msg.target_speed_mps,curve_preview['limit_mps'])
+            if selected_preview is not None:msg.target_speed_mps=min(msg.target_speed_mps,selected_preview['limit_mps'])
             if prefix_limit is not None:msg.target_speed_mps=min(msg.target_speed_mps,prefix_limit)
             if nominal is not None:
                 before=msg.target_speed_mps
@@ -569,8 +703,15 @@ class LocalPathExecutor(Node):
             # Only complete world curves enter the fallback cache. A checked
             # braking prefix does not certify its obstructed parent tail.
             if prefix_limit is None and forward_evidence is None:
+                if any(offer[0] is source for offer in self.alternatives):self.last_validated_band=self.active_band
+                elif self.last_validated is None or self.last_validated[0] is not source:self.last_validated_band=-1
+                self.active_index=next((offer[3] for offer in self.alternatives if offer[0] is source),
+                    self.last_validated_index if self.last_validated is not None and self.last_validated[0] is source else -1)
+                self.last_validated_index=self.active_index
                 self.validated_candidate=source
                 self.last_validated=(source,geometry,received)
+                if handoff is not None:
+                    self.candidate,self.geometry,self.candidate_rx=source,geometry,received
             if moving is not None and self.moving_guard_identity is not None and not moving.get('pending_profile'):
                 self.last_moving_output=(self.moving_guard_identity,float(msg.target_speed_mps))
             elif moving is None and self.moving_guard_profile_enabled:self.last_moving_output=None
@@ -588,6 +729,8 @@ class LocalPathExecutor(Node):
             msg.valid=False;msg.blocked=True;msg.status='BLOCKED: '+str(error);status['reason']=str(error)
             if self.hard_stop=='FINISHED':msg.valid=True;msg.terminal=True;msg.status='FINISHED'
         self.output.publish(msg)
+        status['active_candidate_index']=self.active_index if msg.valid and not msg.blocked else None
+        status['candidate_handoff_enabled']=self.candidate_handoff_enabled
         path=RosPath();path.header=msg.header;path.poses=msg.poses;self.path_pub.publish(path)
         status['moving_guard_profile_reason']=self.moving_guard_profile_reason
         status['nominal_guard_reason']=self.nominal_guard_reason

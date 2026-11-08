@@ -90,6 +90,23 @@ def test_unmatched_downstream_route_does_not_remove_stop_obligation():
         m.route_targets(ref,['cross'])
 
 
+def test_destination_at_stop_line_keeps_a_valid_approach_and_unknown_permission():
+    from types import SimpleNamespace
+    from morai_navigation.traffic_light_fsm import TrafficLightFSM
+    from morai_navigation.traffic_light_fsm_node import TrafficLightFsmNode
+    m=map_scene();ref=np.c_[np.arange(0.,61.01,.25),np.zeros(245)]
+    targets=m.route_targets(ref,['cross'])
+    assert len(targets)==1 and targets[0].station_m==60.
+    assert targets[0].maneuver=='unknown'
+    node=SimpleNamespace(fsm=TrafficLightFSM(),signal_source='simulator_udp')
+    node.fsm.set_target(targets[0].key)
+    node.fsm.observe('GO',10.,10.);node.fsm.observe('GO',10.2,10.2)
+    TrafficLightFsmNode.observe_target(node,targets[0],10.3)
+    assert node.fsm.color=='UNKNOWN' and not node.fsm.green_ready
+    assert node.fsm.update(60.,0.,10.3,50/3.6)['speed_limit_mps']>0.
+    assert node.fsm.update(4.5,0.,10.3,50/3.6)['stop']
+
+
 def test_plain_green_and_left_arrow_have_distinct_permission_diagnostics():
     m=map_scene();c=CameraCalibration();p=np.zeros(3);q=[0,0,0,1]
     uv=c.project(m.signals['ours']['point'],p,q)

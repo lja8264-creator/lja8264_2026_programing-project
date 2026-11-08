@@ -4,6 +4,14 @@ import struct
 import sys
 
 
+def sensor_timestamp_ns(raw):
+    """MORAI's two little-endian uint32 fields: epoch seconds, nanoseconds."""
+    if len(raw)!=8:raise ValueError('INVALID_SENSOR_TIMESTAMP')
+    sec,nsec=struct.unpack('<II',raw)
+    if sec<=0 or nsec>=10**9:raise ValueError('INVALID_SENSOR_TIMESTAMP')
+    return sec*10**9+nsec
+
+
 def enable_kernel_timing(sock):
     if sys.platform!='linux' or struct.calcsize('l')!=8:
         raise ValueError('Linux 64-bit kernel receipt timestamps required')

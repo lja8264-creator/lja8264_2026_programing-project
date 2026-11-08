@@ -1,0 +1,12 @@
+{
+  "tests": "153 passed",
+  "build": "morai_navigation and morai_bringup passed",
+  "scope": [
+    "retire finite turn cache without forward braking room",
+    "do not delay successful finite-fit continuation with failed-fit retry backoff",
+    "follow async solver budget 4s; all attempts share this budget",
+    "worker result diagnostics"
+  ],
+  "live_result": "live_result.json",
+  "limitation": "The recovery reached the goal after short-prefix interruptions; final no-backoff and 4s-budget changes were deployed after arrival and have not completed a new full MORAI driving pass."
+}

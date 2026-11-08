@@ -1,0 +1,14 @@
+{
+  "tests": "191 passed",
+  "build": "morai_navigation and morai_bringup passed",
+  "live_final_validation": "Launcher exited before final reload; final changes apply on next launch. No claim of live 60km/h or corrected corner replay.",
+  "sha256": {
+    "run_lattice_follow.sh": "85efaebca6893c9d2229bc6a14b6ce11cfc823526d23aed060e8edf234169967",
+    "src/morai_bringup/config/lattice_follow.yaml": "c2fb4b8776034bad3e49a6c0c5fd1a10771cda0b042f89f17c60c19af01bb81e",
+    "src/morai_navigation/morai_navigation/path_tracker.py": "d278130a1e496b40bf029f6e0e987fd0707e41e731b558e9ae7c9291ac47d5a2",
+    "src/morai_navigation/morai_navigation/local_path_executor.py": "19adf61d272f28c7936608631c2582c86185b44d57af65ed847fed1ae4b67ca3",
+    "src/morai_navigation/morai_navigation/curve_speed_preview.py": "fb7a77d36b7a52f9c96f8afdf876821ec3df4926bb8fe97fc4d0697807c4b27d",
+    "src/morai_bringup/launch/navigation.launch.py": "4db1028bfab8911b915a1600d812b9843860f25bfeb83d6f9ea94485f6953f1c",
+    "src/morai_bringup/rviz/map_obstacles_3d.rviz": "6905ce2f1ab9412477f22b0c718d67693ff7927fc22fdbc30972b44b9465b03f"
+  }
+}

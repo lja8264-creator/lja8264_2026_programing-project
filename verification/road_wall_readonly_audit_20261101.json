@@ -1,0 +1,448 @@
+{
+  "provenance": {
+    "trace": "/home/a/morai_ws/verification/corner_acceleration_response2_20261101.jsonl",
+    "elapsed_s": 26.881784593000702,
+    "state_stamp": 1793518527.063986,
+    "obstacle_stamp": 1793518526.9306648,
+    "candidate_stamp": 1793518527.0557551
+  },
+  "pose": [
+    181.989501953125,
+    1474.79638671875,
+    -1.4742053382704856,
+    1.1358254485660129
+  ],
+  "curvature": -0.058057923124326505,
+  "nominal": {
+    "target_speed_mps": 1.2766170318136738,
+    "limit_mps": 1.2766170318136738,
+    "clearance_m": 3.4000000000000004,
+    "model": "NOMINAL_SPEED_CEILING",
+    "speed_ceiling_only": true,
+    "planning_deceleration_mps2": 1.0,
+    "reaction_s": 0.35,
+    "sensor_age_s": 0.5
+  },
+  "limiting_object": {
+    "id": 1,
+    "source_id": 1,
+    "center": [
+      179.8041804979278,
+      1467.147263833878,
+      0.9343966568955626
+    ],
+    "size": [
+      4.987376950480439,
+      1.0080494951368166,
+      2.8389926604693225
+    ],
+    "yaw": -1.523377671283919,
+    "polygon": [
+      [
+        180.39304424141562,
+        1465.0684162744599
+      ],
+      [
+        180.39304424141562,
+        1465.2612190746415
+      ],
+      [
+        180.39237430256685,
+        1465.2943953362526
+      ],
+      [
+        180.38626874572907,
+        1465.5110351953836
+      ],
+      [
+        180.37679505234263,
+        1465.7138274283227
+      ],
+      [
+        180.23288786179106,
+        1468.7419788664456
+      ],
+      [
+        180.21100429552703,
+        1469.1525785969227
+      ],
+      [
+        180.20577092263864,
+        1469.247001508453
+      ],
+      [
+        180.1319884852955,
+        1469.4251280693518
+      ],
+      [
+        179.9956563178552,
+        1469.561460236792
+      ],
+      [
+        179.81752975695642,
+        1469.6352426741353
+      ],
+      [
+        179.62472695677465,
+        1469.6352426741353
+      ],
+      [
+        179.44660039587586,
+        1469.561460236792
+      ],
+      [
+        179.44443921249965,
+        1469.5595917176445
+      ],
+      [
+        179.30810704505936,
+        1469.4232595502042
+      ],
+      [
+        179.23432460771622,
+        1469.2451329893054
+      ],
+      [
+        179.22380025848284,
+        1469.1352349906733
+      ],
+      [
+        179.22380025848284,
+        1468.9424321904917
+      ],
+      [
+        179.2467242101693,
+        1468.3329979280463
+      ],
+      [
+        179.3088458795814,
+        1466.962760909449
+      ],
+      [
+        179.33543859842635,
+        1466.3917982436499
+      ],
+      [
+        179.40787200209948,
+        1465.0778744565325
+      ],
+      [
+        179.41208318018928,
+        1465.0479766473684
+      ],
+      [
+        179.48586561753243,
+        1464.8698500864696
+      ],
+      [
+        179.6221977849727,
+        1464.7335179190293
+      ],
+      [
+        179.8003243458715,
+        1464.659735481686
+      ],
+      [
+        179.99312714605327,
+        1464.659735481686
+      ],
+      [
+        180.17125370695206,
+        1464.7335179190293
+      ],
+      [
+        180.30758587439234,
+        1464.8698500864696
+      ],
+      [
+        180.31222300920243,
+        1464.87749437308
+      ],
+      [
+        180.31926180407248,
+        1464.890289713561
+      ]
+    ],
+    "velocity": [
+      0.0,
+      0.0
+    ],
+    "velocity_uncertainty": 0.0,
+    "turn_rate": 0.0,
+    "extra_padding": 0.0,
+    "partial": false,
+    "surface_only": false,
+    "last_observed": 1793518526.9306648
+  },
+  "all_map_nearest_lane_tube_gaps": [
+    {
+      "gap_m": -0.030124857876110633,
+      "link_id": "A219BS010435",
+      "centerline_gap_m": 1.7198751421238894,
+      "half_width_m": 1.75,
+      "link_type": "6",
+      "road_id": "4000093"
+    },
+    {
+      "gap_m": 3.462977135507826,
+      "link_id": "A219BS010434",
+      "centerline_gap_m": 5.212977135507826,
+      "half_width_m": 1.75,
+      "link_type": "6",
+      "road_id": "4000093"
+    },
+    {
+      "gap_m": 4.8082298096242155,
+      "link_id": "LN000007",
+      "centerline_gap_m": 6.5582298096242155,
+      "half_width_m": 1.75,
+      "link_type": "6",
+      "road_id": "4000267"
+    },
+    {
+      "gap_m": 4.8082298096242155,
+      "link_id": "LN000011",
+      "centerline_gap_m": 6.5582298096242155,
+      "half_width_m": 1.75,
+      "link_type": null,
+      "road_id": "4000263"
+    },
+    {
+      "gap_m": 6.576929136866218,
+      "link_id": "LN000008",
+      "centerline_gap_m": 8.326929136866218,
+      "half_width_m": 1.75,
+      "link_type": "6",
+      "road_id": "4000267"
+    },
+    {
+      "gap_m": 6.576929136866218,
+      "link_id": "LN000009",
+      "centerline_gap_m": 8.326929136866218,
+      "half_width_m": 1.75,
+      "link_type": null,
+      "road_id": "4000263"
+    }
+  ],
+  "actual_fullbody_path_collision": false,
+  "currentbody_collision": false,
+  "nearest_static_objects": [
+    {
+      "centerline_distance_m": 0.079307604251152,
+      "idx": "C319BS010630",
+      "name": "concrete_curb",
+      "type": "C3",
+      "sub_type": "4",
+      "width": null,
+      "height": [],
+      "length": null,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 7.359458206987677,
+      "idx": "C319BS010631",
+      "name": "concrete_curb",
+      "type": "C3",
+      "sub_type": "4",
+      "width": null,
+      "height": [],
+      "length": null,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 7.987799253385504,
+      "idx": "C319BS010625",
+      "name": "concrete_curb",
+      "type": "C3",
+      "sub_type": "4",
+      "width": null,
+      "height": [],
+      "length": null,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 9.67472420716332,
+      "idx": "C319BS010633",
+      "name": "concrete_curb",
+      "type": "C3",
+      "sub_type": "4",
+      "width": null,
+      "height": [],
+      "length": null,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 12.739255543591936,
+      "idx": "C319BS010241",
+      "name": "concrete_curb",
+      "type": "C3",
+      "sub_type": "4",
+      "width": null,
+      "height": [],
+      "length": null,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 14.99135217259526,
+      "idx": "C319BS010632",
+      "name": "concrete_curb",
+      "type": "C3",
+      "sub_type": "4",
+      "width": null,
+      "height": [],
+      "length": null,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 17.728684392404766,
+      "idx": "C319BS010473",
+      "name": "concrete_curb",
+      "type": "C3",
+      "sub_type": "4",
+      "width": null,
+      "height": [],
+      "length": null,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 18.164511730852826,
+      "idx": "C319BS010614",
+      "name": "concrete_curb",
+      "type": "C3",
+      "sub_type": "4",
+      "width": null,
+      "height": [],
+      "length": null,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 27.73239189996312,
+      "idx": "C319BS010613",
+      "name": "concrete_curb",
+      "type": "C3",
+      "sub_type": "4",
+      "width": null,
+      "height": [],
+      "length": null,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 31.31246304513532,
+      "idx": "C619BS010034",
+      "name": "light_pole",
+      "type": "C6",
+      "sub_type": "1",
+      "width": null,
+      "height": [],
+      "length": 5,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 31.345099766625253,
+      "idx": "C619BS010009",
+      "name": "sign_pole",
+      "type": "C6",
+      "sub_type": "2",
+      "width": null,
+      "height": [],
+      "length": 0,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 31.640157172835515,
+      "idx": "C619BS010035",
+      "name": "light_pole",
+      "type": "C6",
+      "sub_type": "1",
+      "width": null,
+      "height": [],
+      "length": 9,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 32.75675939035158,
+      "idx": "C319BS010603",
+      "name": "concrete_curb",
+      "type": "C3",
+      "sub_type": "4",
+      "width": null,
+      "height": [],
+      "length": null,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 33.60165397099252,
+      "idx": "C319BS010240",
+      "name": "concrete_curb",
+      "type": "C3",
+      "sub_type": "4",
+      "width": null,
+      "height": [],
+      "length": null,
+      "is_closed": null
+    },
+    {
+      "centerline_distance_m": 34.46389789083499,
+      "idx": "C319BS010207",
+      "name": "concrete_curb",
+      "type": "C3",
+      "sub_type": "4",
+      "width": null,
+      "height": [],
+      "length": null,
+      "is_closed": null
+    }
+  ],
+  "nearest_barriers": [
+    {
+      "centerline_distance_m": 35.43661767543685,
+      "id": "C319BS010465",
+      "name": "concrete_barrier"
+    },
+    {
+      "centerline_distance_m": 36.07008902673285,
+      "id": "C319BS010219",
+      "name": "concrete_barrier"
+    },
+    {
+      "centerline_distance_m": 49.55696988580566,
+      "id": "C319BS010464",
+      "name": "concrete_barrier"
+    },
+    {
+      "centerline_distance_m": 140.9516073953195,
+      "id": "C319BS010466",
+      "name": "concrete_barrier"
+    },
+    {
+      "centerline_distance_m": 164.03552960074515,
+      "id": "C319BS010675",
+      "name": "guardrail"
+    },
+    {
+      "centerline_distance_m": 164.03552960074515,
+      "id": "C319BS010676",
+      "name": "guardrail"
+    },
+    {
+      "centerline_distance_m": 238.73882383903387,
+      "id": "C319BS010468",
+      "name": "guardrail"
+    },
+    {
+      "centerline_distance_m": 238.77812735843517,
+      "id": "C319BS010220",
+      "name": "guardrail"
+    },
+    {
+      "centerline_distance_m": 302.70370216911016,
+      "id": "C319BS010469",
+      "name": "guardrail"
+    },
+    {
+      "centerline_distance_m": 309.68085259276,
+      "id": "C319BS010472",
+      "name": "guardrail"
+    }
+  ]
+}

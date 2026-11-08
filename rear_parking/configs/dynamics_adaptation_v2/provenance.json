@@ -1,0 +1,18 @@
+{
+  "source": "/home/a/morai_ws/rear_parking/runs/parking_far_curriculum_ongoing/round_003/final",
+  "candidate": "/home/a/morai_ws/rear_parking/reports/morai_calibration_v2/second_order_002/report.json",
+  "validation_summary": [
+    {
+      "profile": "second_order_rear_adaptation",
+      "cases": 24,
+      "min_goal_distance_m": 9.54113291028407,
+      "max_goal_distance_m": 10.63417045119861,
+      "min_entrance_body_gap_m": 4.831166802994445
+    }
+  ],
+  "validation_cases": 24,
+  "held_out_cases": 24,
+  "source_reward_unchanged": true,
+  "preprocessing_unchanged": true,
+  "original_algorithm_settings_unchanged": true
+}

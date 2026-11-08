@@ -1,0 +1,10 @@
+{
+  "xy": [
+    2.3023033142089844,
+    1070.8988037109375
+  ],
+  "yaw": -0.6469505545512748,
+  "map_id": 1,
+  "frame_id": "mgeo_local",
+  "source": "RViz entrance pose"
+}

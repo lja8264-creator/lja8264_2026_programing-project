@@ -49,7 +49,8 @@ def observed_footprint(points, longitudinal_axis):
         from .fast_hull import hull_indices
         indices=hull_indices(points[:,:2])
         polygon=points[indices,:2]-origin
-        area=abs(np.sum(polygon[:,0]*np.roll(polygon[:,1],-1)-polygon[:,1]*np.roll(polygon[:,0],-1)))/2
+        following=np.concatenate((polygon[1:],polygon[:1]),axis=0)
+        area=abs(np.sum(polygon[:,0]*following[:,1]-polygon[:,1]*following[:,0]))/2
         if area>1e-6:result['polygon']=points[indices,:2]
     except QhullError:pass
     return result

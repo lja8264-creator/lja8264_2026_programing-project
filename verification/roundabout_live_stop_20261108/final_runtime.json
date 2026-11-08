@@ -1,0 +1,133 @@
+{
+  "execution": {
+    "active_path_valid": false,
+    "search_status": "FINISHED",
+    "retained_while_replanning": false,
+    "return_full_body_checks": true,
+    "validation_attempts": 1,
+    "reason": "FINISHED",
+    "active_candidate_index": null,
+    "candidate_handoff_enabled": true,
+    "moving_guard_profile_reason": "DISABLED",
+    "nominal_guard_reason": "NOT_EVALUATED",
+    "nominal_guard_feedback": null,
+    "offroad_comfort_filter": null,
+    "road_geometry_cache": {
+      "enabled": true,
+      "hits": 1342587,
+      "misses": 89481,
+      "entries": 16384,
+      "capacity": 16384
+    },
+    "processing_ms": 0.34501000482123345
+  },
+  "controller": {
+    "source_node": "path_tracker",
+    "message": "FINISHED",
+    "active": false,
+    "started": true,
+    "last_stop_reason": "FINISHED",
+    "data_hold": false,
+    "obstacle_wait": false,
+    "active_target_speed_mps": 0.0,
+    "controller_inhibited": true,
+    "fsm_stop_input": "CRUISE",
+    "traffic_light_constraint": {
+      "stamp": 1794130490.6840835,
+      "frame_id": "mgeo_local",
+      "map_id": 1,
+      "route_stamp": [
+        1794129654,
+        244433630
+      ],
+      "state_stamp": 1794130490.653465,
+      "input_valid": true,
+      "state": "CRUISE",
+      "speed_limit_mps": 16.666666666666668,
+      "stop": false,
+      "signal_source": "simulator_udp"
+    },
+    "safety_recovery_state": "DISABLED",
+    "safety_recovery_count": 0,
+    "safety_recovery_last_response": null,
+    "restart_speed_ceiling_kmh": null,
+    "corner_speed_hold": {
+      "state": "TURN_HOLD",
+      "cap_mps": 1.1176383371692364,
+      "reason": "TURNING",
+      "confirmed_scans": 0,
+      "release_elapsed_s": 0.0,
+      "confirmation_restarted": false,
+      "increase_rate_mps2": 3.0
+    },
+    "corner_hold_context": {
+      "future_heading_span_rad": 0.0077979184769370324,
+      "future_path_max_curvature": 0.017106451376763282,
+      "commanded_curvature": 0.1006732871571869,
+      "measured_curvature": 0.028964640222137752,
+      "curvature_threshold": 0.005399999999999999,
+      "feedback_fresh": true,
+      "sufficient_path_window": false,
+      "heading_aligned": true,
+      "turning": true,
+      "release_ready": false,
+      "ramp_ready": false,
+      "ramp_limit_mps": 1.1176383371692364,
+      "curvature_limit_mps": 3.8600106673765273,
+      "finite_clearance_recovery": false,
+      "finite_clearance_headroom_mps": null,
+      "finite_clearance_reserve_s": null,
+      "low_speed_ramp": false,
+      "checked_profile_recovery": false,
+      "tracking_error_m": 0.04969981125146264,
+      "heading_error_rad": 0.025860471594921552,
+      "computed_at_s": 1794130301.574996
+    },
+    "speed_hold_requested_mps": 1.1176383371692364,
+    "speed_hold_ceiling_mps": 1.1176383371692364,
+    "fixed_speed": true,
+    "max_speed_kmh": 60.0,
+    "drive_enabled": true,
+    "auto_start": false,
+    "lattice_enabled": true,
+    "hold_steering_on_stop": true,
+    "last_emitted_steer": 0.4194926931676937,
+    "steering_rate_per_second": 2.0,
+    "safety": {
+      "input_valid": true,
+      "reason": "DISABLED",
+      "emergency": false,
+      "emergency_latched": false,
+      "safe_speed_limit_mps": 16.666666666666668,
+      "speed_cap_mps": 0.0,
+      "source_node": "vehicle_command_bridge",
+      "stamp_s": 1794130490.6838448,
+      "state_stamp_s": 1794130490.653465,
+      "map_id": 1,
+      "measured_curvature": 0.0,
+      "sent_curvature": 0.1006732871571869,
+      "sent_stamp_s": 1794130302.6341088,
+      "sent_map_id": 1,
+      "sent_target_speed_mps": 0.0,
+      "sent_stop": true,
+      "longitudinal_mode": "acceleration",
+      "speed_pid": {
+        "state": "RESET",
+        "p": 0.0,
+        "i": 0.0,
+        "d": 0.0,
+        "acceleration_mps2": 0.0
+      },
+      "sent_acceleration_mps2": null,
+      "commanded_curvature": 0.1006732871571869
+    },
+    "route_stamp": [
+      1794129654,
+      244433630
+    ]
+  },
+  "parameters": {
+    "turn_max_solve_s": 4.0,
+    "turn_async_enabled": true
+  }
+}

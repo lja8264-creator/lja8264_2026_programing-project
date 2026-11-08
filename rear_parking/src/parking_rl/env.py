@@ -1,0 +1,357 @@
+"""Gymnasium rear parking with full body checks and conservative swept checks."""
+import copy
+import math
+from pathlib import Path
+import gymnasium as gym
+from gymnasium import spaces
+import numpy as np
+import yaml
+from .geometry import box, contained, intersects, rotation, wrap
+from .model import State, Actuator, footprint, integrate
+from .providers import TruthProvider, NoisyProvider, encode, observation_contract,goal_frame_features
+from .aisle_starts import sample_aisle_start,valid_aisle_start,valid_start_distance
+from .paint import PaintLines
+from .centering import Centering
+
+
+def load_config(path):
+    with open(path) as f: config=yaml.safe_load(f)
+    c=config['vehicle'];sim=config['simulation']
+    positive=('wheelbase','front','rear','width','max_steer','steer_rate','steer_tau',
+              'max_speed','acceleration','deceleration','speed_gain','gear_dwell')
+    if any(not math.isfinite(c[k]) or c[k]<=0 for k in positive): raise ValueError('Invalid vehicle configuration')
+    if c['front']<c['wheelbase'] or not 0<c['max_steer']<1.4:raise ValueError('Invalid bicycle geometry')
+    band=c.get('speed_deadband_mps',0.)
+    if not math.isfinite(band) or not 0<=band<c['max_speed']:raise ValueError('Invalid speed deadband')
+    if min(sim['dt'],sim['sub_dt'],sim['sweep_resolution'],sim['horizon'])<=0:raise ValueError('Invalid time resolution')
+    return config
+
+
+class ParkingEnv(gym.Env):
+    metadata={'render_modes':['human','rgb_array'],'render_fps':10}
+
+    def __init__(self, config, render_mode=None, provider=None):
+        super().__init__()
+        self.config=load_config(config) if isinstance(config,(str,Path)) else copy.deepcopy(config)
+        self.c=self.config['vehicle'];self.sim=self.config['simulation']
+        self.base_bounds=copy.deepcopy(self.sim['bounds'])
+        if self.config.get('observation',{}).get('drivable_rays',False) and not self.sim.get('maneuver_drivable',False):
+            raise ValueError('Drivable rays require an explicit configured drivable region')
+        if render_mode not in (None,'human','rgb_array'):raise ValueError('Unknown render mode')
+        self.render_mode=render_mode;self.screen=None;self.clock=None
+        self.action_space=spaces.Box(-1.,1.,shape=(2,),dtype=np.float32)
+        self.observation_schema,names=observation_contract(self.config)
+        self.observation_space=spaces.Box(-1.,1.,shape=(len(names),),dtype=np.float32)
+        self.metadata=dict(self.metadata,render_fps=1/self.sim['dt'])
+        self.observed_paint=np.empty((0,4,2))
+        if self.config.get('observation',{}).get('paint_rays',False):
+            # Sensor/map input never clips an opening using the hidden reward target.
+            map_config=dict(self.config,line_rules=dict(self.config.get('line_rules',{}),enabled=True,exclude_target_entrance=False))
+            self.observed_paint=PaintLines(map_config,self.config['layout']['bays'][0]).polygons
+        self.provider=provider or (TruthProvider() if self.config['perception']['source']=='truth' else NoisyProvider())
+        self.done=True;self.stage=int(self.sim['stage']);self.estimate=None
+        self.manual_hud=None
+        self.full_map_view=False
+        self.drivable=None
+
+    def set_stage(self, stage):
+        if not 1<=stage<=5:raise ValueError('Stage must be 1..5')
+        self.stage=int(stage)  # takes effect on next reset
+
+    def reset(self, *, seed=None, options=None):
+        super().reset(seed=seed);options=options or {}
+        stage=int(options.get('stage',self.stage));self.episode_stage=stage
+        if not 1<=stage<=5:raise ValueError('Stage must be 1..5')
+        mode=options.get('start_mode',self.sim.get('start_mode','curriculum'))
+        if mode not in ('curriculum','aisle','mixed_aisle'):raise ValueError('Unknown start mode')
+        if 'state' in options:self.start_kind=options.get('start_kind','explicit')
+        elif mode=='mixed_aisle':
+            probability=float(self.sim.get('aisle_probability',.7))
+            if not 0<=probability<=1:raise ValueError('aisle_probability must be in [0,1]')
+            self.start_kind='aisle' if self.np_random.random()<probability else 'curriculum'
+        else:self.start_kind=mode
+        bays=self.config['layout']['bays']
+        retention=mode=='mixed_aisle' and self.start_kind=='curriculum' and 'state' not in options
+        target_ids=self.sim.get('aisle_start',{}).get('target_ids') if self.start_kind=='aisle' else None
+        if target_ids is not None:
+            eligible=[i for i,b in enumerate(bays) if str(b['id']) in target_ids]
+            if not eligible or len(eligible)!=len(set(target_ids)):raise ValueError('Unknown or empty aisle target IDs')
+            weights=self.sim.get('aisle_start',{}).get('target_weights')
+            if weights:
+                probabilities=np.array([weights.get(str(bays[i]['id']),1.) for i in eligible],float)
+                if not np.isfinite(probabilities).all() or np.any(probabilities<=0):raise ValueError('Invalid target weights')
+                default_index=int(self.np_random.choice(eligible,p=probabilities/probabilities.sum()))
+            else:default_index=int(self.np_random.choice(eligible))
+        else:
+            default_index=int(self.sim['retention_bay_index']) if retention and 'retention_bay_index' in self.sim else self.np_random.integers(len(bays)) if stage>=3 or self.start_kind=='aisle' else 0
+        index=int(options.get('bay_index',default_index))
+        sample_stage=int(self.sim.get('retention_stage',stage)) if retention else stage
+        if retention and self.sim.get('retention_stages'):
+            sample_stage=int(self.np_random.choice(self.sim['retention_stages']))
+            if sample_stage not in range(1,6):raise ValueError('Invalid retention stage')
+        self.bay=copy.deepcopy(bays[index])
+        if self.start_kind=='aisle' and 'state' not in options:
+            from .aisle_starts import select_approach
+            select_approach(self.np_random,self.bay,self.config)
+        self.sim['bounds']=copy.deepcopy(self.bay.get('episode_bounds',self.base_bounds))
+        self.paint=PaintLines(self.config,self.bay)
+        self.centering=Centering(self.config,self.bay)
+        self.line_active=False;self.line_crossings=0;self.line_contact_seconds=0.;self.line_hit_ids=[]
+        self.goal=np.r_[np.array([self.bay['x'],self.bay['y']])-
+                        rotation(self.bay['yaw'])@np.array([(self.c['front']-self.c['rear'])/2,0.]),self.bay['yaw']]
+        self.drivable=None
+        if self.sim.get('maneuver_drivable',False):
+            from .drivable import DrivableRegion
+            self.drivable=DrivableRegion(self.config,self.bay)
+        self.obstacle_items=[copy.deepcopy(o) for o in self.config['layout']['obstacles'] if o.get('stage',1)<=stage
+                             and (o.get('region_id') is None or o['region_id']==self.bay.get('region_id'))]
+        if stage>=4:
+            for i,bay in enumerate(bays):
+                if i!=index:self.obstacle_items.append({k:v for k,v in dict(bay,kind='vehicle',width=1.85,depth=4.5).items() if k!='polygon'})
+        self.obstacles=[box(o) for o in self.obstacle_items]
+        self.obstacle_lower=np.array([p.min(0) for p in self.obstacles]).reshape(-1,2)
+        self.obstacle_upper=np.array([p.max(0) for p in self.obstacles]).reshape(-1,2)
+        self.actuator=Actuator(self.c);self.elapsed=0.;self.steps=0;self.hold=0.;self.done=False
+        self.last_action=np.zeros(2,np.float32);self.observed_stopped_time=0.
+        self.observed_approach_side=0.
+        curriculum_band=None if options.get('parallel_full_start',False) else self.sim.get('parallel_curriculum_band')
+        outside_parallel=bool(self.sim.get('parallel_start_outside',False) and self.bay.get('parking_style')=='parallel')
+        if outside_parallel and curriculum_band:
+            raise ValueError('Outside-only parallel starts cannot use an internal curriculum bank')
+        bank=self.bay.get('curriculum_starts',{}).get(curriculum_band,[]) if curriculum_band else []
+        if self.bay.get('parking_style')=='parallel' and curriculum_band and 'state' not in options:
+            if not bank:raise ValueError(f'Missing parallel curriculum starts for {curriculum_band}')
+            self.start_kind='parallel_curriculum'
+        for attempt in range(500):
+            if 'state' in options:
+                self.state=State(**options['state'])
+            elif self.start_kind=='parallel_curriculum':
+                self.state=State(**bank[int(self.np_random.integers(len(bank)))]['state'])
+            elif self.start_kind=='aisle':
+                self.state=sample_aisle_start(self.np_random,self.bay,self.config)
+            else:
+                lateral=self.np_random.uniform(-.08,.08) if sample_stage==1 else self.np_random.uniform(-.5,.5)
+                forward=self.np_random.uniform(1.,2.) if sample_stage==1 else self.np_random.uniform(2.,4.)
+                xy=self.goal[:2]+rotation(self.goal[2])@np.array([forward,lateral])
+                yaw=self.goal[2]+self.np_random.uniform(-.02,.02) if sample_stage==1 else self.goal[2]+self.np_random.uniform(-.25,.25)
+                if sample_stage==5:
+                    xy=np.array([4.6,self.bay['y']+self.np_random.uniform(-1.,1.)])
+                    yaw=self.goal[2]+self.np_random.choice([-1,1])*math.pi/2+self.np_random.uniform(-.1,.1)
+                initial_gear=int(self.sim.get('initial_gear',1))
+                if initial_gear not in (-1,1):raise ValueError('initial_gear must be -1 or +1')
+                self.state=State(float(xy[0]),float(xy[1]),wrap(float(yaw)),gear=initial_gear)
+            vals=list(self.state.to_dict().values())
+            valid=(np.isfinite(vals).all() and self.state.gear in (-1,1)
+                   and abs(self.state.speed)<=self.c['max_speed'] and abs(self.state.steer)<=self.c['max_steer'])
+            if valid and outside_parallel:
+                valid=valid_aisle_start(self.state,self.config)
+            if valid and not self._collision() and not self._outside():
+                if self.start_kind!='aisle':break
+                if valid_aisle_start(self.state,self.config):
+                    # Explicit validation/replay states retain their own distribution.
+                    # Random starts must satisfy the requested distance, never fall back.
+                    if 'state' in options or valid_start_distance(self.state,self.bay,self.config):break
+            if 'state' in options:raise ValueError('Requested start is invalid/colliding/outside')
+        else:raise RuntimeError('No valid start after 500 attempts; inspect layout')
+        self.provider.reset(self);self.estimate=self.provider.read(self)
+        self.center_metrics=self.centering.measure(footprint(self.state,self.c))
+        self.previous_center_quality=self.center_metrics['center_quality']
+        self.previous_error=self.errors();self.initial_state=self.state.to_dict()
+        info=self.info('running',{})
+        if self.render_mode=='human':self.render()
+        return self.observation(),info
+
+    def observation(self):
+        history=np.r_[self.last_action,min(1.,self.observed_stopped_time/5.)] if self.config.get('observation',{}).get('control_history',False) else None
+        side=None
+        if self.config.get('observation',{}).get('goal_frame_features',False):
+            if self.observed_approach_side==0 and self.estimate.valid:
+                plain=encode(self.estimate,self.c,self.sim['bounds'])
+                self.observed_approach_side=1. if goal_frame_features(plain)[1]>=0 else -1.
+            side=self.observed_approach_side
+        values=encode(self.estimate,self.c,self.sim['bounds'],history,side)
+        if values.shape!=self.observation_space.shape:raise ValueError('Provider does not match observation contract')
+        return values
+
+    def errors(self):
+        return float(np.linalg.norm(self.state.pose()[:2]-self.goal[:2])),abs(wrap(self.state.yaw-self.goal[2]))
+
+    def _collision(self, padding=0.):
+        poly=footprint(self.state,self.c)
+        if not self.obstacles:return False
+        nearby=np.all((self.obstacle_upper>=poly.min(0)-padding)&(self.obstacle_lower<=poly.max(0)+padding),axis=1)
+        return any(intersects(poly,self.obstacles[i],padding) for i in np.flatnonzero(nearby))
+
+    def _outside(self):
+        p=footprint(self.state,self.c);x0,x1,y0,y1=self.sim['bounds']
+        return bool(np.any(p[:,0]<x0) or np.any(p[:,0]>x1) or np.any(p[:,1]<y0) or np.any(p[:,1]>y1)
+                    or self.drivable is not None and not self.drivable.covers(p))
+
+    def success_geometry(self):
+        p,a=self.errors()
+        # RViz publishes paint centerlines: reserve half the actual line width
+        # before applying the configured body-to-paint clearance.
+        margin=self.sim['containment_margin']+self.bay.get('boundary_line_width',0.)/2
+        return (contained(footprint(self.state,self.c),self.bay,margin)
+                and p<=self.sim['success_position'] and a<=self.sim['success_angle']
+                and abs(self.state.speed)<=self.sim['success_speed'] and self.state.gear==-1)
+
+    def step(self, action):
+        if self.done:raise RuntimeError('Episode ended; call reset before step')
+        a=np.asarray(action,float)
+        if a.shape!=(2,) or not np.isfinite(a).all():raise ValueError('Action must be finite shape (2,)')
+        a=np.clip(a,-1.,1.);target_steer=float(a[0]*self.c['max_steer']);target_speed=float(a[1]*self.c['max_speed'])
+        invalid=not self.estimate.valid
+        if invalid: target_speed=0.;target_steer=self.state.steer
+        switches=self.actuator.switches;old_steer=self.state.steer;previous_elapsed=self.elapsed
+        # Upper bound on ANY body point speed; conservative endpoint expansion
+        # covers inter-sample movement, including arbitrarily thin obstacles.
+        radius=math.hypot(max(self.c['front'],self.c['rear']),self.c['width']/2)
+        max_corner_speed=self.c['max_speed']*(1+radius*math.tan(self.c['max_steer'])/self.c['wheelbase'])
+        n=math.ceil(self.sim['dt']/min(self.sim['sub_dt'],self.sim['sweep_resolution']/max_corner_speed))
+        dt=self.sim['dt']/n;collision=False;outside=False
+        line_seconds=0.;line_entries=0;line_hits=set()
+        for _ in range(n):
+            speed,steer=self.actuator.update(self.state,target_steer,target_speed,dt)
+            movement=abs(speed)*dt*(1+radius*abs(math.tan(steer))/self.c['wheelbase'])
+            collision=self._collision(padding=movement) if self.obstacles else False
+            if collision: break
+            if self.drivable is not None and not self.drivable.covers(footprint(self.state,self.c),padding=movement):
+                outside=True;break
+            # Bound every body's inter-sample movement, including crossing thin paint.
+            hits=self.paint.contact_ids(footprint(self.state,self.c),padding=movement)
+            integrate(self.state,speed,steer,dt,self.c['wheelbase'])
+            self.elapsed+=dt
+            hits.extend(self.paint.contact_ids(footprint(self.state,self.c)))
+            touching=bool(hits)
+            if touching:
+                line_seconds+=dt;line_hits.update(hits)
+                if not self.line_active:line_entries+=1
+            self.line_active=touching
+            collision=self._collision();outside=self._outside()
+            self.hold=self.hold+dt if self.success_geometry() and not collision and not outside else 0.
+            if collision or outside or self.hold+1e-9>=self.sim['success_hold']:break
+        self.steps+=1
+        self.line_contact_seconds+=line_seconds;self.line_crossings+=line_entries
+        self.line_hit_ids=sorted(line_hits)
+        success=self.hold+1e-9>=self.sim['success_hold'] and not collision and not outside
+        terminated=bool(success or collision or outside)
+        truncated=bool(not terminated and self.elapsed+1e-9>=self.sim['horizon'])
+        reason='success' if success else 'collision' if collision else 'out_of_bounds' if outside else 'timeout' if truncated else 'running'
+        p,angle=self.errors();previous_p,previous_a=self.previous_error;r=self.config['reward']
+        self.center_metrics=self.centering.measure(footprint(self.state,self.c))
+        quality=self.center_metrics['center_quality']
+        # Signed differences telescope; oscillations cannot accumulate progress.
+        terms=dict(position=r['position_progress']*(previous_p-p),angle=r['angle_progress']*(previous_a-angle),
+                   time=r['time']*self.sim['dt'],steering=r['steering_change']*abs(self.state.steer-old_steer),
+                   gear=r['gear_change']*(self.actuator.switches-switches),
+                   success=r['success']*success,collision=r['collision']*collision,
+                   out_of_bounds=r['out_of_bounds']*outside,
+                   line_contact=r.get('line_contact',0.)*line_seconds,
+                   line_entry=r.get('line_entry',0.)*line_entries,
+                   center_progress=r.get('center_progress',0.)*(quality-self.previous_center_quality),
+                   centered_success=r.get('centered_success',0.)*quality*success)
+        self.previous_center_quality=quality
+        self.previous_error=(p,angle);self.done=terminated or truncated
+        self.estimate=self.provider.read(self)
+        self.last_action=np.array([target_steer/self.c['max_steer'],target_speed/self.c['max_speed']],np.float32)
+        self.observed_stopped_time=(self.observed_stopped_time+self.elapsed-previous_elapsed
+                                    if abs(self.estimate.vehicle.speed)<=self.c['gear_stop_speed'] else 0.)
+        info=self.info(reason,terms);info['safety_stop']=invalid
+        if self.render_mode=='human':self.render()
+        return self.observation(),float(sum(terms.values())),terminated,truncated,info
+
+    def info(self, reason, terms):
+        p,a=self.errors()
+        return dict(reason=reason,is_success=reason=='success',position_error=p,angle_error=a,
+                    elapsed=self.elapsed,gear_switches=self.actuator.switches,reward_terms=terms,
+                    line_touched=bool(self.line_hit_ids),line_hit_ids=list(self.line_hit_ids),
+                    line_contact_seconds=self.line_contact_seconds,line_crossings=self.line_crossings,
+                    **self.center_metrics,
+                    state=self.state.to_dict(),goal=self.goal.tolist(),stage=self.episode_stage,
+                    schema=self.observation_schema,target_valid=bool(self.estimate.valid),target_visible=bool(self.estimate.visible),
+                    target_age=float(self.estimate.age),start_kind=self.start_kind,
+                    parking_style=self.bay.get('parking_style','rviz_rear'),region_id=self.bay.get('region_id','rviz'),
+                    target_id=str(self.bay['id']),episode_step=self.steps,initial_state=dict(self.initial_state) if hasattr(self,'initial_state') else self.state.to_dict())
+
+    def render(self):
+        import pygame
+        if self.screen is None:
+            if self.render_mode=='human':pygame.display.init();self.screen=pygame.display.set_mode((960,800));self.clock=pygame.time.Clock()
+            else:self.screen=pygame.Surface((960,800))
+        self.screen.fill((28,34,40));layout=self.config['layout'];paint=layout.get('paint_lines',[])
+        x0,x1,y0,y1=self.sim['bounds']
+        if paint:
+            if self.full_map_view:
+                p=np.concatenate([np.asarray(line['points']) for line in paint]+[footprint(self.state,self.c)])
+                x0,y0=p.min(0)-2.;x1,y1=p.max(0)+2.
+            else:
+                center=(np.array([self.bay['x'],self.bay['y']])+self.state.pose()[:2])/2
+                extent=np.maximum(layout.get('render_near_half_extent',[9.,7.]),
+                                  np.abs(self.state.pose()[:2]-center)+[3.,3.])
+                if self.bay.get('parking_style')=='parallel':
+                    cars=[box(o) for o in self.obstacle_items if o.get('kind')=='vehicle']
+                    if cars:extent=np.maximum(extent,np.max(np.abs(np.concatenate(cars)-center),axis=0)+2.)
+                x0,y0=center-extent;x1,y1=center+extent
+        scale=min(900/(x1-x0),(550 if paint else 730)/(y1-y0))
+        def pixels(poly):return [(int(480+(x-(x0+x1)/2)*scale),int(410-(y-(y0+y1)/2)*scale)) for x,y in poly]
+        if paint:
+            self.screen.set_clip(pygame.Rect(0,130,960,565))
+            for index,line in enumerate(paint):
+                color=(240,240,240) if line['kind']=='parking_paint' else (255,190,65)
+                if index in self.line_hit_ids:color=(255,80,80)
+                pygame.draw.line(self.screen,color,*pixels(line['points']),max(1,round(line['width']*scale)))
+            pygame.draw.polygon(self.screen,(80,230,120),pixels(box(self.bay)),1)
+        else:
+            for b in layout['bays']:
+                pygame.draw.polygon(self.screen,(80,200,120) if b['id']==self.bay['id'] else (100,110,120),pixels(box(b)),2)
+        for o in self.obstacle_items:
+            color={'wall':(120,130,140),'pillar':(230,150,70),'vehicle':(150,80,80)}.get(o['kind'],(120,120,120))
+            pygame.draw.polygon(self.screen,color,pixels(box(o)))
+        pygame.draw.polygon(self.screen,(80,160,250),pixels(footprint(self.state,self.c)))
+        pygame.draw.circle(self.screen,(250,230,80),pixels([self.state.pose()[:2]])[0],4)
+        front=self.state.pose()[:2]+rotation(self.state.yaw)@np.array([self.c['front'],0])
+        pygame.draw.line(self.screen,(255,255,255),pixels([self.state.pose()[:2]])[0],pixels([front])[0],3)
+        pygame.draw.circle(self.screen,(240,110,200),pixels([self.goal[:2]])[0],5,1)
+        self.screen.set_clip(None)
+        if not pygame.font.get_init():pygame.font.init()
+        font=pygame.font.Font(None,26)
+        text=f'Stage {self.episode_stage} / {self.start_kind} | v={self.state.speed:+.2f} m/s | steer={math.degrees(self.state.steer):+.1f} deg | gear={self.state.gear:+d} | {self.elapsed:.1f}s'
+        self.screen.blit(font.render(text,True,(240,240,240)),(15,15))
+        dimensions=f"Target {self.bay['id']} | width {self.bay['width']:.2f}m x depth {self.bay['depth']:.2f}m"
+        if hasattr(self,'initial_state'):
+            start_distance=np.linalg.norm(np.array([self.initial_state['x'],self.initial_state['y']])-self.goal[:2])
+            dimensions+=f' | start goal {start_distance:.2f}m'
+        self.screen.blit(font.render(dimensions,True,(160,220,245)),(15,78))
+        if self.config.get('line_rules',{}).get('enabled',False):
+            caption=f'Paint contact: {self.line_contact_seconds:.2f}s | entries: {self.line_crossings}'
+            if self.line_hit_ids:caption+=' | LINE PENALTY'
+            if self.centering.enabled:caption+=f" | center error {self.center_metrics['center_error_m']:.3f}m"
+            self.screen.blit(font.render(caption,True,(255,100,100) if self.line_hit_ids else (220,220,230)),(15,47))
+        clearance=self.bay.get('centered_clearance')
+        if clearance:
+            caption=f"Car {self.c['width']:.2f} x {self.c['front']+self.c['rear']:.2f}m | centered min gap: sides {clearance['minimum_side_clearance_m']:.2f}m / ends {clearance['minimum_end_clearance_m']:.2f}m"
+            self.screen.blit(font.render(caption,True,(220,220,220)),(15,104))
+        if self.manual_hud is not None:
+            reason=self.manual_hud['reason']
+            label={'success':'SUCCESS - parked! R: retry / ESC: save & quit',
+                   'collision':'COLLISION - R: retry / ESC: save & quit',
+                   'timeout':'TIME LIMIT - R: retry / ESC: save & quit',
+                   'out_of_bounds':'OUT OF BOUNDS - R: retry / ESC: save & quit'}.get(reason)
+            if label is None:
+                label='PAUSED - P: resume' if self.manual_hud['paused'] else 'Drive into the green bay and stop. R: restart / P: pause'
+            color=(100,245,140) if reason=='success' else (255,200,110) if self.done else (220,220,230)
+            self.screen.blit(font.render(label,True,color),(15,47))
+            controls=['UP: Forward   DOWN: Reverse   LEFT/RIGHT: Steer   SPACE: Stop',
+                      'R: Retry   N: New start   P: Pause   TAB: Bay   M: Map   ESC: Save & Quit',
+                      'Blue: Car   Green: Bay   Yellow: Rear axle   Pink: Goal']
+            for i,line in enumerate(controls):
+                self.screen.blit(font.render(line,True,(220,225,235)),(15,710+i*27))
+        if self.render_mode=='human':pygame.display.flip();self.clock.tick(self.metadata['render_fps'])
+        return np.transpose(pygame.surfarray.array3d(self.screen),(1,0,2))
+
+    def close(self):
+        if self.screen is not None and self.render_mode=='human':
+            import pygame
+            pygame.display.quit()
+        self.screen=None

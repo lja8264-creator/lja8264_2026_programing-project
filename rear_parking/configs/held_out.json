@@ -1,0 +1,267 @@
+{
+  "split": "held_out",
+  "purpose": "independent explicit starts for imported bay geometry",
+  "layout_target_id": "angled_01",
+  "cases": [
+    {
+      "name": "held_out_s1_0",
+      "stage": 1,
+      "seed": 81100,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 0.17500000000000004,
+          "y": 0.05,
+          "yaw": 0.01200000000000001
+        }
+      }
+    },
+    {
+      "name": "held_out_s1_1",
+      "stage": 1,
+      "seed": 81101,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 0.4750000000000001,
+          "y": -0.05,
+          "yaw": -0.01200000000000001
+        }
+      }
+    },
+    {
+      "name": "held_out_s1_2",
+      "stage": 1,
+      "seed": 81102,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 0.7749999999999997,
+          "y": 0.05,
+          "yaw": 0.01200000000000001
+        }
+      }
+    },
+    {
+      "name": "held_out_s1_3",
+      "stage": 1,
+      "seed": 81103,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 1.0749999999999995,
+          "y": -0.05,
+          "yaw": -0.01200000000000001
+        }
+      }
+    },
+    {
+      "name": "held_out_s2_0",
+      "stage": 2,
+      "seed": 81200,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 1.235,
+          "y": 0.19999999999999998,
+          "yaw": 0.08000000000000007
+        }
+      }
+    },
+    {
+      "name": "held_out_s2_1",
+      "stage": 2,
+      "seed": 81201,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 1.6850000000000003,
+          "y": -0.19999999999999998,
+          "yaw": -0.08999999999999986
+        }
+      }
+    },
+    {
+      "name": "held_out_s2_2",
+      "stage": 2,
+      "seed": 81202,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 2.135,
+          "y": 0.19999999999999998,
+          "yaw": 0.10000000000000009
+        }
+      }
+    },
+    {
+      "name": "held_out_s2_3",
+      "stage": 2,
+      "seed": 81203,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 2.585,
+          "y": -0.19999999999999998,
+          "yaw": -0.10999999999999988
+        }
+      }
+    },
+    {
+      "name": "held_out_s3_0",
+      "stage": 3,
+      "seed": 81300,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": -0.19839546387601859,
+          "y": -2.301553615158396,
+          "yaw": 0.09078745853750636
+        }
+      }
+    },
+    {
+      "name": "held_out_s3_1",
+      "stage": 3,
+      "seed": 81301,
+      "options": {
+        "bay_index": 2,
+        "state": {
+          "x": -1.2148678240920865,
+          "y": -5.208745903181254,
+          "yaw": -0.09241442641572428
+        }
+      }
+    },
+    {
+      "name": "held_out_s3_2",
+      "stage": 3,
+      "seed": 81302,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 2.135,
+          "y": 0.19999999999999998,
+          "yaw": 0.10000000000000009
+        }
+      }
+    },
+    {
+      "name": "held_out_s3_3",
+      "stage": 3,
+      "seed": 81303,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": 1.1558408873609758,
+          "y": -2.686967554953407,
+          "yaw": -0.09921254146249359
+        }
+      }
+    },
+    {
+      "name": "held_out_s4_0",
+      "stage": 4,
+      "seed": 81400,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": -0.19839546387601859,
+          "y": -2.301553615158396,
+          "yaw": 0.09078745853750636
+        }
+      }
+    },
+    {
+      "name": "held_out_s4_1",
+      "stage": 4,
+      "seed": 81401,
+      "options": {
+        "bay_index": 2,
+        "state": {
+          "x": -1.2148678240920865,
+          "y": -5.208745903181254,
+          "yaw": -0.09241442641572428
+        }
+      }
+    },
+    {
+      "name": "held_out_s4_2",
+      "stage": 4,
+      "seed": 81402,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 2.135,
+          "y": 0.19999999999999998,
+          "yaw": 0.10000000000000009
+        }
+      }
+    },
+    {
+      "name": "held_out_s4_3",
+      "stage": 4,
+      "seed": 81403,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": 1.1558408873609758,
+          "y": -2.686967554953407,
+          "yaw": -0.09921254146249359
+        }
+      }
+    },
+    {
+      "name": "held_out_s5_0",
+      "stage": 5,
+      "seed": 81500,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": 4.6,
+          "y": -1.9148642312519306,
+          "yaw": 1.5107874585375063
+        }
+      }
+    },
+    {
+      "name": "held_out_s5_1",
+      "stage": 5,
+      "seed": 81501,
+      "options": {
+        "bay_index": 2,
+        "state": {
+          "x": 4.6,
+          "y": -5.604678181568635,
+          "yaw": -1.5024144264157244
+        }
+      }
+    },
+    {
+      "name": "held_out_s5_2",
+      "stage": 5,
+      "seed": 81502,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 4.6,
+          "y": 0.6,
+          "yaw": 1.5
+        }
+      }
+    },
+    {
+      "name": "held_out_s5_3",
+      "stage": 5,
+      "seed": 81503,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": 4.6,
+          "y": -3.114864231251931,
+          "yaw": -1.4892125414624937
+        }
+      }
+    }
+  ]
+}

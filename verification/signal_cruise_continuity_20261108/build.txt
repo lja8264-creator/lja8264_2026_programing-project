@@ -1,0 +1,61 @@
+Starting >>> morai_navigation
+running egg_info
+writing ../../build/morai_navigation/morai_navigation.egg-info/PKG-INFO
+writing dependency_links to ../../build/morai_navigation/morai_navigation.egg-info/dependency_links.txt
+writing entry points to ../../build/morai_navigation/morai_navigation.egg-info/entry_points.txt
+writing requirements to ../../build/morai_navigation/morai_navigation.egg-info/requires.txt
+writing top-level names to ../../build/morai_navigation/morai_navigation.egg-info/top_level.txt
+reading manifest file '../../build/morai_navigation/morai_navigation.egg-info/SOURCES.txt'
+writing manifest file '../../build/morai_navigation/morai_navigation.egg-info/SOURCES.txt'
+running build
+running build_py
+copying morai_navigation/local_path_executor.py -> /home/a/morai_ws/build/morai_navigation/build/lib/morai_navigation
+copying morai_navigation/path_tracker.py -> /home/a/morai_ws/build/morai_navigation/build/lib/morai_navigation
+running install
+running install_lib
+copying /home/a/morai_ws/build/morai_navigation/build/lib/morai_navigation/local_path_executor.py -> /home/a/morai_ws/install/morai_navigation/lib/python3.12/site-packages/morai_navigation
+copying /home/a/morai_ws/build/morai_navigation/build/lib/morai_navigation/path_tracker.py -> /home/a/morai_ws/install/morai_navigation/lib/python3.12/site-packages/morai_navigation
+byte-compiling /home/a/morai_ws/install/morai_navigation/lib/python3.12/site-packages/morai_navigation/local_path_executor.py to local_path_executor.cpython-312.pyc
+byte-compiling /home/a/morai_ws/install/morai_navigation/lib/python3.12/site-packages/morai_navigation/path_tracker.py to path_tracker.cpython-312.pyc
+running install_data
+running install_egg_info
+removing '/home/a/morai_ws/install/morai_navigation/lib/python3.12/site-packages/morai_navigation-0.1.0-py3.12.egg-info' (and everything under it)
+Copying ../../build/morai_navigation/morai_navigation.egg-info to /home/a/morai_ws/install/morai_navigation/lib/python3.12/site-packages/morai_navigation-0.1.0-py3.12.egg-info
+running install_scripts
+Installing execution_obstacle_bridge script to /home/a/morai_ws/install/morai_navigation/lib/morai_navigation
+Installing global_planner script to /home/a/morai_ws/install/morai_navigation/lib/morai_navigation
+Installing lattice_inspector script to /home/a/morai_ws/install/morai_navigation/lib/morai_navigation
+Installing lattice_planner script to /home/a/morai_ws/install/morai_navigation/lib/morai_navigation
+Installing lattice_route_planner script to /home/a/morai_ws/install/morai_navigation/lib/morai_navigation
+Installing local_path_executor script to /home/a/morai_ws/install/morai_navigation/lib/morai_navigation
+Installing map_publisher script to /home/a/morai_ws/install/morai_navigation/lib/morai_navigation
+Installing path_tracker script to /home/a/morai_ws/install/morai_navigation/lib/morai_navigation
+Installing route_rviz script to /home/a/morai_ws/install/morai_navigation/lib/morai_navigation
+Installing traffic_light_fsm script to /home/a/morai_ws/install/morai_navigation/lib/morai_navigation
+writing list of installed files to '/home/a/morai_ws/build/morai_navigation/install.log'
+Finished <<< morai_navigation [2.25s]
+Starting >>> morai_bringup
+running egg_info
+writing ../../build/morai_bringup/morai_bringup.egg-info/PKG-INFO
+writing dependency_links to ../../build/morai_bringup/morai_bringup.egg-info/dependency_links.txt
+writing requirements to ../../build/morai_bringup/morai_bringup.egg-info/requires.txt
+writing top-level names to ../../build/morai_bringup/morai_bringup.egg-info/top_level.txt
+reading manifest file '../../build/morai_bringup/morai_bringup.egg-info/SOURCES.txt'
+writing manifest file '../../build/morai_bringup/morai_bringup.egg-info/SOURCES.txt'
+running build
+running build_py
+running install
+running install_lib
+running install_data
+copying launch/navigation.launch.py -> /home/a/morai_ws/install/morai_bringup/share/morai_bringup/launch
+copying config/traffic_fsm.yaml -> /home/a/morai_ws/install/morai_bringup/share/morai_bringup/config
+copying config/lattice_follow.yaml -> /home/a/morai_ws/install/morai_bringup/share/morai_bringup/config
+copying rviz/map_obstacles_3d.rviz -> /home/a/morai_ws/install/morai_bringup/share/morai_bringup/rviz
+running install_egg_info
+removing '/home/a/morai_ws/install/morai_bringup/lib/python3.12/site-packages/morai_bringup-0.1.0-py3.12.egg-info' (and everything under it)
+Copying ../../build/morai_bringup/morai_bringup.egg-info to /home/a/morai_ws/install/morai_bringup/lib/python3.12/site-packages/morai_bringup-0.1.0-py3.12.egg-info
+running install_scripts
+writing list of installed files to '/home/a/morai_ws/build/morai_bringup/install.log'
+Finished <<< morai_bringup [2.27s]
+
+Summary: 2 packages finished [8.65s]

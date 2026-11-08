@@ -1,0 +1,28 @@
+# Values below are repository evidence, not a live-dynamics validation.
+frame: mgeo_local
+state_topic: /vehicle/state
+telemetry_topic: /vehicle/parking_telemetry
+slots_topic: /parking/slots
+preview_topic: /parking/rl_control_preview
+period_s: 0.05
+stale_s: 0.3
+gear_timeout_s: 1.5
+command_udp_port: 9093
+status_udp_port: 9094
+steer_command_sign: -1
+wire_gear_drive: 4
+wire_gear_reverse: 2
+# These MUST be measured/confirmed before an active adapter is implemented.
+pose_reference: rear_axle_documented_not_live_calibrated
+actual_steering_feedback_topic: /vehicle/parking_telemetry
+actual_steering_feedback_type: std_msgs/msg/String
+actual_steering_feedback_field: front_steer_angle_deg_raw
+actual_steering_feedback_units: degrees_raw_simulator_sign
+feedback_extension_deployed: true  # observed in reports/morai_calibration_v1/active_002
+steering_mapping_validated: false
+geometry_calibration_validated: false
+slot_measurement_covariance: null
+collision_interface: null
+simulator_reset_interface: null
+scenario_change_interface: null
+two_d_acceptance_passed: false

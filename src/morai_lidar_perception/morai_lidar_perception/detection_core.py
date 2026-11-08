@@ -268,10 +268,13 @@ def grid_first_indices(keys):
 def support_vertices(points):
     """Retain real 3D extreme observations, including coplanar/single-ring cases."""
     if len(points)<=8:return points.copy()
+    # If the required wall samples already retain every observation, a 3D
+    # hull cannot add a point. Preserve exact input order without running Qhull.
+    sample=grid_first_indices(np.floor(points[:,:2]/.15).astype(int))
+    if len(sample)==len(points):return points.copy()
     try:
         hull=ConvexHull(points,qhull_options='QJ').vertices
         # Retain samples on observed concave walls as well as convex extremes.
-        sample=grid_first_indices(np.floor(points[:,:2]/.15).astype(int))
         return points[np.unique(np.r_[hull,sample])]
     except QhullError:
         return points.copy()

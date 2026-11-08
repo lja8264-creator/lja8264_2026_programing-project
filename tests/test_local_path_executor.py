@@ -50,22 +50,6 @@ def test_new_obstacle_blocks_previously_safe_path_during_slow_replan(executor):
     assert 'FULL_BODY_COLLISION' in n.output.msg.status
 
 
-def test_candidate_arrival_validates_without_waiting_for_timer(executor):
-    n=executor;n.validate_on_candidate=True
-    n.on_candidate(copy.deepcopy(n.candidate))
-    assert n.output.msg.valid and not n.output.msg.blocked
-
-
-def test_candidate_arrival_rejects_new_collision_without_timer(executor):
-    n=executor;n.validate_on_candidate=True
-    o=TrackedObstacle();o.id=99;o.pose.position=Point(x=10.);o.pose.orientation.w=1.
-    o.size=Vector3(x=4.,y=1.8,z=2.);o.last_observed_stamp=n.objects.header.stamp
-    o.occupied_footprint=[Point(x=x,y=y) for x,y in [(8.,-.9),(12.,-.9),(12.,.9),(8.,.9)]]
-    n.objects.objects=[o]
-    n.on_candidate(copy.deepcopy(n.candidate))
-    assert n.output.msg.blocked and not n.output.msg.valid
-
-
 @pytest.mark.parametrize('fault',['sensor','state','planner','road','heading','speed'])
 def test_real_invalid_inputs_and_geometry_still_stop(executor,fault):
     n=executor

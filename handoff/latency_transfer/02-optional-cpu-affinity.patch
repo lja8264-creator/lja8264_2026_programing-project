@@ -1,0 +1,200 @@
+diff --git a/tests/test_morai_sensor_cpu.py b/tests/test_morai_sensor_cpu.py
+new file mode 100644
+index 0000000..5e098ce
+--- /dev/null
++++ b/tests/test_morai_sensor_cpu.py
+@@ -0,0 +1,68 @@
++"""Affinity selection/rollback only; tests never alter real process affinity."""
++import importlib.util
++import json
++from pathlib import Path
++
++import pytest
++
++spec=importlib.util.spec_from_file_location('morai_sensor_cpu',Path(__file__).parents[1]/'tools/morai_sensor_cpu.py')
++module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
++
++
++def samples():
++    def one(ticks):
++        d={100:dict(name='Simulator.x86_6',start=10,ticks=ticks//2)}
++        d.update({t:dict(name='Simulator.x86_6',start=200+(t-200)//2,ticks=ticks)for t in range(200,205)})
++        d[210]=dict(name='Job.Worker 0',start=20,ticks=ticks)
++        return d
++    return [one(t)for t in (0,50,100)]
++
++
++def test_only_verified_unnamed_five_thread_group_selected():
++    assert module.select_group(100,*samples(),.5,100)==list(range(200,205))
++
++
++@pytest.mark.parametrize('fault',['slow','births','names','extra','pid_reused'])
++def test_ambiguous_or_changed_threads_are_untouched(fault):
++    a,b,c=samples()
++    if fault=='slow':c[200]['ticks']=65
++    elif fault=='births':
++        for s in (a,b,c):s[200]['start']=190
++    elif fault=='names':c[200]['name']='UnityGfxDeviceW'
++    elif fault=='extra':
++        for s in (a,b,c):s[205]=dict(s[204])
++    else:c[100]['start']=11
++    assert module.select_group(100,a,b,c,.5,100)==[]
++
++
++def environment(monkeypatch):
++    current=samples()[-1];affinities={t:set(range(16))for t in current}
++    monkeypatch.setattr(module,'snapshot',lambda pid:current)
++    monkeypatch.setattr(module.os,'sched_getaffinity',lambda tid:set(affinities[tid]))
++    monkeypatch.setattr(module.os,'sched_setaffinity',lambda tid,mask:affinities.__setitem__(tid,set(mask)))
++    return current,affinities
++
++
++def test_apply_changes_only_selected_threads_and_saves_undo(monkeypatch,tmp_path):
++    current,affinities=environment(monkeypatch);path=tmp_path/'affinity.json'
++    record=module.apply_group(100,list(range(200,205)),current,path)
++    assert all(affinities[t]=={15}for t in range(200,205))
++    assert affinities[100]==set(range(16)) and affinities[210]==set(range(16))
++    assert json.loads(path.read_text())==record
++    assert all(v['affinity']==list(range(16))for v in record['threads'].values())
++
++
++def test_partial_failure_rolls_back_without_touching_main(monkeypatch,tmp_path):
++    current,affinities=environment(monkeypatch)
++    def assign(tid,mask):
++        if tid==202 and mask=={15}:raise PermissionError('injected')
++        affinities[tid]=set(mask)
++    monkeypatch.setattr(module.os,'sched_setaffinity',assign)
++    with pytest.raises(PermissionError):module.apply_group(100,list(range(200,205)),current,tmp_path/'state.json')
++    assert all(mask==set(range(16))for mask in affinities.values())
++
++
++def test_restore_skips_reused_process_identity(monkeypatch):
++    monkeypatch.setattr(module,'same_process',lambda record:False)
++    monkeypatch.setattr(module.os,'sched_setaffinity',lambda *a:pytest.fail('wrong process changed'))
++    module.restore(dict(pid=100))
+diff --git a/tools/morai_sensor_cpu.py b/tools/morai_sensor_cpu.py
+new file mode 100644
+index 0000000..4583833
+--- /dev/null
++++ b/tools/morai_sensor_cpu.py
+@@ -0,0 +1,120 @@
++#!/usr/bin/env python3
++"""Bound verified MORAI R1.H3 sensor spin threads to one logical CPU.
++
++Conservative opt-in launcher helper for this 16-CPU workstation. Never changes
++the main/render/job workers, process priority, GPU settings, or sensor periods.
++Original per-thread affinity is saved with process/thread birth identities.
++"""
++import argparse
++import json
++import os
++from pathlib import Path
++import time
++
++VERSION='Simulator_v.R1.260701.H3_Linux'
++STATE=Path.home()/'.ros/morai_navigation/morai_sensor_affinity.json'
++
++
++def snapshot(pid):
++    result={}
++    for directory in Path(f'/proc/{pid}/task').iterdir():
++        try:
++            text=(directory/'stat').read_text();name,rest=text.split(' (',1)[1].rsplit(') ',1)
++            fields=rest.split();tid=int(directory.name)
++            result[tid]=dict(name=name,ticks=int(fields[11])+int(fields[12]),start=int(fields[19]))
++        except (OSError,ValueError,IndexError):continue
++    return result
++
++
++def select_group(pid,first,second,third,period,hz):
++    """Only the observed five unnamed, co-created, continuously busy threads."""
++    if pid not in first or pid not in third or first[pid]['start']!=third[pid]['start']:return []
++    name=third[pid]['name'];group=[]
++    for tid,c in third.items():
++        if tid==pid or tid not in first or tid not in second:continue
++        a,b=first[tid],second[tid]
++        if not a['start']==b['start']==c['start'] or c['name']!=name:continue
++        if min(b['ticks']-a['ticks'],c['ticks']-b['ticks'])>=.8*period*hz:group.append(tid)
++    if len(group)!=5 or max(group)-min(group)>8:return []
++    births=[third[t]['start']for t in group]
++    if max(births)-min(births)>.05*hz or min(births)<=third[pid]['start']:return []
++    return sorted(group)
++
++
++def same_process(record):
++    try:
++        pid=record['pid'];current=snapshot(pid)
++        return (VERSION in str(Path(f'/proc/{pid}/exe').readlink()) and
++                current[pid]['start']==record['process_start'])
++    except (OSError,KeyError):return False
++
++
++def restore(record):
++    if not same_process(record):return
++    current=snapshot(record['pid'])
++    for key,info in record['threads'].items():
++        tid=int(key)
++        if tid in current and current[tid]['start']==info['start']:
++            os.sched_setaffinity(tid,set(info['affinity']))
++
++
++def apply_group(pid,group,observations,state_path=STATE):
++    """Identity recheck, atomic state save, rollback on any partial failure."""
++    if len(group)!=5 or pid in group:raise RuntimeError('Expected five non-main threads')
++    current=snapshot(pid)
++    if pid not in current or any(t not in current or current[t]['start']!=observations[t]['start']for t in group):
++        raise RuntimeError('Thread identity changed before affinity update')
++    allowed=os.sched_getaffinity(pid)
++    if allowed!=set(range(16)):raise RuntimeError('Unvalidated CPU layout; affinity unchanged')
++    target=max(allowed)
++    record=dict(pid=pid,process_start=current[pid]['start'],cpu=target,version=VERSION,
++        threads={str(t):dict(start=current[t]['start'],affinity=sorted(os.sched_getaffinity(t)))for t in group})
++    changed=[]
++    try:
++        for tid in group:os.sched_setaffinity(tid,{target});changed.append(tid)
++        state_path.parent.mkdir(parents=True,exist_ok=True)
++        temporary=state_path.with_suffix('.tmp');temporary.write_text(json.dumps(record,indent=2)+'\n');temporary.replace(state_path)
++    except Exception:
++        current=snapshot(pid)
++        for tid in changed:
++            if tid in current and current[tid]['start']==record['threads'][str(tid)]['start']:
++                os.sched_setaffinity(tid,set(record['threads'][str(tid)]['affinity']))
++        raise
++    return record
++
++
++def main():
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--apply',action='store_true');parser.add_argument('--restore',action='store_true')
++    args=parser.parse_args()
++    if args.apply==args.restore:parser.error('Choose --apply or --restore')
++    old=json.loads(STATE.read_text())if STATE.exists()else None
++    if args.restore:
++        if old:restore(old);STATE.unlink(missing_ok=True)
++        print('MORAI sensor thread affinity restored where identities still match.');return
++    if old and same_process(old):
++        current=snapshot(old['pid'])
++        if all(int(k)in current and current[int(k)]['start']==v['start'] and
++               os.sched_getaffinity(int(k))=={old['cpu']}for k,v in old['threads'].items()):
++            print(f"MORAI sensor CPU budget already active: 5 threads on CPU {old['cpu']}.");return
++        restore(old)
++    matches=[]
++    for directory in Path('/proc').iterdir():
++        if not directory.name.isdigit():continue
++        try:
++            executable=str((directory/'exe').readlink())
++            if directory.stat().st_uid==os.getuid() and VERSION in executable and executable.endswith('/Simulator.x86_64'):
++                matches.append(int(directory.name))
++        except OSError:continue
++    if len(matches)!=1:
++        print('MORAI sensor CPU budget skipped: no unique supported simulator process.');return
++    pid=matches[0];period=.5;hz=os.sysconf('SC_CLK_TCK')
++    first=snapshot(pid);time.sleep(period);second=snapshot(pid);time.sleep(period);third=snapshot(pid)
++    group=select_group(pid,first,second,third,period,hz)
++    if not group:
++        print('MORAI sensor CPU budget skipped: verified five-thread spin signature absent.');return
++    record=apply_group(pid,group,third)
++    print(f"MORAI sensor CPU budget active: 5 spin threads on CPU {record['cpu']}; original affinity saved at {STATE}.")
++
++
++if __name__=='__main__':main()

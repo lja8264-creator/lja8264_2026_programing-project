@@ -14,7 +14,9 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from tf2_ros import TransformBroadcaster
 from vehicle_state_interface_msgs.msg import CmdAndPoseVel
-from morai_common.udp_timing import enable_kernel_timing,kernel_metadata
+from std_msgs.msg import String
+import json
+from morai_common.udp_timing import enable_kernel_timing,kernel_metadata,sensor_timestamp_ns
 
 
 def parse_status(packet):
@@ -33,12 +35,29 @@ def parse_status(packet):
     pose = struct.unpack_from('<6f', packet, 77)
     if not all(math.isfinite(value) for value in (*pose, speed)):
         return None
+    auxiliary=None
+    dimensions=struct.unpack_from('<6f',packet,53)
+    if (packet[36] in (1,2,3,4,5) and all(math.isfinite(v) and 0<v<20 for v in dimensions)
+            and 1<dimensions[4]<8 and abs(dimensions[0]-sum(dimensions[3:]))<.3):
+        auxiliary=dict(gear=int(packet[36]),length_m=dimensions[0],width_m=dimensions[1],height_m=dimensions[2],
+                       front_overhang_m=dimensions[3],wheelbase_m=dimensions[4],rear_overhang_m=dimensions[5])
+        # MORAI 26.R1 Ego Vehicle Status: front/rear steer at offsets 137/141,
+        # degrees. Keep raw simulator sign; do not invent a left-positive mapping.
+        # Official layout: https://help-morai-sim.scrollhelp.site/ko/morai-sim-drive/26.R1/udp-1
+        # Legacy 181-byte layouts are deliberately not assigned this extension.
+        if len(packet)==245:
+            front_steer,rear_steer=struct.unpack_from('<2f',packet,137)
+            if all(math.isfinite(v) and abs(v)<=90. for v in (front_steer,rear_steer)):
+                auxiliary.update(front_steer_angle_deg_raw=front_steer,
+                                 rear_steer_angle_deg_raw=rear_steer,
+                                 steering_sign_validated=False)
     return {
         'timestamp': packet[27:35],
         'map_id': struct.unpack_from('<i', packet, 41)[0],
         'pose': pose,
         'speed': speed,
         'packet_length': len(packet),
+        'parking_telemetry':auxiliary,
     }
 
 
@@ -88,10 +107,12 @@ class VehicleStatePublisher(Node):
             raise ValueError('stale_timeout must be positive')
         if not cfg['frame_id'] or not cfg['child_frame_id'] or cfg['frame_id'] == cfg['child_frame_id']:
             raise ValueError('Frame names must be nonempty and distinct')
-        self.publisher = self.create_publisher(Odometry, '/localization/kinematic_state', 10)
+        self.publisher = self.create_publisher(Odometry, '/localization/kinematic_state', 256)
+        self.source_publisher=self.create_publisher(Odometry,'/localization/source_kinematic_state',50)
         self.diagnostics = self.create_publisher(DiagnosticArray, '/vehicle/status', 10)
         self.tf = TransformBroadcaster(self) if cfg['publish_tf'] else None
         self.state_publisher = self.create_publisher(CmdAndPoseVel, '/vehicle/state', 10)
+        self.parking_telemetry_publisher=self.create_publisher(String,'/vehicle/parking_telemetry',1)
         self.last_odometry = None
         self.packet_length = 0
         self.last_rx = None
@@ -177,8 +198,22 @@ class VehicleStatePublisher(Node):
         q.x, q.y, q.z, q.w = quaternion
         msg.twist.twist.linear.x = latest['speed']
         self.last_odometry = msg
+        if latest.get('parking_telemetry') is not None:
+            telemetry=dict(latest['parking_telemetry'],stamp_sec=stamp_ns/1e9,map_id=latest['map_id'],
+                frame_id=cfg['frame_id'],packet_length=latest['packet_length'])
+            self.parking_telemetry_publisher.publish(String(data=json.dumps(telemetry,allow_nan=False)))
         self.packet_length = latest['packet_length']
         self.publisher.publish(msg)
+        # Keep the existing receipt-time topic for existing control consumers.
+        # Perception can align camera and odometry using the native source clock.
+        try:
+            source_ns=sensor_timestamp_ns(latest['timestamp'])
+            if -.02<=(stamp_ns-source_ns)/1e9<=.5:
+                import copy
+                source=copy.deepcopy(msg)
+                source.header.stamp.sec,source.header.stamp.nanosec=divmod(source_ns,10**9)
+                self.source_publisher.publish(source)
+        except ValueError:pass
         self.odom_published+=1
         if self.tf is not None:
             transform = TransformStamped()

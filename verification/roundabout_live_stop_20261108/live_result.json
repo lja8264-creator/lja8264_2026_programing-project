@@ -1,0 +1,15 @@
+{
+  "observed_distance_m": 22.365740472512567,
+  "full_curve_accepted_at": 1794130293.58,
+  "stable_sample_count": 81,
+  "path_invalid_samples_after_full_curve": 0,
+  "destination": {
+    "stamp": 1794130301.757453,
+    "x": 67.16119384765625,
+    "y": 1851.40185546875,
+    "yaw": 0.11561388993419806,
+    "speed_mps": 2.131682104534573,
+    "status": 1
+  },
+  "note": "Recovery reached goal; several short-window interruptions occurred before full curve acceptance. Final retry-backoff and 4s solver-budget changes require a new full driving pass."
+}

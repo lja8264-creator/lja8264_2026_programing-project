@@ -6,7 +6,6 @@ and road checks. No road widening or actuator-limit relaxation is performed.
 """
 import math,time
 from dataclasses import dataclass
-from functools import lru_cache
 import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.optimize import minimize
@@ -48,9 +47,7 @@ def _entry_turn(reference_spline,station,length,pose,road,cfg,settings,deadline)
         if abs(end_curvature)>cfg.max_curvature:continue
         distance=float(np.linalg.norm(end));t=np.linspace(0.,1.,max(80,int(distance*5)))
         near=reference_spline(station+np.linspace(0.,merge,100))
-        @lru_cache(maxsize=32)
-        def cached_geometry(values):
-            z=np.asarray(values)
+        def geometry(z):
             l0,l1=distance*z[0],distance*z[1]
             v0=forward*l0;v1=direction*l1;a0=normal*l0*l0*z[2];a1=end_normal*l1*l1*end_curvature
             coef=np.vstack([np.zeros(2),v0,a0/2,np.linalg.solve(matrix,np.array([end-v0-a0/2,v1-v0-a0,a1-a0]))])
@@ -62,18 +59,12 @@ def _entry_turn(reference_spline,station,length,pose,road,cfg,settings,deadline)
             yaw=np.unwrap(np.arctan2(derivative[:,1],derivative[:,0]))
             deviation=np.linalg.norm(xy[:,None,:]-near[None,:,:],axis=2).min(axis=1)
             return xy+origin,yaw,curvature,speed,deviation
-        def geometry(z):
-            return cached_geometry(tuple(z))
         def check():
             if time.monotonic()>deadline:raise _FitTimeout
-        @lru_cache(maxsize=32)
-        def cached_constraints(values):
-            xy,yaw,k,speed,deviation=geometry(np.asarray(values))
+        def constraints(z):
+            check();xy,yaw,k,speed,deviation=geometry(z)
             return np.r_[limit-np.abs(k),road.clearance(vehicle_samples(xy,yaw,cfg),yaw).ravel()-settings.road_buffer_m,
                          settings.max_deviation_m-deviation,speed-.1]
-        def constraints(z):
-            check()
-            return cached_constraints(tuple(z)).copy()
         def cost(z):
             check();_,_,k,_,deviation=geometry(z)
             return float(np.mean(deviation**2)+.01*np.mean(k**2))
@@ -126,27 +117,8 @@ def fit_turn(reference,pose,road,cfg,progress,horizon,settings):
         if time.monotonic()>deadline:raise _FitTimeout
     for step in (max(cfg.step,.5),cfg.step):
         samples=np.linspace(0.,length,int(math.ceil(length/step))+1)
-        # These route samples are immutable during one optimizer pass. SLSQP
-        # evaluates cost and finite-difference constraints at the same points;
-        # compute reference splines once and share exact geometry results.
-        positions=reference_spline(station+samples)
-        u=np.clip(samples/min(5.,length/2),0.,1.);fade=1-10*u**3+15*u**4-6*u**5
-        positions=positions+tangent_gap*fade[:,None]*forward
-        derivative=reference_spline(station+samples,1)
-        angles=np.unwrap(np.arctan2(derivative[:,1],derivative[:,0]))
-        normals=np.column_stack([-np.sin(angles),np.cos(angles)])
-        @lru_cache(maxsize=32)
-        def sampled_geometry(values):
-            return calculate_geometry(np.asarray(values),samples,positions,normals)
-        def calculate_geometry(v,at,base,normals):
-            offsets=CubicSpline(knots,np.r_[lateral,v,0.],bc_type=((1,slope),(1,0.)))(at)
-            xy=base+offsets[:,None]*normals;xy[0]=0.
-            ds=np.linalg.norm(np.diff(xy,axis=0),axis=1);s=np.r_[0.,ds.cumsum()]
-            yaw=np.unwrap(np.arctan2(np.gradient(xy[:,1]),np.gradient(xy[:,0])))
-            curvature=np.gradient(yaw,np.maximum.accumulate(s+np.arange(len(s))*1e-10))
-            return xy+origin,yaw,curvature,offsets
         def geometry(v,at=None):
-            if at is None:return sampled_geometry(tuple(v))
+            at=samples if at is None else at
             positions=reference_spline(station+at)
             # Preserve the complete entry position, including the small
             # tangential gap introduced by smoothing the polyline reference.
@@ -155,16 +127,18 @@ def fit_turn(reference,pose,road,cfg,progress,horizon,settings):
             positions=positions+tangent_gap*fade[:,None]*forward
             derivative=reference_spline(station+at,1)
             angles=np.unwrap(np.arctan2(derivative[:,1],derivative[:,0]));normal=np.column_stack([-np.sin(angles),np.cos(angles)])
-            return calculate_geometry(v,at,positions,normal)
-        @lru_cache(maxsize=32)
-        def cached_constraints(values):
-            xy,yaw,curvature,_=geometry(np.asarray(values))
+            offsets=CubicSpline(knots,np.r_[lateral,v,0.],bc_type=((1,slope),(1,0.)))(at)
+            xy=positions+offsets[:,None]*normal;xy[0]=0.
+            ds=np.linalg.norm(np.diff(xy,axis=0),axis=1);s=np.r_[0.,ds.cumsum()]
+            yaw=np.unwrap(np.arctan2(np.gradient(xy[:,1]),np.gradient(xy[:,0])))
+            curvature=np.gradient(yaw,np.maximum.accumulate(s+np.arange(len(s))*1e-10))
+            return xy+origin,yaw,curvature,offsets
+        def constraints(v):
+            check_budget()
+            xy,yaw,curvature,_=geometry(v)
             margins=road.clearance(vehicle_samples(xy,yaw,cfg,0.),yaw)
             intervals=np.diff(yaw)/np.maximum(np.linalg.norm(np.diff(xy,axis=0),axis=1),1e-9)
             return np.r_[limit-np.abs(curvature),limit-np.abs(intervals),margins.ravel()-settings.road_buffer_m]
-        def constraints(v):
-            check_budget()
-            return cached_constraints(tuple(v)).copy()
         def cost(v):
             check_budget()
             _,_,curvature,offsets=geometry(v)
@@ -185,6 +159,11 @@ def fit_turn(reference,pose,road,cfg,progress,horizon,settings):
         if np.any(ds<1e-5) or ds.max()>1.:continue
         if max(np.max(np.abs(np.gradient(angles,s))),np.max(np.abs(np.diff(angles)/ds)))>cfg.route_curvature_limit:continue
         if not road.contains(vehicle_samples(points,angles,cfg,0.),angles):continue
+        # A coarse optimization grid can meet the road buffer while dense
+        # controller samples lose it near a seam/rapid curvature transition.
+        # Refine on cfg.step before returning such a curve; never spend the
+        # configured tracking reserve merely by resampling the proposal.
+        if np.min(road.clearance(vehicle_samples(points,angles,cfg,0.),angles))<settings.road_buffer_m-.001:continue
         yaw_delta=abs(float(wrap(angles[0]-pose[2])))
         if yaw_delta>.25:continue
         baseline=np.abs(np.gradient(reference_yaw,arc));turns=arc[(arc>=station)&(arc<=station+length)&(baseline>cfg.max_curvature)]

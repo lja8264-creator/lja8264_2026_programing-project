@@ -1,0 +1,22 @@
+[
+  {
+    "path": "verification/corner_acceleration_response2_20261101_inputs.jsonl",
+    "bytes": 31176131,
+    "reason": "Optional large raw replay stream; retained in original workspace"
+  },
+  {
+    "path": "verification/corner_hold_fullapproach1_20261101_inputs.jsonl",
+    "bytes": 36626239,
+    "reason": "Optional large raw replay stream; retained in original workspace"
+  },
+  {
+    "path": "verification/corner_hold_resume_20261101_inputs.jsonl",
+    "bytes": 58744993,
+    "reason": "Optional large raw replay stream; retained in original workspace"
+  },
+  {
+    "path": "verification/corner_prefix_fullapproach2_20261101_inputs.jsonl",
+    "bytes": 34285584,
+    "reason": "Optional large raw replay stream; retained in original workspace"
+  }
+]

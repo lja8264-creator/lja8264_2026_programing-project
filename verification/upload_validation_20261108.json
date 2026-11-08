@@ -1,0 +1,29 @@
+{
+  "full_pytest": {
+    "passed": 2375,
+    "failed": 8,
+    "skipped": 12,
+    "elapsed_s": 172.85,
+    "log": "pytest_upload_20261108.txt"
+  },
+  "fixture_recheck": {
+    "reason": "Missing exported parking replay fixture restored",
+    "log": "pytest_upload_fixture_recheck_20261108.txt",
+    "passed": 1
+  },
+  "remaining_failure_count": 7,
+  "remaining_failure_groups": {
+    "expired_candidate_handling": 3,
+    "old_50kmh_boundary_expectation": 2,
+    "delayed_corner_tracking_error": 2
+  },
+  "focused_roundabout_regressions_passed": 153,
+  "source_workspace": "/home/a/morai_ws",
+  "export_workspace": "/home/a/project_exports/lattice_follow_20261108",
+  "build": {
+    "packages": 8,
+    "passed": true,
+    "elapsed_s": 33.7,
+    "log": "build_upload_20261108.txt"
+  }
+}

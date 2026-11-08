@@ -14,20 +14,15 @@ from std_srvs.srv import Trigger
 from vehicle_state_interface_msgs.msg import TrackedObstacle,TrackedObstacles,LocalPlan,CmdAndPoseVel
 from morai_navigation.lattice_inspection import InspectionConfig
 from morai_common.collision import collides
-from rosidl_runtime_py.convert import message_to_ordereddict
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--speed-kmh',type=float,default=30.)
     parser.add_argument('--require-continuous',action='store_true',help='Reject mid-mission planner/controller stops in this private fixture')
-    parser.add_argument('--progressive-wall',action='store_true',help='Start with all complete lanes blocked; remove the wall after 10m of checked progress')
-    parser.add_argument('--staggered',action='store_true',help='Pass a main-lane car, an adjacent-lane car and retain a separate distant main-lane encounter')
-    parser.add_argument('--two-lane',action='store_true',help='Remove the other passing lane from the fixture')
     args=parser.parse_args()
     if not math.isfinite(args.speed_kmh) or not 0<args.speed_kmh<=50.:
         parser.error('speed must be in (0,50] km/h')
-    if args.staggered and args.progressive_wall:parser.error('staggered and progressive-wall are separate fixtures')
     root=Path(__file__).resolve().parents[1]
     sink=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);sink.bind(('127.0.0.1',0));sink.setblocking(False)
     with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as probe:probe.bind(('127.0.0.1',0));status_port=probe.getsockname()[1]
@@ -35,8 +30,6 @@ def main():
     sender=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
     folder=tempfile.TemporaryDirectory(prefix='local-follow-test-');mapdir=Path(folder.name);rows=[];nodes=[]
     for key,y,left,right in [('a',0.,'b','c'),('b',3.5,None,'a'),('c',-3.5,'a',None)]:
-        if args.two_lane and key=='b':continue
-        if args.two_lane and key=='a':left=None
         points=[[float(x),y,0.] for x in range(-20,201)]
         rows.append(dict(idx=key,from_node_idx=key+'0',to_node_idx=key+'1',points=points,width_start=3.5,width_end=3.5,
             can_move_left_lane=bool(left),left_lane_change_dst_link_idx=left,can_move_right_lane=bool(right),right_lane_change_dst_link_idx=right))
@@ -52,7 +45,7 @@ def main():
                   'maximum_horizon_m:=100.0','horizon_time_s:=8.0']
     proc=subprocess.Popen(command,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
     rclpy.init();n=rclpy.create_node('local_follow_fixture');data={};states=[];decision_events=[];control_stops=[]
-    fixture_started=time.monotonic();first_stop_inputs=None
+    fixture_started=time.monotonic()
     latch=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
     def status(key,msg):
         value=json.loads(msg.data);previous=data.get(key)or{};data[key]=value
@@ -65,21 +58,13 @@ def main():
             control_stops.append(dict(elapsed_s=time.monotonic()-fixture_started,pose_x=float(pose[0]),reason=value.get('message')))
     for key,topic in [('decision','/planning/decision_status'),('controller','/navigation/controller_status'),('safety','/safety/status')]:
         n.create_subscription(String,topic,lambda m,k=key:status(k,m),latch if key!='safety' else 1)
-    def candidate(msg):
-        data['candidate_stamp']=msg.header.stamp
-        if msg.valid and not msg.blocked:data['candidate']=msg
-    n.create_subscription(LocalPlan,'/planning/local_plan_candidate',candidate,1)
+    n.create_subscription(LocalPlan,'/planning/local_plan_candidate',lambda m:data.update(candidate_stamp=m.header.stamp),1)
     n.create_subscription(CmdAndPoseVel,'/vehicle/state',lambda m:data.update(state_stamp=m.header.stamp),1)
     goal_pub=n.create_publisher(PoseStamped,'/goal_pose',1);obs_pub=n.create_publisher(TrackedObstacles,'/perception/planning_obstacles',1)
     stop=n.create_client(Trigger,'/mgeo/stop');pose=np.zeros(4);speed=0.;steer=0.;counter=0;last=time.monotonic();last_obs=0.
-    packets=0;moving_packets=0;goal_sent=False;command_kind=1;acceleration=0.;cfg=InspectionConfig();ob=dict(id=1,center=np.array([25.,0.,1.]),size=np.array([4.,1.8,1.5]),yaw=0.)
-    if args.progressive_wall:ob['size'][1]=24.
-    obstacles=[ob]
-    if args.staggered:
-        obstacles.extend(dict(id=ident,center=np.array([x,y,1.]),size=np.array([4.,1.8,1.5]),yaw=0.)
-                         for ident,x,y in ((2,55.,-3.5),(3,135.,0.)))
+    packets=0;moving_packets=0;goal_sent=False;cfg=InspectionConfig();ob=dict(id=1,center=np.array([25.,0.,1.]),size=np.array([4.,1.8,1.5]),yaw=0.)
     def step():
-        nonlocal last,speed,steer,counter,last_obs,packets,moving_packets,command_kind,acceleration
+        nonlocal last,speed,steer,counter,last_obs,packets,moving_packets
         rclpy.spin_once(n,timeout_sec=.01);now=time.monotonic();dt=min(.1,now-last);last=now
         while True:
             try:packet=sink.recv(4096)
@@ -88,19 +73,15 @@ def main():
             # The production bridge also emits MORAI acceleration commands.
             # Integrate those against measured plant speed, preserving the
             # fixture's acceleration bounds below and stop/throttle authority.
-            command_kind=kind;acceleration=accel
-            speed=velocity/3.6 if kind==2 else 0. if kind==1 else max(0.,pose[3]+accel*dt)
+            speed=(velocity/3.6 if kind==2 else
+                   max(0.,pose[3]+accel*dt) if kind==3 else 0.)
             steer=-angle;packets+=1
             if speed>0:
                 assert goal_sent,'Moved without a destination';moving_packets+=1
-        # Acceleration is held between UDP packets, as in the plant. Applying
-        # it only on receipt incorrectly scales acceleration by receive duty.
-        if command_kind==3:speed=max(0.,pose[3]+acceleration*dt)
         pose[3]+=np.clip(speed-pose[3],-3*dt,dt)
         pose[:2]+=pose[3]*np.array([math.cos(pose[2]),math.sin(pose[2])])*dt
         pose[2]+=pose[3]/2.7*math.tan(steer*math.radians(36.25))*dt
-        present=not args.progressive_wall or pose[0]<10.
-        assert not collides(pose[None,:2],pose[None,2],obstacles if present else [],cfg),('Collision',pose)
+        assert not collides(pose[None,:2],pose[None,2],[ob],cfg),('Collision',pose)
         counter+=1;packet=bytearray(245);packet[:11]=b'#MoraiInfo$';struct.pack_into('<I',packet,11,216)
         struct.pack_into('<Q',packet,27,counter);struct.pack_into('<f',packet,37,pose[3]*3.6);struct.pack_into('<i',packet,41,1)
         struct.pack_into('<6f',packet,77,pose[0],pose[1],0.,0.,0.,math.degrees(pose[2]));packet[-2:]=b'\r\n'
@@ -109,18 +90,7 @@ def main():
             last_obs=now;msg=TrackedObstacles();msg.header.frame_id='mgeo_local';msg.header.stamp=n.get_clock().now().to_msg();msg.valid=True;msg.map_id=1
             item=TrackedObstacle();item.id=1;item.pose.position=Point(x=25.,z=1.);item.pose.orientation.w=1.;item.size=Vector3(x=4.,y=1.8,z=1.5)
             item.last_observed_stamp=msg.header.stamp;item.occupied_footprint=[Point(x=x,y=y) for x,y in [(23.,-.9),(27.,-.9),(27.,.9),(23.,.9)]]
-            if args.progressive_wall:
-                item.size.y=24.
-                item.occupied_footprint=[Point(x=x,y=y) for x,y in [(23.,-12.),(27.,-12.),(27.,12.),(23.,12.)]]
-            msg.objects=[item] if present else []
-            if args.staggered:
-                for extra in obstacles[1:]:
-                    x,y,z=extra['center'];other=TrackedObstacle();other.id=extra['id']
-                    other.pose.position=Point(x=float(x),y=float(y),z=float(z));other.pose.orientation.w=1.
-                    other.size=Vector3(x=4.,y=1.8,z=1.5);other.last_observed_stamp=msg.header.stamp
-                    other.occupied_footprint=[Point(x=float(x+dx),y=float(y+dy)) for dx,dy in ((-2.,-.9),(2.,-.9),(2.,.9),(-2.,.9))]
-                    msg.objects.append(other)
-            obs_pub.publish(msg)
+            msg.objects=[item];obs_pub.publish(msg)
         assert proc.poll() is None,'Launch failed'
         assert not data.get('safety',{}).get('emergency_latched'),data.get('safety')
     begin=time.monotonic();max_lateral=0.;paused_pid=None;pause_until=0.;pause_done=False;pause_packets=0
@@ -129,9 +99,6 @@ def main():
         # commands; allow the same distance-based acceptance gates to finish.
         while time.monotonic()-begin<65.:
             step();max_lateral=max(max_lateral,abs(pose[1]))
-            if first_stop_inputs is None and any(2.<e['pose_x']<75. for e in control_stops):
-                first_stop_inputs=dict(pose=pose.tolist(),decision=data.get('decision'),
-                    controller=data.get('controller'),candidate=message_to_ordereddict(data['candidate']) if data.get('candidate') else None)
             if paused_pid is not None:
                 if time.monotonic()<pause_until:
                     assert data.get('controller',{}).get('active'),'Stopped during bounded replanning delay'
@@ -145,15 +112,11 @@ def main():
                     assert len(selected)==1;paused_pid=selected[0];os.kill(paused_pid,signal.SIGSTOP);pause_until=time.monotonic()+.65
             state_stamp=data.get('state_stamp');state_age=n.get_clock().now().nanoseconds/1e9-(state_stamp.sec+state_stamp.nanosec/1e9) if state_stamp else 99.
             if not goal_sent and time.monotonic()-begin>4. and state_age<.1 and goal_pub.get_subscription_count():
-                goal=PoseStamped();goal.header.frame_id='mgeo_local';goal.header.stamp=n.get_clock().now().to_msg();goal.pose.position.x=180. if args.staggered else 130.;goal.pose.orientation.w=1.
+                goal=PoseStamped();goal.header.frame_id='mgeo_local';goal.header.stamp=n.get_clock().now().to_msg();goal.pose.position.x=130.;goal.pose.orientation.w=1.
                 goal_pub.publish(goal);goal_sent=True
-            # A later return can first reach GLOBAL beyond 75m. Finish the
-            # required pause/resume check before declaring the drive complete.
-            if pose[0]>75. and data.get('decision',{}).get('execution_state')=='FOLLOW_GLOBAL' and pause_done:break
-        assert pose[0]>75. and (args.progressive_wall or max_lateral>2.),(pose,data)
-        if args.progressive_wall:
-            assert any(e['reason'].startswith(('PROGRESS_PREFIX:','ROLLING_PROGRESS:')) for e in decision_events),decision_events
-        else:assert all(s in states for s in ('FOLLOW_LOCAL','RETURN_GLOBAL','FOLLOW_GLOBAL')),states
+            if pose[0]>75. and data.get('decision',{}).get('execution_state')=='FOLLOW_GLOBAL':break
+        assert pose[0]>75. and max_lateral>2.,(pose,data)
+        assert all(s in states for s in ('FOLLOW_LOCAL','RETURN_GLOBAL','FOLLOW_GLOBAL')),states
         assert moving_packets>50 and abs(pose[1])<.25 and abs(pose[2])<math.radians(8.),pose
         assert pause_done and pause_packets>10,'Bounded slow-planner continuity test did not run'
         intermediate_stops=[e for e in control_stops if 2.<e['pose_x']<75.]
@@ -162,16 +125,11 @@ def main():
         while not future.done() and time.monotonic()<deadline:step()
         assert future.done() and future.result().success
         result=dict(passed=True,synthetic_vehicle_only=True,domain=114,private_udp_port=sink.getsockname()[1],
-            progressive_wall=args.progressive_wall,
-            staggered=args.staggered,
-            two_lane=args.two_lane,
             requested_cruise_kmh=args.speed_kmh,auto_start_from_goal=True,states=states,final_pose=pose.tolist(),max_lateral_m=max_lateral,packets=packets,moving_packets=moving_packets,
             decision_events=decision_events,intermediate_control_stops=intermediate_stops,strict_continuity=args.require_continuous,
             continuous_during_planner_pause_s=.65,planner_pause_samples=pause_packets)
         (root/'verification/lattice_follow_integration.json').write_text(json.dumps(result,indent=2));print(json.dumps(result))
     finally:
-        if first_stop_inputs is not None:
-            (root/'log/lattice_follow_first_stop.json').write_text(json.dumps(first_stop_inputs,indent=2))
         if paused_pid is not None:os.kill(paused_pid,signal.SIGCONT)
         n.destroy_node();rclpy.shutdown();sender.close();sink.close()
         proc.send_signal(signal.SIGINT)

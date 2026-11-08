@@ -25,3 +25,10 @@ vendor/velodyne/root/
 data/traffic_dataset_6class/
 training/
 models/traffic_6class/*.pt
+
+# Generated parking/training runtime data
+.venv-parking/
+rear_parking/runs/
+rear_parking/reports/
+.cache/
+logs/

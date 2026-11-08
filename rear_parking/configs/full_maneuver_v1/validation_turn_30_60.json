@@ -1,0 +1,154 @@
+{
+  "split": "validation",
+  "scope": "Distant starts, map geometry only; not MORAI free-space verification",
+  "constraints": {
+    "stand_off_m": [
+      5.5,
+      7.6
+    ],
+    "lateral_offset_m": [
+      -1.0,
+      1.0
+    ],
+    "heading_jitter_rad": 0.0,
+    "both_directions": false,
+    "random_gear": false,
+    "clearance": 0.1,
+    "goal_distance_m": [
+      9.5,
+      11.5
+    ],
+    "min_entrance_body_gap_m": 2.5,
+    "heading_blend": 0.0,
+    "target_ids": [
+      "angled_06",
+      "angled_07",
+      "angled_08",
+      "angled_09",
+      "angled_10",
+      "angled_11"
+    ],
+    "heading_mode": "goal_offset",
+    "heading_offsets_rad": [
+      [
+        -1.0471975511965976,
+        -0.5235987755982988
+      ],
+      [
+        0.5235987755982988,
+        1.0471975511965976
+      ]
+    ]
+  },
+  "summary": {
+    "profile": "turn_30_60",
+    "cases": 6,
+    "min_goal_distance_m": 9.616342961204023,
+    "max_goal_distance_m": 11.121605341140103,
+    "min_entrance_body_gap_m": 4.5625233217517405
+  },
+  "cases": [
+    {
+      "name": "far_p1_angled_06_g1",
+      "stage": 3,
+      "seed": 41100501,
+      "options": {
+        "bay_index": 5,
+        "state": {
+          "x": -16.351387312390266,
+          "y": -5.340411601607987,
+          "yaw": -2.264125094084209,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "far_p1_angled_07_g1",
+      "stage": 3,
+      "seed": 41100601,
+      "options": {
+        "bay_index": 6,
+        "state": {
+          "x": -26.02631362000476,
+          "y": 14.643031657811532,
+          "yaw": -2.5210893074261826,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "far_p1_angled_08_g1",
+      "stage": 3,
+      "seed": 41100701,
+      "options": {
+        "bay_index": 7,
+        "state": {
+          "x": -28.271817571187107,
+          "y": 11.522715430680805,
+          "yaw": -2.5591594556580937,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "far_p1_angled_09_g1",
+      "stage": 3,
+      "seed": 41100801,
+      "options": {
+        "bay_index": 8,
+        "state": {
+          "x": -29.810352955365595,
+          "y": 10.600023386448049,
+          "yaw": -2.269058994166409,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "far_p1_angled_10_g1",
+      "stage": 3,
+      "seed": 41100901,
+      "options": {
+        "bay_index": 9,
+        "state": {
+          "x": -30.854946707501615,
+          "y": 7.118664106499656,
+          "yaw": -2.522529956922302,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "far_p1_angled_11_g1",
+      "stage": 3,
+      "seed": 41101001,
+      "options": {
+        "bay_index": 10,
+        "state": {
+          "x": -31.04848165708997,
+          "y": 5.80867175614635,
+          "yaw": -2.304934637601935,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    }
+  ]
+}

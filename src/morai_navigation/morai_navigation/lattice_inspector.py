@@ -21,6 +21,7 @@ from .common import parameter,fresh_state,run
 from .lattice_inspection import InspectionConfig,inspect_candidates,make_reference
 from .inspection_road import InspectionRoadMap
 from .scan_obstacle_buffer import ScanObstacleBuffer
+from .candidate_display import displayed_candidate
 
 
 COLORS={'YELLOW':(1.,.9,0.),'RED':(.95,.08,.08),'BLUE':(.08,.4,1.)}
@@ -42,7 +43,11 @@ class LatticeInspector(Node):
                 'horizon_time_s':3.,'switch_improvement':.75,'transition':16.,'step':.25,'margin':.25,
                 'front':3.5,'rear':1.2,'half_width':1.05,'wheelbase':2.7,'max_steer_deg':36.25,
                 'steering_command_limit':1.,'max_curvature':.13,
-                'fixed_cruise_speed':False,'continuous_polygon_sweep':True}
+                'fixed_cruise_speed':False,'continuous_polygon_sweep':True,'polyline_local_paths':False,'return_full_body_checks':False,
+                'global_entry_distance_m':.5,'global_entry_heading_rad':.25,
+                'distance_candidate_selection_enabled':False,'distance_candidate_hysteresis_m':0.,
+                'candidate_preferred_clearance_m':0.,'retain_avoidance_until_blocked':False,
+                'fast_global_return_enabled':False}
         self.cfg=InspectionConfig(**{k:parameter(self,k,v) for k,v in fields.items()});self.cfg.validate()
         self.min_height=parameter(self,'obstacle_min_height_above_base',.1)
         self.max_height=parameter(self,'obstacle_max_height_above_base',2.1)
@@ -57,7 +62,7 @@ class LatticeInspector(Node):
         self.reference=None;self.previous=None;self.progress=None;self.last_pose=None;self.last_report=None;self.last_log=0.
         self.route_links=();self.last_road_check=None
         self.selection_context=None
-        self.scan_buffer=ScanObstacleBuffer(self.frame);self.raw=None;self.raw_rx=0.;self.effective_obstacle_stamp=None
+        self.scan_buffer=ScanObstacleBuffer(self.frame,cache_geometry=True);self.raw=None;self.raw_rx=0.;self.effective_obstacle_stamp=None
         latch=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.markers=self.create_publisher(MarkerArray,'/planning/lattice_candidates',latch)
         self.reference_pub=self.create_publisher(RosPath,'/planning/lattice_reference',latch)
@@ -157,7 +162,9 @@ class LatticeInspector(Node):
             report.update(reference_source=ref['source'],horizon_m=ref['horizon_m'],road_check=road_check,
                           total_count=len(result['paths']),vehicle_speed_mps=float(self.state.twist.linear.x),
                           obstacle_count=len(objects),obstacle_age_s=(stamp_seconds(stamp)-stamp_seconds(self.effective_obstacle_stamp)) if self.effective_obstacle_stamp else None)
-            for path in result['paths']:
+            report['candidate_display_basis']='POLYLINE_OBSERVED_OUTLINE_CONTACT'
+            for planned_path in result['paths']:
+                path=displayed_candidate(planned_path,objects)
                 is_selected=path['index']==result['selected_index'];color=COLORS[path['state']]
                 line=marker('lattice_candidates',path['index'],Marker.LINE_STRIP,color,.28 if is_selected else .11)
                 line.points=[Point(x=float(p[0]),y=float(p[1]),z=float(self.state.pose.position.z+.3)) for p in path['xy']]
@@ -203,9 +210,6 @@ class LatticeInspector(Node):
                 callbacks[key](msg)
                 if key in ('state','objects','raw'):setattr(self,key+'_rx',received)
 
-    def inspection_config(self,pose,now):
-        return self.cfg
-
     def tick(self):
         self.drain_inputs()
         start=time.monotonic();stamp=self.get_clock().now().to_msg()
@@ -226,11 +230,7 @@ class LatticeInspector(Node):
             z=self.state.pose.position.z
             objects=[o for o in objects if o['center'][2]-o['size'][2]/2<=z+self.max_height and o['center'][2]+o['size'][2]/2>=z+self.min_height]
         except (ValueError,TransformException) as failure:error=str(failure)
-        try:cfg=self.inspection_config(pose,stamp_seconds(stamp))
-        except ValueError as failure:
-            self.publish(None,stamp,objects,'NOT_PERFORMED: reference unavailable',str(failure))
-            return
-        horizon=float(np.clip(abs(pose[3])*cfg.horizon_time_s,cfg.minimum_horizon_m,cfg.maximum_horizon_m))
+        horizon=float(np.clip(abs(pose[3])*self.cfg.horizon_time_s,self.cfg.minimum_horizon_m,self.cfg.maximum_horizon_m))
         reference,links,source,progress,metadata=self.choose_reference(pose,horizon)
         context=(source,links[0] if links else None)
         if context!=self.selection_context:self.previous=None;self.selection_context=context
@@ -238,7 +238,7 @@ class LatticeInspector(Node):
         if road_check!=self.last_road_check:
             self.get_logger().info(road_check)
             self.last_road_check=road_check
-        result=inspect_candidates(pose,objects,cfg,reference,road,self.previous,progress,error,source)
+        result=inspect_candidates(pose,objects,self.cfg,reference,road,self.previous,progress,error,source)
         # Keep classification evidence frozen: the automatic adapter can ingest
         # a newer scan during its final execution recheck. Its timestamp must
         # not be presented as the scan that colored these seven candidates.
@@ -255,7 +255,9 @@ class LatticeInspector(Node):
             vehicle_margin_m=self.cfg.margin,sampling_step_m=self.cfg.step,
             static_polygon_sweep='CONTINUOUS_BODY_HULL_WITH_ROTATION_AND_CENTER_ARC_BOUND' if self.cfg.continuous_polygon_sweep else 'LEGACY_SAMPLED_AXIS_PADDING',
             moving_obstacle_sweep='LEGACY_PREDICTED_SAMPLED_AXIS_PADDING',
-            red_meaning='DETECTED_OBSTACLE_IN_NEW_SWEPT_AREA',execution_checks='FULL_BODY_ROAD_ENTRY_CURVATURE_FRESH_INPUTS')
+            red_meaning='DETECTED_OBSTACLE_IN_NEW_SWEPT_AREA',
+            local_collision_basis='POLYLINE_OBSERVED_OUTLINE_CONTACT' if self.cfg.polyline_local_paths else 'FULL_BODY_SWEEP',
+            execution_checks='POLYLINE_ROAD_ENTRY_CURVATURE_FRESH_INPUTS' if self.cfg.polyline_local_paths else 'FULL_BODY_ROAD_ENTRY_CURVATURE_FRESH_INPUTS')
         result['reference_metadata']=metadata
         result['obstacle_source']=obstacle_source;result['obstacle_warning']=obstacle_warning
         finished=self.get_clock().now().to_msg()

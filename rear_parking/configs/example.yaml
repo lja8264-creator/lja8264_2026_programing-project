@@ -1,0 +1,81 @@
+# EXAMPLE dynamics/layout, NOT calibrated MORAI dynamics.
+# Dimensions match live /vehicle/parking_telemetry on 2026-11-07 (see report).
+# Rear-axle reference and all actuator limits/delays remain 2D assumptions.
+provenance: example_unvalidated_against_morai
+vehicle:
+  wheelbase: 2.7
+  front: 3.58  # rear axle -> front bumper; front overhang = front - wheelbase
+  rear: 0.89
+  width: 1.82
+  max_steer: 0.6326818538479445
+  steer_rate: 0.45
+  steer_tau: 0.18
+  max_speed: 1.4
+  acceleration: 0.8
+  deceleration: 1.5
+  speed_gain: 2.0
+  gear_stop_speed: 0.03
+  gear_dwell: 0.35
+simulation:
+  dt: 0.1
+  sub_dt: 0.02
+  sweep_resolution: 0.03
+  horizon: 40.0
+  stage: 1
+  bounds: [-12.0, 12.0, -10.0, 10.0]
+  success_position: 0.25
+  success_angle: 0.0872664626
+  success_speed: 0.05
+  success_hold: 0.6
+  containment_margin: 0.04
+layout:
+  bays:
+    - {id: 1, x: 0.0, y: 0.0, yaw: 0.0, depth: 5.5, width: 2.8}
+    - {id: 2, x: 0.0, y: 3.2, yaw: 0.0, depth: 5.5, width: 2.8}
+    - {id: 3, x: 0.0, y: -3.2, yaw: 0.0, depth: 5.5, width: 2.8}
+  obstacles:
+    - {kind: wall, x: -4.0, y: 0.0, yaw: 0.0, depth: 0.3, width: 17.0, stage: 4}
+    - {kind: pillar, x: 3.0, y: 7.0, yaw: 0.0, depth: 0.5, width: 0.5, stage: 4}
+    - {kind: vehicle, x: 0.0, y: 6.4, yaw: 0.0, depth: 4.5, width: 1.85, stage: 4}
+    - {kind: vehicle, x: 0.0, y: -6.4, yaw: 0.0, depth: 4.5, width: 1.85, stage: 4}
+    - {kind: wall, x: 8.0, y: 0.0, yaw: 0.0, depth: 0.3, width: 17.0, stage: 5}
+reward:
+  position_progress: 2.0
+  angle_progress: 0.7
+  time: -0.04
+  steering_change: -0.02
+  gear_change: -0.15
+  success: 100.0
+  collision: -50.0
+  out_of_bounds: -30.0
+perception:
+  source: truth
+  # All following values are EXAMPLES, not measured error distributions.
+  position_std: 0.05
+  yaw_std: 0.02
+  bias_std: 0.04
+  delay_s: 0.15
+  dropout: 0.1
+  observe_period: 0.2
+  memory_ttl: 5.0
+  uncertainty_growth: 0.02
+training:
+  seed: 42
+  device: cpu
+  threads: 1
+  learning_rate: 0.0003
+  n_steps: 512
+  batch_size: 128
+  n_epochs: 5
+  gamma: 0.99
+  gae_lambda: 0.95
+  ent_coef: 0.01
+  net_arch: [64, 64]
+  vec_normalize: false
+  eval_every: 4096
+  eval_episodes: 4  # per stage from the separate validation manifest
+  checkpoint_every: 4096
+  curriculum: true
+  promotion_success: 0.8
+  retention_success: 0.7
+  promotion_checks: 2

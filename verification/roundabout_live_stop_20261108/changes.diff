@@ -1,0 +1,23 @@
+--- before/local_route_core.py
++++ after/local_route_core.py
+@@ -729,11 +729,19 @@
+             need=self.controller_curve_requested or needs_geometry_fit or bool(np.any(curvature[ahead]>self.cfg.route_curvature_limit))
+             if self.turn_cache is not None:
+                 p=self.checked_turn_prefix(self.turn_cache,pose,objects,station,horizon)
+-                if p is not None:ready_turn=p
++                if (p is not None and p.get('window_limited')
++                        and self.finite_prefix_speed(p,pose,self.cfg.cruise_mps)<=1e-6):
++                    # A still-enterable curve can have no usable forward
++                    # braking room. It must not pin the cache/release gate and
++                    # repeatedly win selection over a newly solved full curve.
++                    result['exhausted_turn_cache_retired']=True
++                    self.turn_cache=None;ready_turn=None
++                elif p is not None:ready_turn=p
+                 elif self.turn_cache is not None and np.linalg.norm(self.turn_cache['xy'][0]-pose[:2])>2.:self.turn_cache=None
+             if (need and ready_turn is None) or (ready_turn is not None and ready_turn.get('window_limited')):
+                 fitted=self.turn_job.poll(self.reference,pose,self.road,self.cfg,station,horizon,self.turn_settings,now,
+                     commitment=self.turn_cache if ready_turn is not None and ready_turn.get('window_limited') else None)
++                result['turn_worker']=dict(self.turn_job.audit)
+                 if fitted is not None:
+                     p=self.checked_turn_prefix(fitted,pose,objects,station,horizon)
+                     if p is not None:self.turn_cache=fitted;ready_turn=p

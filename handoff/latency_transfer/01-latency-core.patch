@@ -1,0 +1,1009 @@
+diff --git a/src/morai_bringup/config/vehicle.yaml b/src/morai_bringup/config/vehicle.yaml
+index c8c7449..d3628d5 100644
+--- a/src/morai_bringup/config/vehicle.yaml
++++ b/src/morai_bringup/config/vehicle.yaml
+@@ -5,6 +5,8 @@ vehicle_state_publisher:
+   ros__parameters:
+     frame_id: mgeo_local
+     child_frame_id: base_link
++    # Poll real packets promptly; observation timestamps are never fabricated.
++    receive_period_s: 0.005
+     offset_x: 0.0
+     offset_y: 0.0
+     offset_z: 0.0
+diff --git a/src/morai_common/morai_common/udp_timing.py b/src/morai_common/morai_common/udp_timing.py
+new file mode 100644
+index 0000000..e1ff44b
+--- /dev/null
++++ b/src/morai_common/morai_common/udp_timing.py
+@@ -0,0 +1,24 @@
++"""Linux 64-bit UDP receipt metadata, without a fresh-now fallback."""
++import socket
++import struct
++import sys
++
++
++def enable_kernel_timing(sock):
++    if sys.platform!='linux' or struct.calcsize('l')!=8:
++        raise ValueError('Linux 64-bit kernel receipt timestamps required')
++    # Linux x86-64/arm64 UAPI, absent from Ubuntu's Python socket constants.
++    sock.setsockopt(socket.SOL_SOCKET,35,1)  # SO_TIMESTAMPNS
++    sock.setsockopt(socket.SOL_SOCKET,40,1)  # SO_RXQ_OVFL
++
++
++def kernel_metadata(ancillary,*,timestamp_type=35,overflow_type=40):
++    stamp=None;drops=None
++    for level,kind,data in ancillary:
++        if level!=socket.SOL_SOCKET:continue
++        if kind==timestamp_type and len(data)>=16:
++            sec,nsec=struct.unpack_from('=qq',data)
++            if sec>0 and 0<=nsec<10**9:stamp=sec*10**9+nsec
++        elif kind==overflow_type and len(data)>=4:drops=struct.unpack_from('=I',data)[0]
++    if stamp is None:raise ValueError('MISSING_KERNEL_TIMESTAMP')
++    return stamp,drops
+diff --git a/src/morai_lidar_perception/launch/lidar.launch.py b/src/morai_lidar_perception/launch/lidar.launch.py
+index 34a43a0..a44b041 100644
+--- a/src/morai_lidar_perception/launch/lidar.launch.py
++++ b/src/morai_lidar_perception/launch/lidar.launch.py
+@@ -14,13 +14,19 @@ def start(context):
+     nodes=[]
+     if flag('start_driver'):
+         calibration=Path(get_package_share_directory('velodyne_pointcloud'))/'params/VLP16db.yaml'
+-        nodes += [Node(package='velodyne_driver',executable='velodyne_driver_node',output='screen',
++        if flag('morai_bursts'):
++            nodes.append(Node(package='morai_lidar_perception',executable='morai_burst_receiver',output='screen',
++                              parameters=[{'device_ip':value('device_ip'),'port':int(value('port')),
++                                           'frame_id':value('sensor_frame') }]))
++        else:
++            nodes.append(Node(package='velodyne_driver',executable='velodyne_driver_node',output='screen',
+                        parameters=[{'device_ip':value('device_ip'),'port':int(value('port')),
+-                                    'model':'VLP16','rpm':600.,'frame_id':value('sensor_frame'),'gps_time':False}]),
+-                  Node(package='velodyne_pointcloud',executable='velodyne_transform_node',output='screen',
++                                    'model':'VLP16','rpm':600.,'frame_id':value('sensor_frame'),'gps_time':False,
++                                    'cut_angle':float(value('cut_angle'))}]))
++        nodes.append(Node(package='velodyne_pointcloud',executable='velodyne_transform_node',output='screen',
+                        parameters=[{'calibration':str(calibration),'model':'VLP16','min_range':.9,
+                                     'max_range':100.,'fixed_frame':'','target_frame':'','organize_cloud':True}],
+-                       remappings=[('/velodyne_points',value('input_topic'))])]
++                       remappings=[('/velodyne_points',value('input_topic'))]))
+     if flag('publish_sensor_tf'):
+         # MORAI sensor panel supplied by user: position metres, zero rotation.
+         arguments=[]
+@@ -42,6 +48,6 @@ def start(context):
+ def generate_launch_description():
+     defaults={'x_max':'50.0','deskew_enabled':'true','start_driver':'false','publish_sensor_tf':'true','rviz':'true',
+               'input_topic':'/velodyne_points','target_frame':'base_link','sensor_frame':'velodyne',
+-              'device_ip':'127.0.0.1','port':'2368','sensor_x':'1.07','sensor_y':'-0.01','sensor_z':'1.38',
++              'device_ip':'127.0.0.1','port':'2368','cut_angle':'-1.0','morai_bursts':'false','sensor_x':'1.07','sensor_y':'-0.01','sensor_z':'1.38',
+               'sensor_roll':'0.0','sensor_pitch':'0.0','sensor_yaw':'0.0'}
+     return LaunchDescription([DeclareLaunchArgument(k,default_value=v) for k,v in defaults.items()]+[OpaqueFunction(function=start)])
+diff --git a/src/morai_lidar_perception/morai_lidar_perception/lidar_obstacle_detector.py b/src/morai_lidar_perception/morai_lidar_perception/lidar_obstacle_detector.py
+index 0e29061..b11b3ec 100644
+--- a/src/morai_lidar_perception/morai_lidar_perception/lidar_obstacle_detector.py
++++ b/src/morai_lidar_perception/morai_lidar_perception/lidar_obstacle_detector.py
+@@ -3,7 +3,8 @@ from dataclasses import asdict
+ import copy
+ import time
+ import signal
+-from threading import Event, Thread, current_thread
++from threading import Event, Thread, current_thread, Lock
++from collections import deque
+ 
+ import numpy as np
+ import rclpy
+@@ -64,6 +65,8 @@ class LidarObstacleDetector(Node):
+         self.buffer=Buffer(cache_time=Duration(seconds=3.))
+         self.listener=TransformListener(self.buffer,self)
+         self.latest=None;self.received=None;self.input_snapshot=None;self.processed_key=None
++        self.scan_lock=Lock();self.pending_scans=deque(maxlen=3)
++        self.pose_ready_selections=0
+         self.last_status='WAITING_FOR_LIDAR';self.last_count=0;self.last_processing_ms=0.;self.last_publish_ms=0.;self.stage_ms={}
+         self.last_invalid=None
+         self.processing_requested=Event();self.processing_stop=Event();self.processing_worker=None;self.processing_error=None
+@@ -84,15 +87,18 @@ class LidarObstacleDetector(Node):
+             if not self.processing_requested.wait(.5):continue
+             self.processing_requested.clear()
+             if self.processing_stop.wait(max(0.,next_allowed-time.monotonic())):break
+-            before=time.monotonic();next_allowed=before+1./self.rate
++            before=time.monotonic()
+             waiting=self.waiting_scans
+             try:
+-                self.tick()
+-                # A pose-coverage wait is not a processed scan. Retry this light
+-                # synchronization promptly rather than losing a full 100ms slot.
++                result=self.tick()
++                # An odometry wake-up that finds the already processed scan must
++                # not postpone the next cloud by another complete period.
++                # Invalid heartbeat output still consumes the normal budget.
++                next_allowed=time.monotonic() if result is False else before+1./self.rate
++                # A pose wait is not a processed scan. Incoming odometry or
++                # a new scan wakes it; do not poll full cloud decoding.
+                 if self.waiting_scans>waiting:
+-                    next_allowed=time.monotonic()+.01
+-                    self.processing_requested.set()
++                    next_allowed=time.monotonic()
+             except Exception as error:
+                 self.processing_error=error;self.processing_stop.set()
+                 self.get_logger().error('Processing worker failed: '+str(error));return
+@@ -112,11 +118,52 @@ class LidarObstacleDetector(Node):
+         p=msg.pose.pose.position;q=msg.pose.pose.orientation
+         self.poses.add(msg.header.stamp.sec+msg.header.stamp.nanosec/1e9,
+                        (p.x,p.y,p.z),(q.x,q.y,q.z,q.w),msg.header.frame_id,msg.child_frame_id)
++        self.processing_requested.set()
+ 
+     def on_cloud(self,msg):
+         self.latest=msg;self.received=time.monotonic();self.input_snapshot=(msg,self.received)
++        with self.scan_lock:self.pending_scans.append(self.input_snapshot)
+         self.processing_requested.set()
+ 
++    def scan_time_bounds(self,msg):
++        if msg.point_step<=0 or msg.row_step<msg.point_step*msg.width or len(msg.data)<msg.row_step*msg.height:
++            raise ValueError('INVALID_CLOUD_LAYOUT')
++        times=point_cloud2.read_points(msg,field_names=('time',),skip_nans=False)['time'].reshape(-1)
++        if not len(times):return np.array([0.,0.])
++        if not np.isfinite(times).all():raise ValueError('INVALID_POINT_TIMES')
++        low,high=float(times.min()),float(times.max())
++        if high-low>.2 or max(abs(low),abs(high))>.25:raise ValueError('INVALID_SCAN_DURATION')
++        return np.array([min(0.,low),max(0.,high)])
++
++    def pose_ready_snapshot(self):
++        """Newest covered scan, never extrapolate or relabel an older scan.
++
++        Three bounded snapshots prevent a newer not-yet-covered scan from
++        displacing a ready one. Invalid inputs and pose gaps still fail closed.
++        Only time bounds are read while waiting, not XYZ decoding/detection.
++        """
++        latest=self.input_snapshot
++        if not self.deskew_enabled:return latest
++        with self.scan_lock:pending=tuple(self.pending_scans)
++        now=self.get_clock().now().nanoseconds/1e9;received_now=time.monotonic()
++        for candidate in reversed(pending):
++            msg,received=candidate
++            key=(msg.header.frame_id,msg.header.stamp.sec,msg.header.stamp.nanosec)
++            if self.processed_key is not None and key[0]==self.processed_key[0] and key[1:]<=self.processed_key[1:]:continue
++            stamp=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
++            if candidate is latest and (stamp<=0 or abs(now-stamp)>self.timeout):return latest
++            if not 0<=now-stamp<=self.timeout or received_now-received>self.timeout:continue
++            try:
++                bounds=self.scan_time_bounds(msg)
++                self.poses.interpolate(stamp+bounds)
++            except ValueError as error:
++                if str(error)=='POSE_COVERAGE':continue
++                return latest
++            except (AssertionError,KeyError,TypeError,IndexError):return latest
++            if candidate is not latest:self.pose_ready_selections+=1
++            return candidate
++        return latest
++
+     def header(self):
+         header=Header();header.frame_id=self.frame
+         if self.latest is not None:header.stamp=self.latest.header.stamp
+@@ -127,28 +174,40 @@ class LidarObstacleDetector(Node):
+         stamp=self.latest.header.stamp.sec+self.latest.header.stamp.nanosec/1e9
+         return self.get_clock().now().nanoseconds/1e9-stamp
+ 
+-    def invalid(self,reason):
++    def invalid(self,reason,header=None):
+         self.last_status=reason
+         # Heartbeat invalid outputs retain the scan timestamp and clear old boxes.
+-        self.publish(Result(status=reason,input_count=self.last_count),self.header())
++        self.publish(Result(status=reason,input_count=self.last_count),self.header() if header is None else header)
+         if reason!=self.last_invalid:
+             self.get_logger().warning(reason);self.last_invalid=reason
+ 
+     def tick(self):
+         if self.input_snapshot is None:
+             self.invalid('WAITING_FOR_LIDAR');return
+-        msg,received=self.input_snapshot
++        msg,received=self.pose_ready_snapshot()
+         stamp=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
++        source_header=Header();source_header.frame_id=self.frame;source_header.stamp=msg.header.stamp
++        def invalid(reason):self.invalid(reason,source_header)
+         age=self.get_clock().now().nanoseconds/1e9-stamp
+         if not msg.header.frame_id or (msg.header.stamp.sec==0 and msg.header.stamp.nanosec==0):
+-            self.invalid('INVALID_HEADER');return
++            invalid('INVALID_HEADER');return
+         if time.monotonic()-received>self.timeout or abs(age)>self.timeout:
+-            self.invalid('STALE_LIDAR');return
++            invalid('STALE_LIDAR');return
+         key=(msg.header.frame_id,msg.header.stamp.sec,msg.header.stamp.nanosec)
+-        if key==self.processed_key:return
++        if key==self.processed_key:return False  # No work/output; no scan budget spent.
++        # Cheap pose coverage preflight precedes XYZ decoding and transforms.
++        if self.deskew_enabled:
++            try:self.poses.interpolate(stamp+self.scan_time_bounds(msg))
++            except ValueError as error:
++                if str(error)=='POSE_COVERAGE' and age<.2:
++                    self.waiting_scans+=1;self.deskew_status='POSE_COVERAGE';return
++                self.deskew_status=str(error);invalid('DESKEW_'+str(error));return
++            except (AssertionError,KeyError,TypeError,IndexError):
++                # The normal schema validation below supplies the fault reason.
++                pass
+         self.last_count=int(msg.width)*int(msg.height)
+         if self.last_count>self.cfg.max_input_points:
+-            self.processed_key=key;self.invalid('INPUT_OVERLOAD');return
++            self.processed_key=key;invalid('INPUT_OVERLOAD');return
+         start=time.monotonic()
+         try:
+             # Check row/field metadata before interpreting raw bytes.
+@@ -156,7 +215,7 @@ class LidarObstacleDetector(Node):
+                 raise ValueError('PointCloud2 data layout is incomplete')
+             names=('x','y','z','time') if self.deskew_enabled else ('x','y','z')
+             if self.deskew_enabled and 'time' not in [f.name for f in msg.fields]:
+-                self.deskew_status='MISSING_POINT_TIME';self.invalid(self.deskew_status);return
++                self.deskew_status='MISSING_POINT_TIME';invalid(self.deskew_status);return
+             fields=point_cloud2.read_points(msg,field_names=names,skip_nans=True)
+             points=np.column_stack([fields[name].reshape(-1) for name in ('x','y','z')]).astype(float)
+             finite=np.isfinite(points).all(axis=1)
+@@ -179,7 +238,7 @@ class LidarObstacleDetector(Node):
+                     # mark processed or silently publish uncompensated points.
+                     if age<.2:
+                         self.waiting_scans+=1;return
+-                    self.invalid('DESKEW_'+str(error));return
++                    invalid('DESKEW_'+str(error));return
+                 self.deskew_status='COMPENSATED_HOST_TIME'
+                 self.compensated_scans+=1
+             self.stage_ms['transform_deskew']=(time.monotonic()-stage_start)*1000.;stage_start=time.monotonic()
+@@ -187,13 +246,13 @@ class LidarObstacleDetector(Node):
+             self.stage_ms['detection']=(time.monotonic()-stage_start)*1000.
+             result.input_count=self.last_count
+         except TransformException as error:
+-            self.invalid('TF_UNAVAILABLE: '+str(error));return
++            invalid('TF_UNAVAILABLE: '+str(error));return
+         except (ValueError,AssertionError,KeyError,TypeError,IndexError) as error:
+-            self.processed_key=key;self.invalid('INVALID_CLOUD: '+str(error));return
++            self.processed_key=key;invalid('INVALID_CLOUD: '+str(error));return
+         self.last_processing_ms=(time.monotonic()-start)*1000.
+         self.processed_key=key
+         if abs(self.get_clock().now().nanoseconds/1e9-stamp)>self.timeout:
+-            self.invalid('STALE_AFTER_PROCESSING');return
++            invalid('STALE_AFTER_PROCESSING');return
+         self.last_status=result.status
+         self.last_invalid=None if result.valid else result.status
+         header=Header();header.frame_id=self.frame;header.stamp=msg.header.stamp
+@@ -243,7 +302,8 @@ class LidarObstacleDetector(Node):
+                 'detection_ms':self.stage_ms.get('detection'),'target_frame':self.frame,
+                 'deskew':self.deskew_status,'point_time_span_seconds':self.point_time_span,
+                 'scan_to_latest_pose_seconds':self.pose_lag,'clock_basis':'host_receive_time',
+-                'compensated_scans':self.compensated_scans,'pose_wait_attempts':self.waiting_scans}
++                'compensated_scans':self.compensated_scans,'pose_wait_attempts':self.waiting_scans,
++                'pose_ready_selections':self.pose_ready_selections}
+         status.values=[KeyValue(key=k,value=str(v)) for k,v in values.items()]
+         msg=DiagnosticArray();msg.header.stamp=self.get_clock().now().to_msg();msg.status=[status]
+         self.diag_pub.publish(msg)
+diff --git a/src/morai_lidar_perception/morai_lidar_perception/morai_burst.py b/src/morai_lidar_perception/morai_lidar_perception/morai_burst.py
+new file mode 100644
+index 0000000..69665c6
+--- /dev/null
++++ b/src/morai_lidar_perception/morai_lidar_perception/morai_burst.py
+@@ -0,0 +1,48 @@
++"""Strict assembly of the observed MORAI VLP16 single-return UDP format.
++
++This is specific to 75-packet, 0.2-degree MORAI frames, not a hardware driver.
++Packet bytes and kernel receipt timestamps are retained without modification.
++"""
++from dataclasses import dataclass
++import struct
++from morai_common.udp_timing import kernel_metadata
++
++
++@dataclass(frozen=True)
++class Burst:
++    packets: tuple
++    sensor_tick: int
++
++
++class BurstAssembler:
++    def __init__(self):
++        self.pending=[];self.tick=None
++        self.counts=dict(complete=0,incomplete=0,invalid=0,unsynchronized=0)
++
++    def reset(self):
++        if self.pending:self.counts['incomplete']+=1
++        self.pending=[];self.tick=None
++
++    def feed(self,data,received_ns):
++        if len(data)!=1206 or not isinstance(received_ns,int) or received_ns<=0:
++            self.counts['invalid']+=1;self.reset();return None
++        first=struct.unpack_from('<H',data,2)[0]
++        if first%480 or first>=36000 or data[1204:1206]!=bytes([0x37,0x22]):
++            self.counts['invalid']+=1;self.reset();return None
++        for block in range(12):
++            flag,angle=struct.unpack_from('<HH',data,block*100)
++            if flag!=0xeeff or angle!=first+block*40:
++                self.counts['invalid']+=1;self.reset();return None
++        tick=struct.unpack_from('<I',data,1200)[0]
++        index=first//480
++        if index==0:
++            self.reset();self.tick=tick
++        if not self.pending and index!=0:
++            self.counts['unsynchronized']+=1;return None
++        if tick!=self.tick or index!=len(self.pending) or (self.pending and received_ns<self.pending[-1][1]):
++            self.counts['invalid']+=1;self.reset();return None
++        self.pending.append((bytes(data),received_ns))
++        if len(self.pending)!=75:return None
++        result=Burst(tuple(self.pending),self.tick)
++        self.pending=[];self.tick=None;self.counts['complete']+=1
++        return result
+diff --git a/src/morai_lidar_perception/morai_lidar_perception/morai_burst_receiver.py b/src/morai_lidar_perception/morai_lidar_perception/morai_burst_receiver.py
+new file mode 100644
+index 0000000..e8acd36
+--- /dev/null
++++ b/src/morai_lidar_perception/morai_lidar_perception/morai_burst_receiver.py
+@@ -0,0 +1,110 @@
++"""MORAI-only complete-frame UDP receiver; emits packets, never vehicle commands."""
++from array import array
++import json
++import socket
++import struct
++import sys
++import time
++from threading import Event,Lock,Thread
++
++import rclpy
++from rcl_interfaces.msg import ParameterDescriptor
++from rclpy.executors import ExternalShutdownException
++from rclpy.node import Node
++from rclpy.qos import QoSProfile
++from std_msgs.msg import String
++from velodyne_msgs.msg import VelodynePacket,VelodyneScan
++
++from .morai_burst import BurstAssembler,kernel_metadata
++
++
++class MoraiBurstReceiver(Node):
++    def __init__(self):
++        super().__init__('morai_lidar_burst_receiver')
++        def param(k,v):return self.declare_parameter(k,v,ParameterDescriptor(read_only=True)).value
++        self.port=param('port',2368);self.device=param('device_ip','127.0.0.1')
++        self.frame=param('frame_id','velodyne');requested=param('receive_buffer_bytes',4194304)
++        self.maximum_age=param('stale_timeout',.5)
++        if sys.platform!='linux' or struct.calcsize('l')!=8:raise ValueError('Linux 64-bit kernel timestamps required')
++        if not 1<=self.port<=65535 or requested<212992 or not self.frame or self.maximum_age!=.5:
++            raise ValueError('Invalid MORAI input parameters; keep the 0.5s source age guard')
++        if self.get_parameter('use_sim_time').value:raise ValueError('Kernel host timestamps require host ROS time')
++        self.assembler=BurstAssembler();self.lock=Lock();self.latest=None;self.stop=Event()
++        self.error=None;self.packets=0;self.kernel_drops=0;self.superseded=0;self.published=0;self.expired=0
++        self.metadata_errors=0;self.last_packet=None;self.last_scan=None;self.last_source_ns=None
++        self.publisher=self.create_publisher(VelodyneScan,'/velodyne_packets',QoSProfile(depth=1))
++        self.diagnostics=self.create_publisher(String,'/lidar/transport_status',10)
++        self.sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
++        try:
++            self.sock.setsockopt(socket.SOL_SOCKET,socket.SO_RCVBUF,requested)
++            # Python does not expose these constants on Ubuntu's build. Values
++            # are the Linux x86-64 UAPI SO_TIMESTAMPNS and SO_RXQ_OVFL.
++            self.sock.setsockopt(socket.SOL_SOCKET,35,1)
++            self.sock.setsockopt(socket.SOL_SOCKET,40,1)
++            self.sock.bind(('0.0.0.0',self.port));self.sock.settimeout(.1)
++        except Exception:self.sock.close();raise
++        self.actual_buffer=self.sock.getsockopt(socket.SOL_SOCKET,socket.SO_RCVBUF)
++        self.create_timer(.005,self.publish_latest);self.create_timer(.5,self.status)
++        self.worker=Thread(target=self.receive,name='morai-lidar-udp',daemon=True);self.worker.start()
++        self.get_logger().info(f'MORAI 75-packet frames, kernel timestamps, UDP {self.port}, receive buffer {self.actual_buffer} bytes')
++
++    def receive(self):
++        try:
++            while not self.stop.is_set():
++                try:data,ancillary,flags,address=self.sock.recvmsg(2048,socket.CMSG_SPACE(16)+socket.CMSG_SPACE(4))
++                except socket.timeout:continue
++                if self.device and address[0]!=self.device:continue
++                self.packets+=1;self.last_packet=time.monotonic()
++                if flags&(socket.MSG_TRUNC|socket.MSG_CTRUNC):
++                    self.metadata_errors+=1;self.assembler.reset();continue
++                try:stamp,drops=kernel_metadata(ancillary)
++                except ValueError:
++                    self.metadata_errors+=1;self.assembler.reset();continue
++                if drops is not None:self.kernel_drops=drops
++                scan=self.assembler.feed(data,stamp)
++                if scan is not None:
++                    with self.lock:
++                        if self.latest is not None:self.superseded+=1
++                        self.latest=scan
++        except Exception as error:
++            if not self.stop.is_set():self.error=str(error);self.get_logger().error('UDP worker failed: '+self.error)
++
++    def publish_latest(self):
++        with self.lock:scan,self.latest=self.latest,None
++        if scan is None:return
++        source_ns=scan.packets[-1][1]
++        age=(self.get_clock().now().nanoseconds-source_ns)/1e9
++        if not 0<=age<=self.maximum_age:self.expired+=1;return
++        msg=VelodyneScan();msg.header.frame_id=self.frame
++        msg.header.stamp.sec,msg.header.stamp.nanosec=divmod(source_ns,10**9)
++        packets=[]
++        for data,stamp in scan.packets:
++            p=VelodynePacket();p.stamp.sec,p.stamp.nanosec=divmod(stamp,10**9)
++            p.data=array('B',data);packets.append(p)
++        msg.packets=packets;self.publisher.publish(msg)
++        self.published+=1;self.last_scan=time.monotonic();self.last_source_ns=source_ns
++
++    def status(self):
++        delivery_age=None if self.last_scan is None else time.monotonic()-self.last_scan
++        age=None if self.last_source_ns is None else (self.get_clock().now().nanoseconds-self.last_source_ns)/1e9
++        state='ERROR' if self.error else 'WAITING' if age is None else 'RECEIVING' if 0<=age<=.5 else 'STALE'
++        self.diagnostics.publish(String(data=json.dumps(dict(status=state,error=self.error,
++            timestamp_basis='kernel_host_receipt',receive_buffer_bytes=self.actual_buffer,
++            packets=self.packets,kernel_dropped_packets=self.kernel_drops,metadata_errors=self.metadata_errors,
++            scans=self.published,superseded_scans=self.superseded,expired_scans=self.expired,
++            scan_age_s=age,receive_age_s=delivery_age,source_stamp_ns=self.last_source_ns,
++            packet_receive_age_s=None if self.last_packet is None else time.monotonic()-self.last_packet,
++            assembly=dict(self.assembler.counts)))))
++
++    def destroy_node(self):
++        self.stop.set();self.worker.join(timeout=.5);self.sock.close()
++        return super().destroy_node()
++
++
++def main():
++    rclpy.init();node=None
++    try:node=MoraiBurstReceiver();rclpy.spin(node)
++    except (KeyboardInterrupt,ExternalShutdownException):pass
++    finally:
++        if node is not None:node.destroy_node()
++        if rclpy.ok():rclpy.shutdown()
+diff --git a/src/morai_lidar_perception/package.xml b/src/morai_lidar_perception/package.xml
+index 2f8720e..5681256 100644
+--- a/src/morai_lidar_perception/package.xml
++++ b/src/morai_lidar_perception/package.xml
+@@ -11,6 +11,8 @@
+ <depend>rcl_interfaces</depend>
+ <depend>sensor_msgs</depend>
+ <depend>sensor_msgs_py</depend>
++<depend>std_msgs</depend>
++<exec_depend>velodyne_msgs</exec_depend>
+ <depend>geometry_msgs</depend>
+ <depend>visualization_msgs</depend>
+ <depend>diagnostic_msgs</depend>
+diff --git a/src/morai_lidar_perception/setup.py b/src/morai_lidar_perception/setup.py
+index b6754a3..c2e7763 100644
+--- a/src/morai_lidar_perception/setup.py
++++ b/src/morai_lidar_perception/setup.py
+@@ -4,9 +4,11 @@ name='morai_lidar_perception'
+ data=[('share/ament_index/resource_index/packages',['resource/'+name]),('share/'+name,['package.xml'])]
+ for folder in ('launch','config','rviz'):
+     for p in Path(folder).rglob('*'):
+-        if p.is_file():data.append(('share/'+name+'/'+str(p.parent),[str(p)]))
++        if p.is_file() and '__pycache__' not in p.parts and p.suffix not in ('.pyc','.pyo'):
++            data.append(('share/'+name+'/'+str(p.parent),[str(p)]))
+ setup(name=name,version='0.1.0',packages=find_packages(exclude=['test']),data_files=data,
+       install_requires=['setuptools'],zip_safe=True,maintainer='a',maintainer_email='a@todo.todo',
+       description='MORAI LiDAR geometric obstacle detection',license='Proprietary',
+       entry_points={'console_scripts':['lidar_obstacle_detector = morai_lidar_perception.lidar_obstacle_detector:main',
+-                                      'map_obstacle_view = morai_lidar_perception.map_obstacle_view:main']})
++                                      'map_obstacle_view = morai_lidar_perception.map_obstacle_view:main',
++                                      'morai_burst_receiver = morai_lidar_perception.morai_burst_receiver:main']})
+diff --git a/src/morai_lidar_perception/test/test_morai_burst.py b/src/morai_lidar_perception/test/test_morai_burst.py
+new file mode 100644
+index 0000000..e8f689e
+--- /dev/null
++++ b/src/morai_lidar_perception/test/test_morai_burst.py
+@@ -0,0 +1,85 @@
++import socket
++import struct
++
++import pytest
++
++from morai_lidar_perception.morai_burst import BurstAssembler,kernel_metadata
++
++
++def packet(index,tick=123):
++    data=bytearray(1206)
++    for block in range(12):
++        struct.pack_into('<HH',data,block*100,0xeeff,index*480+block*40)
++        # Preserve nontrivial range/intensity bytes as well as azimuths.
++        data[block*100+4:block*100+100]=bytes([index+1])*96
++    struct.pack_into('<I',data,1200,tick);data[-2:]=bytes([0x37,0x22])
++    return bytes(data)
++
++
++def frame(assembler,indices=range(75),tick=123,start=10**18):
++    out=[]
++    for i in indices:
++        result=assembler.feed(packet(i,tick),start+i*1000)
++        if result is not None:out.append(result)
++    return out
++
++
++def test_complete_frame_is_immediate_and_preserves_every_byte_and_kernel_time():
++    a=BurstAssembler();out=frame(a)
++    assert len(out)==1 and out[0].sensor_tick==123 and len(out[0].packets)==75
++    assert out[0].packets==tuple((packet(i),10**18+i*1000)for i in range(75))
++    assert a.counts==dict(complete=1,incomplete=0,invalid=0,unsynchronized=0)
++
++
++@pytest.mark.parametrize('missing',[0,1,37,73,74])
++def test_packet_loss_never_produces_partial_or_mixed_frames_and_next_frame_recovers(missing):
++    a=BurstAssembler();assert frame(a,[i for i in range(75)if i!=missing])==[]
++    out=frame(a,tick=124,start=10**18+10**8)
++    assert len(out)==1 and all(raw==packet(i,124)for i,(raw,_)in enumerate(out[0].packets))
++
++
++@pytest.mark.parametrize('indices',[
++    [0,1,1,*range(2,75)], [0,2,1,*range(3,75)], list(range(74,-1,-1))])
++def test_duplicate_or_out_of_order_packets_never_complete(indices):
++    a=BurstAssembler();assert frame(a,indices)==[]
++    assert len(frame(a,tick=125,start=10**18+10**8))==1
++
++
++def test_distinct_frame_ticks_cannot_mix_even_with_correct_azimuths():
++    a=BurstAssembler()
++    assert frame(a,range(37),tick=1)==[]
++    assert frame(a,range(37,75),tick=2)==[]
++    assert len(frame(a,tick=3,start=10**18+10**8))==1
++
++
++def test_tick_wrap_is_allowed_between_complete_frames():
++    a=BurstAssembler()
++    assert len(frame(a,tick=2**32-1))==1
++    assert len(frame(a,tick=0,start=10**18+10**8))==1
++
++
++@pytest.mark.parametrize('change', ['short','long','header','angle','footer','model','backwards_stamp'])
++def test_corrupt_packet_discards_current_frame(change):
++    a=BurstAssembler();frame(a,range(10));data=bytearray(packet(10));stamp=10**18+10000
++    if change=='short':data.pop()
++    elif change=='long':data.append(0)
++    elif change=='header':data[500]=0
++    elif change=='angle':data[502]=0
++    elif change=='footer':data[1204]=0x38
++    elif change=='model':data[1205]=0
++    else:stamp=1
++    assert a.feed(data,stamp) is None
++    assert frame(a,range(11,75))==[]
++    assert len(frame(a,tick=124,start=10**18+10**8))==1
++
++
++def test_kernel_timestamp_and_drop_metadata_preserved_exactly():
++    ancillary=[(socket.SOL_SOCKET,35,struct.pack('=qq',123,456)),
++               (socket.SOL_SOCKET,40,struct.pack('=I',57))]
++    assert kernel_metadata(ancillary)==(123000000456,57)
++
++
++@pytest.mark.parametrize('ancillary',[[],[(1,35,b'bad')],[(1,35,struct.pack('=qq',1,10**9))],
++                                      [(1,35,struct.pack('=qq',0,100))]])
++def test_missing_or_invalid_kernel_time_has_no_fresh_now_fallback(ancillary):
++    with pytest.raises(ValueError,match='MISSING_KERNEL_TIMESTAMP'):kernel_metadata(ancillary)
+diff --git a/src/morai_lidar_perception/test/test_pose_ready_scan_queue.py b/src/morai_lidar_perception/test/test_pose_ready_scan_queue.py
+new file mode 100644
+index 0000000..b1dec9c
+--- /dev/null
++++ b/src/morai_lidar_perception/test/test_pose_ready_scan_queue.py
+@@ -0,0 +1,75 @@
++import numpy as np
++import pytest
++import rclpy
++from sensor_msgs.msg import PointField
++from sensor_msgs_py import point_cloud2
++from std_msgs.msg import Header
++from morai_lidar_perception.lidar_obstacle_detector import LidarObstacleDetector
++
++
++def cloud(node,stamp,offset=.08):
++    header=Header();header.frame_id='base_link';ns=round(stamp*1e9);header.stamp.sec=ns//10**9;header.stamp.nanosec=ns%10**9
++    fields=[PointField(name=n,offset=i*4,datatype=PointField.FLOAT32,count=1) for i,n in enumerate(('x','y','z','time'))]
++    return point_cloud2.create_cloud(header,fields,np.array([[10.,0.,1.,offset]],np.float32))
++
++
++@pytest.fixture
++def detector():
++    rclpy.init(args=['--ros-args','-p','deskew_enabled:=true'],domain_id=98)
++    node=LidarObstacleDetector();now=node.get_clock().now().nanoseconds/1e9
++    try:yield node,now
++    finally:node.destroy_node();rclpy.shutdown()
++
++
++def poses(node,times):
++    for stamp in times:node.poses.add(stamp,[0.,0.,0.],[0.,0.,0.,1.])
++
++
++def test_new_uncovered_scan_does_not_starve_previous_ready_scan(detector):
++    node,now=detector;poses(node,[now-.3,now-.2,now-.1,now])
++    ready=cloud(node,now-.15);pending=cloud(node,now-.05)
++    node.on_cloud(ready);node.on_cloud(pending)
++    assert node.pose_ready_snapshot()[0] is ready
++    assert node.latest is pending and node.pose_ready_selections==1
++    poses(node,[now+.1])
++    assert node.pose_ready_snapshot()[0] is pending
++
++
++def test_waiting_for_pose_skips_full_decode_and_detection(detector,monkeypatch):
++    node,now=detector;poses(node,[now-.1,now]);node.on_cloud(cloud(node,now-.02))
++    import morai_lidar_perception.lidar_obstacle_detector as module
++    monkeypatch.setattr(module,'detect',lambda *a:pytest.fail('No detection before pose coverage'))
++    original=module.point_cloud2.read_points;fields=[]
++    def read(*args,**kw):fields.append(kw['field_names']);return original(*args,**kw)
++    monkeypatch.setattr(module.point_cloud2,'read_points',read)
++    node.tick()
++    assert node.waiting_scans==1 and node.processed_key is None
++    assert fields and all(names==('time',) for names in fields)
++
++
++def test_queue_is_bounded_and_never_reprocesses_older_than_completed_scan(detector):
++    node,now=detector;poses(node,[now-.3,now-.2,now-.1,now])
++    for i in range(10):node.on_cloud(cloud(node,now-.2+i*.01))
++    assert len(node.pending_scans)==3
++    chosen=node.pose_ready_snapshot()[0];node.processed_key=(chosen.header.frame_id,chosen.header.stamp.sec,chosen.header.stamp.nanosec)
++    assert node.pose_ready_snapshot()[0] is node.latest
++
++
++def test_pose_gap_and_invalid_point_times_are_not_hidden_by_older_scan(detector):
++    node,now=detector;poses(node,[now-.4,now-.3,now])
++    node.on_cloud(cloud(node,now-.35,0.))
++    invalid=cloud(node,now-.1);node.on_cloud(invalid)
++    assert node.pose_ready_snapshot()[0] is invalid
++    invalid=cloud(node,now-.05,float('nan'));node.on_cloud(invalid)
++    assert node.pose_ready_snapshot()[0] is invalid
++
++
++@pytest.mark.parametrize('fault',['future','missing_stamp','bad_layout'])
++def test_new_invalid_scan_is_not_hidden_by_ready_older_scan(detector,fault):
++    node,now=detector;poses(node,[now-.3,now-.2,now-.1,now])
++    node.on_cloud(cloud(node,now-.15));bad=cloud(node,now-.05)
++    if fault=='future':bad=cloud(node,now+1.)
++    if fault=='missing_stamp':bad.header.stamp.sec=0;bad.header.stamp.nanosec=0
++    if fault=='bad_layout':bad.row_step=0
++    node.on_cloud(bad)
++    assert node.pose_ready_snapshot()[0] is bad
+diff --git a/src/morai_lidar_perception/test/test_processing_budget.py b/src/morai_lidar_perception/test/test_processing_budget.py
+new file mode 100644
+index 0000000..8a320c9
+--- /dev/null
++++ b/src/morai_lidar_perception/test/test_processing_budget.py
+@@ -0,0 +1,52 @@
++"""Regression: duplicate odometry wakes used to spend a full scan period."""
++from types import SimpleNamespace
++
++import pytest
++
++import morai_lidar_perception.lidar_obstacle_detector as module
++
++
++def run_schedule(monkeypatch,arrivals,keys,waits,invalid=False):
++    clock=SimpleNamespace(now=0.,index=0,stopped=False)
++    starts=[]
++    class Requested:
++        def wait(self,timeout):
++            clock.now=max(clock.now,arrivals[clock.index]);return True
++        def clear(self):pass
++    class Stop:
++        def is_set(self):return clock.stopped
++        def wait(self,delay):clock.now+=delay;return False
++        def set(self):clock.stopped=True
++    node=SimpleNamespace(processing_stop=Stop(),processing_requested=Requested(),rate=10.,
++                         processed_key=None,waiting_scans=0)
++    def tick():
++        i=clock.index;starts.append(clock.now)
++        unchanged=node.processed_key==keys[i]
++        node.processed_key=keys[i];node.waiting_scans+=waits[i]
++        clock.now+=.03;clock.index+=1
++        if clock.index==len(arrivals):clock.stopped=True
++        return False if unchanged and not invalid else None
++    node.tick=tick
++    monkeypatch.setattr(module.time,'monotonic',lambda:clock.now)
++    module.LidarObstacleDetector.processing_loop(node)
++    return starts
++
++
++def test_duplicate_wake_does_not_delay_next_new_scan_an_extra_period(monkeypatch):
++    starts=run_schedule(monkeypatch,[0.,.04,.14],['scan1','scan1','scan2'],[0,0,0])
++    assert starts==pytest.approx([0.,.1,.14])  # Previously [0, .1, .2].
++
++
++def test_actual_scans_still_respect_configured_processing_rate(monkeypatch):
++    starts=run_schedule(monkeypatch,[0.,.04,.14],['scan1','scan2','scan3'],[0,0,0])
++    assert starts==pytest.approx([0.,.1,.2])
++
++
++def test_waiting_for_pose_can_retry_on_next_pose_without_polling_budget(monkeypatch):
++    starts=run_schedule(monkeypatch,[0.,.04,.08],[None,None,'scan1'],[1,1,0])
++    assert starts==pytest.approx([0.,.04,.08])
++
++
++def test_invalid_heartbeat_does_not_bypass_rate_limit(monkeypatch):
++    starts=run_schedule(monkeypatch,[0.,.04,.14],[None,None,None],[0,0,0],invalid=True)
++    assert starts==pytest.approx([0.,.1,.2])
+diff --git a/src/morai_vehicle_interface/morai_vehicle_interface/vehicle_state_publisher.py b/src/morai_vehicle_interface/morai_vehicle_interface/vehicle_state_publisher.py
+index 06cabb1..bc879e1 100644
+--- a/src/morai_vehicle_interface/morai_vehicle_interface/vehicle_state_publisher.py
++++ b/src/morai_vehicle_interface/morai_vehicle_interface/vehicle_state_publisher.py
+@@ -14,6 +14,7 @@ from rclpy.executors import ExternalShutdownException
+ from rclpy.node import Node
+ from tf2_ros import TransformBroadcaster
+ from vehicle_state_interface_msgs.msg import CmdAndPoseVel
++from morai_common.udp_timing import enable_kernel_timing,kernel_metadata
+ 
+ 
+ def parse_status(packet):
+@@ -66,6 +67,7 @@ class VehicleStatePublisher(Node):
+             'frame_id': 'morai_local', 'child_frame_id': 'base_link',
+             'offset_x': 0.0, 'offset_y': 0.0, 'offset_z': 0.0,
+             'yaw_offset_deg': 0.0, 'stale_timeout': 0.3, 'publish_tf': False,
++            'receive_period_s': 0.02,
+         }
+         self.config = {
+             key: self.declare_parameter(
+@@ -73,11 +75,15 @@ class VehicleStatePublisher(Node):
+             for key, value in defaults.items()
+         }
+         cfg = self.config
++        if self.get_parameter('use_sim_time').value:
++            raise ValueError('Kernel receipt timestamps require host ROS time')
+         if not 1 <= cfg['status_port'] <= 65535:
+             raise ValueError('status_port must be between 1 and 65535')
+         for key in ('offset_x', 'offset_y', 'offset_z', 'yaw_offset_deg', 'stale_timeout'):
+             if not math.isfinite(cfg[key]):
+                 raise ValueError(key + ' must be finite')
++        if not math.isfinite(cfg['receive_period_s']) or not .001<=cfg['receive_period_s']<=.1:
++            raise ValueError('receive_period_s must be between 0.001 and 0.1 seconds')
+         if cfg['stale_timeout'] <= 0:
+             raise ValueError('stale_timeout must be positive')
+         if not cfg['frame_id'] or not cfg['child_frame_id'] or cfg['frame_id'] == cfg['child_frame_id']:
+@@ -93,9 +99,12 @@ class VehicleStatePublisher(Node):
+         self.map_id = None
+         self.fault = None
+         self.received = 0
++        self.udp_packets=0;self.duplicate_packets=0
++        self.odom_published=0;self.metadata_errors=0;self.kernel_drops=0
+         self.invalid = 0
+         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+         try:
++            enable_kernel_timing(self.sock)
+             self.sock.bind((cfg['bind_ip'], cfg['status_port']))
+         except OSError as error:
+             self.sock.close()
+@@ -103,20 +112,29 @@ class VehicleStatePublisher(Node):
+                 f"Cannot bind UDP {cfg['bind_ip']}:{cfg['status_port']}: {error}. "
+                 'Close any other MORAI status receiver using this port.') from error
+         self.sock.setblocking(False)
+-        self.create_timer(0.02, self.receive)
++        self.create_timer(cfg['receive_period_s'], self.receive)
+         self.create_timer(0.1, self.publish_diagnostics)
+         self.get_logger().info(
+             f"Listening on UDP {cfg['bind_ip']}:{cfg['status_port']}; "
+             f"frame={cfg['frame_id']}; no vehicle commands are sent.")
+ 
+     def receive(self):
+-        """Drain bounded input, publishing the newest valid sample this tick."""
+-        latest = None
++        """Preserve real pose history; deliver only the newest control state."""
++        observations=[]
+         for _ in range(100):
+             try:
+-                packet, _ = self.sock.recvfrom(4096)
++                packet, ancillary, flags, _ = self.sock.recvmsg(4096,socket.CMSG_SPACE(16)+socket.CMSG_SPACE(4))
+             except BlockingIOError:
+                 break
++            self.udp_packets+=1
++            if flags&(socket.MSG_TRUNC|socket.MSG_CTRUNC):
++                self.metadata_errors+=1;continue
++            try:stamp_ns,drops=kernel_metadata(ancillary)
++            except ValueError:
++                self.metadata_errors+=1;continue
++            if drops is not None:self.kernel_drops=drops
++            age=(self.get_clock().now().nanoseconds-stamp_ns)/1e9
++            if age<0:self.metadata_errors+=1;continue
+             data = parse_status(packet)
+             if data is None:
+                 self.invalid += 1
+@@ -127,22 +145,31 @@ class VehicleStatePublisher(Node):
+                 if self.fault is None:
+                     self.fault = 'Map changed; verify coordinate alignment and restart node'
+                     self.get_logger().error(self.fault)
+-                latest = None
+-            if self.fault is not None or data['timestamp'] == self.last_timestamp:
+-                continue
++                observations.clear()
++            if self.fault is not None:continue
++            if data['timestamp'] == self.last_timestamp:
++                self.duplicate_packets+=1;continue
+             self.last_timestamp = data['timestamp']
+-            self.last_rx = time.monotonic()
++            self.last_rx = time.monotonic()-age
+             self.received += 1
+-            latest = data
+-        if latest is None or self.fault is not None:
++            observations.append((data,stamp_ns))
++        if not observations or self.fault is not None:
+             return
++        for data,stamp_ns in observations:self.publish_odometry(data,stamp_ns)
++        # Command consumers receive the newest observation once per drain.
++        age=time.monotonic()-self.last_rx
++        condition=CmdAndPoseVel.STALE if age>self.config['stale_timeout'] else CmdAndPoseVel.VALID
++        self.publish_vehicle_state(condition,'STALE: vehicle status lost' if condition==CmdAndPoseVel.STALE else 'RECEIVING')
++
++    def publish_odometry(self,latest,stamp_ns):
+         cfg = self.config
+         position, quaternion = transform_state(
+             latest['pose'], [cfg['offset_x'], cfg['offset_y'], cfg['offset_z']],
+             cfg['yaw_offset_deg'])
+         msg = Odometry()
+-        # ROS receipt time, not a claim of simulator/ROS clock synchronization.
+-        msg.header.stamp = self.get_clock().now().to_msg()
++        # Original kernel host receipt, shared with the LiDAR time basis.
++        # A delayed drain must not mint a fresh timestamp or erase real poses.
++        msg.header.stamp.sec,msg.header.stamp.nanosec=divmod(stamp_ns,10**9)
+         msg.header.frame_id = cfg['frame_id']
+         msg.child_frame_id = cfg['child_frame_id']
+         msg.pose.pose.position.x, msg.pose.pose.position.y, msg.pose.pose.position.z = position
+@@ -152,6 +179,7 @@ class VehicleStatePublisher(Node):
+         self.last_odometry = msg
+         self.packet_length = latest['packet_length']
+         self.publisher.publish(msg)
++        self.odom_published+=1
+         if self.tf is not None:
+             transform = TransformStamped()
+             transform.header = msg.header
+@@ -174,31 +202,32 @@ class VehicleStatePublisher(Node):
+         else:
+             state.level, state.message = DiagnosticStatus.OK, 'RECEIVING'
+         fields = {'map_id': self.map_id, 'received_packets': self.received,
+-                  'invalid_packets': self.invalid, 'status_age_seconds': age}
++                  'invalid_packets': self.invalid, 'status_age_seconds': age,
++                  'udp_packets':self.udp_packets,'duplicate_packets':self.duplicate_packets,
++                  'odometry_samples':self.odom_published,'kernel_dropped_packets':self.kernel_drops,
++                  'metadata_errors':self.metadata_errors,'clock_basis':'kernel_host_receipt',
++                  'receive_period_s':self.config['receive_period_s']}
+         state.values = [KeyValue(key=key, value=str(value)) for key, value in fields.items()]
+         msg = DiagnosticArray()
+         msg.header.stamp = self.get_clock().now().to_msg()
+         msg.status = [state]
+         self.diagnostics.publish(msg)
+-        state_msg = CmdAndPoseVel()
+-        state_msg.header.frame_id = self.config['frame_id']
+-        state_msg.child_frame_id = self.config['child_frame_id']
++        if self.fault:condition=CmdAndPoseVel.MAP_CHANGED
++        elif age is None:condition=CmdAndPoseVel.WAITING_FOR_DATA
++        elif age>self.config['stale_timeout']:condition=CmdAndPoseVel.STALE
++        else:condition=CmdAndPoseVel.VALID
++        self.publish_vehicle_state(condition,state.message)
++
++    def publish_vehicle_state(self,condition,reason):
++        state_msg=CmdAndPoseVel()
++        state_msg.header.frame_id=self.config['frame_id'];state_msg.child_frame_id=self.config['child_frame_id']
+         if self.last_odometry is not None:
+-            # Preserve observation time when reporting stale or invalid state.
+-            state_msg.header = self.last_odometry.header
+-            state_msg.pose = self.last_odometry.pose.pose
+-            state_msg.twist = self.last_odometry.twist.twist
+-        state_msg.map_id = self.map_id if self.map_id is not None else -1
+-        state_msg.status_packet_length = self.packet_length
+-        if self.fault:
+-            state_msg.status = CmdAndPoseVel.MAP_CHANGED
+-        elif age is None:
+-            state_msg.status = CmdAndPoseVel.WAITING_FOR_DATA
+-        elif age > self.config['stale_timeout']:
+-            state_msg.status = CmdAndPoseVel.STALE
+-        else:
+-            state_msg.status = CmdAndPoseVel.VALID
+-        state_msg.status_message = state.message
++            state_msg.header=self.last_odometry.header
++            state_msg.pose=self.last_odometry.pose.pose
++            state_msg.twist=self.last_odometry.twist.twist
++        state_msg.map_id=self.map_id if self.map_id is not None else -1
++        state_msg.status_packet_length=self.packet_length
++        state_msg.status=condition;state_msg.status_message=reason
+         self.state_publisher.publish(state_msg)
+ 
+     def destroy_node(self):
+diff --git a/src/morai_vehicle_interface/test/test_state_delivery_latency.py b/src/morai_vehicle_interface/test/test_state_delivery_latency.py
+new file mode 100644
+index 0000000..6edda7a
+--- /dev/null
++++ b/src/morai_vehicle_interface/test/test_state_delivery_latency.py
+@@ -0,0 +1,29 @@
++"""A new UDP observation must reach control without a diagnostic timer tick."""
++import socket
++import time
++from types import SimpleNamespace
++import pytest
++import rclpy
++from vehicle_state_interface_msgs.msg import CmdAndPoseVel
++from morai_vehicle_interface.vehicle_state_publisher import VehicleStatePublisher
++from test_vehicle_state import packet
++
++
++def test_immediate_typed_state_preserves_real_stamp_and_duplicate_watchdog():
++    probe=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);probe.bind(('127.0.0.1',0));port=probe.getsockname()[1];probe.close()
++    rclpy.init(args=['--ros-args','-p',f'status_port:={port}','-p','receive_period_s:=0.005'])
++    node=VehicleStatePublisher();sender=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);odom=[];state=[]
++    node.publisher=SimpleNamespace(publish=odom.append);node.state_publisher=SimpleNamespace(publish=state.append)
++    try:
++        sender.sendto(packet(stamp=1),('127.0.0.1',port));node.receive()
++        assert len(state)==1 and state[0].status==CmdAndPoseVel.VALID
++        assert state[0].header==odom[0].header and state[0].pose==odom[0].pose.pose
++        first_stamp=state[0].header.stamp;first_rx=node.last_rx
++        sender.sendto(packet(stamp=1),('127.0.0.1',port));node.receive()
++        assert len(state)==1 and node.last_rx==first_rx and node.duplicate_packets==1
++        sender.sendto(packet(stamp=2),('127.0.0.1',port));node.receive()
++        assert len(state)==2 and state[-1].header.stamp!=first_stamp
++        last_stamp=state[-1].header.stamp;node.last_rx=time.monotonic()-1.
++        node.publish_diagnostics()
++        assert state[-1].status==CmdAndPoseVel.STALE and state[-1].header.stamp==last_stamp
++    finally:sender.close();node.destroy_node();rclpy.shutdown()
+diff --git a/tests/test_state_udp_timestamps.py b/tests/test_state_udp_timestamps.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a8207b6994e977d22f92728889a538cdcd288bdb
+--- /dev/null
++++ b/tests/test_state_udp_timestamps.py
+@@ -0,0 +1,81 @@
++"""Real private UDP: queueing cannot erase pose history or freshen old data."""
++import socket
++import select
++import struct
++import time
++from types import SimpleNamespace
++
++import pytest
++import rclpy
++from vehicle_state_interface_msgs.msg import CmdAndPoseVel
++from morai_vehicle_interface.vehicle_state_publisher import VehicleStatePublisher
++from morai_common.udp_timing import kernel_metadata
++
++
++def packet(sequence,x=0.):
++    data=bytearray(181);data[:11]=b'#MoraiInfo$';data[-2:]=b'\r\n'
++    struct.pack_into('<I',data,11,152);struct.pack_into('<Q',data,27,sequence)
++    struct.pack_into('<f',data,37,0.);struct.pack_into('<i',data,41,1)
++    struct.pack_into('<6f',data,77,x,0.,0.,0.,0.,0.)
++    return bytes(data)
++
++
++@pytest.fixture
++def receiver():
++    with socket.socket(socket.AF_INET,socket.SOCK_DGRAM)as probe:
++        probe.bind(('127.0.0.1',0));port=probe.getsockname()[1]
++    rclpy.init(args=['--ros-args','-p',f'status_port:={port}','-p','stale_timeout:=0.05'])
++    node=VehicleStatePublisher();sender=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
++    odom=[];states=[]
++    node.publisher=SimpleNamespace(publish=odom.append)
++    node.state_publisher=SimpleNamespace(publish=states.append)
++    # Establish ingress timestamping on this newly created private socket
++    # before the queued-packet experiment. Require the warm-up stamp to be
++    # inside sendto's interval; the delayed-drain assertions stay strict.
++    try:
++        until=time.monotonic()+.2
++        while True:
++            before=time.time_ns();sender.sendto(b'timestamp-warmup',('127.0.0.1',port));after=time.time_ns()
++            assert select.select([node.sock],[],[],.1)[0],'Private UDP warm-up was not received'
++            _,ancillary,_,_=node.sock.recvmsg(4096,socket.CMSG_SPACE(16)+socket.CMSG_SPACE(4))
++            stamp,_=kernel_metadata(ancillary)
++            if before<=stamp<=after:break
++            if time.monotonic()>until:raise AssertionError('Kernel ingress timestamping did not become ready')
++            time.sleep(.001)
++        yield node,sender,port,odom,states
++    finally:sender.close();node.destroy_node();rclpy.shutdown()
++
++
++def ns(stamp):return stamp.sec*10**9+stamp.nanosec
++
++
++def test_delayed_drain_preserves_all_real_poses_and_only_newest_control(receiver):
++    node,sender,port,odom,states=receiver
++    before=time.time_ns();sender.sendto(packet(1,1.),('127.0.0.1',port))
++    time.sleep(.03)
++    sender.sendto(packet(2,2.),('127.0.0.1',port));after=time.time_ns()
++    node.receive()
++    assert len(odom)==2 and len(states)==1
++    assert [p.pose.pose.position.x for p in odom]==[1.,2.]
++    assert before<=ns(odom[0].header.stamp)<ns(odom[1].header.stamp)<=after
++    assert ns(odom[1].header.stamp)-ns(odom[0].header.stamp)>=20_000_000
++    assert states[0].header==odom[-1].header and states[0].pose.position.x==2.
++
++
++def test_old_queued_packet_cannot_become_a_fresh_vehicle_state(receiver):
++    node,sender,port,odom,states=receiver
++    sender.sendto(packet(1),('127.0.0.1',port));sent=time.time_ns();time.sleep(.07)
++    node.receive()
++    assert len(odom)==1 and ns(odom[0].header.stamp)<=sent
++    assert states[-1].status==CmdAndPoseVel.STALE
++    assert time.monotonic()-node.last_rx>=.05
++    node.publish_diagnostics()
++    assert states[-1].status==CmdAndPoseVel.STALE and states[-1].header==odom[0].header
++
++
++def test_duplicate_frame_does_not_refresh_original_kernel_receipt(receiver):
++    node,sender,port,odom,states=receiver
++    sender.sendto(packet(1),('127.0.0.1',port));node.receive();original=node.last_rx
++    time.sleep(.01);sender.sendto(packet(1),('127.0.0.1',port));node.receive()
++    assert len(odom)==1 and len(states)==1 and node.last_rx==original
++    assert node.duplicate_packets==1 and node.metadata_errors==0

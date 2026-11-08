@@ -1,0 +1,450 @@
+diff --git a/tests/test_latency_acceptance.py b/tests/test_latency_acceptance.py
+new file mode 100644
+index 0000000..304d7bd
+--- /dev/null
++++ b/tests/test_latency_acceptance.py
+@@ -0,0 +1,57 @@
++import importlib.util
++import json
++from pathlib import Path
++import subprocess
++import sys
++import pytest
++spec=importlib.util.spec_from_file_location('evaluate_input_latency',Path(__file__).parents[1]/'tools/evaluate_input_latency.py')
++module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
++
++
++def row(i,age=.12,valid=True):
++    return dict(kind='receive',elapsed_s=i+.1,topic='current',stamp_ns=(i+1)*10**9,stamp_age_s=age,
++        receive_monotonic_s=10.+i*.1,valid=valid,status='OK' if valid else 'INVALID')
++
++
++def test_invalid_heartbeats_cannot_pass_a_slow_or_missing_valid_input():
++    rows=[row(i,.001,False)for i in range(30)]+[row(i,.3,True)for i in range(30)]
++    result=module.evaluate(rows,warmup_s=0.)
++    assert not result['delivery_target_passed']
++    assert result['topics']['current']['age']['median_s']==.3
++    assert sum(result['invalid_messages'].values())==30
++
++
++def test_repeated_same_scan_cannot_manufacture_sample_count():
++    result=module.evaluate([row(1)for _ in range(100)],warmup_s=0.)
++    assert result['topics']['current']['age']['count']==1 and not result['delivery_target_passed']
++
++
++def test_good_arrivals_pass_delivery_but_do_not_claim_driving_verification():
++    result=module.evaluate([row(i)for i in range(30)],warmup_s=0.)
++    assert result['delivery_target_passed'] and result['motion_scope']=='no active motion verified'
++
++
++def test_future_source_stamp_is_an_error_not_a_latency_improvement():
++    result=module.evaluate([row(i)for i in range(30)]+[row(50,-.1)],warmup_s=0.)
++    assert not result['delivery_target_passed'] and result['invalid_or_future_stamp']['current']==1
++
++
++def test_healthy_burst_followed_by_missing_stream_cannot_pass():
++    rows=[row(i)for i in range(30)]+[dict(kind='snapshot',elapsed_s=50.)]
++    result=module.evaluate(rows,warmup_s=0.)
++    assert not result['delivery_target_passed'] and result['final_current_silence_s']>10.
++
++
++def test_long_gap_is_not_hidden_by_low_percentile_age():
++    rows=[row(i)for i in range(30)];rows[-1]['receive_monotonic_s']+=1.
++    assert not module.evaluate(rows,warmup_s=0.)['delivery_target_passed']
++
++
++@pytest.mark.parametrize('age,expected_code',[(.12,0),(.3,1)])
++def test_cli_failure_is_visible_to_automated_callers_and_keeps_report(tmp_path,age,expected_code):
++    recording=tmp_path/'recording.jsonl';report=tmp_path/'result.json'
++    recording.write_text(''.join(json.dumps(row(i,age))+'\n' for i in range(30)))
++    result=subprocess.run([sys.executable,str(Path(module.__file__)),str(recording),
++        '--output',str(report),'--warmup-s','0'],capture_output=True,text=True,timeout=15)
++    assert result.returncode==expected_code,result.stderr
++    assert json.loads(report.read_text())['delivery_target_passed']==(expected_code==0)
+diff --git a/tests/test_smooth_input_latency.py b/tests/test_smooth_input_latency.py
+index c83ec8d..88ac07f 100644
+--- a/tests/test_smooth_input_latency.py
++++ b/tests/test_smooth_input_latency.py
+@@ -43,3 +43,15 @@ def test_ros_diagnostic_char_level_accepts_actual_byte_binding():
+     assert recorder.diagnostic_level(b'\x01') == 1
+     assert recorder.diagnostic_level(bytearray([2])) == 2
+     assert recorder.diagnostic_level(0) == 0
++
++
++def test_invalid_heartbeat_does_not_improve_valid_delivery_measurement():
++    history=recorder.LatencyHistory()
++    history.receive('current',10**9,10.,1.2,dict(valid=True))
++    history.receive('current',2*10**9,10.1,2.001,dict(valid=False))
++    history.receive('current',2*10**9,10.2,2.2,dict(valid=True))
++    history.receive('current',3*10**9,10.4,3.25,dict(valid=True))
++    metrics=history.summary()['current']['metrics']
++    assert metrics['valid_stamp_age_s']['min']>.19
++    assert metrics['invalid_stamp_age_s']['max']<.01
++    assert .19<metrics['valid_scan_receive_gap_s']['min']<=metrics['valid_scan_receive_gap_s']['max']<.21
+diff --git a/tools/evaluate_input_latency.py b/tools/evaluate_input_latency.py
+new file mode 100644
+index 0000000..9712d79
+--- /dev/null
++++ b/tools/evaluate_input_latency.py
+@@ -0,0 +1,67 @@
++#!/usr/bin/env python3
++"""Evaluate measured input delivery without counting invalid heartbeats as fresh.
++
++Offline JSONL analysis only. Never publishes, changes thresholds or commands a car.
++"""
++import argparse
++from collections import Counter
++import json
++import math
++from pathlib import Path
++import numpy as np
++
++
++def evaluate(rows,target_p95_s=.2,warmup_s=2.,maximum_age_s=.3,maximum_gap_s=.3):
++    samples={};seen={};last_valid={};last_elapsed={};gaps={};invalid=Counter();future=Counter();speeds=[];active=0;latest_speed=None;end_elapsed=0.
++    for row in rows:
++        end_elapsed=max(end_elapsed,float(row.get('elapsed_s',0.)))
++        if row.get('kind')!='receive' or row.get('elapsed_s',0.)<warmup_s:continue
++        topic=row.get('topic');status=row.get('status')
++        if topic=='state':
++            latest_speed=abs(row['speed_mps']) if row.get('status')==1 and isinstance(row.get('speed_mps'),(int,float)) else None
++            if latest_speed is not None:speeds.append(latest_speed)
++        if topic=='controller' and isinstance(status,dict) and status.get('active') is True and latest_speed is not None and latest_speed>.1:active+=1
++        if row.get('valid') is False:
++            invalid[topic+':'+str(status)]+=1;continue
++        if row.get('valid') is not True:continue
++        age=row.get('stamp_age_s');stamp=row.get('stamp_ns');received=row.get('receive_monotonic_s')
++        if not isinstance(age,(int,float)) or not math.isfinite(age) or not stamp or age<0:
++            future[topic]+=1;continue
++        observed=seen.setdefault(topic,set())
++        if stamp in observed:continue
++        observed.add(stamp);samples.setdefault(topic,[]).append(age);last_elapsed[topic]=row['elapsed_s']
++        if isinstance(received,(int,float)):
++            if topic in last_valid:gaps.setdefault(topic,[]).append(received-last_valid[topic])
++            last_valid[topic]=received
++    def metrics(values):
++        return dict(count=len(values),median_s=float(np.median(values)),p95_s=float(np.percentile(values,95)),
++            p99_s=float(np.percentile(values,99)),maximum_s=max(values)) if values else None
++    stats={topic:dict(age=metrics(values),receive_gap=metrics(gaps.get(topic,[]))) for topic,values in samples.items()}
++    current=stats.get('current',{}).get('age');current_invalid=sum(n for k,n in invalid.items() if k.startswith('current:'))
++    enough=current is not None and current['count']>=20
++    gap=stats.get('current',{}).get('receive_gap')
++    silence=end_elapsed-last_elapsed['current'] if 'current' in last_elapsed else None
++    passed=bool(enough and current['p95_s']<=target_p95_s and current['maximum_s']<=maximum_age_s
++        and gap and gap['maximum_s']<=maximum_gap_s and silence is not None and silence<=maximum_gap_s
++        and current_invalid==0 and future['current']==0)
++    return dict(target_p95_s=target_p95_s,maximum_age_target_s=maximum_age_s,maximum_gap_target_s=maximum_gap_s,
++        final_current_silence_s=silence,delivery_target_passed=passed,minimum_current_samples=20,
++        topics=stats,invalid_messages=dict(invalid),invalid_or_future_stamp=dict(future),
++        motion_scope='active motion observed' if active and max(speeds,default=0.)>.1 else 'no active motion verified',
++        maximum_observed_speed_mps=max(speeds,default=None),warmup_s=warmup_s,
++        limitation='Arrival timing at one subscriber, original source stamps, first valid sample per scan only. A passed delivery target is not a driving or collision-avoidance certificate.')
++
++
++def main():
++    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('recording',type=Path)
++    parser.add_argument('--output',type=Path,required=True);parser.add_argument('--target-p95-s',type=float,default=.2)
++    parser.add_argument('--warmup-s',type=float,default=2.);args=parser.parse_args()
++    if not math.isfinite(args.target_p95_s) or args.target_p95_s<=0 or not math.isfinite(args.warmup_s) or args.warmup_s<0:parser.error('Invalid target or warmup')
++    result=evaluate((json.loads(line)for line in args.recording.open()),args.target_p95_s,args.warmup_s)
++    args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(result,indent=2)+'\n')
++    print(json.dumps({k:result[k]for k in ['delivery_target_passed','motion_scope','invalid_messages','topics']}))
++    # A shell/CI caller must not mistake a failed measurement for success.
++    if not result['delivery_target_passed']:raise SystemExit(1)
++
++
++if __name__=='__main__':main()
+diff --git a/tools/record_smooth_latency.py b/tools/record_smooth_latency.py
+index 3a29562..1e4c341 100644
+--- a/tools/record_smooth_latency.py
++++ b/tools/record_smooth_latency.py
+@@ -36,6 +36,8 @@ class LatencyHistory:
+     def __init__(self, limit=256):
+         self.limit = limit
+         self.latest = {}
++        self.last_valid = {}
++        self.last_valid_stamp = {}
+         self.first_received = defaultdict(OrderedDict)
+         self.counts = defaultdict(int)
+         self.samples = defaultdict(lambda: defaultdict(list))
+@@ -63,6 +65,16 @@ class LatencyHistory:
+         self.latest[key] = row; self.counts[key] += 1
+         for field in ('stamp_age_s', 'receive_gap_s', 'stamp_gap_s'):
+             if row[field] is not None:self.samples[key][field].append(row[field])
++        # Invalid heartbeat timestamps must not make delivery look fresh.
++        # Track valid source scans separately, including gaps between new scans.
++        if row.get('valid') is not None:
++            label='valid' if row['valid'] else 'invalid'
++            if row['stamp_age_s'] is not None:self.samples[key][label+'_stamp_age_s'].append(row['stamp_age_s'])
++            if row['valid'] and stamp and stamp>self.last_valid_stamp.get(key,0):
++                previous_valid=self.last_valid.get(key)
++                if previous_valid is not None:self.samples[key]['valid_scan_receive_gap_s'].append(monotonic-previous_valid)
++                self.last_valid[key]=monotonic
++                self.last_valid_stamp[key]=stamp
+         for upstream, delay in row['matched_upstream_receive_delay_s'].items():
+             self.samples[key]['matched_' + upstream + '_delay_s'].append(delay)
+         return row
+@@ -129,7 +141,12 @@ def main():
+                     'message', 'active', 'data_hold', 'obstacle_wait', 'last_stop_reason',
+                     'reason', 'input_valid', 'emergency', 'emergency_latched', 'sensor_age_s',
+                     'state_stamp_s', 'stamp_s', 'processing_ms', 'candidate_age_s',
+-                    'active_path_valid', 'search_status', 'retained_while_replanning') if field in payload}
++                    'active_path_valid', 'search_status', 'retained_while_replanning',
++                    'active_target_speed_mps','last_emitted_steer','corner_speed_hold','corner_hold_context',
++                    'status','kernel_dropped_packets','metadata_errors','expired_scans','superseded_scans',
++                    'scans','receive_buffer_bytes','assembly','timestamp_basis','scan_age_s',
++                    'source_stamp_s','published_at_s','source_age_s','bridge_processing_ms',
++                    'raw_callback_to_publish_ms','source') if field in payload}
+         else:
+             metadata.update(frame_id=msg.header.frame_id)
+             if hasattr(msg, 'valid'):metadata.update(valid=bool(msg.valid), status=msg.status, objects=len(msg.objects))
+@@ -146,7 +163,10 @@ def main():
+         ('canonical', '/perception/planning_obstacles', TrackedObstacles),
+         ('current', '/safety/current_obstacles', TrackedObstacles),
+         ('state', '/vehicle/state', CmdAndPoseVel),
++        ('vehicle_diagnostics', '/vehicle/status', DiagnosticArray),
+         ('lidar_diagnostics', '/lidar/status', DiagnosticArray),
++        ('transport', '/lidar/transport_status', String),
++        ('occupancy_timing', '/safety/occupancy_timing', String),
+         ('map_diagnostics', '/map_scene/status', DiagnosticArray),
+         ('controller', '/navigation/controller_status', String),
+         ('execution', '/planning/execution_status', String),
+diff --git a/tools/verify_morai_burst_receiver.py b/tools/verify_morai_burst_receiver.py
+new file mode 100644
+index 0000000..01f995d
+--- /dev/null
++++ b/tools/verify_morai_burst_receiver.py
+@@ -0,0 +1,112 @@
++#!/usr/bin/env python3
++"""Private UDP/domain 118 integration: complete frames, native decoder and age.
++
++Synthetic packets only. Never accesses live MORAI UDP or sends vehicle commands.
++"""
++import json
++import os
++from pathlib import Path
++import socket
++import struct
++import subprocess
++import sys
++import tempfile
++import time
++
++
++def packet(index,tick):
++    data=bytearray(1206)
++    for block in range(12):
++        struct.pack_into('<HH',data,block*100,0xeeff,index*480+block*40)
++        data[block*100+4:block*100+100]=struct.pack('<HB',5000,80)*32
++    struct.pack_into('<I',data,1200,tick);data[-2:]=bytes([0x37,0x22])
++    return bytes(data)
++
++
++def main():
++    root=Path(__file__).resolve().parents[1];vendor=root/'vendor/velodyne/root/opt/ros/jazzy'
++    lib=str(vendor/'lib');py=str(vendor/'lib/python3.12/site-packages')
++    if lib not in os.environ.get('LD_LIBRARY_PATH','').split(':'):
++        env=dict(os.environ);env['LD_LIBRARY_PATH']=lib+':'+env.get('LD_LIBRARY_PATH','')
++        env['PYTHONPATH']=py+':'+env.get('PYTHONPATH','')
++        os.execve(sys.executable,[sys.executable,*sys.argv],env)
++    sys.path.insert(0,py)
++    os.environ['ROS_DOMAIN_ID']='118';os.environ['ROS_AUTOMATIC_DISCOVERY_RANGE']='LOCALHOST'
++    import rclpy
++    from rclpy.executors import SingleThreadedExecutor
++    from sensor_msgs.msg import PointCloud2
++    from sensor_msgs_py import point_cloud2
++    from std_msgs.msg import String
++    from velodyne_msgs.msg import VelodyneScan
++    from morai_lidar_perception.morai_burst_receiver import MoraiBurstReceiver
++    with socket.socket(socket.AF_INET,socket.SOCK_DGRAM)as probe:
++        probe.bind(('127.0.0.1',0));port=probe.getsockname()[1]
++    rclpy.init(args=['--ros-args','-p',f'port:={port}'])
++    receiver=MoraiBurstReceiver();probe=rclpy.create_node('isolated_morai_receiver_probe')
++    executor=SingleThreadedExecutor();executor.add_node(receiver);executor.add_node(probe)
++    scans=[];clouds=[];transport=[]
++    probe.create_subscription(VelodyneScan,'/velodyne_packets',scans.append,10)
++    probe.create_subscription(PointCloud2,'/velodyne_points',clouds.append,10)
++    probe.create_subscription(String,'/lidar/transport_status',lambda m:transport.append(json.loads(m.data)),10)
++    def spin(seconds):
++        end=time.monotonic()+seconds
++        while time.monotonic()<end:executor.spin_once(timeout_sec=.005)
++    sender=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
++    def send(tick,missing=None):
++        before=time.time_ns()
++        for i in range(75):
++            if i!=missing:sender.sendto(packet(i,tick),('127.0.0.1',port))
++        return before,time.time_ns()
++    def tick(scan):return struct.unpack_from('<I',bytes(scan.packets[0].data),1200)[0]
++    command=[str(vendor/'lib/velodyne_pointcloud/velodyne_transform_node'),'--ros-args',
++             '-p',f'calibration:={vendor}/share/velodyne_pointcloud/params/VLP16db.yaml',
++             '-p','model:=VLP16','-p','organize_cloud:=true','-p',"fixed_frame:=''",'-p',"target_frame:=''"]
++    report=dict(synthetic=True,domain=118,vehicle_commands=False)
++    process=None
++    try:
++        with tempfile.TemporaryFile()as log:
++            process=subprocess.Popen(command,env=dict(os.environ),stdout=log,stderr=log)
++            spin(1.5)
++            if process.poll() is not None:
++                log.seek(0);raise RuntimeError(log.read().decode(errors='replace')[-3000:])
++            for i in range(4):send(i);spin(.15)
++            assert [tick(s)for s in scans]==list(range(4))
++            assert len(clouds)==4 and all(m.width*m.height==28800 for m in clouds)
++            assert [m.header.stamp for m in clouds]==[m.header.stamp for m in scans]
++            assert all(bytes(p.data)==packet(i,tick(s))for s in scans for i,p in enumerate(s.packets))
++            send(4,missing=37);spin(.15)
++            assert len(scans)==4
++            send(5);spin(.15);assert len(scans)==5 and tick(scans[-1])==5
++            # Let UDP run while the ROS executor is paused. Header must retain
++            # the kernel arrival time, not become fresh when publishing resumes.
++            before,after=send(6);time.sleep(.12);spin(.1)
++            stamp=scans[-1].header.stamp.sec*10**9+scans[-1].header.stamp.nanosec
++            assert tick(scans[-1])==6 and before<=stamp<=after
++            assert time.time_ns()-stamp>=120_000_000
++            send(7);time.sleep(.02);send(8);time.sleep(.02);spin(.1)
++            assert tick(scans[-1])==8 and 7 not in [tick(s)for s in scans]
++            old_count=len(scans);send(9);time.sleep(.55);spin(.1)
++            assert len(scans)==old_count and receiver.expired>=1
++            assert transport[-1]['status']=='STALE' and transport[-1]['scan_age_s']>.5
++            send(10);spin(.15);assert tick(scans[-1])==10
++            assert receiver.metadata_errors==0 and receiver.kernel_drops==0
++            time_arrays=[point_cloud2.read_points(c,field_names=('time',),skip_nans=False)['time'] for c in clouds]
++            report.update(passed=True,complete_scan_count=len(scans),native_cloud_count=len(clouds),
++                malformed_frame_rejected=True,delayed_publish_preserved_kernel_time=True,
++                expired_frame_rejected=True,latest_complete_only=True,diagnostics_use_original_source_age=True,
++                receive_buffer_bytes=receiver.actual_buffer,kernel_dropped_packets=receiver.kernel_drops,
++                metadata_errors=receiver.metadata_errors,assembly=dict(receiver.assembler.counts),
++                maximum_cloud_point_time_span_s=max(float(t.max()-t.min())for t in time_arrays))
++    finally:
++        sender.close()
++        if process is not None:
++            process.terminate()
++            try:process.wait(timeout=3.)
++            except subprocess.TimeoutExpired:process.kill();process.wait()
++        executor.shutdown();receiver.destroy_node();probe.destroy_node();rclpy.shutdown()
++    output=root/'verification/morai_burst_receiver_integration.json'
++    output.parent.mkdir(exist_ok=True);output.write_text(json.dumps(report,indent=2)+'\n')
++    print(json.dumps(report))
++
++
++if __name__=='__main__':main()
+diff --git a/tools/verify_morai_lidar_scan_boundary.py b/tools/verify_morai_lidar_scan_boundary.py
+new file mode 100644
+index 0000000..69b0552
+--- /dev/null
++++ b/tools/verify_morai_lidar_scan_boundary.py
+@@ -0,0 +1,115 @@
++#!/usr/bin/env python3
++"""Isolated native Velodyne-driver check using synthetic MORAI packet bursts.
++
++Only private loopback UDP and ROS domain 117 are used. No vehicle topics,
++services, commands, live UDP sockets, or simulator configuration are touched.
++"""
++import argparse
++import json
++import math
++import os
++from pathlib import Path
++import socket
++import struct
++import subprocess
++import sys
++import tempfile
++import threading
++import time
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output', type=Path, default=Path('verification/morai_lidar_scan_boundary.json'))
++    args = parser.parse_args()
++    root = Path(__file__).resolve().parents[1]
++    vendor = root / 'vendor/velodyne/root/opt/ros/jazzy'
++    # Match the vendored message/library paths used by run_map_obstacles.sh.
++    # Re-exec once because the dynamic linker reads its path at process start.
++    python_path = str(vendor/'lib/python3.12/site-packages')
++    library_path = str(vendor/'lib')
++    if library_path not in os.environ.get('LD_LIBRARY_PATH','').split(':'):
++        env=dict(os.environ)
++        env['LD_LIBRARY_PATH']=library_path+':'+env.get('LD_LIBRARY_PATH','')
++        env['PYTHONPATH']=python_path+':'+env.get('PYTHONPATH','')
++        os.execve(sys.executable,[sys.executable,*sys.argv],env)
++    sys.path.insert(0,python_path)
++    os.environ['ROS_DOMAIN_ID'] = '117'
++    os.environ['ROS_AUTOMATIC_DISCOVERY_RANGE'] = 'LOCALHOST'
++    import rclpy
++    from rclpy.qos import qos_profile_sensor_data
++    from velodyne_msgs.msg import VelodyneScan
++
++    rclpy.init(args=[])
++    node = rclpy.create_node('isolated_morai_scan_boundary')
++    rows = []
++    def receive(msg):
++        packets = msg.packets
++        stamps = [p.stamp.sec + p.stamp.nanosec / 1e9 for p in packets]
++        ids = [struct.unpack_from('<I', bytes(p.data), 1200)[0] for p in packets]
++        first = [struct.unpack_from('<H', bytes(p.data), 2)[0] for p in packets]
++        last = struct.unpack_from('<H', bytes(packets[-1].data), 1102)[0]
++        rows.append(dict(count=len(packets), span_s=max(stamps)-min(stamps),
++                         frame_ids=sorted(set(ids)), azimuths=first, last_block=last))
++    subscription = node.create_subscription(VelodyneScan, '/velodyne_packets', receive, qos_profile_sensor_data)
++    report = dict(synthetic=True, domain=117, vehicle_commands=False, trials={})
++    try:
++        for name, angle in [('legacy', -1.), ('morai_boundary', math.radians(355.))]:
++            rows.clear()
++            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
++                probe.bind(('127.0.0.1', 0)); port = probe.getsockname()[1]
++            command = [str(vendor/'lib/velodyne_driver/velodyne_driver_node'), '--ros-args',
++                       '-p', 'device_ip:=127.0.0.1', '-p', f'port:={port}', '-p', 'model:=VLP16',
++                       '-p', 'rpm:=600.0', '-p', 'gps_time:=false', '-p', f'cut_angle:={angle}']
++            with tempfile.TemporaryFile() as log:
++                process = subprocess.Popen(command, env=dict(os.environ), stdout=log, stderr=log)
++                try:
++                    ready = time.monotonic()+4.
++                    while time.monotonic()<ready and node.count_publishers('/velodyne_packets') == 0:
++                        rclpy.spin_once(node, timeout_sec=.02)
++                    assert process.poll() is None and node.count_publishers('/velodyne_packets')>0
++                    # Graph discovery can precede DDS endpoint association.
++                    # Do not classify an unassociated startup sample as loss.
++                    associated = time.monotonic()+.8
++                    while time.monotonic()<associated:rclpy.spin_once(node,timeout_sec=.02)
++                    errors = []
++                    def send():
++                        try:
++                            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sender:
++                                for frame in range(12):
++                                    for index in range(75):
++                                        packet = bytearray(1206)
++                                        for block in range(12):
++                                            struct.pack_into('<HH', packet, block*100, 0xeeff, index*480+block*40)
++                                        struct.pack_into('<I', packet, 1200, frame)
++                                        packet[1204:1206] = bytes([0x37,0x22])
++                                        sender.sendto(packet, ('127.0.0.1',port))
++                                    time.sleep(.12)
++                        except Exception as error:errors.append(str(error))
++                    thread=threading.Thread(target=send);thread.start()
++                    end=time.monotonic()+2.3
++                    while time.monotonic()<end:rclpy.spin_once(node,timeout_sec=.01)
++                    thread.join();assert not errors,errors
++                finally:
++                    process.terminate()
++                    try:process.wait(timeout=3.)
++                    except subprocess.TimeoutExpired:process.kill();process.wait()
++                report['trials'][name]=list(rows)
++            # Let discovery remove the terminated driver before the next trial.
++            end=time.monotonic()+1.
++            while time.monotonic()<end:rclpy.spin_once(node,timeout_sec=.02)
++        legacy=report['trials']['legacy'];fixed=report['trials']['morai_boundary']
++        report['legacy_reproduced_mixed_frames']=bool(legacy and all(r['count']==76 and len(r['frame_ids'])>1 for r in legacy))
++        report['fixed_complete_unmixed_frames']=bool(len(fixed)==12 and all(
++            r['count']==75 and len(r['frame_ids'])==1 and r['azimuths']==list(range(0,36000,480))
++            and r['last_block']==35960 and r['span_s']<.02 for r in fixed))
++        report['passed']=report['legacy_reproduced_mixed_frames'] and report['fixed_complete_unmixed_frames']
++        args.output.parent.mkdir(parents=True,exist_ok=True)
++        args.output.write_text(json.dumps(report,indent=2)+'\n')
++        print(json.dumps({k:v for k,v in report.items() if k!='trials'}))
++        if not report['passed']:raise SystemExit(1)
++    finally:
++        node.destroy_subscription(subscription);node.destroy_node();rclpy.shutdown()
++
++
++if __name__=='__main__':main()

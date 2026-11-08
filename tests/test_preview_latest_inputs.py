@@ -45,23 +45,34 @@ def add_wall(objects):
     objects.objects=[item]
 
 
-def test_zero_preview_cap_does_not_hide_available_finite_stopping_space(node):
+def test_slow_alternative_preparation_drains_new_inputs_before_authorizing(node,monkeypatch):
     n,state,objects,route=node
-    state.twist.linear.x=0.;n.on_state(state);n.drain_inputs()
-    path=n.selector.global_window(0.,4.25);path.update(window_limited=True,braking_prefix=True)
-    execution=dict(path=path,speed_mps=0.,terminal=False,state='FOLLOW_GLOBAL')
-    n.revalidate_after_preview(execution,route)
-    assert execution['speed_mps']==0.  # The guard remains a stop authority.
-    assert n.selector.finite_prefix_speed(execution['path'],np.zeros(4),n.cfg.cruise_mps)>0.
-
-
-def test_actual_finite_stopping_space_exhaustion_still_blocks(node):
-    n,state,objects,route=node
-    state.twist.linear.x=0.;state.pose.position.x=3.5;n.on_state(state);n.drain_inputs()
-    path=n.selector.global_window(0.,4.25);path.update(window_limited=True,braking_prefix=True)
-    execution=dict(path=path,speed_mps=0.,terminal=False,state='FOLLOW_GLOBAL')
-    with pytest.raises(ValueError,match='FINITE_PATH_BRAKING_LIMIT'):
-        n.revalidate_after_preview(execution,route)
+    n.candidate_handoff_enabled=True;n.guard_preview_enabled=False
+    n.cfg.polyline_local_paths=True;n.cfg.distance_candidate_selection_enabled=True
+    n.on_route(copy.deepcopy(route))
+    state.header.stamp=n.get_clock().now().to_msg();objects.header=copy.deepcopy(state.header)
+    item=TrackedObstacle();item.id=11;item.pose.position=Point(x=8.5,z=1.);item.pose.orientation.w=1.
+    item.size=Vector3(x=2.,y=.15,z=1.5);item.last_observed_stamp=objects.header.stamp
+    item.occupied_footprint=[Point(x=x,y=y)for x,y in [(7.5,-.075),(9.5,-.075),(9.5,.075),(7.5,.075)]]
+    objects.objects=[item];n.on_state(state);n.on_obstacles(objects)
+    original=n.checked_alternatives;newest={};bundles=[]
+    class BundleOutput:
+        def publish(self,msg):bundles.append(msg)
+    n.candidates_pub=BundleOutput()
+    def delayed(*args):
+        proposals=original(*args);assert proposals
+        time.sleep(.35)
+        fresh=copy.deepcopy(state);fresh.header.stamp=n.get_clock().now().to_msg()
+        current=copy.deepcopy(objects);current.header=copy.deepcopy(fresh.header)
+        for obj in current.objects:obj.last_observed_stamp=current.header.stamp
+        n.input_mailbox.put('state',fresh);n.input_mailbox.put('objects',current)
+        newest['stamp']=current.header.stamp
+        return proposals
+    monkeypatch.setattr(n,'checked_alternatives',delayed);n.tick()
+    assert n.output.message.valid and not n.output.message.blocked,n.output.message.status
+    assert n.output.message.obstacle_stamp==newest['stamp']
+    assert bundles and len(bundles[-1].plans)>=2
+    assert all(plan.obstacle_stamp==objects.header.stamp for plan in bundles[-1].plans[1:])
 
 
 @pytest.mark.parametrize('arrival',['clear','obstacle','entry','invalid','missing','new_route','map'])

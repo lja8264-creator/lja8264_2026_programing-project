@@ -19,8 +19,12 @@ def start(context):
     geometry={k:float(vehicle_geometry[k]) for k in ('wheelbase','max_steer_deg','steering_command_limit','front','rear','half_width')}
     geometry['continuous_polygon_sweep']=configuration['vehicle_command_bridge']['ros__parameters'].get('continuous_polygon_sweep',True)
     geometry['fixed_cruise_speed']=boolean('fixed_speed')
+    follow_requested=context.launch_configurations.get('follow_lattice_route','false').lower() in ('true','1','yes')
     guard_policy={k:float(configuration['vehicle_command_bridge']['ros__parameters'][k]) for k in
                   ('safety_reaction_s','safety_deceleration_mps2','safety_clearance_m')}
+    if follow_requested:
+        follow_guard=yaml.safe_load(config.with_name('lattice_follow.yaml').read_text()).get('vehicle_command_bridge',{}).get('ros__parameters',{})
+        guard_policy.update({k:float(follow_guard[k]) for k in guard_policy if k in follow_guard})
     follower_profile=dict(vehicle_geometry)
     follower_profile.update(yaml.safe_load(config.with_name('lattice_follow.yaml').read_text()).get('path_tracker',{}).get('ros__parameters',{}))
     pursuit_policy={**{'guard_pursuit_'+k:follower_profile.get(k,v)for k,v in [('lookahead_base_m',2.),('lookahead_time_s',.8),('maximum_lookahead_m',30.),('minimum_lookahead_time_s',0.)]},'guard_pursuit_curvature_lookahead':follower_profile.get('curvature_lookahead',False),
@@ -32,7 +36,6 @@ def start(context):
     frame='mgeo_local'
     # Keep the inspection/legacy fixed profile at 30. Explicit Stage2 follow
     # uses the requested cruise, including the user's new 50 km/h profile.
-    follow_requested=context.launch_configurations.get('follow_lattice_route','false').lower() in ('true','1','yes')
     speed=30. if boolean('fixed_speed') and not follow_requested else float(value('max_speed_kmh'));drive=boolean('drive_enabled')
     inspection=boolean('inspection_only')
     follow_local=context.launch_configurations.get('follow_lattice_route','false').lower() in ('true','1','yes')
@@ -42,7 +45,13 @@ def start(context):
     if inspection and follow_local:raise ValueError('Route execution requires inspection_only:=false')
     if inspection and (drive or boolean('auto_start')):
         raise ValueError('Stage 1 is manual inspection only: drive_enabled and auto_start must be false')
-    traffic_fsm=boolean('traffic_light_fsm') and follow_local
+    parking_control=boolean('parking_control')
+    traffic_fsm=boolean('traffic_light_fsm') and (follow_local or parking_control)
+    # The explicit MORAI braking switch covers downstream obstacle speed
+    # governors as well as the bridge; otherwise they still demand a stop.
+    executor_braking=({} if boolean('emergency_braking_enabled') else
+        {'nominal_guard_enabled':False,'moving_guard_profile_enabled':False,'nominal_cap_carry_enabled':False})
+    planner_braking={} if boolean('emergency_braking_enabled') else {'guard_preview_enabled':False}
     common={'frame_id':frame,'max_speed_kmh':speed,'drive_enabled':drive,'auto_safety_recovery':recover}
     nodes=[LogInfo(msg='Stage 1: MANUAL DRIVING; no tracker or UDP command bridge' if inspection else f'Effective driving profile: {speed:.1f}km/h, fixed_speed={boolean("fixed_speed")}, drive_enabled={drive}'),
         Node(package='morai_vehicle_interface',executable='vehicle_state_publisher',
@@ -60,9 +69,9 @@ def start(context):
                           # than forcing 50km/h through a legacy 20m connector.
                           'lane_change_length':max(20.,transition_length(speed/3.6,6.)) if follow_local else 20.,
                           'save_path':value('save_path') or str(Path.home()/'.ros/morai_navigation/last_plan.json')}],output='screen'))
-    if not inspection:
+    if not inspection and not parking_control:
         nodes += [Node(package='morai_vehicle_interface',executable='vehicle_command_bridge',
-             parameters=[str(config),*([str(config.with_name('lattice_follow.yaml'))] if follow_local else []),common,geometry,guard_policy,{'traffic_light_fsm_enabled':traffic_fsm,'safety_latch_restore_path':value('safety_latch_restore_path'),'hold_steering_on_stop':follow_local,'command_port':int(value('command_port')),'safety_enabled':boolean('lattice_enabled') and boolean('emergency_braking_enabled')}],remappings=[('/perception/planning_obstacles','/safety/current_obstacles')] if follow_local else [],output='screen'),
+             parameters=[str(config),*([str(config.with_name('lattice_follow.yaml'))] if follow_local else []),common,geometry,guard_policy,{'traffic_light_fsm_enabled':traffic_fsm,'safety_latch_restore_path':value('safety_latch_restore_path'),'safety_latch_enabled':boolean('safety_latch_enabled'),'hold_steering_on_stop':follow_local,'command_port':int(value('command_port')),'safety_enabled':boolean('lattice_enabled') and boolean('emergency_braking_enabled')}],remappings=[('/perception/planning_obstacles','/safety/current_obstacles')] if follow_local else [],output='screen'),
         Node(package='morai_navigation',executable='path_tracker',
              parameters=[str(config),*([str(config.with_name('lattice_follow.yaml'))] if follow_local else []),common,geometry,{'traffic_light_fsm_enabled':traffic_fsm,'hold_steering_on_stop':follow_local,'safety_enabled':boolean('lattice_enabled') and boolean('emergency_braking_enabled'),'fixed_speed':boolean('fixed_speed'),'lattice_enabled':boolean('lattice_enabled'),'auto_start':boolean('auto_start'),'corner_speed_kmh':min(speed,float(value('corner_speed_kmh')))}],output='screen'),
         Node(package='morai_navigation',executable='route_rviz',
@@ -71,13 +80,13 @@ def start(context):
     if follow_local:
         nodes.append(Node(package='morai_navigation',executable='execution_obstacle_bridge',parameters=[{'frame_id':frame,'immediate_scan_updates':True}],additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1'},output='screen'))
         nodes.append(Node(package='morai_navigation',executable='local_path_executor',
-            parameters=[str(config.with_name('lattice_follow.yaml')),geometry,guard_policy,{'map_path':map_path,'frame_id':frame,'max_speed_kmh':speed,'allow_lane_changes':boolean('allow_lane_changes')}],
+            parameters=[str(config.with_name('lattice_follow.yaml')),geometry,guard_policy,{'map_path':map_path,'frame_id':frame,'max_speed_kmh':speed,'allow_lane_changes':boolean('allow_lane_changes')},executor_braking],
             additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1'},output='screen'))
     if inspection or follow_local:
         nodes.append(Node(package='morai_navigation',executable='lattice_route_planner' if follow_local else 'lattice_inspector',
             remappings=[('/planning/local_plan','/planning/local_plan_candidate'),('/planning/local_path','/planning/proposed_local_path')] if follow_local else [],
             additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1'},
-            parameters=[str(config.with_name('lattice_stage1.yaml')),*([str(config.with_name('lattice_follow.yaml'))] if follow_local else []),geometry,*([guard_policy,pursuit_policy] if follow_local else []),
+            parameters=[str(config.with_name('lattice_stage1.yaml')),*([str(config.with_name('lattice_follow.yaml'))] if follow_local else []),geometry,*([guard_policy,pursuit_policy,planner_braking] if follow_local else []),
                 {'map_path':map_path,'frame_id':frame,'candidate_count':int(value('candidate_count')),
                  'candidate_spacing_m':float(value('candidate_spacing_m')),
                  'minimum_horizon_m':float(value('minimum_horizon_m')),
@@ -90,7 +99,7 @@ def start(context):
                           parameters=[geometry,{'require_tracked_obstacles':True,'map_path':map_path,'frame_id':frame,'max_speed_kmh':speed,'fixed_speed':boolean('fixed_speed'),'lane_behavior_enabled':boolean('lane_behavior_enabled'),'lane_change_min_gain_s':float(value('lane_change_min_gain_s')),'lane_change_cost_s':float(value('lane_change_cost_s')),'return_to_global_enabled':boolean('return_to_global_enabled'),'return_to_global_clear_s':float(value('return_to_global_clear_s')),'allow_lane_changes':boolean('allow_lane_changes')}],output='screen'))
     if traffic_fsm:
         nodes.append(Node(package='morai_navigation',executable='traffic_light_fsm',
-            parameters=[str(config.with_name('traffic_fsm.yaml')),
+            parameters=[str(config.with_name('traffic_fsm.yaml')),*([str(config.with_name('lattice_follow.yaml'))] if follow_local else []),
                 {'frame_id':frame,'map_path':map_path,'max_speed_kmh':speed,'front_m':geometry['front'],'rear':geometry['rear'],
                  'signal_source':value('traffic_signal_source'),
                  'simulator_three_lamp_left_on_green':boolean('simulator_three_lamp_left_on_green')}],
@@ -107,9 +116,9 @@ def start(context):
 
 
 def generate_launch_description():
-    defaults={'return_to_global_enabled':'true','return_to_global_clear_s':'0.0','lane_behavior_enabled':'true','lane_change_min_gain_s':'2.0','lane_change_cost_s':'2.0','fixed_speed':'false','lattice_enabled':'false','drive_enabled':'false','auto_start':'false','max_speed_kmh':'30.0','corner_speed_kmh':'30.0',
+    defaults={'parking_control':'false','return_to_global_enabled':'true','return_to_global_clear_s':'0.0','lane_behavior_enabled':'true','lane_change_min_gain_s':'2.0','lane_change_cost_s':'2.0','fixed_speed':'false','lattice_enabled':'false','drive_enabled':'false','auto_start':'false','max_speed_kmh':'30.0','corner_speed_kmh':'30.0',
               'rviz':'true','camera':'true','lane_window':'false','traffic_signal_source':'camera','simulator_three_lamp_left_on_green':'false','traffic_light_fsm':'false',
               'allow_lane_changes':'true','append_goals':'true','map_path':'','status_port':'9094','camera_port':'9092','command_port':'9093','recorded_route':'','save_path':'',
               'global_curve_seed_path':'~/.ros/morai_navigation/global_curve_seed.json',
-              'emergency_braking_enabled':'true','safety_latch_restore_path':'','auto_safety_recovery':'false','follow_lattice_route':'false','inspection_only':'false','candidate_count':'7','candidate_spacing_m':'1.3','minimum_horizon_m':'35.0','maximum_horizon_m':'35.0','horizon_time_s':'3.0'}
+              'emergency_braking_enabled':'true','safety_latch_enabled':'true','safety_latch_restore_path':'','auto_safety_recovery':'false','follow_lattice_route':'false','inspection_only':'false','candidate_count':'7','candidate_spacing_m':'1.3','minimum_horizon_m':'35.0','maximum_horizon_m':'35.0','horizon_time_s':'3.0'}
     return LaunchDescription([DeclareLaunchArgument(k,default_value=v) for k,v in defaults.items()]+[OpaqueFunction(function=start)])

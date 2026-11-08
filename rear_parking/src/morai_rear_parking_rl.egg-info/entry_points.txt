@@ -1,0 +1,2 @@
+[console_scripts]
+parking-rl = parking_rl.cli:main

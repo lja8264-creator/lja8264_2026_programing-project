@@ -19,6 +19,7 @@ from .data_hold import DataHold
 from .speed_limit_hold import SpeedLimitHold
 from .corner_speed_hold import CornerSpeedHold
 from .traffic_constraint import traffic_constraint_limit
+from .telemetry_motion import telemetry_repositioned
 
 
 def recoverable_safety_event(event,near_miss=False):
@@ -38,7 +39,6 @@ class PathTracker(Node):
         self.drive_enabled=parameter(self,'drive_enabled',False)
         self.auto_start=parameter(self,'auto_start',False)
         self.resume_started_mission=parameter(self,'resume_started_mission',False)
-        self.immediate_validated_resume=parameter(self,'immediate_validated_resume',False)
         self.lattice_enabled=parameter(self,'lattice_enabled',False)
         self.safety_enabled=parameter(self,'safety_enabled',False)
         self.auto_safety_recovery=parameter(self,'auto_safety_recovery',False)
@@ -67,6 +67,9 @@ class PathTracker(Node):
         if not math.isfinite(self.recovery_probe_speed) or not 0<self.recovery_probe_speed<=self.speed/3.6:
             raise ValueError('Invalid recovery probe speed')
         self.fixed_speed=parameter(self,'fixed_speed',False)
+        self.command_speed_rise=parameter(self,'command_speed_rise_mps2',2. if self.fixed_speed else 1.)
+        if not math.isfinite(self.command_speed_rise) or not 0<self.command_speed_rise<=5.:
+            raise ValueError('Invalid target-speed rise rate')
         self.corner=parameter(self,'corner_speed_kmh',3.0)
         self.wheelbase=parameter(self,'wheelbase',2.7)
         self.max_steer=parameter(self,'max_steer_deg',36.25)
@@ -87,6 +90,10 @@ class PathTracker(Node):
         self.speed_hold_requested=None
         self.corner_hold_enabled=parameter(self,'corner_speed_hold_enabled',False)
         self.corner_lateral_accel=parameter(self,'corner_hold_lateral_acceleration_mps2',1.5)
+        self.corner_angle_speed_profile=parameter(self,'corner_angle_speed_profile_enabled',False)
+        self.corner_tracking_lateral_accel=parameter(self,'corner_tracking_lateral_acceleration_mps2',4.5)
+        if not math.isfinite(self.corner_tracking_lateral_accel) or self.corner_tracking_lateral_accel<=0:
+            raise ValueError('Invalid corner tracking acceleration limit')
         if not math.isfinite(self.corner_lateral_accel) or self.corner_lateral_accel<=0:
             raise ValueError('Invalid corner lateral acceleration policy')
         corner_rise=parameter(self,'corner_speed_release_accel_mps2',1.)
@@ -100,8 +107,9 @@ class PathTracker(Node):
         if not 0<self.steering_limit<=1:raise ValueError('Invalid normalized steering limit')
         if not all(math.isfinite(x) and x>0 for x in (self.speed,self.corner,self.wheelbase,self.max_steer)):
             raise ValueError('Vehicle and speed parameters must be positive and finite')
-        if not self.corner<=self.speed<=50:raise ValueError('Expected corner <= max speed <=50km/h')
+        if not self.corner<=self.speed<=60:raise ValueError('Expected corner <= max speed <=60km/h')
         self.state=None;self.rx=0.;self.route=None;self.follower=None;self.profile=None
+        self.telemetry_state=None;self.pose_recovery_stamp=None
         self.active=False;self.started=False;self.command_speed=0.;self.last=time.monotonic()
         self.reason='WAIT ROUTE';self.route_stamp=None;self.last_stop_reason='';self.data_hold=DataHold();self.obstacle_hold=DataHold()
         qos=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -119,7 +127,6 @@ class PathTracker(Node):
         self.create_service(Trigger,'/mgeo/stop',self.stop)
         self.create_service(Trigger,'/mgeo/status',self.status_service)
         self.alignment_future=None;self.alignment_pending=False
-        self.alignment_retry_at=0.
         self.alignment_client=self.create_client(Trigger,'/safety/align_steering')
         self.alignment_cancel_client=self.create_client(Trigger,'/safety/cancel_alignment')
         self.recovery_client=self.create_client(Trigger,'/safety/recover')
@@ -141,6 +148,23 @@ class PathTracker(Node):
         return cap
 
     def on_state(self,msg):
+        now=self.get_clock().now().nanoseconds/1e9
+        def stamp(m):return m.header.stamp.sec+m.header.stamp.nanosec/1e9
+        previous=self.state
+        if (previous is not None and previous.status==previous.VALID and stamp(previous)<=now+.3
+                and msg.map_id==previous.map_id and msg.header.frame_id==previous.header.frame_id
+                and stamp(msg)<stamp(previous)):
+            return
+        if (self.lattice_enabled and self.route is not None and stamp(msg)<=now+.3
+                and telemetry_repositioned(self.telemetry_state,msg,self.speed/3.6)):
+            self.cancel_steering_alignment();self.cancel_recovery()
+            self.local_follower=None;self.local_key=None;self.command_speed=0.
+            self.pose_recovery_stamp=stamp(msg)
+            # Keep active/started intent and actual steering memory. The
+            # ordinary blocked-plan hold will brake and confirm fresh scans.
+        if (msg.status==msg.VALID and stamp(msg)<=now+.3 and
+                (self.telemetry_state is None or stamp(self.telemetry_state)>now+.3
+                 or stamp(msg)>stamp(self.telemetry_state))):self.telemetry_state=msg
         self.state=msg;self.rx=time.monotonic()
 
     def make_follower(self):
@@ -152,6 +176,7 @@ class PathTracker(Node):
         self.profile=SpeedProfile(xy,self.speed,self.corner,deceleration=.5)
 
     def on_route(self,msg):
+        self.pose_recovery_stamp=None
         self.cancel_steering_alignment()
         if self.speed_limit_hold is not None:self.speed_limit_hold.reset()
         if self.corner_hold is not None:self.corner_hold.reset()
@@ -188,9 +213,6 @@ class PathTracker(Node):
             old=self.local.header.stamp;new=msg.header.stamp
             if (new.sec,new.nanosec)<(old.sec,old.nanosec):return
         self.local=msg;self.local_rx=time.monotonic()
-        if (self.immediate_validated_resume and self.route is not None
-                and not self.active and msg.valid and not msg.blocked):
-            self.tick()
 
     def on_safety(self,msg):
         try:
@@ -212,6 +234,11 @@ class PathTracker(Node):
 
     def ready_local(self):
         msg=self.local;now=self.get_clock().now().nanoseconds/1e9
+        barrier=getattr(self,'pose_recovery_stamp',None)
+        if barrier is not None and (msg is None or
+                msg.header.stamp.sec+msg.header.stamp.nanosec/1e9<barrier or
+                msg.obstacle_stamp.sec+msg.obstacle_stamp.nanosec/1e9<barrier):
+            raise ValueError('BLOCKED: WAIT_FRESH_PLAN_AFTER_POSE_CHANGE')
         if msg is None:raise ValueError('WAIT LATTICE')
         stamp=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
         obstacle=msg.obstacle_stamp.sec+msg.obstacle_stamp.nanosec/1e9
@@ -357,21 +384,6 @@ class PathTracker(Node):
                 and isinstance(stamp,(int,float)) and 0<=now-stamp<=.2):
             self.last_emitted_steer=float(np.clip(math.atan(k*self.wheelbase)/math.radians(self.max_steer),-self.steering_limit,self.steering_limit))
 
-    def request_auto_alignment(self,reason):
-        """Already armed missions may request checked steering, never motion."""
-        now=time.monotonic()
-        if (not self.immediate_validated_resume or not self.started or not self.drive_enabled
-                or not self.lattice_enabled or not (self.auto_start or self.resume_started_mission)
-                or 'GUARD_PREVIEW_NO_BRAKING_SPACE' not in reason or self.alignment_pending
-                or now<self.alignment_retry_at or self.state is None
-                or abs(self.state.twist.linear.x)>=.05
-                or (self.safety_status or {}).get('emergency_latched')
-                or not self.alignment_client.service_is_ready()):return False
-        self.alignment_retry_at=now+.5
-        self.alignment_future=self.alignment_client.call_async(Trigger.Request())
-        self.alignment_pending=True;self.auto_pending_until=now+5.
-        return True
-
     def cancel_recovery(self):
         self.recovery_armed=False;self.recovery_hold.cancel();self.recovery_probe=None
         if self.recovery_future is not None:self.recovery_future.cancel()
@@ -474,26 +486,6 @@ class PathTracker(Node):
             self.recovery_future=self.recovery_client.call_async(Trigger.Request())
             self.recovery_state='REQUESTED'
 
-    def validated_local_ramp_evidence(self,requested,follower,now,clock):
-        """Fresh executor authority for bounded recovery in explicit SIM mode.
-
-        Disabled independent braking is not a claim of clear space. Use the
-        already decoded, route-bound executor result, with its real obstacle
-        stamp and speed ceiling, rather than retaining an old crawl forever.
-        """
-        if getattr(self,'safety_enabled',True) or not getattr(self,'lattice_enabled',False):return False
-        msg=getattr(self,'local',None)
-        if msg is None or follower is not getattr(self,'local_follower',None):return False
-        key=(msg.header.stamp.sec,msg.header.stamp.nanosec)
-        if (not msg.valid or msg.blocked or getattr(self,'local_key',None)!=key
-                or msg.map_id!=self.state.map_id or msg.header.frame_id!=self.frame
-                or msg.route_header.frame_id!=self.frame
-                or [msg.route_header.stamp.sec,msg.route_header.stamp.nanosec]!=self.route_stamp):return False
-        stamp=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
-        obstacle=msg.obstacle_stamp.sec+msg.obstacle_stamp.nanosec/1e9
-        return bool(0<=now-self.local_rx<=.3 and 0<=clock-stamp<=.3 and 0<=clock-obstacle<=.5
-            and math.isfinite(msg.target_speed_mps) and 0<requested<=msg.target_speed_mps+1e-6)
-
     def corner_speed_limit(self,requested,follower,pose,steer,now,scan):
         if self.corner_hold is None:return requested
         heading=np.unwrap(np.arctan2(np.gradient(follower.xy[:,1]),np.gradient(follower.xy[:,0])))
@@ -509,7 +501,8 @@ class PathTracker(Node):
             # poison a later valid corner episode.
             raise ValueError('Corner preview geometry unavailable')
         span=float(np.ptp(angles)) if len(angles)>1 else 0.
-        aligned=abs((pose[2]-float(np.interp(follower.progress,follower.arc,heading))+math.pi)%(2*math.pi)-math.pi)<=math.radians(8.)
+        heading_error=abs((pose[2]-float(np.interp(follower.progress,follower.arc,heading))+math.pi)%(2*math.pi)-math.pi)
+        aligned=heading_error<=math.radians(8.)
         commanded=math.tan(steer*math.radians(self.max_steer))/self.wheelbase
         threshold=self.corner_lateral_accel/(self.speed/3.6)**2
         feedback=self.safety_status or {};clock=self.get_clock().now().nanoseconds/1e9
@@ -527,6 +520,8 @@ class PathTracker(Node):
         enough=follower.arc[-1]-follower.progress>=window
         straight=bool(span<=self.turn_preview_angle and future_k<=threshold and abs(commanded)<=threshold and aligned and enough)
         release=bool(fresh and straight and (abs(pose[3])<=.5 or abs(measured)<=threshold))
+        if getattr(self,'corner_angle_speed_profile',False):
+            release=bool(release and getattr(follower,'cross_track',float('inf'))<=.25)
         hard_limit=feedback.get('safe_speed_limit_mps')
         normal=(fresh and feedback.get('emergency') is False and feedback.get('emergency_latched') is False
             and finite(hard_limit) and hard_limit>=0.)
@@ -534,15 +529,20 @@ class PathTracker(Node):
         curvature_limit=math.sqrt(self.corner_lateral_accel/max(curvature,1e-6))
         current_curvature=max(abs(commanded),abs(measured) if measured is not None else float('inf'))
         current_limit=math.sqrt(self.corner_lateral_accel/max(current_curvature,1e-6))
-        immediate_request=min(requested,hard_limit,current_limit) if normal else requested
-        ramp_limit=min(immediate_request,curvature_limit) if normal else requested
+        angle_profile=getattr(self,'corner_angle_speed_profile',False)
+        immediate_request=(min(requested,hard_limit) if angle_profile else min(requested,hard_limit,current_limit)) if normal else requested
+        ramp_limit=min(immediate_request,curvature_limit) if normal and not angle_profile else immediate_request
+        if angle_profile and normal and current_curvature>=.08:
+            # Include actual tight steering even while an exit error prevents
+            # speed recovery. The old comfort cap remains off on mild bends.
+            tracking_limit=math.sqrt(getattr(self,'corner_tracking_lateral_accel',4.5)/max(current_curvature,1e-6))
+            immediate_request=min(immediate_request,tracking_limit)
+            ramp_limit=min(ramp_limit,tracking_limit)
         held=self.corner_hold.status
         held_cap=held.get('cap_mps')
         active_episode=held.get('state') in ('TURN_HOLD','TURN_RAMP') and finite(held_cap)
         unbounded_clearance=(feedback.get('reason')=='CLEAR' and 'clearance_m' in feedback
             and feedback['clearance_m'] is None)
-        local_recovery=bool(normal and feedback.get('reason')=='DISABLED' and
-            PathTracker.validated_local_ramp_evidence(self,requested,follower,now,clock))
         finite_recovery=False;finite_headroom=None;finite_reserve=None
         # Optional finite-clearance increases keep an additional speed reserve
         # for one reaction/sensor interval. This only tightens the increase
@@ -564,13 +564,27 @@ class PathTracker(Node):
         # already checked path and independent braking headroom permit only a
         # small bounded ramp; do not mistake substituted zero for an unwind.
         sent=feedback.get('sent_curvature');sent_stamp=feedback.get('sent_stamp_s')
+        checked_profile=bool(angle_profile and normal and feedback.get('reason')=='DISABLED'
+            and aligned and enough and getattr(follower,'cross_track',float('inf'))<=.25)
         low_speed_ramp=bool(getattr(self,'corner_low_speed_ramp_enabled',False) and normal and active_episode
             and held_cap<=.5 and abs(pose[3])<=.5 and aligned and enough
             and finite(sent) and finite(sent_stamp) and 0<=clock-sent_stamp<=.3
-            and abs(sent-commanded)<=.01 and (unbounded_clearance or finite_recovery or local_recovery))
+            and abs(sent-commanded)<=.01 and (unbounded_clearance or finite_recovery or checked_profile))
         if low_speed_ramp:ramp_limit=min(ramp_limit,.75)
+        # With the optional bridge governor disabled, CLEAR/clearance evidence
+        # is intentionally absent. The upstream checked angle profile still
+        # owns a fresh speed ceiling. Permit its recovery through a mild bend
+        # only after heading/position and actual steering have settled.
+        profile_recovery=bool(checked_profile and (low_speed_ramp or
+            abs(pose[3])>.5 and measured is not None and abs(commanded-measured)<=.025))
+        if profile_recovery and not low_speed_ramp:
+            # The validated distance-based profile already anticipates the
+            # upcoming bend. A single peak anywhere in the preview window
+            # must not lock the entire roundabout to a previous crawl cap.
+            tracking_limit=math.sqrt(getattr(self,'corner_tracking_lateral_accel',4.5)/max(current_curvature,1e-6))
+            ramp_limit=min(ramp_limit,tracking_limit)
         ramp_ready=bool(normal and active_episode and ramp_limit>held_cap and aligned and enough and (abs(pose[3])>.5 or low_speed_ramp) and abs(pose[3])<=ramp_limit
-            and (unbounded_clearance or finite_recovery or local_recovery))
+            and (unbounded_clearance or finite_recovery or profile_recovery))
         # Upcoming curvature restricts an increase; the existing distance-based
         # speed profile still schedules deceleration before the bend. Do not
         # replace that profile with the minimum speed of the entire window.
@@ -582,7 +596,8 @@ class PathTracker(Node):
             ramp_ready=ramp_ready,ramp_limit_mps=ramp_limit,curvature_limit_mps=curvature_limit,
             finite_clearance_recovery=bool(finite_recovery),finite_clearance_headroom_mps=finite_headroom,
             finite_clearance_reserve_s=finite_reserve,low_speed_ramp=low_speed_ramp,
-            validated_local_recovery=local_recovery)
+            checked_profile_recovery=profile_recovery,tracking_error_m=getattr(follower,'cross_track',None),
+            heading_error_rad=heading_error,computed_at_s=clock)
         return value
 
     def status_service(self,req,res):
@@ -619,7 +634,6 @@ class PathTracker(Node):
                 except ValueError as error:
                     reason=str(error)
                     if ((reason=='BLOCKED' or reason.startswith('BLOCKED:'))
-                            and not self.alignment_pending
                             and not (self.auto_safety_recovery and (self.safety_status or {}).get('emergency_latched'))):
                         # A newly requested auto mission can begin with a car
                         # blocking it. Keep the obstacle wait armed, rather than
@@ -652,10 +666,7 @@ class PathTracker(Node):
                 hold=self.obstacle_hold if self.obstacle_hold.deadline else self.data_hold
                 if not stop and hold.waiting(now):
                     stamp=self.local.obstacle_stamp
-                    immediate=(self.immediate_validated_resume and hold is self.obstacle_hold
-                        and self.started and self.drive_enabled and self.lattice_enabled
-                        and (self.auto_start or self.resume_started_mission))
-                    if immediate or hold.ready(now,(stamp.sec,stamp.nanosec)):
+                    if hold.ready(now,(stamp.sec,stamp.nanosec)):
                         self.activate()
                     else:
                         speed=0.;steer=0.;stop=True
@@ -671,7 +682,7 @@ class PathTracker(Node):
                         if speed>0 and follower.reason=='TRACK' and self.corner_hold is not None:
                             stamp=self.local.obstacle_stamp if self.lattice_enabled else self.state.header.stamp
                             speed=self.corner_speed_limit(speed/3.6,follower,pose,steer,now,(stamp.sec,stamp.nanosec))*3.6
-                        speed=min(speed,self.command_speed+dt*(7.2 if self.fixed_speed else 3.6))
+                        speed=min(speed,self.command_speed+dt*self.command_speed_rise*3.6)
                         # Traffic is an independent final ceiling, after fixed
                         # cruise, curve caps and release ramps. A traffic wait
                         # keeps the mission armed; manual/safety stops remain
@@ -716,7 +727,6 @@ class PathTracker(Node):
                     self.data_hold.interrupted(now,was_active or was_waiting)
                 else:self.data_hold.cancel();self.obstacle_hold.cancel()
                 self.active=False;self.command_speed=0.;self.reason=reason
-                self.request_auto_alignment(reason)
         if was_active and not self.active:
             self.last_stop_reason=self.reason
             self.get_logger().warning('Driving stopped: '+self.reason)

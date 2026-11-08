@@ -46,8 +46,11 @@ class LidarObstacleDetector(Node):
         self.pose_lag=None
         self.compensated_scans=0
         self.waiting_scans=0
+        self.pose_gap_since=None;self.pose_gap_waits=0;self.last_valid_scan_stamp=None
         self.odom_group=MutuallyExclusiveCallbackGroup();self.cloud_group=MutuallyExclusiveCallbackGroup()
-        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_odom,10,callback_group=self.odom_group)
+        # This is interpolation history, not a latest-only control input.
+        # Preserve the publisher's catch-up burst while cloud work is busy.
+        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_odom,256,callback_group=self.odom_group)
         self.timeout=param('stale_timeout',0.5)
         self.rate=param('process_hz',10.0)
         input_topic=param('input_topic','/velodyne_points')
@@ -175,11 +178,28 @@ class LidarObstacleDetector(Node):
         return self.get_clock().now().nanoseconds/1e9-stamp
 
     def invalid(self,reason,header=None):
+        self.last_valid_scan_stamp=None
         self.last_status=reason
         # Heartbeat invalid outputs retain the scan timestamp and clear old boxes.
         self.publish(Result(status=reason,input_count=self.last_count),self.header() if header is None else header)
         if reason!=self.last_invalid:
             self.get_logger().warning(reason);self.last_invalid=reason
+
+    def wait_for_pose_gap(self,age):
+        """Wait briefly for a covered scan without publishing old data anew.
+
+        Only a still-fresh valid observation can bridge a transient gap. The
+        episode deadline does not restart when another faulty scan arrives.
+        Existing downstream source-age guards continue to run unchanged.
+        """
+        now=time.monotonic()
+        if self.pose_gap_since is None:self.pose_gap_since=now
+        clock=self.get_clock().now().nanoseconds/1e9
+        if (self.last_valid_scan_stamp is not None and 0<=clock-self.last_valid_scan_stamp<=.3
+                and 0<=age<.2 and now-self.pose_gap_since<.2):
+            self.waiting_scans+=1;self.pose_gap_waits+=1;self.deskew_status='POSE_GAP_WAIT'
+            return True
+        return False
 
     def tick(self):
         if self.input_snapshot is None:
@@ -201,6 +221,7 @@ class LidarObstacleDetector(Node):
             except ValueError as error:
                 if str(error)=='POSE_COVERAGE' and age<.2:
                     self.waiting_scans+=1;self.deskew_status='POSE_COVERAGE';return
+                if str(error)=='POSE_GAP' and self.wait_for_pose_gap(age):return
                 self.deskew_status=str(error);invalid('DESKEW_'+str(error));return
             except (AssertionError,KeyError,TypeError,IndexError):
                 # The normal schema validation below supplies the fault reason.
@@ -236,7 +257,8 @@ class LidarObstacleDetector(Node):
                     self.deskew_status=str(error)
                     # Allow telemetry to cover the end of this scan; do not
                     # mark processed or silently publish uncompensated points.
-                    if age<.2:
+                    if str(error)=='POSE_GAP' and self.wait_for_pose_gap(age):return
+                    if str(error)=='POSE_COVERAGE' and age<.2:
                         self.waiting_scans+=1;return
                     invalid('DESKEW_'+str(error));return
                 self.deskew_status='COMPENSATED_HOST_TIME'
@@ -255,6 +277,9 @@ class LidarObstacleDetector(Node):
             invalid('STALE_AFTER_PROCESSING');return
         self.last_status=result.status
         self.last_invalid=None if result.valid else result.status
+        if result.valid:
+            self.last_valid_scan_stamp=stamp;self.pose_gap_since=None
+        else:self.last_valid_scan_stamp=None
         header=Header();header.frame_id=self.frame;header.stamp=msg.header.stamp
         publish_start=time.monotonic();self.publish(result,header)
         self.last_publish_ms=(time.monotonic()-publish_start)*1000.
@@ -304,6 +329,11 @@ class LidarObstacleDetector(Node):
                 'scan_to_latest_pose_seconds':self.pose_lag,'clock_basis':'host_receive_time',
                 'compensated_scans':self.compensated_scans,'pose_wait_attempts':self.waiting_scans,
                 'pose_ready_selections':self.pose_ready_selections}
+        values['pose_gap_wait_attempts']=self.pose_gap_waits
+        with self.poses.lock:
+            samples=list(self.poses.samples)
+        values['pose_history_samples']=len(samples)
+        values['pose_history_max_gap_s']=max((b[0]-a[0] for a,b in zip(samples,samples[1:])),default=None)
         status.values=[KeyValue(key=k,value=str(v)) for k,v in values.items()]
         msg=DiagnosticArray();msg.header.stamp=self.get_clock().now().to_msg();msg.status=[status]
         self.diag_pub.publish(msg)

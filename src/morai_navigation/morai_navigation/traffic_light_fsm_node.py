@@ -44,7 +44,7 @@ class TrafficLightFsmNode(Node):
         self.height_uncertainty = float(parameter(self, 'signal_height_uncertainty_m', 1.5))
         if not math.isfinite(self.height_uncertainty) or not 0 <= self.height_uncertainty <= 1.5:
             raise ValueError('Invalid map signal altitude uncertainty')
-        if not 0 < self.confidence < 1 or not 0 < self.cruise <= 50/3.6:raise ValueError('Invalid traffic settings')
+        if not 0 < self.confidence < 1 or not 0 < self.cruise <= 60/3.6:raise ValueError('Invalid traffic settings')
         root = Path(parameter(self, 'map_path', ''))
         self.map = TrafficStopMap(*[json.loads((root/(key+'_set.json')).read_text()) for key in ('link', 'node', 'traffic_light')])
         self.state = None;self.rx = 0.;self.route = None;self.reference = None
@@ -133,6 +133,9 @@ class TrafficLightFsmNode(Node):
         self.fsm.observe(color,self.simulator_status_stamp,now)
 
     def observe_target(self, target, now):
+        if target.maneuver=='unknown':
+            self.association=dict(reason='TERMINAL_ROUTE_MANEUVER_UNRESOLVED',matches=[])
+            self.fsm.observe('UNKNOWN',now,now);return
         if self.signal_source=='simulator_udp':
             self.observe_simulator_target(target,now);return
         data = self.detections

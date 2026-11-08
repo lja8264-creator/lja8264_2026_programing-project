@@ -4,6 +4,8 @@ import time
 import numpy as np
 import rclpy
 from vehicle_state_interface_msgs.msg import CmdAndPoseVel
+from vehicle_state_interface_msgs.msg import RoutePlan
+from geometry_msgs.msg import PoseStamped
 from morai_navigation.lattice_route_planner import LatticeRoutePlanner,telemetry_repositioned
 
 
@@ -37,11 +39,15 @@ def test_node_keeps_global_reference_when_old_planning_pose_lags_braking():
     rclpy.init();n=LatticeRoutePlanner()
     try:
         n.on_state(state(0.,100.,8.3));n.last_pose=(np.array([0.,0.,0.,8.3]),time.monotonic()-1.)
-        marker=object();n.route=marker;n.reference=np.array([[0.,0.],[10.,0.],[20.,0.]])
+        n.map_rows=[dict(idx='a',points=[[-10.,0.,0.],[100.,0.,0.]],width_start=8.,width_end=8.)]
+        marker=RoutePlan();marker.header.frame_id='mgeo_local';marker.map_id=1;marker.link_ids=['a']
+        for x in range(81):
+            p=PoseStamped();p.pose.position.x=float(x);p.pose.orientation.w=1.;marker.poses.append(p)
+        n.on_route(marker)
         n.on_state(state(5.,101.,0.))
         assert n.route is marker and n.reference is not None
         n.on_state(state(30.,101.1,0.))
-        assert n.route is None and n.reference is None and n.route_error.startswith('REPOSITIONED')
+        assert n.route is marker and n.reference is not None and n.route_error is None
     finally:n.destroy_node();rclpy.shutdown()
 
 

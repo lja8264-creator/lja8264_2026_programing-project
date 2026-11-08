@@ -1,0 +1,47 @@
+{
+  "base_commit": "75682a6d4531e7762009f9551e1c257ad1927fc7",
+  "latency_commit": "b015047623e9e497165ff37191054c59e231784b",
+  "core": [
+    "src/morai_common/morai_common/udp_timing.py",
+    "src/morai_vehicle_interface/morai_vehicle_interface/vehicle_state_publisher.py",
+    "src/morai_lidar_perception/morai_lidar_perception/morai_burst.py",
+    "src/morai_lidar_perception/morai_lidar_perception/morai_burst_receiver.py",
+    "src/morai_lidar_perception/morai_lidar_perception/lidar_obstacle_detector.py",
+    "src/morai_lidar_perception/launch/lidar.launch.py",
+    "src/morai_lidar_perception/setup.py",
+    "src/morai_lidar_perception/package.xml",
+    "src/morai_bringup/config/vehicle.yaml",
+    "src/morai_lidar_perception/test/test_morai_burst.py",
+    "src/morai_lidar_perception/test/test_pose_ready_scan_queue.py",
+    "src/morai_lidar_perception/test/test_processing_budget.py",
+    "src/morai_vehicle_interface/test/test_state_delivery_latency.py",
+    "tests/test_state_udp_timestamps.py"
+  ],
+  "optional_cpu": [
+    "tools/morai_sensor_cpu.py",
+    "tests/test_morai_sensor_cpu.py"
+  ],
+  "readonly_validation": [
+    "tools/record_smooth_latency.py",
+    "tools/evaluate_input_latency.py",
+    "tools/verify_morai_burst_receiver.py",
+    "tools/verify_morai_lidar_scan_boundary.py",
+    "tests/test_latency_acceptance.py",
+    "tests/test_smooth_input_latency.py"
+  ],
+  "excludes": [
+    "vehicle_command_bridge.py",
+    "path_tracker.py",
+    "lattice_route_planner.py",
+    "telemetry_motion.py",
+    "turn_connector.py",
+    "lattice_follow.yaml",
+    "navigation.launch.py",
+    "run_lattice_follow.sh",
+    "parking_sensor_low_latency.json",
+    "morai_navigation geometry/cache optimizations"
+  ],
+  "validated_patch_syntax_and_base_application": true,
+  "applied_to_active_workspace": false,
+  "applied_to_other_worker": false
+}

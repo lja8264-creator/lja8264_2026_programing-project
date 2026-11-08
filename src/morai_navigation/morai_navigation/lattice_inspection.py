@@ -9,10 +9,20 @@ import numpy as np
 from .lattice_core import LatticeConfig,projection,vehicle_samples,wrap
 from .lattice_geometry import frenet_curve
 from .candidate_collision import candidate_obstacle_hits
+from .candidate_display import line_contact_station,observed_outline
 
 
 @dataclass
 class InspectionConfig(LatticeConfig):
+    polyline_local_paths: bool=False
+    return_full_body_checks: bool=False
+    global_entry_distance_m: float=.5
+    global_entry_heading_rad: float=.25
+    distance_candidate_selection_enabled: bool=False
+    retain_avoidance_until_blocked: bool=False
+    fast_global_return_enabled: bool=False
+    distance_candidate_hysteresis_m: float=0.
+    candidate_preferred_clearance_m: float=0.
     continuous_polygon_sweep: bool=True
     candidate_count: int=7
     candidate_spacing_m: float=1.3
@@ -22,6 +32,19 @@ class InspectionConfig(LatticeConfig):
     switch_improvement: float=.75
 
     def validate(self):
+        if (not math.isfinite(self.global_entry_distance_m) or not .5<=self.global_entry_distance_m<=1.5
+                or not math.isfinite(self.global_entry_heading_rad) or not .25<=self.global_entry_heading_rad<=.6):
+            raise ValueError('Invalid global tracking entry tolerance')
+        if type(self.polyline_local_paths) is not bool:raise ValueError('Polyline local path policy must be boolean')
+        if type(self.return_full_body_checks) is not bool:raise ValueError('Return body policy must be boolean')
+        if type(self.distance_candidate_selection_enabled) is not bool:raise ValueError('Distance candidate policy must be boolean')
+        if type(self.retain_avoidance_until_blocked) is not bool:raise ValueError('Avoidance retention must be boolean')
+        if type(self.fast_global_return_enabled) is not bool:raise ValueError('Fast global return must be boolean')
+        if self.distance_candidate_selection_enabled and self.candidate_count!=7:raise ValueError('Distance candidate policy requires seven candidates')
+        if not math.isfinite(self.distance_candidate_hysteresis_m) or not 0<=self.distance_candidate_hysteresis_m<.5:
+            raise ValueError('Distance hysteresis must be 0..<0.5m')
+        if not math.isfinite(self.candidate_preferred_clearance_m) or not 0<=self.candidate_preferred_clearance_m<=.5:
+            raise ValueError('Candidate preferred clearance must be 0..0.5m')
         values=(self.candidate_spacing_m,self.minimum_horizon_m,self.maximum_horizon_m,self.horizon_time_s,
                 self.transition,self.step,self.front,self.rear,self.half_width,self.max_curvature)
         if not all(math.isfinite(v) and v>0 for v in values):raise ValueError('Inspection geometry must be positive and finite')
@@ -123,6 +146,13 @@ def inspect_candidates(pose,obstacles,cfg=None,global_path=None,road=None,previo
         sweep=.5*(float(np.max(np.diff(arc)))+radius*float(np.max(np.abs(np.diff(yaw)))))
         collision_cfg=replace(cfg,step=max(cfg.step,sweep))
         hits,initial,sample_hits=candidate_obstacle_hits(xy,yaw,pose,obstacles,collision_cfg,return_mask=True)
+        body_hits=hits.copy()
+        if cfg.polyline_local_paths:
+            contacts=[line_contact_station(xy,observed_outline(o)) for o in obstacles]
+            hits=np.array([distance is not None for distance in contacts],dtype=bool)
+            sample_hits=np.zeros(len(xy),bool)
+            for distance in contacts:
+                if distance is not None:sample_hits[min(len(xy)-1,int(np.searchsorted(arc,distance)))]=True
         current_hits|=initial
         collision=bool(hits.any());blocking_ids=[int(obstacles[i].get('id',i)) for i in np.flatnonzero(hits)]
         geometry=(not degenerate and abs(float(wrap(yaw[0]-pose[2])))<=.25 and curvature<=min(cfg.max_curvature,cfg.route_curvature_limit))
@@ -136,6 +166,8 @@ def inspect_candidates(pose,obstacles,cfg=None,global_path=None,road=None,previo
         if math.isfinite(clearance):score+=.5/(clearance+.5)
         if previous_selected is not None:score+=.25*abs(index-previous_selected)*cfg.candidate_spacing_m
         paths.append(dict(index=index,offset_m=float(offset),xy=xy,yaw=yaw,valid=not collision,
+                          body_sweep_blocked=bool(body_hits.any()),
+                          body_sweep_blocking_ids=[int(obstacles[i].get('id',i)) for i in np.flatnonzero(body_hits)],
                           obstacle_blocked=bool(collision),road_valid=onroad,geometry_valid=bool(geometry),
                           reasons=reasons,curvature_max=curvature,clearance_lower_bound_m=clearance,
                           score=score,sweep_padding_m=collision_cfg.step,blocking_obstacle_ids=blocking_ids,
@@ -161,7 +193,7 @@ def inspect_candidates(pose,obstacles,cfg=None,global_path=None,road=None,previo
                 avoidance_required=avoidance_required,avoidance_available=bool(valid and avoidance_required),
                 candidate_available=bool(valid),safe_path_exists=bool(valid),
                 selection_provisional=False,road_check_performed=False,validation_complete=input_error is None,
-                classification_basis='DETECTED_OBSTACLE_OCCUPANCY_ONLY',
+                classification_basis='POLYLINE_OBSERVED_OUTLINE_CONTACT' if cfg.polyline_local_paths else 'DETECTED_OBSTACLE_OCCUPANCY_ONLY',
                 candidate_collision_scope='NEW_SWEPT_AREA_OUTSIDE_CURRENT_FOOTPRINT',
                 current_occupancy_warning=bool(current_hits.any()),
                 current_occupancy_obstacle_ids=[int(obstacles[i].get('id',i)) for i in np.flatnonzero(current_hits)],

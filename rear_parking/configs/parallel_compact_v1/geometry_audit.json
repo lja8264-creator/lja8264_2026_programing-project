@@ -1,0 +1,34 @@
+{
+  "slot_m": [
+    5.5,
+    2.2
+  ],
+  "regions": [
+    {
+      "target": "parallel_right_01",
+      "starts": {
+        "finish": 20,
+        "entry_late": 20,
+        "entry_early": 20
+      }
+    },
+    {
+      "target": "parallel_rotated_02",
+      "starts": {
+        "finish": 20,
+        "entry_late": 20,
+        "entry_early": 20
+      }
+    },
+    {
+      "target": "parallel_left_03",
+      "starts": {
+        "finish": 20,
+        "entry_late": 20,
+        "entry_early": 20
+      }
+    }
+  ],
+  "starts_not_demonstrations": true,
+  "full_maneuver_success_not_established": true
+}

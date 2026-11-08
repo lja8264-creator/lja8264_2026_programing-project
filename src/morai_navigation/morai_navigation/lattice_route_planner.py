@@ -5,14 +5,13 @@ the only command path. Full-body checks deliberately differ from manual colors.
 """
 import json,math,time,hashlib
 from copy import deepcopy
-from dataclasses import replace
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
 import numpy as np
 from nav_msgs.msg import Path as RosPath
 from std_msgs.msg import String
-from vehicle_state_interface_msgs.msg import LocalPlan,TrackedObstacles,CmdAndPoseVel
+from vehicle_state_interface_msgs.msg import LocalPlan,LocalPlanCandidates,TrackedObstacles,CmdAndPoseVel
 from tf2_ros import TransformException
 from morai_common.occupancy import decode_occupancy,stamp_seconds
 from morai_common.safety import VehicleEnvelope
@@ -20,8 +19,6 @@ from .common import parameter,fresh_state,run
 from .lattice_inspector import LatticeInspector
 from .lattice_road import LatticeRoad
 from .local_route_core import LocalRouteSelector
-from .lattice_core import projection
-from .rolling_route_core import RollingRouteSelector
 from .planning_occupancy import occupancy_message
 from .latest_inputs import LatestInputs
 from .turn_connector import TurnSettings
@@ -34,7 +31,8 @@ from .speed_profile import route_speed_limit
 from .moving_guard_profile import build_guard_profile
 from .checked_collision_prefix import checked_collision_prefix,checked_forward_remainder
 from .return_confirmation import ReturnConfirmation
-from .entry_anchor import anchor_local_entry
+from .telemetry_motion import telemetry_repositioned
+from .candidate_handoff import ranked_candidates
 
 
 def guard_profile_payload(geometry,preview,deceleration):
@@ -55,30 +53,16 @@ def guard_profile_payload(geometry,preview,deceleration):
     return {'unavailable':True} if profile is None else dict(profile,no_constraints=False)
 
 
-def telemetry_repositioned(previous,current,configured_speed_mps):
-    """Compare telemetry, not a slow planning snapshot, across braking/queueing.
-
-    A car can travel at the previous speed before the newest sample reports a
-    stop. Sensor timestamps bound that travel even if callbacks are delayed or
-    coalesced. Invalid states and map changes have their own stop/reset policy.
-    """
-    if previous is None or previous.status!=previous.VALID or current.status!=current.VALID:return False
-    if previous.map_id!=current.map_id or previous.header.frame_id!=current.header.frame_id:return False
-    dt=stamp_seconds(current.header.stamp)-stamp_seconds(previous.header.stamp)
-    if dt<=0:return False
-    values=(previous.pose.position.x,previous.pose.position.y,current.pose.position.x,current.pose.position.y,
-            previous.twist.linear.x,current.twist.linear.x,configured_speed_mps)
-    if not all(math.isfinite(v) for v in values):return False
-    bound=max(abs(previous.twist.linear.x),abs(current.twist.linear.x),configured_speed_mps)*dt+1.
-    return math.hypot(current.pose.position.x-previous.pose.position.x,current.pose.position.y-previous.pose.position.y)>max(2.,bound)
-
-
 class LatticeRoutePlanner(LatticeInspector):
     def __init__(self):
         super().__init__(input_mailbox=LatestInputs())
-        self.advisory_only=False;self.selector=None;self.telemetry_state=None
+        self.advisory_only=False;self.selector=None;self.telemetry_state=None;self.pose_recovery_stamp=None
         self.cfg.cruise_mps=parameter(self,'max_speed_kmh',30.)/3.6
         self.allow_adjacent=parameter(self,'allow_lane_changes',True)
+        self.candidate_handoff_enabled=parameter(self,'candidate_handoff_enabled',False)
+        self.candidate_bundle_size=parameter(self,'candidate_bundle_size',3)
+        if type(self.candidate_bundle_size) is not int or not 1<=self.candidate_bundle_size<=7:
+            raise ValueError('Candidate bundle size must be 1..7')
         self.road_geometry_cache_enabled=parameter(self,'road_geometry_cache_enabled',False)
         self.maneuver_speed=parameter(self,'maneuver_speed_kmh',10.)
         self.turn_settings=TurnSettings(**{k:parameter(self,'turn_'+k,v) for k,v in TurnSettings().__dict__.items()})
@@ -94,9 +78,6 @@ class LatticeRoutePlanner(LatticeInspector):
         self.swept_rejoin_enabled=parameter(self,'swept_rejoin_enabled',False)
         self.early_avoidance_search_enabled=parameter(self,'early_avoidance_search_enabled',False)
         self.cruise_lane_change_enabled=parameter(self,'cruise_lane_change_enabled',False)
-        self.progressive_prefix_enabled=parameter(self,'progressive_prefix_enabled',False)
-        self.rolling_planner_enabled=parameter(self,'rolling_planner_enabled',False)
-        self.close_recovery_enabled=parameter(self,'close_recovery_enabled',False)
         self.continuous_return_enabled=parameter(self,'continuous_return_enabled',False)
         self.immediate_safe_return_enabled=parameter(self,'immediate_safe_return_enabled',False)
         self.return_monitor=(ReturnConfirmation(lambda:self.get_clock().now().nanoseconds/1e9)
@@ -128,6 +109,7 @@ class LatticeRoutePlanner(LatticeInspector):
         self.guard_preview_settings.validate()
         self.tracking_curvature_speed_profile=parameter(self,'tracking_curvature_speed_profile',False)
         self.tracking_lateral_acceleration=parameter(self,'tracking_lateral_acceleration_mps2',1.5)
+        self.road_angle_speed_profile=parameter(self,'road_angle_speed_profile_enabled',False)
         if not math.isfinite(self.tracking_lateral_acceleration) or self.tracking_lateral_acceleration<=0:
             raise ValueError('Invalid tracking lateral acceleration policy')
         self.pursuit_settings=PurePursuitSettings(wheelbase=self.cfg.wheelbase,max_steer_rad=math.radians(self.cfg.max_steer_deg),
@@ -146,6 +128,7 @@ class LatticeRoutePlanner(LatticeInspector):
         self.guard_feedback=None;self.guard_feedback_rx=0.
         self.create_subscription(String,'/safety/status',self.on_guard_feedback,1,callback_group=self.input_group)
         self.output=self.create_publisher(LocalPlan,'/planning/local_plan',1)
+        self.candidates_pub=self.create_publisher(LocalPlanCandidates,'/planning/local_plan_candidates',1)
         self.active_pub=self.create_publisher(RosPath,'/planning/local_path',1)
         self.control_occupancy=self.create_publisher(TrackedObstacles,'/planning/control_obstacles',1)
         self.selection_pub=self.create_publisher(String,'/planning/selection_status',1)
@@ -204,15 +187,27 @@ class LatticeRoutePlanner(LatticeInspector):
                 and msg.map_id==previous.map_id and msg.header.frame_id==previous.header.frame_id
                 and stamp_seconds(msg.header.stamp)<stamp_seconds(previous.header.stamp)):
             return  # A delayed packet must not roll the frozen planning state back.
-        if telemetry_repositioned(self.telemetry_state,msg,self.cfg.cruise_mps):
-            if self.selector is not None and self.selector.turn_job is not None:self.selector.turn_job.close()
-            self.selector=None;self.route=None;self.reference=None;self.route_error='REPOSITIONED: request a new destination'
-            self.get_logger().warning(self.route_error)
+        if (stamp_seconds(msg.header.stamp)<=now+self.state_timeout
+                and telemetry_repositioned(self.telemetry_state,msg,self.cfg.cruise_mps)):
+            # A discontinuity invalidates pose-dependent proposals, not the
+            # user's immutable destination route or its waypoint order.
+            if self.route is not None:self.on_route(self.route)
+            self.previous=None;self.progress=None;self.last_pose=None;self.selection_context=None
+            self.raw=None;self.objects=None;self.effective_obstacle_stamp=None;self.scan_buffer.clear()
+            self.pose_recovery_stamp=stamp_seconds(msg.header.stamp)
+            self.get_logger().warning('Pose changed: destination route retained; refreshing local plan')
         if (msg.status==msg.VALID and stamp_seconds(msg.header.stamp)<=now+self.state_timeout
                 and (self.telemetry_state is None or stamp_seconds(self.telemetry_state.header.stamp)>now+self.state_timeout
                      or stamp_seconds(msg.header.stamp)>stamp_seconds(self.telemetry_state.header.stamp))):
             self.telemetry_state=msg
         super().on_state(msg)
+
+    def obstacle_snapshot(self,now):
+        objects,source,warning=super().obstacle_snapshot(now)
+        barrier=getattr(self,'pose_recovery_stamp',None)
+        if barrier is not None and stamp_seconds(self.effective_obstacle_stamp)<barrier:
+            raise ValueError('WAIT_FRESH_OCCUPANCY_AFTER_POSE_CHANGE')
+        return objects,source,warning
 
     def on_return_state(self,msg):self.fast_return_state=(msg,time.monotonic())
 
@@ -233,6 +228,7 @@ class LatticeRoutePlanner(LatticeInspector):
         except (ValueError,KeyError,IndexError):self.return_monitor.invalidate(now)
 
     def on_route(self,msg):
+        self.pose_recovery_stamp=None
         if getattr(self,'return_monitor',None) is not None:self.return_monitor.clear()
         previous_seed=None
         if (self.global_seed_path is not None and self.selector is not None
@@ -248,8 +244,7 @@ class LatticeRoutePlanner(LatticeInspector):
             try:
                 road=LatticeRoad(self.map_rows,self.route_links,self.allow_adjacent,
                                  cache_static_geometry=self.road_geometry_cache_enabled)
-                selector_type=RollingRouteSelector if self.rolling_planner_enabled else LocalRouteSelector
-                self.selector=selector_type(self.reference,road,self.cfg,self.maneuver_speed,self.turn_settings,self.maneuver_settings,
+                self.selector=LocalRouteSelector(self.reference,road,self.cfg,self.maneuver_speed,self.turn_settings,self.maneuver_settings,
                     self.turn_executor,(self.guard_preview_settings.reaction_s+self.obstacle_timeout,self.guard_preview_settings.planning_deceleration),
                     fixed_cruise_speed=self.cfg.fixed_cruise_speed,enable_global_geometry_seed=self.global_seed_path is not None,
                     avoidance_distance_enabled=self.avoidance_distance_enabled,avoidance_trigger_min_m=self.avoidance_trigger_min_m,
@@ -259,11 +254,7 @@ class LatticeRoutePlanner(LatticeInspector):
                     cruise_lane_change_enabled=getattr(self,'cruise_lane_change_enabled',False),
                     continuous_return_enabled=getattr(self,'continuous_return_enabled',False),
                     immediate_safe_return_enabled=getattr(self,'immediate_safe_return_enabled',False),
-                    obstacle_follow_gap_m=getattr(self,'obstacle_follow_gap_m',0.),
-                    progressive_prefix_enabled=getattr(self,'progressive_prefix_enabled',False),
-                    **({'close_recovery_enabled':self.close_recovery_enabled} if self.rolling_planner_enabled else {}))
-                if isinstance(self.selector,RollingRouteSelector):self.selector.recovery_pursuit=self.pursuit_settings
-                if self.guard_preview_enabled:self.selector.progress_guard=self.progress_guard_limit
+                    obstacle_follow_gap_m=getattr(self,'obstacle_follow_gap_m',0.))
                 self.selector.external_return_confirmation=getattr(self,'return_monitor',None)
             except (ValueError,KeyError) as error:self.route_error='Road geometry: '+str(error)
             if self.selector is not None and self.global_seed_path is not None:
@@ -308,6 +299,7 @@ class LatticeRoutePlanner(LatticeInspector):
         # executable speed may still anticipate bends using the existing
         # distance-based policy, independently of advisory candidate colors.
         if not self.tracking_curvature_speed_profile or execution['path'] is None:return None
+        if getattr(self,'road_angle_speed_profile',False) and execution['state']=='FOLLOW_GLOBAL':return None
         before=execution['speed_mps']
         cap=route_speed_limit(execution['path']['xy'],self.cfg.cruise_mps*3.6,
             execution['terminal'],deceleration=self.guard_preview_settings.planning_deceleration,
@@ -321,6 +313,7 @@ class LatticeRoutePlanner(LatticeInspector):
 
     def retain_checked_collision_prefix(self,execution,path,pose,objects):
         if not getattr(self,'collision_prefix_enabled',False):return None
+        if self.cfg.return_full_body_checks and execution.get('state')=='RETURN_GLOBAL':return None
         forward,forward_evidence=checked_forward_remainder(path,pose,objects,self.cfg,self.selector.validate)
         execution['forward_remainder']=forward_evidence
         if forward is not None:
@@ -335,29 +328,7 @@ class LatticeRoutePlanner(LatticeInspector):
                 reason='CHECKED_COLLISION_PREFIX: follow validated braking remainder while replanning')
         return prefix
 
-    def progress_guard_limit(self,path,pose,objects,target):
-        """Rank geometry by the same controller preview used before execution.
-
-        Use the oldest permitted sensor age for this snapshot. Latest sensor
-        and state checks still run again after selection and preview.
-        """
-        now=self.get_clock().now().nanoseconds/1e9
-        preview=guard_speed_preview(path['xy'],path['yaw'],pose,objects,self.guard_envelope,
-            target,self.obstacle_timeout,self.guard_preview_settings,
-            measured_curvature=self.measured_guard_curvature(now,self.state.map_id),
-            pursuit_settings=self.pursuit_settings,
-            commanded_curvature=self.commanded_guard_curvature(now,self.state.map_id) if self.pursuit_settings is not None else None)
-        return preview['speed_limit_mps']
-
-    def inspection_config(self,pose,now):
-        if not self.rolling_planner_enabled or not isinstance(self.selector,RollingRouteSelector):return self.cfg
-        station=projection(self.selector.reference,pose,self.selector.progress,
-            forward_window=self.selector.projection_window(pose,now))[0]
-        self.progress=station  # advisory classification must use the fresh progress too
-        horizon=max(3.,self.selector.horizon_at(pose[3],now,float(self.selector.arc[-1]-station)))
-        return replace(self.cfg,minimum_horizon_m=horizon,maximum_horizon_m=horizon)
-
-    def revalidate_after_preview(self,execution,planned_route):
+    def revalidate_after_preview(self,execution,planned_route,label='POST_PREVIEW_RECHECK'):
         """Authorize the same world curve using inputs received during preview.
 
         This never repeats path selection or preview. The preview remains an
@@ -383,17 +354,38 @@ class LatticeRoutePlanner(LatticeInspector):
                 prefix=self.retain_checked_collision_prefix(execution,path,pose,checked)
                 if prefix is not None:
                     path=prefix;valid=True
-            if not valid:raise ValueError('POST_PREVIEW_RECHECK: '+why)
+            if not valid:raise ValueError(label+': '+why)
         execution['path']=path
         if path.get('window_limited'):
-            # A zero guard-preview target is not evidence that this finite
-            # geometry has no stopping space. Preserve that zero for the
-            # checked alignment/guard branch below; do not misclassify it
-            # before a braked steering proposal can even be published.
-            geometric_cap=self.selector.finite_prefix_speed(path,pose,self.cfg.cruise_mps)
-            if geometric_cap<=1e-6:raise ValueError('FINITE_PATH_BRAKING_LIMIT')
-            execution['speed_mps']=min(execution['speed_mps'],geometric_cap)
+            execution['speed_mps']=self.selector.finite_prefix_speed(path,pose,execution['speed_mps'])
+            if execution['speed_mps']<=1e-6:raise ValueError('FINITE_PATH_BRAKING_LIMIT')
         return occupancy,source
+
+    def checked_alternatives(self,result,execution,pose,objects):
+        """Prepare bounded exact displayed curves for a fast execution recheck."""
+        audit=result.get('distance_candidate_selection') or {}
+        if (not self.candidate_handoff_enabled or not self.cfg.polyline_local_paths
+                or execution['state']!='FOLLOW_LOCAL' or execution.get('terminal') or execution['path'] is None
+                or execution['path'].get('global_follow') or execution['path'].get('braking_prefix')
+                or getattr(self,'candidate_bundle_size',3)<=1):return []
+        chosen=execution['path'];alternatives=[]
+        groups=audit['candidate_groups'] if audit.get('active') else [[0,1,2,4,5,6]]
+        for group in groups:
+            choices=ranked_candidates([p for p in result['paths'] if p['index'] in group
+                and p['index']!=result['selected_index']],chosen['offset'],objects,self.cfg.candidate_preferred_clearance_m)
+            for p in choices:
+                begin=max(0,int(np.argmin(np.linalg.norm(p['xy']-pose[:2],axis=1)))-1)
+                path=dict(xy=p['xy'][begin:].copy(),yaw=p['yaw'][begin:].copy(),offset=p['offset_m'],
+                    global_follow=False,end_station=result['reference']['station']+result['reference']['horizon_m'])
+                if not self.selector.validate(path,pose,objects)[0]:continue
+                proposal=dict(path=path,state='FOLLOW_LOCAL',terminal=False,
+                    speed_mps=min(execution['speed_mps'],route_speed_limit(path['xy'],self.cfg.cruise_mps*3.6,False,
+                        fixed_cruise_speed=self.cfg.fixed_cruise_speed)/3.6))
+                self.apply_tracking_speed_profile(proposal)
+                if proposal['speed_mps']<=0:continue
+                alternatives.append((p['index'],proposal))
+                if len(alternatives)>=getattr(self,'candidate_bundle_size',3)-1:return alternatives
+        return alternatives
 
     def publish(self,result,stamp,objects,road_check,error=None):
         execution_started=time.monotonic()
@@ -409,7 +401,7 @@ class LatticeRoutePlanner(LatticeInspector):
         execution=dict(path=None,state='STOPPED',reason=error or 'WAIT_VALID_GLOBAL_PATH',speed_mps=0.,terminal=False)
         occupancy=TrackedObstacles();occupancy.header=msg.header;occupancy.map_id=self.state.map_id if self.state else -1
         finished=False;active=RosPath();active.header=msg.header
-        preview_geometry=None;preview=None
+        preview_geometry=None;preview=None;alternatives=[];alternate_obstacle_stamp=None
         try:
             self.drain_inputs()
             if self.route is not planned_route:raise ValueError('ROUTE_CHANGED_DURING_CALCULATION')
@@ -437,8 +429,6 @@ class LatticeRoutePlanner(LatticeInspector):
                 selection_obstacle_stamp=stamp_seconds(self.effective_obstacle_stamp)
                 result['selection_input_source']=selection_source
                 selector_started=time.monotonic()
-                if isinstance(self.selector,RollingRouteSelector):
-                    self.selector.recovery_initial_curvature=self.commanded_guard_curvature(now,self.state.map_id)
                 execution=self.selector.update(result,pose,checked,now,key)
                 result['geometry_selection_ms']=(time.monotonic()-selector_started)*1000.
                 if result.get('global_path_safety') is not None:
@@ -456,9 +446,7 @@ class LatticeRoutePlanner(LatticeInspector):
             occupancy=occupancy_message(latest_objects,self.effective_obstacle_stamp,self.frame,self.state.map_id,now)
             checked,_=decode_occupancy(occupancy,now,self.frame,self.state.map_id,self.obstacle_timeout)
             if execution['path'] is not None:
-                p=anchor_local_entry(execution['path'],latest_pose,self.cfg.step)
-                if result is not None:result['entry_anchored_to_latest_pose']=bool(p.get('entry_anchored'))
-                i=int(np.argmin(np.linalg.norm(p['xy']-latest_pose[:2],axis=1)))
+                p=execution['path'];i=int(np.argmin(np.linalg.norm(p['xy']-latest_pose[:2],axis=1)))
                 p=dict(p,xy=p['xy'][max(0,i-1):],yaw=p['yaw'][max(0,i-1):])
                 valid,why=self.selector.validate(p,latest_pose,checked)
                 if not valid:
@@ -472,7 +460,9 @@ class LatticeRoutePlanner(LatticeInspector):
                     if execution['speed_mps']<=1e-6:raise ValueError('FINITE_PATH_BRAKING_LIMIT')
                 profile=self.apply_tracking_speed_profile(execution)
                 if result is not None and profile is not None:result['tracking_speed_profile']=profile
-                if self.guard_preview_enabled and (not self.guard_preview_maneuvers_only or execution['state'] in ('FOLLOW_LOCAL','RETURN_GLOBAL')):
+                polyline_local=self.cfg.polyline_local_paths and not p.get('global_follow',False)
+                if result is not None:result['local_collision_basis']='POLYLINE_OBSERVED_OUTLINE_CONTACT' if polyline_local else 'FULL_BODY_SWEEP'
+                if self.guard_preview_enabled and not polyline_local and (not self.guard_preview_maneuvers_only or execution['state'] in ('FOLLOW_LOCAL','RETURN_GLOBAL')):
                     preview_now=self.get_clock().now().nanoseconds/1e9
                     preview_state_stamp=stamp_seconds(self.state.header.stamp)
                     preview_obstacle_stamp=stamp_seconds(self.effective_obstacle_stamp)
@@ -525,6 +515,13 @@ class LatticeRoutePlanner(LatticeInspector):
             if result is not None:
                 result['execution_obstacle_source']=latest_source
                 result['execution_revalidated_latest_inputs']=True
+                alternate_obstacle_stamp=deepcopy(self.effective_obstacle_stamp)
+                alternatives=self.checked_alternatives(result,execution,latest_pose,checked)
+                if alternatives:
+                    occupancy,latest_source=self.revalidate_after_preview(execution,planned_route,'POST_HANDOFF_RECHECK')
+                    self.apply_tracking_speed_profile(execution)
+                    msg.obstacle_stamp=self.effective_obstacle_stamp
+                    result['execution_obstacle_source']=latest_source
             done=self.get_clock().now().to_msg()
             if stamp_seconds(done)-stamp_seconds(self.state.header.stamp)>self.state_timeout or stamp_seconds(done)-stamp_seconds(self.effective_obstacle_stamp)>self.obstacle_timeout:
                 raise ValueError('INPUT_AGED_DURING_EXECUTION_CHECK')
@@ -532,7 +529,6 @@ class LatticeRoutePlanner(LatticeInspector):
             msg.valid=True;msg.blocked=execution['path'] is None;msg.terminal=bool(execution['terminal']);msg.target_speed_mps=float(execution['speed_mps'])
             if execution['path'] is not None:
                 p=execution['path'];active=self.path_message(p['xy'],p['yaw'],stamp);msg.poses=active.poses
-                self.selector.active=p
         except (ValueError,TransformException) as failure:
             finished=False
             # Rejected-proposal occupancy barriers need the original stamp
@@ -541,6 +537,18 @@ class LatticeRoutePlanner(LatticeInspector):
             if self.effective_obstacle_stamp is not None:msg.obstacle_stamp=self.effective_obstacle_stamp
             execution.update(path=None,state='STOPPED',reason=str(failure),speed_mps=0.);msg.valid=False;msg.blocked=True
         msg.status='FINISHED' if finished else ('BLOCKED: '+execution['reason'] if msg.blocked else path_status(execution['state'],execution['path']))
+        bundle=LocalPlanCandidates();bundle.header=msg.header
+        if self.candidate_handoff_enabled:bundle.plans=[msg];bundle.indices=[-1]
+        if self.candidate_handoff_enabled and msg.valid and not msg.blocked:
+            bundle.plans=[msg];bundle.indices=[result.get('selected_index') if result.get('selected_index') is not None else -1]
+            audit=result.get('distance_candidate_selection') or {}
+            if audit.get('active'):bundle.preferred_band=audit['preferred_indices'][0]
+            for index,proposal in alternatives:
+                alternate=deepcopy(msg);alternate.terminal=False;alternate.status='FOLLOW_LOCAL'
+                alternate.obstacle_stamp=alternate_obstacle_stamp
+                alternate.poses=self.path_message(proposal['path']['xy'],proposal['path']['yaw'],msg.header.stamp).poses
+                alternate.target_speed_mps=float(proposal['speed_mps'])
+                bundle.plans.append(alternate);bundle.indices.append(index)
         if not occupancy.valid:occupancy.status=execution['reason']
         self.control_occupancy.publish(occupancy)
         moving_profile=None
@@ -561,6 +569,7 @@ class LatticeRoutePlanner(LatticeInspector):
         # Deliver the freshly checked path before JSON diagnostics, stdout and
         # RViz work. The executor accepts profile/candidate in either order;
         # a late optional speed hint never grants execution authority.
+        if self.candidate_handoff_enabled:self.candidates_pub.publish(bundle)
         self.output.publish(msg);self.active_pub.publish(active)
         tracking={'FOLLOW_GLOBAL':'GLOBAL','FOLLOW_LOCAL':'LOCAL','RETURN_GLOBAL':'RETURN'}.get(execution['state'],'NONE')
         previous=self.selection_previous_path
@@ -583,6 +592,11 @@ class LatticeRoutePlanner(LatticeInspector):
             collision_prefix=execution.get('collision_prefix'),
             forward_remainder=execution.get('forward_remainder'),
             obstacle_interaction=result.get('obstacle_interaction') if result is not None else None,
+            distance_candidate_selection=result.get('distance_candidate_selection') if result is not None else None,
+            return_full_body_checks=self.cfg.return_full_body_checks,
+            return_body_check=result.get('return_body_check') if result is not None else None,
+            return_clearance=result.get('return_clearance') if result is not None else None,
+            execution_candidate_indices=list(bundle.indices),
             lane_change_profile=result.get('lane_change_profile') if result is not None else None,
             decision_timing=dict(classification_ms=result.get('processing_ms'),
                 geometry_selection_ms=result.get('geometry_selection_ms'),
@@ -612,15 +626,7 @@ class LatticeRoutePlanner(LatticeInspector):
                 result['status']='FINISHED' if finished else ('NO_SAFE_PATH' if result['paths'] and all(p['obstacle_blocked'] for p in result['paths']) else 'EXECUTION_BLOCKED')
         # Do not hold a checked control path behind RViz marker construction.
         self.save_global_geometry_seed(execution,msg)
-        display_result=result
-        if self.rolling_planner_enabled and result is not None:
-            # Candidate geometry is advisory. RViz's blue path comes from
-            # /planning/local_path, published by the fast executor only after
-            # its latest-input check, not from this slower proposal overlay.
-            display_result=dict(result,paths=[dict(p,state='YELLOW',execution_valid=False,
-                execution_reason='PROPOSED_ROLLING_PATH') if p['state']=='BLUE' else dict(p)
-                for p in result['paths']],selected_index=None)
-        super().publish(display_result,stamp,objects,road_check,error)
+        super().publish(result,stamp,objects,road_check,error)
         if result is not None:self.previous=result['selected_index']
 
     def destroy_node(self):

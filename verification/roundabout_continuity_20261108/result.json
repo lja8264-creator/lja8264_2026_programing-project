@@ -1,0 +1,6 @@
+{
+  "cause": "Finite validated prefix exhausted while long-horizon asynchronous curve fitting failed",
+  "tests": "151 passed",
+  "replay": "Recorded map and route, movement on selected curve, worker delivery delays 0.3s and 2s; no path loss across 120 updates each; fresh occupancy rejection retained",
+  "live": "Launcher is stopped. Final code available on next run_lattice_follow.sh launch; MORAI physical replay not verified."
+}

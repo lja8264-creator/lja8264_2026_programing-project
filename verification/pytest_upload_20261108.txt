@@ -1,0 +1,326 @@
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+..................F..................................................... [ 12%]
+...................................s.........s.......................... [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+.................FF..................................................... [ 24%]
+........................................................................ [ 27%]
+..................................................................F..... [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+.........FF............................................................. [ 51%]
+........................................................................ [ 54%]
+.......................................s................................ [ 57%]
+..........................s............................................. [ 60%]
+.F...................................................................... [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+................s..........................................s............ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+.......................................F................................ [ 90%]
+........................................................................ [ 93%]
+....................sss................................................. [ 96%]
+........................................................................ [ 99%]
+............sss....                                                      [100%]
+=================================== FAILURES ===================================
+__________ test_only_entry_mismatch_can_select_backup[stale_proposal] __________
+
+accepted = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7365b596c050>
+fault = 'stale_proposal'
+
+    @pytest.mark.parametrize('fault',['zero_speed','nan_speed','future_proposal','stale_proposal','curvature'])
+    def test_only_entry_mismatch_can_select_backup(accepted,fault):
+        node=accepted;pending=proposal(node,dx=0. if fault=='curvature' else 1.)
+        if fault=='zero_speed':pending.target_speed_mps=0.
+        if fault=='nan_speed':pending.target_speed_mps=float('nan')
+        if fault=='future_proposal':pending.header.stamp=Time(nanoseconds=node.get_clock().now().nanoseconds+100_000_000).to_msg()
+        if fault=='stale_proposal':
+            node.on_candidate(pending);old_generation(node)
+        elif fault=='curvature':
+            # Connected samples with excessive heading curvature cannot fall back.
+            for i,point in enumerate(pending.poses):
+                angle=.2 if i%2 else 0.
+                point.pose.orientation.z=math.sin(angle/2);point.pose.orientation.w=math.cos(angle/2)
+            node.on_candidate(pending)
+        else:node.on_candidate(pending)
+>       node.tick();assert node.output.msg.blocked and not node.output.msg.valid
+E       AssertionError: assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794133701...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL').blocked
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794133701...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL') = <test_local_path_executor.Capture object at 0x7365b7ac4230>.msg
+E        +      where <test_local_path_executor.Capture object at 0x7365b7ac4230> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7365b596c050>.output
+
+tests/test_candidate_acceptance.py:112: AssertionError
+__________ test_real_node_speed_boundary_in_preview[50.1-PathTracker] __________
+
+cls = <class 'morai_navigation.path_tracker.PathTracker'>, speed = 50.1
+
+    @pytest.mark.parametrize('cls', [PathTracker,VehicleCommandBridge])
+    @pytest.mark.parametrize('speed', [50.,50.1])
+    def test_real_node_speed_boundary_in_preview(cls,speed):
+        rclpy.init(args=['--ros-args','-p',f'max_speed_kmh:={speed}',
+                        '-p','drive_enabled:=false','-p','command_port:=49031'])
+        instance=None
+        try:
+            if speed>50.:
+>               with pytest.raises(ValueError,match='50km/h'):cls()
+E               Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_cruise50_continuity.py:42: Failed
+_____ test_real_node_speed_boundary_in_preview[50.1-VehicleCommandBridge] ______
+
+cls = <class 'morai_vehicle_interface.vehicle_command_bridge.VehicleCommandBridge'>
+speed = 50.1
+
+    @pytest.mark.parametrize('cls', [PathTracker,VehicleCommandBridge])
+    @pytest.mark.parametrize('speed', [50.,50.1])
+    def test_real_node_speed_boundary_in_preview(cls,speed):
+        rclpy.init(args=['--ros-args','-p',f'max_speed_kmh:={speed}',
+                        '-p','drive_enabled:=false','-p','command_port:=49031'])
+        instance=None
+        try:
+            if speed>50.:
+>               with pytest.raises(ValueError,match='50km/h'):cls()
+E               Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_cruise50_continuity.py:42: Failed
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1794133710.621922895] [vehicle_command_bridge]: UDP command bridge: drive_enabled=False
+__ test_expired_new_proposal_with_no_successful_fallback_remains_unvalidated ___
+
+accepted = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7365ac84b470>
+
+    def test_expired_new_proposal_with_no_successful_fallback_remains_unvalidated(accepted):
+        node=accepted;pending=proposal(node);node.on_candidate(pending)
+        old_generation(node,1.2);fresh_inputs(node);node.tick()
+>       assert node.candidate is pending and node.validated_candidate is None
+E       AssertionError: assert (vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794133722...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL') is vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794133720...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL'))
+E        +  where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794133722...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL') = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7365ac84b470>.candidate
+
+tests/test_expired_entry_proposal.py:68: AssertionError
+_ test_configured_floor_stays_inside_entry_limits_with_delayed_response[0.25-0.2] _
+
+delay = 0.25, tau = 0.2
+
+    @pytest.mark.parametrize('delay,tau',[(0.,0.),(.15,.15),(.25,.2),(.35,.25)])
+    def test_configured_floor_stays_inside_entry_limits_with_delayed_response(delay,tau):
+        import yaml
+        config=yaml.safe_load((Path(__file__).parents[1]/'src/morai_bringup/config/lattice_follow.yaml').read_text())
+        floor=config['path_tracker']['ros__parameters']['minimum_lookahead_time_s']
+        lateral,heading=delayed_replay(floor,delay,tau)
+>       assert lateral<.5
+E       assert 0.7675345807369658 < 0.5
+
+tests/test_lookahead_time_floor.py:86: AssertionError
+_ test_configured_floor_stays_inside_entry_limits_with_delayed_response[0.35-0.25] _
+
+delay = 0.35, tau = 0.25
+
+    @pytest.mark.parametrize('delay,tau',[(0.,0.),(.15,.15),(.25,.2),(.35,.25)])
+    def test_configured_floor_stays_inside_entry_limits_with_delayed_response(delay,tau):
+        import yaml
+        config=yaml.safe_load((Path(__file__).parents[1]/'src/morai_bringup/config/lattice_follow.yaml').read_text())
+        floor=config['path_tracker']['ros__parameters']['minimum_lookahead_time_s']
+        lateral,heading=delayed_replay(floor,delay,tau)
+>       assert lateral<.5
+E       assert 0.7677725151158478 < 0.5
+
+tests/test_lookahead_time_floor.py:86: AssertionError
+___ test_recorded_morai_stop_enters_on_near_gate_pass_with_observed_horizon ____
+
+    def test_recorded_morai_stop_enters_on_near_gate_pass_with_observed_horizon():
+        from pathlib import Path
+        from morai_camera.parking_entry import entry_horizon
+        directory=Path(__file__).resolve().parents[1]/'verification/auto_parking'
+>       replay=np.load(directory/'entry_stop_replay.npz')
+
+tests/test_parking_entry.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+file = PosixPath('/home/a/project_exports/lattice_follow_20261108/verification/auto_parking/entry_stop_replay.npz')
+mmap_mode = None, allow_pickle = False, fix_imports = True, encoding = 'ASCII'
+
+    @set_module('numpy')
+    def load(file, mmap_mode=None, allow_pickle=False, fix_imports=True,
+             encoding='ASCII', *, max_header_size=format._MAX_HEADER_SIZE):
+        """
+        Load arrays or pickled objects from ``.npy``, ``.npz`` or pickled files.
+    
+        .. warning:: Loading files that contain object arrays uses the ``pickle``
+                     module, which is not secure against erroneous or maliciously
+                     constructed data. Consider passing ``allow_pickle=False`` to
+                     load data that is known not to contain object arrays for the
+                     safer handling of untrusted sources.
+    
+        Parameters
+        ----------
+        file : file-like object, string, or pathlib.Path
+            The file to read. File-like objects must support the
+            ``seek()`` and ``read()`` methods and must always
+            be opened in binary mode.  Pickled files require that the
+            file-like object support the ``readline()`` method as well.
+        mmap_mode : {None, 'r+', 'r', 'w+', 'c'}, optional
+            If not None, then memory-map the file, using the given mode (see
+            `numpy.memmap` for a detailed description of the modes).  A
+            memory-mapped array is kept on disk. However, it can be accessed
+            and sliced like any ndarray.  Memory mapping is especially useful
+            for accessing small fragments of large files without reading the
+            entire file into memory.
+        allow_pickle : bool, optional
+            Allow loading pickled object arrays stored in npy files. Reasons for
+            disallowing pickles include security, as loading pickled data can
+            execute arbitrary code. If pickles are disallowed, loading object
+            arrays will fail. Default: False
+    
+            .. versionchanged:: 1.16.3
+                Made default False in response to CVE-2019-6446.
+    
+        fix_imports : bool, optional
+            Only useful when loading Python 2 generated pickled files on Python 3,
+            which includes npy/npz files containing object arrays. If `fix_imports`
+            is True, pickle will try to map the old Python 2 names to the new names
+            used in Python 3.
+        encoding : str, optional
+            What encoding to use when reading Python 2 strings. Only useful when
+            loading Python 2 generated pickled files in Python 3, which includes
+            npy/npz files containing object arrays. Values other than 'latin1',
+            'ASCII', and 'bytes' are not allowed, as they can corrupt numerical
+            data. Default: 'ASCII'
+        max_header_size : int, optional
+            Maximum allowed size of the header.  Large headers may not be safe
+            to load securely and thus require explicitly passing a larger value.
+            See :py:func:`ast.literal_eval()` for details.
+            This option is ignored when `allow_pickle` is passed.  In that case
+            the file is by definition trusted and the limit is unnecessary.
+    
+        Returns
+        -------
+        result : array, tuple, dict, etc.
+            Data stored in the file. For ``.npz`` files, the returned instance
+            of NpzFile class must be closed to avoid leaking file descriptors.
+    
+        Raises
+        ------
+        OSError
+            If the input file does not exist or cannot be read.
+        UnpicklingError
+            If ``allow_pickle=True``, but the file cannot be loaded as a pickle.
+        ValueError
+            The file contains an object array, but ``allow_pickle=False`` given.
+        EOFError
+            When calling ``np.load`` multiple times on the same file handle,
+            if all data has already been read
+    
+        See Also
+        --------
+        save, savez, savez_compressed, loadtxt
+        memmap : Create a memory-map to an array stored in a file on disk.
+        lib.format.open_memmap : Create or load a memory-mapped ``.npy`` file.
+    
+        Notes
+        -----
+        - If the file contains pickle data, then whatever object is stored
+          in the pickle is returned.
+        - If the file is a ``.npy`` file, then a single array is returned.
+        - If the file is a ``.npz`` file, then a dictionary-like object is
+          returned, containing ``{filename: array}`` key-value pairs, one for
+          each file in the archive.
+        - If the file is a ``.npz`` file, the returned value supports the
+          context manager protocol in a similar fashion to the open function::
+    
+            with load('foo.npz') as data:
+                a = data['a']
+    
+          The underlying file descriptor is closed when exiting the 'with'
+          block.
+    
+        Examples
+        --------
+        Store data to disk, and load it again:
+    
+        >>> np.save('/tmp/123', np.array([[1, 2, 3], [4, 5, 6]]))
+        >>> np.load('/tmp/123.npy')
+        array([[1, 2, 3],
+               [4, 5, 6]])
+    
+        Store compressed data to disk, and load it again:
+    
+        >>> a=np.array([[1, 2, 3], [4, 5, 6]])
+        >>> b=np.array([1, 2])
+        >>> np.savez('/tmp/123.npz', a=a, b=b)
+        >>> data = np.load('/tmp/123.npz')
+        >>> data['a']
+        array([[1, 2, 3],
+               [4, 5, 6]])
+        >>> data['b']
+        array([1, 2])
+        >>> data.close()
+    
+        Mem-map the stored array, and then access the second row
+        directly from disk:
+    
+        >>> X = np.load('/tmp/123.npy', mmap_mode='r')
+        >>> X[1, :]
+        memmap([4, 5, 6])
+    
+        """
+        if encoding not in ('ASCII', 'latin1', 'bytes'):
+            # The 'encoding' value for pickle also affects what encoding
+            # the serialized binary data of NumPy arrays is loaded
+            # in. Pickle does not pass on the encoding information to
+            # NumPy. The unpickling code in numpy.core.multiarray is
+            # written to assume that unicode data appearing where binary
+            # should be is in 'latin1'. 'bytes' is also safe, as is 'ASCII'.
+            #
+            # Other encoding values can corrupt binary data, and we
+            # purposefully disallow them. For the same reason, the errors=
+            # argument is not exposed, as values other than 'strict'
+            # result can similarly silently corrupt numerical data.
+            raise ValueError("encoding must be 'ASCII', 'latin1', or 'bytes'")
+    
+        pickle_kwargs = dict(encoding=encoding, fix_imports=fix_imports)
+    
+        with contextlib.ExitStack() as stack:
+            if hasattr(file, 'read'):
+                fid = file
+                own_fid = False
+            else:
+>               fid = stack.enter_context(open(os_fspath(file), "rb"))
+E               FileNotFoundError: [Errno 2] No such file or directory: '/home/a/project_exports/lattice_follow_20261108/verification/auto_parking/entry_stop_replay.npz'
+
+/usr/lib/python3/dist-packages/numpy/lib/npyio.py:427: FileNotFoundError
+______ test_fresh_replacement_must_earn_its_own_validation_before_holding ______
+
+holding = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7365ac893530>
+
+    def test_fresh_replacement_must_earn_its_own_validation_before_holding(holding):
+        node=holding;validate_then_age(node);proposal=copy.deepcopy(node.candidate)
+        proposal.header.stamp=node.get_clock().now().to_msg();node.on_candidate(proposal)
+        assert node.validated_candidate is None and node.candidate is proposal
+        old_generation(node);fresh_inputs(node);node.tick()
+>       assert node.output.msg.blocked and 'PLANNING_CANDIDATE_STALE' in node.output.msg.status
+E       AssertionError: assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794133849...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL').blocked
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794133849...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL') = <test_local_path_executor.Capture object at 0x7365adbea1e0>.msg
+E        +      where <test_local_path_executor.Capture object at 0x7365adbea1e0> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7365ac893530>.output
+
+tests/test_validated_geometry_hold.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_candidate_acceptance.py::test_only_entry_mismatch_can_select_backup[stale_proposal]
+FAILED tests/test_cruise50_continuity.py::test_real_node_speed_boundary_in_preview[50.1-PathTracker]
+FAILED tests/test_cruise50_continuity.py::test_real_node_speed_boundary_in_preview[50.1-VehicleCommandBridge]
+FAILED tests/test_expired_entry_proposal.py::test_expired_new_proposal_with_no_successful_fallback_remains_unvalidated
+FAILED tests/test_lookahead_time_floor.py::test_configured_floor_stays_inside_entry_limits_with_delayed_response[0.25-0.2]
+FAILED tests/test_lookahead_time_floor.py::test_configured_floor_stays_inside_entry_limits_with_delayed_response[0.35-0.25]
+FAILED tests/test_parking_entry.py::test_recorded_morai_stop_enters_on_near_gate_pass_with_observed_horizon
+FAILED tests/test_validated_geometry_hold.py::test_fresh_replacement_must_earn_its_own_validation_before_holding
+8 failed, 2375 passed, 12 skipped in 172.85s (0:02:52)

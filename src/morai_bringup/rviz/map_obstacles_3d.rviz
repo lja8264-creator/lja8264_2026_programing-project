@@ -81,16 +81,15 @@ Visualization Manager:
       Line Style: Billboards
       Line Width: 0.4
     - Class: rviz_default_plugins/Path
-      Name: Validated execution path
+      Name: Actual driving path (cyan)
       Enabled: true
       Topic:
         Value: /planning/local_path
         Reliability Policy: Reliable
         Durability Policy: Volatile
-        Depth: 1
-      Color: 25; 100; 255
+      Color: 0; 200; 255
       Line Style: Billboards
-      Line Width: 0.32
+      Line Width: 0.24
     - Class: rviz_default_plugins/Path
       Name: Selected stage 1 path (optional; marker preserves safety color)
       Enabled: false
@@ -119,6 +118,20 @@ Visualization Manager:
       Color: 255; 120; 0
       Shape: Arrow (Flat)
       Arrow Length: 3
+    - Class: rviz_default_plugins/MarkerArray
+      Name: MGeo parking AREA boundaries (cyan outlines)
+      Enabled: false
+      Topic:
+        Value: /mgeo/parking_spaces
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Topdown parking layout (white bays, amber hatching)
+      Enabled: true
+      Topic:
+        Value: /parking/paint_map
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
   Views:
     Current:
       Class: rviz_default_plugins/Orbit

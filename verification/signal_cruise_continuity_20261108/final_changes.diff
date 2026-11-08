@@ -1,0 +1,234 @@
+--- verification/signal_cruise_continuity_20261108/before_run_lattice_follow.sh
++++ run_lattice_follow.sh
+@@ -13,4 +13,4 @@
+ # native-driver fallback (morai_lidar_bursts:=false). Generic defaults stay native.
+ # Mount translation matches parking_sensor_low_latency.json loaded in MORAI.
+ # User-requested MORAI obstacle-braking test. An explicit argument can restore it.
+-exec "$workspace/run_map_obstacles.sh" morai_lidar_bursts:=true lidar_cut_angle:=6.19591884457987 lidar_sensor_x:=1.066 lidar_sensor_y:=-0.005 lidar_sensor_z:=1.535 auto_safety_recovery:=false safety_latch_enabled:=false emergency_braking_enabled:=false traffic_light_fsm:=true traffic_signal_source:=simulator_udp simulator_three_lamp_left_on_green:=true append_goals:=true auto_start:=false "$@" max_speed_kmh:=60.0 lidar_x_max:=90.0 minimum_horizon_m:=35.0 maximum_horizon_m:=100.0 horizon_time_s:=8.0 inspection_only:=false follow_lattice_route:=true lattice_enabled:=true fixed_speed:=true drive_enabled:=true
++exec "$workspace/run_map_obstacles.sh" morai_lidar_bursts:=true lidar_cut_angle:=6.19591884457987 lidar_sensor_x:=1.066 lidar_sensor_y:=-0.005 lidar_sensor_z:=1.535 auto_safety_recovery:=false safety_latch_enabled:=false emergency_braking_enabled:=false traffic_light_fsm:=true traffic_signal_source:=simulator_udp simulator_three_lamp_left_on_green:=true append_goals:=true auto_start:=false "$@" max_speed_kmh:=60.0 lidar_x_max:=90.0 minimum_horizon_m:=50.0 maximum_horizon_m:=100.0 horizon_time_s:=8.0 inspection_only:=false follow_lattice_route:=true lattice_enabled:=true fixed_speed:=true drive_enabled:=true
+--- verification/signal_cruise_continuity_20261108/before_lattice_follow.yaml
++++ src/morai_bringup/config/lattice_follow.yaml
+@@ -52,9 +52,9 @@
+     # Plan for the oldest still-valid scan, rather than assuming that a very
+     # fresh scan stays equally fresh throughout computation and speed response.
+     guard_preview_sensor_age_reserve_s: 0.5
+-    # Recorded nominal velocity-following slowdown was ~1.02--1.24 m/s^2.
+-    # Plan earlier with 1.0; independent emergency braking keeps its 2.0.
+-    guard_planning_deceleration_mps2: 1.0
++    # Acceleration-mode bridge braking is bounded at 2m/s².
++    # Reserve headroom with a 1.8m/s² finite-path braking plan.
++    guard_planning_deceleration_mps2: 1.8
+     # Keep 60 km/h on clear straights; anticipate actual active-path bends
+     # using the existing speed policy, without changing Stage1 motion checks.
+     tracking_curvature_speed_profile: true
+@@ -87,8 +87,16 @@
+ global_planner:
+   ros__parameters:
+     route_regularization_sigma_m: 6.0
++traffic_light_fsm:
++  ros__parameters:
++    # Later, firmer signal braking, below the bridge's 2m/s² bound.
++    deceleration_mps2: 1.8
++    # Include the acceleration-mode PID's tracking response in stop clearance.
++    response_s: 1.0
+ path_tracker:
+   ros__parameters:
++    # Target rises faster; actual acceleration stays bounded by the bridge at 2.
++    command_speed_rise_mps2: 3.0
+     resume_started_mission: true
+     # Optional simulation restart policy; the launch argument explicitly
+     # enables both tracker and independent bridge. Manual stops remain sticky.
+@@ -105,7 +113,7 @@
+     corner_tracking_lateral_acceleration_mps2: 4.5
+     corner_hold_lateral_acceleration_mps2: 1.5
+     # Match the configured bridge acceleration ceiling when a bend clears.
+-    corner_speed_release_accel_mps2: 2.0
++    corner_speed_release_accel_mps2: 3.0
+     corner_finite_clearance_recovery_enabled: true
+     corner_low_speed_ramp_enabled: true
+     speed_limit_release_s: 0.2
+@@ -162,7 +170,7 @@
+     # Re-evaluate the guard's spatial braking envelope as the vehicle moves,
+     # rather than reusing one scalar speed from an older planning pose.
+     moving_guard_profile_enabled: true
+-    planning_deceleration_mps2: 1.0
++    planning_deceleration_mps2: 1.8
+     nominal_guard_enabled: true
+     nominal_cap_carry_enabled: true
+     # Normal comfort cap only: all objects remain in full-body collision,
+--- verification/signal_cruise_continuity_20261108/before_path_tracker.py
++++ src/morai_navigation/morai_navigation/path_tracker.py
+@@ -67,6 +67,9 @@
+         if not math.isfinite(self.recovery_probe_speed) or not 0<self.recovery_probe_speed<=self.speed/3.6:
+             raise ValueError('Invalid recovery probe speed')
+         self.fixed_speed=parameter(self,'fixed_speed',False)
++        self.command_speed_rise=parameter(self,'command_speed_rise_mps2',2. if self.fixed_speed else 1.)
++        if not math.isfinite(self.command_speed_rise) or not 0<self.command_speed_rise<=5.:
++            raise ValueError('Invalid target-speed rise rate')
+         self.corner=parameter(self,'corner_speed_kmh',3.0)
+         self.wheelbase=parameter(self,'wheelbase',2.7)
+         self.max_steer=parameter(self,'max_steer_deg',36.25)
+@@ -529,6 +532,12 @@
+         angle_profile=getattr(self,'corner_angle_speed_profile',False)
+         immediate_request=(min(requested,hard_limit) if angle_profile else min(requested,hard_limit,current_limit)) if normal else requested
+         ramp_limit=min(immediate_request,curvature_limit) if normal and not angle_profile else immediate_request
++        if angle_profile and normal and current_curvature>=.08:
++            # Include actual tight steering even while an exit error prevents
++            # speed recovery. The old comfort cap remains off on mild bends.
++            tracking_limit=math.sqrt(getattr(self,'corner_tracking_lateral_accel',4.5)/max(current_curvature,1e-6))
++            immediate_request=min(immediate_request,tracking_limit)
++            ramp_limit=min(ramp_limit,tracking_limit)
+         held=self.corner_hold.status
+         held_cap=held.get('cap_mps')
+         active_episode=held.get('state') in ('TURN_HOLD','TURN_RAMP') and finite(held_cap)
+@@ -673,7 +682,7 @@
+                         if speed>0 and follower.reason=='TRACK' and self.corner_hold is not None:
+                             stamp=self.local.obstacle_stamp if self.lattice_enabled else self.state.header.stamp
+                             speed=self.corner_speed_limit(speed/3.6,follower,pose,steer,now,(stamp.sec,stamp.nanosec))*3.6
+-                        speed=min(speed,self.command_speed+dt*(7.2 if self.fixed_speed else 3.6))
++                        speed=min(speed,self.command_speed+dt*self.command_speed_rise*3.6)
+                         # Traffic is an independent final ceiling, after fixed
+                         # cruise, curve caps and release ramps. A traffic wait
+                         # keeps the mission armed; manual/safety stops remain
+--- verification/signal_cruise_continuity_20261108/before_local_path_executor.py
++++ src/morai_navigation/morai_navigation/local_path_executor.py
+@@ -28,7 +28,7 @@
+ from .nominal_speed_governor import nominal_speed_ceiling
+ from .offroad_comfort_filter import OffroadComfortFilter
+ from .checked_collision_prefix import checked_collision_prefix,checked_forward_remainder
+-from .curve_speed_preview import CurveSpeedSettings,curve_speed_preview
++from .curve_speed_preview import CurveSpeedSettings,curve_speed_preview,selected_tight_curve_preview
+ from .candidate_handoff import line_clearance
+ 
+ 
+@@ -521,12 +521,12 @@
+             expired=age>self.candidate_timeout or started-self.candidate_rx>self.candidate_timeout
+             discarded_pending=False
+             if (expired and age>=0 and stamp_seconds(source.header.stamp)>0 and self.retain_validated_geometry
+-                    and self.last_validated is not None and self.validated_candidate is self.last_validated[0]
++                    and self.last_validated is not None and self.matches_route(self.last_validated[0])
+                     and source is not self.validated_candidate and math.isfinite(source.target_speed_mps)
+                     and 0<source.target_speed_mps<=self.speed/3.6+.001):
+-                # A successful ENTRY_MISMATCH fallback already revalidated this
+-                # previous curve. Discard the expired, unaccepted proposal;
+-                # restore its predecessor with original timestamps and evidence.
++                # A new proposal may expire before its first execution tick.
++                # Restore the preceding geometry with its original timestamps;
++                # all current state/occupancy/body checks below still apply.
+                 status['discarded_pending_candidate_age_s']=age
+                 self.candidate,self.geometry,self.candidate_rx=self.last_validated
+                 source=self.candidate
+@@ -534,7 +534,7 @@
+                 age=now-stamp_seconds(source.header.stamp);status['candidate_age_s']=age
+                 expired=age>self.candidate_timeout or started-self.candidate_rx>self.candidate_timeout
+                 discarded_pending=True
+-            held=expired and self.retain_validated_geometry and self.validated_candidate is source
++            held=expired and self.retain_validated_geometry and (self.validated_candidate is source or discarded_pending)
+             if age<0 or stamp_seconds(source.header.stamp)<=0 or expired and not held:raise ValueError('PLANNING_CANDIDATE_STALE')
+             if held:status['held_generation_age_s']=age
+             pose=np.array(fresh_state(self,self.state,self.state_rx,self.frame))
+@@ -623,7 +623,7 @@
+                 status['collision_braking_prefix']=prefix_evidence
+                 if prefix is not None:path=prefix;valid=True
+             if not valid:raise ValueError('EXECUTION_RECHECK: '+why)
+-            curve_preview=None
++            curve_preview=None;selected_preview=None
+             if self.curve_preview_enabled:
+                 reference_preview=curve_speed_preview(self.validator.reference,pose,self.speed/3.6,self.curve_settings)
+                 # Road turning and a lateral out-and-back maneuver are
+@@ -636,12 +636,15 @@
+                     else curve_speed_preview(path['xy'],pose,self.speed/3.6,self.curve_settings))
+                 status['curve_speed_preview']=curve_preview
+                 status['road_curve_preview']=reference_preview
+-            if curve_preview is not None:
+-                if curve_preview['limit_mps']<source.target_speed_mps:
+-                    # A slower target changes crossing arrival time as well.
+-                    if trajectory_collides(path['xy'],path['yaw'],objects,
+-                            replace(self.cfg,cruise_mps=curve_preview['limit_mps']),pose[3]):
+-                        raise ValueError('CURVE_TARGET_MOTION_COLLISION')
++                if self.curve_settings.angle_curvature_weighting:
++                    selected_preview=selected_tight_curve_preview(path['xy'],path['yaw'],pose,self.speed/3.6,self.curve_settings)
++                    status['selected_tracking_curve_preview']=selected_preview
++            preview_limit=min((v['limit_mps']for v in (curve_preview,selected_preview)if v is not None),default=source.target_speed_mps)
++            if preview_limit<source.target_speed_mps:
++                # A slower target changes crossing arrival time as well.
++                if trajectory_collides(path['xy'],path['yaw'],objects,
++                        replace(self.cfg,cruise_mps=preview_limit),pose[3]):
++                    raise ValueError('CURVE_TARGET_MOTION_COLLISION')
+             # A newly visible footprint must affect the speed target without
+             # waiting for the slow path search. This is a nominal speed cap;
+             # the independent bridge alone owns emergency/latch authority.
+@@ -665,6 +668,7 @@
+             msg.target_speed_mps=min(source.target_speed_mps,route_speed_limit(path['xy'],self.speed,msg.terminal,
+                 deceleration=self.prefix_braking[1],front_buffer=self.cfg.front,fixed_cruise_speed=self.cfg.fixed_cruise_speed)/3.6)
+             if curve_preview is not None:msg.target_speed_mps=min(msg.target_speed_mps,curve_preview['limit_mps'])
++            if selected_preview is not None:msg.target_speed_mps=min(msg.target_speed_mps,selected_preview['limit_mps'])
+             if prefix_limit is not None:msg.target_speed_mps=min(msg.target_speed_mps,prefix_limit)
+             if nominal is not None:
+                 before=msg.target_speed_mps
+--- verification/signal_cruise_continuity_20261108/before_curve_speed_preview.py
++++ src/morai_navigation/morai_navigation/curve_speed_preview.py
+@@ -110,3 +110,33 @@
+         first_bend_distance_m=float(distances[0]),limiting_bend_distance_m=float(distances[chosen]),
+         bend_target_mps=float(bend_limits[chosen]),limiting_curvature=float(curvature[bends][chosen]))
+     return audit
++
++
++def selected_tight_curve_preview(xy,yaw,pose,cruise_mps,settings):
++    """Distance-aware cap for the exact executed curve's very tight parts.
++
++    A fitted GLOBAL connector can turn harder than the immutable reference.
++    Mild curvature stays under the angle policy; never apply a remote peak
++    to an entire preview window.
++    """
++    settings.validate();xy=np.asarray(xy,float);yaw=np.unwrap(np.asarray(yaw,float));pose=np.asarray(pose,float)
++    if (xy.ndim!=2 or xy.shape[1]!=2 or len(xy)<3 or yaw.shape!=(len(xy),) or pose.shape!=(4,)
++            or not np.isfinite(xy).all() or not np.isfinite(yaw).all() or not np.isfinite(pose).all()
++            or not math.isfinite(cruise_mps) or cruise_mps<=0):raise ValueError('Invalid selected curve geometry')
++    ds=np.linalg.norm(np.diff(xy,axis=0),axis=1)
++    if np.any(ds<=1e-6):raise ValueError('Invalid selected curve geometry')
++    arc=np.r_[0.,np.cumsum(ds)];v=np.diff(xy,axis=0)
++    fraction=np.clip(np.sum((pose[:2]-xy[:-1])*v,axis=1)/ds**2,0.,1.)
++    nearest=int(np.argmin(np.linalg.norm(xy[:-1]+fraction[:,None]*v-pose[:2],axis=1)))
++    progress=float(arc[nearest]+fraction[nearest]*ds[nearest])
++    curvature=np.abs(np.diff(yaw)/ds)
++    tight=(arc[1:]>=progress)&(curvature>=settings.tight_curvature_threshold)
++    audit=dict(model='EXECUTED_TIGHT_CURVE',limit_mps=float(cruise_mps),bend_detected=bool(tight.any()))
++    if not tight.any():return audit
++    distance=np.maximum(0.,arc[:-1][tight]-progress)
++    target=np.minimum(cruise_mps,np.sqrt(settings.tight_curve_lateral_acceleration_mps2/curvature[tight]))
++    available=np.maximum(0.,distance-settings.front_m-abs(pose[3])*settings.response_s)
++    entry=np.sqrt(target**2+2*settings.deceleration_mps2*available);i=int(np.argmin(entry))
++    audit.update(limit_mps=float(min(cruise_mps,entry[i])),bend_target_mps=float(target[i]),
++        limiting_curvature=float(curvature[tight][i]),limiting_bend_distance_m=float(distance[i]))
++    return audit
+--- verification/signal_cruise_continuity_20261108/before_navigation.launch.py
++++ src/morai_bringup/launch/navigation.launch.py
+@@ -99,7 +99,7 @@
+                           parameters=[geometry,{'require_tracked_obstacles':True,'map_path':map_path,'frame_id':frame,'max_speed_kmh':speed,'fixed_speed':boolean('fixed_speed'),'lane_behavior_enabled':boolean('lane_behavior_enabled'),'lane_change_min_gain_s':float(value('lane_change_min_gain_s')),'lane_change_cost_s':float(value('lane_change_cost_s')),'return_to_global_enabled':boolean('return_to_global_enabled'),'return_to_global_clear_s':float(value('return_to_global_clear_s')),'allow_lane_changes':boolean('allow_lane_changes')}],output='screen'))
+     if traffic_fsm:
+         nodes.append(Node(package='morai_navigation',executable='traffic_light_fsm',
+-            parameters=[str(config.with_name('traffic_fsm.yaml')),
++            parameters=[str(config.with_name('traffic_fsm.yaml')),*([str(config.with_name('lattice_follow.yaml'))] if follow_local else []),
+                 {'frame_id':frame,'map_path':map_path,'max_speed_kmh':speed,'front_m':geometry['front'],'rear':geometry['rear'],
+                  'signal_source':value('traffic_signal_source'),
+                  'simulator_three_lamp_left_on_green':boolean('simulator_three_lamp_left_on_green')}],
+--- verification/signal_cruise_continuity_20261108/before_map_obstacles_3d.rviz
++++ src/morai_bringup/rviz/map_obstacles_3d.rviz
+@@ -81,6 +81,16 @@
+       Line Style: Billboards
+       Line Width: 0.4
+     - Class: rviz_default_plugins/Path
++      Name: Actual driving path (cyan)
++      Enabled: true
++      Topic:
++        Value: /planning/local_path
++        Reliability Policy: Reliable
++        Durability Policy: Volatile
++      Color: 0; 200; 255
++      Line Style: Billboards
++      Line Width: 0.24
++    - Class: rviz_default_plugins/Path
+       Name: Selected stage 1 path (optional; marker preserves safety color)
+       Enabled: false
+       Topic:

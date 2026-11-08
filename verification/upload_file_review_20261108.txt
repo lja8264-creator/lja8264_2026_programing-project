@@ -1,0 +1,468 @@
+M	.gitignore
+M	LATTICE_FOLLOW.md
+M	README.md
+M	config/parking_cameras.json
+M	run_camera.sh
+M	run_lattice_follow.sh
+M	run_lidar.sh
+M	run_map_obstacles.sh
+M	run_navigation.sh
+M	run_parking_camera.sh
+M	run_traffic_camera.sh
+M	src/morai_bringup/config/lattice_follow.yaml
+M	src/morai_bringup/launch/map_obstacles.launch.py
+M	src/morai_bringup/launch/navigation.launch.py
+M	src/morai_bringup/rviz/map_obstacles_3d.rviz
+M	src/morai_camera/morai_camera/lane_core.py
+M	src/morai_camera/package.xml
+M	src/morai_camera/setup.py
+M	src/morai_common/morai_common/udp_timing.py
+M	src/morai_lidar_perception/README.md
+M	src/morai_lidar_perception/morai_lidar_perception/detection_core.py
+M	src/morai_lidar_perception/morai_lidar_perception/lidar_obstacle_detector.py
+M	src/morai_lidar_perception/morai_lidar_perception/motion_compensation.py
+M	src/morai_lidar_perception/test/test_ground_batch_equivalence.py
+D	src/morai_navigation/morai_navigation/close_recovery.py
+M	src/morai_navigation/morai_navigation/curve_speed_preview.py
+D	src/morai_navigation/morai_navigation/entry_anchor.py
+M	src/morai_navigation/morai_navigation/fast_hull.py
+M	src/morai_navigation/morai_navigation/lane_change_transition.py
+M	src/morai_navigation/morai_navigation/lattice_core.py
+M	src/morai_navigation/morai_navigation/lattice_inspection.py
+M	src/morai_navigation/morai_navigation/lattice_inspector.py
+M	src/morai_navigation/morai_navigation/lattice_route_planner.py
+M	src/morai_navigation/morai_navigation/local_path_executor.py
+M	src/morai_navigation/morai_navigation/local_route_core.py
+M	src/morai_navigation/morai_navigation/map_publisher.py
+M	src/morai_navigation/morai_navigation/path_tracker.py
+M	src/morai_navigation/morai_navigation/plan_contract.py
+D	src/morai_navigation/morai_navigation/rolling_route_core.py
+M	src/morai_navigation/morai_navigation/scan_obstacle_buffer.py
+M	src/morai_navigation/morai_navigation/traffic_light_fsm_node.py
+M	src/morai_navigation/morai_navigation/traffic_stop_map.py
+M	src/morai_navigation/morai_navigation/turn_connector.py
+M	src/morai_navigation/morai_navigation/turn_fit_job.py
+D	src/morai_navigation/morai_navigation/validation_batch.py
+M	src/morai_vehicle_interface/morai_vehicle_interface/vehicle_command_bridge.py
+M	src/morai_vehicle_interface/morai_vehicle_interface/vehicle_state_publisher.py
+M	src/morai_vehicle_interface/package.xml
+M	src/vehicle_state_interface_msgs/CMakeLists.txt
+D	tests/fixtures/close_obstacle_all_red.json
+D	tests/fixtures/close_obstacle_distant_corner.json
+D	tests/fixtures/guard_zero_prefix_scene.json
+D	tests/fixtures/progressive_obstacle_scene.json
+D	tests/fixtures/rolling_close_lane_scene.json
+D	tests/fixtures/staggered_lane_blockers.json
+M	tests/test_async_turn_fit.py
+M	tests/test_blocked_global_avoidance_priority.py
+M	tests/test_checked_collision_prefix.py
+M	tests/test_corner_hold_adapter.py
+D	tests/test_distant_corner_avoidance_prefix.py
+D	tests/test_entry_anchor.py
+D	tests/test_immediate_validated_resume.py
+M	tests/test_local_path_executor.py
+M	tests/test_preview_latest_inputs.py
+D	tests/test_progressive_prefix.py
+D	tests/test_recorded_rolling_entry.py
+M	tests/test_reposition_detection.py
+D	tests/test_rolling_executor.py
+D	tests/test_rolling_route_core.py
+D	tests/test_selection_validation_batch.py
+M	tests/test_smooth_input_latency.py
+M	tests/test_stage2_producer_debug.py
+D	tests/test_staggered_lane_avoidance.py
+M	tests/test_steering_alignment.py
+M	tests/test_telemetry_reposition.py
+M	tests/test_traffic_stop_map.py
+M	tests/test_turn_connector.py
+M	tools/parking_camera_viewer.py
+M	tools/record_smooth_latency.py
+M	tools/verify_lattice_follow.py
+
+New files:
+MIGRATION_SOURCES.json
+config/auto_parking.json
+config/auto_parking.rviz
+config/observed_parking_lines.json
+config/parking_sensor_last.json
+config/parking_sensor_left_side.json
+config/parking_sensor_left_wide.json
+config/parking_sensor_low_latency.json
+config/parking_sensor_user_current.json
+config/topdown_parking_lines.json
+docs/AUTO_PARKING.md
+docs/CANDIDATE_RED_DISPLAY.md
+docs/CHECKPOINT_20261108.md
+docs/CONTINUITY_INPUT_AND_WINDOW_REPAIR.md
+docs/FINITE_WINDOW_CONTINUATION.md
+docs/FORK_STEERING_STABILITY.md
+docs/INPUT_LATENCY_VALIDATION.md
+docs/LOCAL_PATH_CURVATURE.md
+docs/OPTIONAL_SIMULATOR_SAFETY_LATCH.md
+docs/PARKING_CAMERA_RECOGNITION.md
+docs/POSE_CHANGE_ROUTE_CONTINUATION.md
+docs/POSE_READY_LIDAR_DELIVERY.md
+docs/ROAD_WINDOW_RECOVERY.md
+docs/ROUNDABOUT_EXIT_TRACKING_RESERVE.md
+docs/SIMULATOR_SIGNAL_SOURCE.md
+docs/STATIONARY_STEERING_ALIGNMENT.md
+handoff/latency_transfer/01-latency-core.patch
+handoff/latency_transfer/02-optional-cpu-affinity.patch
+handoff/latency_transfer/03-readonly-validation.patch
+handoff/latency_transfer/manifest.json
+models/traffic_6class/class_names.json
+models/traffic_6class/evaluation.json
+rear_parking/DYNAMICS_ADAPTATION.md
+rear_parking/HIERARCHY.md
+rear_parking/INVESTIGATION.md
+rear_parking/MORAI_CALIBRATION.md
+rear_parking/MORAI_CALIBRATION_V2.md
+rear_parking/README.md
+rear_parking/RESULTS.md
+rear_parking/configs/acceptance.yaml
+rear_parking/configs/auto_aisle.yaml
+rear_parking/configs/auto_aisle_centered.yaml
+rear_parking/configs/auto_aisle_continuous.yaml
+rear_parking/configs/auto_aisle_lines.yaml
+rear_parking/configs/auto_mixed_parallel.yaml
+rear_parking/configs/auto_mixed_parallel_corrected.yaml
+rear_parking/configs/auto_mixed_parallel_curriculum.yaml
+rear_parking/configs/auto_mixed_parallel_curriculum_v2.yaml
+rear_parking/configs/auto_mixed_parallel_relu128.yaml
+rear_parking/configs/auto_parking_bootstrap.yaml
+rear_parking/configs/auto_parking_far.yaml
+rear_parking/configs/auto_parking_far_curriculum.yaml
+rear_parking/configs/auto_parking_longer_distance.yaml
+rear_parking/configs/auto_parking_paint_v2.yaml
+rear_parking/configs/calibration_synthetic.json
+rear_parking/configs/default.yaml
+rear_parking/configs/dynamics_adaptation_v1/build_failed.json
+rear_parking/configs/dynamics_adaptation_v1/validation.json
+rear_parking/configs/dynamics_adaptation_v2/config.yaml
+rear_parking/configs/dynamics_adaptation_v2/held_out.json
+rear_parking/configs/dynamics_adaptation_v2/provenance.json
+rear_parking/configs/dynamics_adaptation_v2/validation.json
+rear_parking/configs/example.yaml
+rear_parking/configs/front_mixed_v1/config.yaml
+rear_parking/configs/front_mixed_v1/validation.json
+rear_parking/configs/full_maneuver_v1/config.yaml
+rear_parking/configs/full_maneuver_v1/manual_aisle_forward.yaml
+rear_parking/configs/full_maneuver_v1/manual_front_facing.yaml
+rear_parking/configs/full_maneuver_v1/observed_config.yaml
+rear_parking/configs/full_maneuver_v1/start_validation.json
+rear_parking/configs/full_maneuver_v1/validation_aisle_forward.json
+rear_parking/configs/full_maneuver_v1/validation_aisle_reverse.json
+rear_parking/configs/full_maneuver_v1/validation_front_facing.json
+rear_parking/configs/full_maneuver_v1/validation_turn_15_30.json
+rear_parking/configs/full_maneuver_v1/validation_turn_30_60.json
+rear_parking/configs/full_maneuver_v1/validation_turn_75_105.json
+rear_parking/configs/held_out.json
+rear_parking/configs/held_out_auto_aisle.json
+rear_parking/configs/held_out_example.json
+rear_parking/configs/held_out_rviz_20261107_01.json
+rear_parking/configs/held_out_rviz_20261107_03_aisle.json
+rear_parking/configs/hierarchy_v1/config.yaml
+rear_parking/configs/hierarchy_v1/evaluation.json
+rear_parking/configs/hierarchy_v1/history_config.yaml
+rear_parking/configs/mixed_legacy_correction.yaml
+rear_parking/configs/morai.yaml
+rear_parking/configs/morai_calibration_v1/plan.yaml
+rear_parking/configs/parallel_clean_v1/auto_history_config.yaml
+rear_parking/configs/parallel_clean_v1/comparison_full_80s.json
+rear_parking/configs/parallel_clean_v1/config.yaml
+rear_parking/configs/parallel_clean_v1/corrected_config.yaml
+rear_parking/configs/parallel_clean_v1/correction_config.yaml
+rear_parking/configs/parallel_clean_v1/goalframe_config.yaml
+rear_parking/configs/parallel_clean_v1/guided_correction_config.yaml
+rear_parking/configs/parallel_clean_v1/history_config.yaml
+rear_parking/configs/parallel_clean_v1/reference_plan.json
+rear_parking/configs/parallel_clean_v1/transition_config.yaml
+rear_parking/configs/parallel_clean_v1/validation_0.json
+rear_parking/configs/parallel_clean_v1/validation_1.json
+rear_parking/configs/parallel_clean_v1/validation_2.json
+rear_parking/configs/parallel_clean_v1/validation_3.json
+rear_parking/configs/parallel_clean_v1/validation_4.json
+rear_parking/configs/parallel_clean_v1/validation_5.json
+rear_parking/configs/parallel_clean_v1/validation_6.json
+rear_parking/configs/parallel_clean_v1/validation_7.json
+rear_parking/configs/parallel_compact_outside.yaml
+rear_parking/configs/parallel_compact_v1/compact_preview.png
+rear_parking/configs/parallel_compact_v1/config.yaml
+rear_parking/configs/parallel_compact_v1/dashboard_verified.json
+rear_parking/configs/parallel_compact_v1/full_start.yaml
+rear_parking/configs/parallel_compact_v1/full_start_audit.json
+rear_parking/configs/parallel_compact_v1/geometry_audit.json
+rear_parking/configs/parallel_compact_v1/test_results.xml
+rear_parking/configs/parallel_compact_v1/validation_entry_early.json
+rear_parking/configs/parallel_compact_v1/validation_entry_late.json
+rear_parking/configs/parallel_compact_v1/validation_finish.json
+rear_parking/configs/parallel_compact_v1/validation_full.json
+rear_parking/configs/parallel_correction_collection.yaml
+rear_parking/configs/parallel_full_start_v2.yaml
+rear_parking/configs/training_rviz_20261107_01.yaml
+rear_parking/configs/training_rviz_20261107_02.yaml
+rear_parking/configs/training_rviz_20261107_03_aisle.yaml
+rear_parking/configs/validation.json
+rear_parking/configs/validation_auto_profile_0.json
+rear_parking/configs/validation_auto_profile_1.json
+rear_parking/configs/validation_auto_profile_2.json
+rear_parking/configs/validation_example.json
+rear_parking/configs/validation_far_curriculum_0.json
+rear_parking/configs/validation_far_curriculum_1.json
+rear_parking/configs/validation_far_curriculum_2.json
+rear_parking/configs/validation_far_curriculum_3.json
+rear_parking/configs/validation_far_curriculum_4.json
+rear_parking/configs/validation_far_curriculum_5.json
+rear_parking/configs/validation_far_near_retention.json
+rear_parking/configs/validation_far_profile_0.json
+rear_parking/configs/validation_far_profile_1.json
+rear_parking/configs/validation_far_profile_2.json
+rear_parking/configs/validation_far_profile_3.json
+rear_parking/configs/validation_far_profile_4.json
+rear_parking/configs/validation_longer_distance_95.json
+rear_parking/configs/validation_mixed_parallel.json
+rear_parking/configs/validation_paint_v2_profile_0.json
+rear_parking/configs/validation_paint_v2_profile_1.json
+rear_parking/configs/validation_paint_v2_profile_2.json
+rear_parking/configs/validation_paint_v2_profile_3.json
+rear_parking/configs/validation_paint_v2_profile_4.json
+rear_parking/configs/validation_parallel_curriculum_entry_early.json
+rear_parking/configs/validation_parallel_curriculum_entry_late.json
+rear_parking/configs/validation_parallel_curriculum_finish.json
+rear_parking/configs/validation_parallel_curriculum_full.json
+rear_parking/configs/validation_rviz_20261107_01.json
+rear_parking/configs/validation_rviz_20261107_03_aisle.json
+rear_parking/pyproject.toml
+rear_parking/ros_env.sh
+rear_parking/scripts/record_morai_calibration.sh
+rear_parking/src/morai_rear_parking_rl.egg-info/PKG-INFO
+rear_parking/src/morai_rear_parking_rl.egg-info/SOURCES.txt
+rear_parking/src/morai_rear_parking_rl.egg-info/dependency_links.txt
+rear_parking/src/morai_rear_parking_rl.egg-info/entry_points.txt
+rear_parking/src/morai_rear_parking_rl.egg-info/requires.txt
+rear_parking/src/morai_rear_parking_rl.egg-info/top_level.txt
+rear_parking/src/parking_rl/__init__.py
+rear_parking/src/parking_rl/acceptance.py
+rear_parking/src/parking_rl/adapt_dynamics.py
+rear_parking/src/parking_rl/aisle_starts.py
+rear_parking/src/parking_rl/auto_train.py
+rear_parking/src/parking_rl/bootstrap.py
+rear_parking/src/parking_rl/calibration.py
+rear_parking/src/parking_rl/centering.py
+rear_parking/src/parking_rl/cli.py
+rear_parking/src/parking_rl/control_probe.py
+rear_parking/src/parking_rl/dashboard.py
+rear_parking/src/parking_rl/drivable.py
+rear_parking/src/parking_rl/env.py
+rear_parking/src/parking_rl/far_scenarios.py
+rear_parking/src/parking_rl/full_maneuver.py
+rear_parking/src/parking_rl/geometry.py
+rear_parking/src/parking_rl/hierarchy.py
+rear_parking/src/parking_rl/hierarchy_view.py
+rear_parking/src/parking_rl/layout_import.py
+rear_parking/src/parking_rl/learning.py
+rear_parking/src/parking_rl/live_view.py
+rear_parking/src/parking_rl/longitudinal.py
+rear_parking/src/parking_rl/manual.py
+rear_parking/src/parking_rl/merge_demonstrations.py
+rear_parking/src/parking_rl/migration.py
+rear_parking/src/parking_rl/model.py
+rear_parking/src/parking_rl/morai.py
+rear_parking/src/parking_rl/morai_capture.py
+rear_parking/src/parking_rl/morai_component_fit.py
+rear_parking/src/parking_rl/morai_drive_probe.py
+rear_parking/src/parking_rl/morai_pose_audit.py
+rear_parking/src/parking_rl/morai_probe_analysis.py
+rear_parking/src/parking_rl/morai_probe_plot.py
+rear_parking/src/parking_rl/morai_second_order_fit.py
+rear_parking/src/parking_rl/morai_second_order_plot.py
+rear_parking/src/parking_rl/paint.py
+rear_parking/src/parking_rl/parallel_curriculum.py
+rear_parking/src/parking_rl/parallel_parking.py
+rear_parking/src/parking_rl/parallel_planner.py
+rear_parking/src/parking_rl/parallel_resize.py
+rear_parking/src/parking_rl/providers.py
+rear_parking/src/parking_rl/replay_demonstrations.py
+rear_parking/src/parking_rl/rviz_layout.py
+rear_parking/src/parking_rl/tracking.py
+rear_parking/src/parking_rl/verify_demonstrations.py
+rear_parking/tests/conftest.py
+rear_parking/tests/test_adapt_dynamics.py
+rear_parking/tests/test_aisle_starts.py
+rear_parking/tests/test_auto_train.py
+rear_parking/tests/test_bootstrap.py
+rear_parking/tests/test_calibration_acceptance.py
+rear_parking/tests/test_centering.py
+rear_parking/tests/test_control_history.py
+rear_parking/tests/test_control_probe.py
+rear_parking/tests/test_dashboard.py
+rear_parking/tests/test_drivable_observation.py
+rear_parking/tests/test_far_curriculum.py
+rear_parking/tests/test_far_starts.py
+rear_parking/tests/test_full_maneuver.py
+rear_parking/tests/test_hierarchy.py
+rear_parking/tests/test_hierarchy_view.py
+rear_parking/tests/test_layout_import.py
+rear_parking/tests/test_learning_runtime.py
+rear_parking/tests/test_live_view.py
+rear_parking/tests/test_longitudinal.py
+rear_parking/tests/test_manual_ui.py
+rear_parking/tests/test_morai_capture.py
+rear_parking/tests/test_morai_status_extension.py
+rear_parking/tests/test_paint_observation.py
+rear_parking/tests/test_paint_penalty.py
+rear_parking/tests/test_parallel_outside.py
+rear_parking/tests/test_parallel_parking.py
+rear_parking/tests/test_parallel_planner.py
+rear_parking/tests/test_parallel_resize.py
+rear_parking/tests/test_physics_env.py
+rear_parking/tests/test_pose_audit.py
+rear_parking/tests/test_rviz_layout.py
+rear_parking/tests/test_tracking.py
+rear_parking/tests/test_training_initial_gear.py
+rear_parking/tools/audit_assets.py
+rear_parking/tools/capture_rviz_parking.py
+rear_parking/tools/check_v2_exploration.py
+rear_parking/tools/diagnose_policy.py
+rear_parking/tools/finish_training_job.py
+rear_parking/tools/inspect_ros.py
+run_auto_parking.sh
+run_parking_recognition.sh
+src/morai_camera/morai_camera/parking_bays.py
+src/morai_camera/morai_camera/parking_core.py
+src/morai_camera/morai_camera/parking_corridor.py
+src/morai_camera/morai_camera/parking_detector.py
+src/morai_camera/morai_camera/parking_entry.py
+src/morai_camera/morai_camera/parking_grid.py
+src/morai_camera/morai_camera/parking_mission_core.py
+src/morai_camera/morai_camera/parking_mission_node.py
+src/morai_camera/morai_camera/parking_planner.py
+src/morai_camera/morai_camera/parking_pose_fusion.py
+src/morai_camera/morai_camera/parking_search.py
+src/morai_camera/morai_camera/parking_selection.py
+src/morai_camera/morai_camera/parking_temporal.py
+src/morai_camera/morai_camera/parking_tracking.py
+src/morai_camera/morai_camera/parking_trajectory.py
+src/morai_camera/morai_camera/parking_transport.py
+src/morai_lidar_perception/test/test_support_sampling_equivalence.py
+src/morai_lidar_perception/test/test_transient_pose_gap.py
+src/morai_navigation/morai_navigation/candidate_display.py
+src/morai_navigation/morai_navigation/candidate_handoff.py
+src/morai_navigation/morai_navigation/distance_candidate_selection.py
+src/morai_navigation/morai_navigation/telemetry_motion.py
+src/morai_navigation/morai_navigation/world_rejoin.py
+src/vehicle_state_interface_msgs/msg/LocalPlanCandidates.msg
+stop_auto_parking.sh
+tests/fixtures/avoidance_recovery_20261107.npz
+tests/fixtures/return_at_route_kink.json
+tests/fixtures/roundabout_continuity.json
+tests/fixtures/roundabout_exhausted_cache.json
+tests/fixtures/roundabout_exit_buffer.json
+tests/test_angle_corner_speed.py
+tests/test_auto_parking.py
+tests/test_candidate_display.py
+tests/test_candidate_handoff.py
+tests/test_corner_control_60.py
+tests/test_corner_exit_response.py
+tests/test_distance_candidate_selection.py
+tests/test_distance_steering_recovery.py
+tests/test_fast_global_return.py
+tests/test_follow_guard_configuration.py
+tests/test_global_corner_reacquire.py
+tests/test_latency_acceptance.py
+tests/test_morai_sensor_cpu.py
+tests/test_optional_safety_latch.py
+tests/test_parking_bays.py
+tests/test_parking_entry.py
+tests/test_parking_pose_fusion.py
+tests/test_parking_pose_owner.py
+tests/test_parking_recognition.py
+tests/test_parking_search.py
+tests/test_parking_source_timing.py
+tests/test_parking_temporal.py
+tests/test_parking_tracking_selection.py
+tests/test_parking_trajectory.py
+tests/test_polyline_local_paths.py
+tests/test_pose_change_continuation.py
+tests/test_return_body_only.py
+tests/test_roundabout_continuity.py
+tests/test_roundabout_speed_recovery.py
+tests/test_scan_decode_cache.py
+tests/test_selected_tight_curve.py
+tests/test_sensor_preset_launch_contract.py
+tests/test_signal_cruise_continuity.py
+tests/test_stopped_avoidance_recovery.py
+tests/test_turn_dense_road_buffer.py
+tests/test_world_rejoin.py
+tools/build_parking_paint_map.py
+tools/build_topdown_parking_layout.py
+tools/calibrate_parking_camera.py
+tools/evaluate_input_latency.py
+tools/morai_sensor_cpu.py
+tools/parking_pose_owner.py
+tools/record_lattice_control.py
+tools/record_parking_fusion.py
+tools/record_parking_mapping.py
+tools/replay_parking_fusion.py
+tools/run_auto_parking.py
+tools/validate_auto_parking.py
+tools/verify_morai_burst_receiver.py
+tools/verify_morai_lidar_scan_boundary.py
+verification/clear_latch_recovery_result.json
+verification/corner3_guard_deadlock.json
+verification/corner_acceleration_response2_20261101.jsonl
+verification/corner_control_60_20261108/recorded_corner.npz
+verification/corner_exit_reacquire_20261108/scene.json
+verification/corner_hold_fullapproach1_20261101_stop_0.json
+verification/corner_hold_resume_20261101_stop_2.json
+verification/corner_prefix_fullapproach2_20261101_stop_0.json
+verification/cruise30_morai_final.jsonl
+verification/current_candidate3_evidence.json
+verification/current_candidate3_red.json
+verification/direct_follow30_morai_stop_3.json
+verification/distance_curve_repair_20261108/scene.json
+verification/final_obstacle_recorded_snapshot_20261101.json
+verification/pytest_upload_20261108.txt
+verification/road_wall_readonly_audit_20261101.json
+verification/roundabout_continuity_20261108/build.txt
+verification/roundabout_continuity_20261108/changes.diff
+verification/roundabout_continuity_20261108/result.json
+verification/roundabout_continuity_20261108/tests_final.txt
+verification/roundabout_live_stop_20261108/build.txt
+verification/roundabout_live_stop_20261108/build_final.txt
+verification/roundabout_live_stop_20261108/changes.diff
+verification/roundabout_live_stop_20261108/final_runtime.json
+verification/roundabout_live_stop_20261108/live_result.json
+verification/roundabout_live_stop_20261108/manifest.json
+verification/roundabout_live_stop_20261108/tests_final.txt
+verification/signal_cruise_continuity_20261108/build.txt
+verification/signal_cruise_continuity_20261108/build_final.txt
+verification/signal_cruise_continuity_20261108/build_final2.txt
+verification/signal_cruise_continuity_20261108/final_changes.diff
+verification/signal_cruise_continuity_20261108/final_manifest.json
+verification/signal_cruise_continuity_20261108/tests_final.txt
+verification/signal_cruise_continuity_20261108/tests_final2.txt
+verification/smooth_corner_after_stop_0.json
+verification/smooth_corner_after_stop_1.json
+verification/smooth_corner_after_stop_2.json
+verification/smooth_corner_after_stop_3.json
+verification/smooth_corner_after_stop_4.json
+verification/smooth_corner_after_stop_5.json
+verification/smooth_corner_after_stop_6.json
+verification/smooth_corner_after_stop_7.json
+verification/stage2_age_budget_morai_result.json
+verification/stage2_avoidance_after_stop_morai_paths.jsonl
+verification/stage2_avoidance_priority_morai_paths.jsonl
+verification/stage2_continuous_latch_exact.json
+verification/stage2_continuous_morai.jsonl
+verification/stage2_continuous_morai_paths.jsonl
+verification/stage2_continuous_morai_stop_0.json
+verification/stage2_continuous_morai_stop_1.json
+verification/stage2_continuous_morai_stop_2.json
+verification/stage2_global_priority_morai_paths.jsonl
+verification/stage2_recovered_morai_stop_0.json
+verification/stage2_two_latches_quadratic_replay.json
+verification/steering30_latch_exact.json
+verification/steering30_morai.jsonl
+verification/steering30_resume_paths.jsonl
+verification/upload_exclusions_20261108.json

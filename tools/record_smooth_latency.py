@@ -36,6 +36,8 @@ class LatencyHistory:
     def __init__(self, limit=256):
         self.limit = limit
         self.latest = {}
+        self.last_valid = {}
+        self.last_valid_stamp = {}
         self.first_received = defaultdict(OrderedDict)
         self.counts = defaultdict(int)
         self.samples = defaultdict(lambda: defaultdict(list))
@@ -63,6 +65,16 @@ class LatencyHistory:
         self.latest[key] = row; self.counts[key] += 1
         for field in ('stamp_age_s', 'receive_gap_s', 'stamp_gap_s'):
             if row[field] is not None:self.samples[key][field].append(row[field])
+        # Invalid heartbeat timestamps must not make delivery look fresh.
+        # Track valid source scans separately, including gaps between new scans.
+        if row.get('valid') is not None:
+            label='valid' if row['valid'] else 'invalid'
+            if row['stamp_age_s'] is not None:self.samples[key][label+'_stamp_age_s'].append(row['stamp_age_s'])
+            if row['valid'] and stamp and stamp>self.last_valid_stamp.get(key,0):
+                previous_valid=self.last_valid.get(key)
+                if previous_valid is not None:self.samples[key]['valid_scan_receive_gap_s'].append(monotonic-previous_valid)
+                self.last_valid[key]=monotonic
+                self.last_valid_stamp[key]=stamp
         for upstream, delay in row['matched_upstream_receive_delay_s'].items():
             self.samples[key]['matched_' + upstream + '_delay_s'].append(delay)
         return row
@@ -129,7 +141,12 @@ def main():
                     'message', 'active', 'data_hold', 'obstacle_wait', 'last_stop_reason',
                     'reason', 'input_valid', 'emergency', 'emergency_latched', 'sensor_age_s',
                     'state_stamp_s', 'stamp_s', 'processing_ms', 'candidate_age_s',
-                    'active_path_valid', 'search_status', 'retained_while_replanning') if field in payload}
+                    'active_path_valid', 'search_status', 'retained_while_replanning',
+                    'active_target_speed_mps','last_emitted_steer','corner_speed_hold','corner_hold_context',
+                    'status','kernel_dropped_packets','metadata_errors','expired_scans','superseded_scans',
+                    'scans','receive_buffer_bytes','assembly','timestamp_basis','scan_age_s',
+                    'source_stamp_s','published_at_s','source_age_s','bridge_processing_ms',
+                    'raw_callback_to_publish_ms','source') if field in payload}
         else:
             metadata.update(frame_id=msg.header.frame_id)
             if hasattr(msg, 'valid'):metadata.update(valid=bool(msg.valid), status=msg.status, objects=len(msg.objects))
@@ -146,7 +163,10 @@ def main():
         ('canonical', '/perception/planning_obstacles', TrackedObstacles),
         ('current', '/safety/current_obstacles', TrackedObstacles),
         ('state', '/vehicle/state', CmdAndPoseVel),
+        ('vehicle_diagnostics', '/vehicle/status', DiagnosticArray),
         ('lidar_diagnostics', '/lidar/status', DiagnosticArray),
+        ('transport', '/lidar/transport_status', String),
+        ('occupancy_timing', '/safety/occupancy_timing', String),
         ('map_diagnostics', '/map_scene/status', DiagnosticArray),
         ('controller', '/navigation/controller_status', String),
         ('execution', '/planning/execution_status', String),

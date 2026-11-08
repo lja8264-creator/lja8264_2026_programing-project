@@ -1,0 +1,4 @@
+{
+  "reason": "Attempted held-out angled_01..05 starts could not satisfy 9.5..11.5m aisle geometry within 500 attempts. No training launched from this incomplete config.",
+  "existing_validation_preserved": true
+}
