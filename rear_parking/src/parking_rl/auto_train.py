@@ -78,7 +78,30 @@ def plateau_diagnosis(result,round_path):
                 round=str(round_path),reward_not_automatically_rewritten=True)
 
 
+def apply_profile(config,profile):
+    apply_start_profile(config,profile)
+    if 'start_bank' in profile:
+        bank=json.loads(Path(profile['start_bank']).read_text())['starts']
+        if not bank:raise ValueError('Empty curriculum start bank')
+        targets=profile['target_ids']
+        if any(config['layout']['bays'][row['bay_index']]['id'] not in targets for row in bank):
+            raise ValueError('Start bank contains a target outside its curriculum profile')
+        config['direct_ppo'].update(training_starts=bank,target_ids=targets)
+    return config
+
+
+def promotion_passed(result,retention,lines_passed,auto,targets=None):
+    passed=focus_metrics(result)['success_rate']>=auto['promotion_success'] and retention and lines_passed
+    for field,setting in [('styles','promotion_style_success'),('regions','promotion_region_success'),('targets','promotion_target_success')]:
+        if setting in auto:
+            values=result.get(field,{})
+            passed=passed and bool(values) and all(v['success_rate']>=auto[setting] for v in values.values())
+            if field=='targets' and targets is not None:passed=passed and set(values)==set(targets)
+    return bool(passed)
+
+
 def run_auto(config_path,output,resume=None):
+    resume=str(resume) if resume is not None else None
     base=load_config(config_path);auto=base['auto_training'];root=Path(output).resolve()
     profiles=auto['profiles'];limit=auto['max_rounds'];max_rounds=None if limit is None else int(limit);steps=int(auto['steps_per_round'])
     if not profiles or (max_rounds is not None and max_rounds<=0) or steps<=0:raise ValueError('Invalid automatic training limits')
@@ -95,17 +118,29 @@ def run_auto(config_path,output,resume=None):
         lock.close();raise RuntimeError('Automatic training already running for this output')
     if (root/'auto_status.json').exists():
         lock.close();raise ValueError('Use a new output directory; previous controller results are preserved')
-    history=[];profile=0;streak=0;stale=0;best={};current=resume;decision='budget_complete';bad_rounds=0
+    history=[];profile=int(auto.get('start_profile',0));streak=int(auto.get('resume_promotion_streak',0));stale=int(auto.get('resume_stale_rounds',0))
+    best={int(k):v for k,v in auto.get('resume_best',{}).items()};current=resume;decision='budget_complete';bad_rounds=0
+    if not 0<=profile<len(profiles):raise ValueError('Unknown starting curriculum profile')
+    zero_success_rounds=int(auto.get('resume_zero_success_rounds',0));steering_limit_rounds=int(auto.get('resume_steering_limit_rounds',0))
     initial_metadata=Path(resume)/'metadata.json' if resume else None
     cumulative_steps=json.loads(initial_metadata.read_text())['timesteps'] if initial_metadata is not None and initial_metadata.exists() else 0
+    cumulative_steps=max(cumulative_steps,int(base['training'].get('resume_timestep_floor',0)))
     stop=root/'STOP'
     def status(phase,**extra):
         data=dict(phase=phase,pid=os.getpid(),updated_at=datetime.now(timezone.utc).isoformat(),
                   round=len(history),profile=profile,profile_name=profiles[profile]['name'],
                   max_rounds=max_rounds,steps_per_round=steps,stop_file=str(stop),history=history,
+                  promotion_streak=streak,stale_rounds=stale,zero_success_rounds=zero_success_rounds,
+                  steering_limit_rounds=steering_limit_rounds,
                   resume_strategy=resume_strategy,plateau_action=plateau_action,**extra)
+        if 'method_start_timesteps' in auto:data['method_environment_steps']=max(0,cumulative_steps-auto['method_start_timesteps'])
         atomic_json(root/'auto_status.json',data)
     def assessment(bundle,config,cases):
+        workers=int(config['training'].get('evaluation_workers',1))
+        if workers>1:
+            from .parallel_evaluation import evaluate_bundle
+            return evaluate_bundle(bundle,config,cases,workers=workers,progress_file=root/'evaluation_progress.json',
+                stage_limit=3,deterministic=config['training'].get('eval_deterministic',False))
         model,norm=load_policy(bundle,config)
         try:return evaluate(model,config,cases,norm,stage_limit=3,deterministic=config['training'].get('eval_deterministic',False))
         finally:
@@ -117,7 +152,7 @@ def run_auto(config_path,output,resume=None):
         for number in numbers:
             if stop.exists():status('stopped',resume=current);return
             config=copy.deepcopy(base);config.pop('auto_training',None)
-            apply_start_profile(config,profiles[profile])
+            apply_profile(config,profiles[profile])
             config['training'].update(stop_file=str(stop),seed=int(base['training']['seed'])+number*101,
                                       curriculum=False,eval_every=steps+config['training']['n_steps']+1,
                                       resume_timestep_floor=cumulative_steps)
@@ -150,7 +185,7 @@ def run_auto(config_path,output,resume=None):
                         retention_cases.extend(group[i] for i in indices)
                 else:retention_cases.extend(old_cases[:limit])
             # Keep the previous policy as a real baseline for each new difficulty.
-            if profile not in best and current is not None:
+            if profile not in best and current is not None and auto.get('validate_baseline',True):
                 status('validating_baseline',active_run=None,resume=str(current))
                 baseline=assessment(current,config,cases)
                 best[profile]=dict(bundle=str(current),metrics=focus_metrics(baseline),validation=baseline)
@@ -161,7 +196,11 @@ def run_auto(config_path,output,resume=None):
                     write_json(root/f'baseline_retention_profile_{profile}.json',baseline_retained)
             status('training',active_run=str(round_path),resume=str(current) if current else None,active_round=number)
             atomic_json(root/'latest_run.json',dict(run=str(round_path),round=number,profile=profile))
-            benchmark=train(config,round_path,steps,str(manifest),current)
+            factory={}
+            if 'start_bank' in profiles[profile]:
+                from .direct_ppo import DirectParkingEnv
+                factory['env_factory']=DirectParkingEnv
+            benchmark=train(config,round_path,steps,str(manifest),current,**factory)
             cumulative_steps=max(cumulative_steps+benchmark['environment_steps'],benchmark.get('final_timesteps',0))
             current=str(round_path/'final')
             if stop.exists() or benchmark.get('stop_reason'):
@@ -204,11 +243,7 @@ def run_auto(config_path,output,resume=None):
             retention=all(v['success_rate']>=auto['retention_success'] for k,v in result['stages'].items() if int(k)<3)
             if retained is not None:retention=retention and retained['aggregate']['success_rate']>=auto['retention_success']
             lines_passed=metrics.get('line_violation_rate',0.)<=auto.get('max_line_violation_rate',1.)
-            passed=metrics['success_rate']>=auto['promotion_success'] and retention and lines_passed
-            if 'promotion_style_success' in auto:
-                passed=passed and all(m['success_rate']>=auto['promotion_style_success'] for m in result.get('styles',{}).values())
-            if 'promotion_region_success' in auto:
-                passed=passed and all(m['success_rate']>=auto['promotion_region_success'] for m in result.get('regions',{}).values())
+            passed=promotion_passed(result,retention,lines_passed,auto,profiles[profile].get('target_ids'))
             streak=streak+1 if passed else 0
             history.append(dict(round=number,profile=profile,profile_name=profiles[profile]['name'],
                                 steps=benchmark['environment_steps'],validation=result,
@@ -218,16 +253,29 @@ def run_auto(config_path,output,resume=None):
                                 bundle=str(round_path/'final'),wall_seconds=benchmark['wall_seconds']))
             atomic_json(root/'best_by_profile.json',{str(k):v for k,v in best.items()})
             write_json(root/'history.json',history)
+            zero_success_rounds=zero_success_rounds+1 if metrics['success_rate']==0 else 0
+            steering_limit_rounds=steering_limit_rounds+1 if metrics.get('mean_steering_limit_fraction',0)>.5 else 0
+            zero_limit=int(auto.get('zero_success_stop_rounds',0));steering_limit=int(auto.get('steering_limit_stop_rounds',0))
+            if (zero_limit and zero_success_rounds>=zero_limit) or (steering_limit and steering_limit_rounds>=steering_limit):
+                diagnosis=plateau_diagnosis(result,round_path)
+                diagnosis.update(zero_success_rounds=zero_success_rounds,steering_limit_rounds=steering_limit_rounds,
+                    steering_limit_fraction=metrics.get('mean_steering_limit_fraction'))
+                write_json(root/'diagnosis.json',diagnosis)
+                status('needs_review',model=best[profile]['bundle'],reason='Repeated zero-success validation or saturated steering; no difficulty increase')
+                return
             if streak>=auto['promotion_checks']:
                 if profile==len(profiles)-1:
                     decision='validation_target_met'
-                    status('validation_target_met',model=current,acceptance_passed=False,
-                           note='Development validation target only; MORAI and full acceptance remain unverified')
-                    if auto.get('stop_on_target',True):break
+                    if auto.get('stop_on_target',True):
+                        status('validation_target_met',model=current,acceptance_passed=False,
+                               note='Development validation target only; MORAI and full acceptance remain unverified')
+                        break
                     write_json(round_path/'validation_target_met.json',dict(model=current,scope='Configured validation only; not universal perfection'))
+                    status('continuing',model=current,validation_target_met=True,
+                           reason='Validation target reached; continuous learning remains enabled')
                     streak=0
                 else:
-                    profile+=1;streak=0;stale=0;bad_rounds=0
+                    profile+=1;streak=0;stale=0;bad_rounds=0;zero_success_rounds=0;steering_limit_rounds=0
                     status('adjusting_difficulty',model=current,reason='Profile passed with retained earlier performance')
             elif stale>=auto['plateau_rounds']:
                 diagnosis=plateau_diagnosis(result,round_path)
@@ -239,7 +287,7 @@ def run_auto(config_path,output,resume=None):
                         profile-=1;streak=0;stale=0
                     status('continuing',model=current,best_model=best[profile]['bundle'],
                            reason='Plateau recorded; continue optimization with diagnosis and configured recovery')
-                elif profile>0:
+                elif profile>0 and not auto.get('stop_on_plateau',False):
                     profile-=1;current=best[profile]['bundle'];streak=0;stale=0
                     status('adjusting_difficulty',model=current,reason='Plateau: return to prior difficulty')
                 else:

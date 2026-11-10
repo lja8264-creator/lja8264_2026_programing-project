@@ -1,0 +1,150 @@
+{
+  "split": "held_out",
+  "cases": [
+    {
+      "name": "coupled_heldout_0",
+      "stage": 3,
+      "seed": 711800,
+      "options": {
+        "state": {
+          "x": 9.084638894261921,
+          "y": 5.664855719490395,
+          "yaw": -2.1093432260260196,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "stage": 3,
+        "bay_index": 16,
+        "start_kind": "coupled_current_training"
+      }
+    },
+    {
+      "name": "coupled_heldout_1",
+      "stage": 3,
+      "seed": 711801,
+      "options": {
+        "state": {
+          "x": 9.046262267112828,
+          "y": 5.635692503046984,
+          "yaw": -2.103359114196879,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "stage": 3,
+        "bay_index": 16,
+        "start_kind": "coupled_current_training"
+      }
+    },
+    {
+      "name": "coupled_heldout_2",
+      "stage": 3,
+      "seed": 711802,
+      "options": {
+        "state": {
+          "x": 9.102877827719992,
+          "y": 5.722140740710509,
+          "yaw": -2.1115775075661642,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "stage": 3,
+        "bay_index": 16,
+        "start_kind": "coupled_current_training"
+      }
+    },
+    {
+      "name": "coupled_heldout_3",
+      "stage": 3,
+      "seed": 711803,
+      "options": {
+        "state": {
+          "x": 8.980958265981098,
+          "y": 5.643900922280687,
+          "yaw": -2.12722216145063,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "stage": 3,
+        "bay_index": 16,
+        "start_kind": "coupled_current_training"
+      }
+    },
+    {
+      "name": "coupled_heldout_4",
+      "stage": 3,
+      "seed": 711804,
+      "options": {
+        "state": {
+          "x": 9.026311251822564,
+          "y": 5.6100286118876825,
+          "yaw": -2.1188171474901245,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "stage": 3,
+        "bay_index": 16,
+        "start_kind": "coupled_current_training"
+      }
+    },
+    {
+      "name": "coupled_heldout_5",
+      "stage": 3,
+      "seed": 711805,
+      "options": {
+        "state": {
+          "x": 9.013457468932877,
+          "y": 5.721251691860575,
+          "yaw": -2.1127005885667685,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "stage": 3,
+        "bay_index": 16,
+        "start_kind": "coupled_current_training"
+      }
+    },
+    {
+      "name": "coupled_heldout_6",
+      "stage": 3,
+      "seed": 711806,
+      "options": {
+        "state": {
+          "x": 9.018770455945118,
+          "y": 5.618933204270722,
+          "yaw": -2.1065226963621435,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "stage": 3,
+        "bay_index": 16,
+        "start_kind": "coupled_current_training"
+      }
+    },
+    {
+      "name": "coupled_heldout_7",
+      "stage": 3,
+      "seed": 711807,
+      "options": {
+        "state": {
+          "x": 9.037780676678159,
+          "y": 5.654284025262511,
+          "yaw": -2.122085181286964,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "stage": 3,
+        "bay_index": 16,
+        "start_kind": "coupled_current_training"
+      }
+    }
+  ],
+  "scope": "New positions within a 0.12m start neighbourhood; not global success evidence"
+}

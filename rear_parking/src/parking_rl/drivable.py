@@ -14,7 +14,20 @@ class DrivableRegion:
         if len(points)<2:raise ValueError('Need configured aisles and target polygon')
         polygons=[shapely.Polygon(p) for p in points]
         if any(p.is_empty or not p.is_valid for p in polygons):raise ValueError('Invalid configured drivable polygon')
-        self.region=shapely.union_all(polygons);shapely.prepare(self.region)
+        self.region=shapely.union_all(polygons)
+        self.forbidden_bays=[]
+        if config['simulation'].get('exclude_other_bays',False):
+            from shapely.geometry import shape
+            self.forbidden_bays=[(b['id'],shapely.Polygon(b['polygon']))
+                for b in config['layout']['bays'] if b['id']!=bay['id']]
+            self.forbidden_bays.extend((item['id'],shape(item['geometry']))
+                for item in config['layout'].get('forbidden_regions',[]))
+            if self.forbidden_bays:
+                # A surveyed aisle may overlap a neighbour's entrance. Its
+                # union must never silently make that neighbour traversable.
+                self.region=self.region.difference(shapely.union_all([p for _,p in self.forbidden_bays]))
+        if self.region.is_empty or not self.region.is_valid:raise ValueError('Invalid allowed maneuver region')
+        shapely.prepare(self.region)
         segments=[]
         for part in shapely.get_parts(self.region):
             for ring in [part.exterior,*part.interiors]:
@@ -32,3 +45,8 @@ class DrivableRegion:
         return np.asarray(s.covers(self.region,polygons),bool)
 
     def covers(self,body,padding=0.):return bool(self.covers_many(np.asarray(body)[None],padding)[0])
+
+    def forbidden_hits(self,body,padding=0.):
+        s=self.shapely;polygon=s.Polygon(body)
+        if self.margin+padding:polygon=polygon.buffer(self.margin+padding)
+        return [key for key,region in self.forbidden_bays if polygon.intersects(region)]

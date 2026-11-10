@@ -1,0 +1,14 @@
+{
+  "source_bundle": "/home/a/morai_ws/rear_parking/deployments/morai_rear_candidate_v1/policy",
+  "target": "angled_04",
+  "training_starts": 96,
+  "validation_starts": 12,
+  "held_out_starts": 12,
+  "reward_unchanged": true,
+  "vehicle_unchanged": true,
+  "preprocessing_unchanged": true,
+  "algorithm_settings_unchanged": true,
+  "generated_start_poses_only": true,
+  "generated_rewards": false,
+  "commands_sent": false
+}

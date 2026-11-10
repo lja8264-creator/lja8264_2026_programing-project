@@ -84,3 +84,34 @@ def braking_envelope(pose,obstacles,envelope,requested_speed,curvature=0.,sensor
     return {'speed_cap_mps':cap,'safe_speed_limit_mps':safe_limit,'clearance_m':distance if math.isfinite(distance) else None,
             'required_stopping_m':required,'emergency':bool(emergency),'sensor_age_s':sensor_age,
             'reason':'EMERGENCY_BRAKE' if emergency else 'FOLLOWING_DISTANCE_LIMIT' if cap+1e-3<requested_speed else 'CLEAR'}
+
+
+def anticipatory_braking_cap(pose,obstacles,envelope,requested_speed,curvature,sensor_age,
+                             reaction=.35,deceleration=1.2,clearance=1.,curvature_rate=0.,
+                             preview_s=.25,speed_reserve=.5):
+    """Earlier speed-only ceiling. Never exports an emergency or motion grant.
+
+    Current curvature and a bounded measured trend are both checked against all
+    occupancy. The independent hard braking envelope is always evaluated first.
+    """
+    if (not all(math.isfinite(v) for v in (curvature_rate,preview_s,speed_reserve))
+            or not 0<=preview_s<=.5 or not 0<=speed_reserve<=1.):
+        raise ValueError('Invalid anticipatory braking policy')
+    trend=float(np.clip(curvature_rate*preview_s,-.02,.02))
+    hypotheses=[float(curvature)]
+    predicted=float(np.clip(curvature+trend,-envelope.route_curvature_limit,envelope.route_curvature_limit))
+    # Forecast tightening turns only. Extrapolating an unwind as a second
+    # constant arc can hit the outer wall of a correctly followed bend. The
+    # actual measured arc remains checked every cycle, with all obstacles.
+    if (abs(predicted)>abs(curvature)+1e-5
+            and (curvature==0. or curvature*predicted>0.)):hypotheses.append(predicted)
+    target=requested_speed;limiting=None
+    for k in hypotheses:
+        result=braking_envelope(pose,obstacles,envelope,requested_speed,k,sensor_age,
+            reaction,deceleration,clearance)
+        if result['clearance_m'] is None:continue
+        cap=max(0.,result['speed_cap_mps']-speed_reserve)
+        if cap<target:target=cap;limiting=dict(curvature=k,clearance_m=result['clearance_m'],limit_mps=result['safe_speed_limit_mps'])
+    return dict(speed_cap_mps=float(target),model='ANTICIPATORY_PID_BRAKING',
+        curvature_rate=float(curvature_rate),hypotheses=hypotheses,limiting=limiting,
+        planning_deceleration_mps2=float(deceleration),speed_reserve_mps=float(speed_reserve))

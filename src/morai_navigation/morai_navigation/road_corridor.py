@@ -164,3 +164,40 @@ class LaneChangeBridges:
         margin=np.where(np.sum(self.direction[index]*forward,axis=1)>.707,margin,-np.inf)
         np.maximum.at(result,rows,margin)
         return result
+
+
+class EndpointBodySurface(JunctionBodySurface):
+    """Short, same-direction mapped pavement beyond route link endpoints.
+
+    A goal near a link seam can leave the front bumper on the successor lane.
+    This surface applies to body samples only; it never authorizes a centerline
+    on an unselected link, crosses to an opposing lane, or widens the map road.
+    """
+    def __init__(self,links,route_links,max_length_m=6.):
+        route=list(route_links);surfaces={}
+        if not route:
+            super().__init__({},[]);return
+        for before,key in [(True,route[0]),(False,route[-1])]:
+            row=links[key];base=np.asarray(row['points'],float)[:,:2]
+            if len(base)<2:continue
+            edge=base[1]-base[0] if before else base[-1]-base[-2]
+            if np.linalg.norm(edge)<1e-5:continue
+            edge=edge/np.linalg.norm(edge)
+            node=row.get('from_node_idx'if before else 'to_node_idx')
+            if not node:continue
+            for ident,other in links.items():
+                if ident in route:continue
+                if other.get('to_node_idx'if before else 'from_node_idx')!=node:continue
+                xy=np.asarray(other['points'],float)[:,:2]
+                if len(xy)<2 or not np.isfinite(xy).all():continue
+                delta=np.diff(xy,axis=0);length=np.linalg.norm(delta,axis=1)
+                if np.any(length<1e-5):continue
+                tangent=delta[-1]/length[-1]if before else delta[0]/length[0]
+                seam=xy[-1]-base[0]if before else xy[0]-base[-1]
+                if float(tangent@edge)<=.707 or np.linalg.norm(seam)>.25:continue
+                arc=np.r_[0.,np.cumsum(length)];lo=max(0.,arc[-1]-max_length_m)if before else 0.
+                hi=arc[-1]if before else min(arc[-1],max_length_m)
+                samples=np.unique(np.r_[lo,arc[(arc>lo)&(arc<hi)],hi])
+                clipped=np.c_[np.interp(samples,arc,xy[:,0]),np.interp(samples,arc,xy[:,1])]
+                surfaces[ident]=dict(other,points=clipped.tolist(),link_type='1')
+        super().__init__(surfaces,list(surfaces))

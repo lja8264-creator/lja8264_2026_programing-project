@@ -1,0 +1,6644 @@
+provenance: map_based_bays_unvalidated_dynamics
+vehicle:
+  wheelbase: 2.7
+  front: 3.58
+  rear: 0.89
+  width: 1.82
+  max_steer: 0.6326818538479445
+  steer_rate: 7.454515265230724
+  steer_tau: 0.017314432124189153
+  max_speed: 1.4
+  acceleration: 4.9796318400781265
+  deceleration: 2.5482381218693555
+  speed_gain: 10.25015345931442
+  gear_stop_speed: 0.03
+  gear_dwell: 0.35
+  speed_deadband_mps: 0.05
+  longitudinal_model: second_order_v1
+  longitudinal_response:
+    schema: second_order_v1
+    natural_frequency: 5.400169932828418
+    damping: 0.6147842295140274
+    delay_s: 0.2
+    stop_gain: 10.804336368611896
+simulation:
+  dt: 0.5
+  sub_dt: 0.02
+  sweep_resolution: 0.03
+  horizon: 180.0
+  stage: 3
+  bounds:
+  - -38.31215831166928
+  - 18.793045524188525
+  - -21.240020159794078
+  - 30.22976067427125
+  success_position: 0.25
+  success_angle: 0.0872664626
+  success_speed: 0.05
+  success_hold: 0.6
+  containment_margin: 0.04
+  initial_gear: 1
+  start_mode: aisle
+  aisle_probability: 1.0
+  aisle_start:
+    stand_off_m:
+    - 5.5
+    - 7.6
+    lateral_offset_m:
+    - -1.0
+    - 1.0
+    heading_jitter_rad: 0.03490658503988659
+    both_directions: false
+    random_gear: false
+    clearance: 0.1
+    goal_distance_m:
+    - 9.5
+    - 11.5
+    min_entrance_body_gap_m: 2.5
+    heading_blend: 0.0
+    target_ids:
+    - angled_06
+    - angled_07
+    - angled_08
+    - angled_09
+    - angled_10
+    - angled_11
+    heading_mode: toward_bay
+    heading_offsets_rad:
+    - - -0.5235987755982988
+      - -0.2617993877991494
+    - - 0.2617993877991494
+      - 0.5235987755982988
+  retention_stage: 1
+  retention_stages:
+  - 1
+  - 2
+  maneuver_drivable: true
+  drivable_margin_m: 0.12
+  exclude_other_bays: true
+  live_braking_map_padding_m: 0.0
+  command_speed_cap_mps: 0.5
+  parking_speed_cap_mps: 0.35
+  parking_slowdown_distance_m: 6.0
+  parking_speed_transition_m: 2.0
+  action_speed_scale: command_cap
+layout:
+  bays:
+  - id: angled_01
+    x: 0.00022638161011544002
+    y: 0.008913465228882783
+    yaw: -0.0035804497901232857
+    width: 2.5790747746202283
+    depth: 5.1111012353979905
+    polygon:
+    - - 2.5285218878210647
+      - 1.2715939680005035
+    - - -2.502585084008752
+      - 1.3073499080354576
+    - - -2.5680821425353892
+      - -1.2715068881216913
+    - - 2.543050865163538
+      - -1.2717831269987347
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.3176833227296299
+      minimum_end_clearance_m: 0.23565579553804122
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    paint_support_segments:
+    - 36
+    - 40
+    - 37
+    - 46
+    access_options:
+    - kind: end_entry
+      yaw: -0.0035804497901232857
+      evidence: Whole-body straight access envelope in existing mapped aisle; not
+        a follower path
+      start:
+        x: 3.6552029537784465
+        y: -0.00417305079328472
+        yaw: -0.0035804497901232857
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    catalog_state: selectable
+    catalog_reason: Existing surveyed target retained
+  - id: angled_02
+    x: -5.049374294333631
+    y: 0.026955807786797487
+    yaw: 3.1380122037996703
+    width: 2.6145372358488927
+    depth: 5.065738996877638
+    polygon:
+    - - -2.502585084008752
+      - 1.3073499080354576
+    - - -7.54924086197085
+      - 1.343216353011532
+    - - -7.577589088819529
+      - -1.2712361417781115
+    - - -2.5680821425353892
+      - -1.2715068881216913
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.3354527519920389
+      minimum_end_clearance_m: 0.21414408536422258
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    paint_support_segments:
+    - 36
+    - 46
+    - 37
+    - 43
+    catalog_state: selectable
+    catalog_reason: Existing surveyed target retained
+    access_options: []
+  - id: angled_03
+    x: -1.4307257161725717
+    y: -2.4965947793545817
+    yaw: 0.004643097860483447
+    width: 2.4735370755082675
+    depth: 5.099889887646551
+    polygon:
+    - - 1.1029292823571737
+      - -1.2717052934600188
+    - - -3.9227575858608486
+      - -1.2714336726482038
+    - - -3.9855304052461995
+      - -3.7452888735324272
+    - - 1.0824558440593606
+      - -3.697951277777677
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.2592894384505433
+      minimum_end_clearance_m: 0.21600736432712897
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    paint_support_segments:
+    - 37
+    - 41
+    - 38
+    - 47
+    catalog_state: selectable
+    catalog_reason: Existing surveyed target retained
+    access_options: []
+  - id: angled_04
+    x: -6.495473467007257
+    y: -2.520162424691651
+    yaw: -3.13694955572931
+    width: 2.521285907118001
+    depth: 5.157579097207828
+    polygon:
+    - - -3.9227575858608486
+      - -1.2714336726482038
+    - - -9.004920485745155
+      - -1.2711589995042425
+    - - -9.068685391176826
+      - -3.792768153081721
+    - - -3.9855304052461995
+      - -3.7452888735324272
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.2830281041086849
+      minimum_end_clearance_m: 0.23391191384662724
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    paint_support_segments:
+    - 37
+    - 47
+    - 38
+    - 44
+    catalog_state: selectable
+    catalog_reason: Existing surveyed target retained
+    access_options: []
+  - id: angled_05
+    x: -2.900049282228925
+    y: -4.9946055219422405
+    yaw: 0.007069014088007197
+    width: 2.530387441243384
+    depth: 5.139721976777827
+    polygon:
+    - - -0.40052980450758874
+      - -3.7118031257679083
+    - - -5.377374591661946
+      - -3.7582894134331024
+    - - -5.48098440554747
+      - -6.266494401726011
+    - - -0.3413083271984706
+      - -6.2418351468419395
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.29932681932265115
+      minimum_end_clearance_m: 0.2048684633041068
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    paint_support_segments:
+    - 38
+    - 42
+    - 39
+    - 48
+    catalog_state: selectable
+    catalog_reason: Existing surveyed target retained
+    access_options: []
+  - id: angled_06
+    x: -7.93826340935102
+    y: -5.030152225953752
+    yaw: -3.1345236395017864
+    width: 2.5074099067140057
+    depth: 5.119137572635954
+    polygon:
+    - - -5.377374591661946
+      - -3.7582894134331024
+    - - -10.415954906941726
+      - -3.8053523426538054
+    - - -10.478739733252937
+      - -6.290472746002079
+    - - -5.48098440554747
+      - -6.266494401726011
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.2878145166846314
+      minimum_end_clearance_m: 0.18484031500202763
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    paint_support_segments:
+    - 38
+    - 48
+    - 39
+    - 45
+    access_options:
+    - kind: end_entry
+      yaw: -3.1345236395017864
+      evidence: Whole-body straight access envelope in existing mapped aisle; not
+        a follower path
+      start:
+        x: -11.593172087801635
+        y: -5.055989257260618
+        yaw: -3.1345236395017864
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    catalog_state: selectable
+    catalog_reason: Existing surveyed target retained
+  - id: angled_07
+    x: -17.44775876382579
+    y: 14.592291311986905
+    yaw: -3.1254293196268326
+    width: 2.3273954787086337
+    depth: 4.894780931407782
+    polygon:
+    - - -15.019427374274166
+      - 15.79539471069356
+    - - -19.898554291556383
+      - 15.696507942198568
+    - - -19.876275564060627
+      - 13.409201292011714
+    - - -14.99677782541199
+      - 13.468061303043777
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18949224078935384
+      minimum_end_clearance_m: 0.15411786957228762
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    paint_support_segments:
+    - 63
+    - 69
+    - 64
+    - 74
+    catalog_state: selectable
+    catalog_reason: Existing surveyed target retained
+    access_options: []
+  - id: angled_08
+    x: -18.75098597960657
+    y: 12.263810096561611
+    yaw: -3.1397219573966906
+    width: 2.367282122395441
+    depth: 4.865640908452274
+    polygon:
+    - - -16.338416313236163
+      - 13.451877494704473
+    - - -21.16905636887381
+      - 13.393606840183065
+    - - -21.181098199058233
+      - 11.125121714193911
+    - - -16.31537303725761
+      - 11.084634337165005
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18113885593138046
+      minimum_end_clearance_m: 0.13693337736242273
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    paint_support_segments:
+    - 64
+    - 70
+    - 65
+    - 75
+    catalog_state: selectable
+    catalog_reason: Existing surveyed target retained
+    access_options: []
+  - id: angled_09
+    x: -20.052570302531212
+    y: 9.967935351144911
+    yaw: 3.129394481578535
+    width: 2.3140024204184044
+    depth: 4.95305781716111
+    polygon:
+    - - -17.65697078991315
+      - 11.095797683269984
+    - - -22.514625070419743
+      - 11.136217903029822
+    - - -22.448753462304907
+      - 8.858920515185531
+    - - -17.589931887486586
+      - 8.7808053030943
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.1837307745998482
+      minimum_end_clearance_m: 0.11170045857169401
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    paint_support_segments:
+    - 65
+    - 71
+    - 66
+    - 76
+    catalog_state: selectable
+    catalog_reason: Existing surveyed target retained
+    access_options: []
+  - id: angled_10
+    x: -21.420430273522797
+    y: 7.665079698065436
+    yaw: 3.124994505526953
+    width: 2.3567698475068344
+    depth: 4.9161036410510075
+    polygon:
+    - - -19.050465914966423
+      - 8.804286289906894
+    - - -23.858550495074144
+      - 8.881585803985411
+    - - -23.790506142590917
+      - 6.528388152582834
+    - - -18.98219854145924
+      - 6.446058545786603
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.22093255260686573
+      minimum_end_clearance_m: 0.082827739372394
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    paint_support_segments:
+    - 66
+    - 72
+    - 67
+    - 77
+    catalog_state: selectable
+    catalog_reason: Existing surveyed target retained
+    access_options: []
+  - id: angled_11
+    x: -22.788980786584066
+    y: 5.332885916104324
+    yaw: 3.140613279102574
+    width: 2.4360099851459482
+    depth: 4.914962524195124
+    polygon:
+    - - -20.396319111590753
+      - 6.470271636994408
+    - - -25.243005476346003
+      - 6.553258379061625
+    - - -25.18624425275807
+      - 4.117191635124
+    - - -20.330354305640974
+      - 4.190822013237257
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18722531947359156
+      minimum_end_clearance_m: 0.11834678609017145
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    paint_support_segments:
+    - 67
+    - 73
+    - 68
+    - 78
+    access_options:
+    - kind: end_entry
+      yaw: 3.140613279102574
+      evidence: Whole-body straight access envelope in existing mapped aisle; not
+        a follower path
+      start:
+        x: -26.443979033692873
+        y: 5.3364655292828616
+        yaw: 3.140613279102574
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    catalog_state: selectable
+    catalog_reason: Existing surveyed target retained
+  - id: bay_12
+    x: -14.259624500346664
+    y: 29.47030011515709
+    yaw: -2.091464922029828
+    width: 2.6421883781008138
+    depth: 5.247472910291215
+    polygon:
+    - - -11.828072156652974
+      - 31.054838643606082
+    - - -14.4207811818121
+      - 26.53670731457338
+    - - -16.688553835725028
+      - 27.887221254145494
+    - - -14.101090827196106
+      - 32.4024332483034
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '12'
+    paint_support_segments:
+    - 25
+    - 26
+    - 27
+    - 28
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: bay_13
+    x: -3.886159525422521
+    y: 23.573177199581735
+    yaw: 1.0468430060750435
+    width: 2.4870531064575694
+    depth: 5.070592095514072
+    polygon:
+    - - -4.0708392913438844
+      - 20.770869593568975
+    - - -6.229434435001287
+      - 22.000523176210045
+    - - -3.703966868402965
+      - 26.374012133920917
+    - - -1.5403975069428575
+      - 25.147303894627022
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '13'
+    paint_support_segments:
+    - 20
+    - 24
+    - 22
+    - 23
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: bay_14
+    x: -1.7223534885991898
+    y: 22.343448315929894
+    yaw: -2.095311097999355
+    width: 2.493313369736823
+    depth: 5.077082035277908
+    polygon:
+    - - 0.628628148407798
+      - 23.917502026447874
+    - - -1.9068053045178148
+      - 19.538117749075695
+    - - -4.0708392913438844
+      - 20.770869593568975
+    - - -1.5403975069428575
+      - 25.147303894627022
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '14'
+    paint_support_segments:
+    - 19
+    - 20
+    - 23
+    - 22
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: bay_15
+    x: 2.6195406584209713
+    y: 19.834250139617204
+    yaw: -2.087635386108212
+    width: 2.6802804697392753
+    depth: 5.103666591100431
+    polygon:
+    - - 5.046390277189857
+      - 21.39194933059962
+    - - 2.501025022897412
+      - 17.007020041112728
+    - - 0.23437447110248472
+      - 18.25653523240729
+    - - 2.6963728624945853
+      - 22.681495954349174
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '15'
+    paint_support_segments:
+    - 15
+    - 16
+    - 17
+    - 18
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    parking_style: rviz_rear
+    access_options:
+    - kind: end_entry
+      yaw: -2.087635386108212
+      evidence: Whole-body straight access envelope in existing mapped aisle; not
+        a follower path
+      start:
+        x: 0.8134789324121503
+        y: 16.656646318835506
+        yaw: -2.087635386108212
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    entrance_edge: 1
+    catalog_state: selectable
+    catalog_reason: Mapped individual goal and aisle access verified; PPO success
+      not certified
+  - id: bay_16
+    x: 6.621857338275728
+    y: 17.506309385623677
+    yaw: -2.0982980917379437
+    width: 2.5115049062605648
+    depth: 4.916406657641071
+    polygon:
+    - - 6.476084460120367
+      - 14.76583121780947
+    - - 4.301905448787293
+      - 16.01426557877514
+    - - 6.764537671482107
+      - 20.245884960376006
+    - - 8.944901772712916
+      - 18.999255785534096
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '16'
+    paint_support_segments:
+    - 11
+    - 12
+    - 13
+    - 14
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    parking_style: rviz_rear
+    access_options:
+    - kind: end_entry
+      yaw: -2.0982980917379437
+      evidence: Whole-body straight access envelope in existing mapped aisle; not
+        a follower path
+      start:
+        x: 4.7820170677160085
+        y: 14.348143338876497
+        yaw: -2.0982980917379437
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    entrance_edge: 0
+    catalog_state: selectable
+    catalog_reason: Mapped individual goal and aisle access verified; PPO success
+      not certified
+  - id: bay_17
+    x: 8.84017308806557
+    y: 16.235259239820824
+    yaw: -2.098875457249198
+    width: 2.60449384310299
+    depth: 4.9233384807645795
+    polygon:
+    - - 11.206005227086537
+      - 17.706463663352796
+    - - 8.73370089234268
+      - 13.469486292586932
+    - - 6.476084460120367
+      - 14.76583121780947
+    - - 8.944901772712916
+      - 18.999255785534096
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '17'
+    paint_support_segments:
+    - 10
+    - 11
+    - 14
+    - 13
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    parking_style: rviz_rear
+    access_options:
+    - kind: end_entry
+      yaw: -2.098875457249198
+      evidence: Whole-body straight access envelope in existing mapped aisle; not
+        a follower path
+      start:
+        x: 6.998509708109339
+        y: 13.078155979721847
+        yaw: -2.098875457249198
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    - kind: side_entry
+      yaw: -2.098875457249198
+      side: 1
+      evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+        unverified
+      start:
+        x: 11.6879050148085
+        y: 16.13118009563574
+        yaw: -2.098875457249198
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    - kind: side_entry
+      yaw: 1.042717196340595
+      side: -1
+      evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+        unverified
+      start:
+        x: 10.332481077165989
+        y: 13.807621198326242
+        yaw: 1.042717196340595
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    entrance_edge: 1
+    catalog_state: selectable
+    catalog_reason: Mapped individual goal and aisle access verified; PPO success
+      not certified
+  - id: bay_18
+    x: -10.45639441200072
+    y: 12.451765879394939
+    yaw: 2.633855740733127
+    width: 2.293349530069932
+    depth: 5.048763397532003
+    polygon:
+    - - -7.6952718522786565
+      - 12.227716106718763
+    - - -8.808538067356073
+      - 10.222698782850799
+    - - -13.215333912582608
+      - 12.677136029375188
+    - - -12.106433815785538
+      - 14.679512598635002
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '18'
+    paint_support_segments:
+    - 53
+    - 57
+    - 55
+    - 56
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uD2B9\uC218 \uD45C\uC2DC \uCE78: accessible"
+    access_options: []
+  - id: bay_19
+    x: -12.12174063494841
+    y: 9.448526088302165
+    yaw: -0.5090530457489986
+    width: 2.4660300281704095
+    depth: 5.048463265839696
+    polygon:
+    - - -9.321975349617402
+      - 9.297986767241468
+    - - -10.519068699349416
+      - 7.141994901151592
+    - - -14.9191602186117
+      - 9.600482070072447
+    - - -13.72675827221512
+      - 11.753640614743151
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '19'
+    paint_support_segments:
+    - 53
+    - 59
+    - 55
+    - 58
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    parking_style: rviz_rear
+    access_options:
+    - kind: end_entry
+      yaw: -0.5090530457489986
+      evidence: Whole-body straight access envelope in existing mapped aisle; not
+        a follower path
+      start:
+        x: -8.930171251022003
+        y: 7.667259722038301
+        yaw: -0.5090530457489986
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    entrance_edge: 0
+    catalog_state: selectable
+    catalog_reason: Mapped individual goal and aisle access verified; PPO success
+      not certified
+  - id: bay_20
+    x: -13.33714191153747
+    y: 7.256704693031869
+    yaw: -0.5100135787324667
+    width: 2.5512813909977337
+    depth: 5.048385265754519
+    polygon:
+    - - -10.519068699349416
+      - 7.141994901151592
+    - - -11.75754909145632
+      - 4.911464047151974
+    - - -16.15278963673199
+      - 7.37287775375146
+    - - -14.9191602186117
+      - 9.600482070072447
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '20'
+    paint_support_segments:
+    - 53
+    - 60
+    - 55
+    - 59
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    parking_style: rviz_rear
+    access_options:
+    - kind: end_entry
+      yaw: -0.5100135787324667
+      evidence: Whole-body straight access envelope in existing mapped aisle; not
+        a follower path
+      start:
+        x: -10.147284964753467
+        y: 5.472373541296257
+        yaw: -0.5100135787324667
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    entrance_edge: 0
+    catalog_state: selectable
+    catalog_reason: Mapped individual goal and aisle access verified; PPO success
+      not certified
+  - id: bay_21
+    x: -14.551228941362073
+    y: 5.0672533714171
+    yaw: -0.5109730663541456
+    width: 2.460584530721066
+    depth: 5.047655066357769
+    polygon:
+    - - -11.75754909145632
+      - 4.911464047151973
+    - - -12.952006251749076
+      - 2.760220017134869
+    - - -17.342570785510677
+      - 5.22445166763009
+    - - -16.15278963673199
+      - 7.372877753751462
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '21'
+    paint_support_segments:
+    - 53
+    - 61
+    - 55
+    - 60
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    parking_style: rviz_rear
+    access_options:
+    - kind: end_entry
+      yaw: -0.5109730663541456
+      evidence: Whole-body straight access envelope in existing mapped aisle; not
+        a follower path
+      start:
+        x: -11.363085506285977
+        y: 3.2798624132380194
+        yaw: -0.5109730663541456
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    entrance_edge: 0
+    catalog_state: selectable
+    catalog_reason: Mapped individual goal and aisle access verified; PPO success
+      not certified
+  - id: bay_22
+    x: -2.173718775720837
+    y: 3.391538931678071
+    yaw: -3.092626227812943
+    width: 2.341155944411452
+    depth: 4.929993508906378
+    polygon:
+    - - 0.2310808534484166
+      - 4.681370335261286
+    - - 0.2538219280178522
+      - 2.3385193165579623
+    - - -4.578533116887969
+      - 2.1041995471730144
+    - - -4.60124476746142
+      - 4.442066527720013
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '22'
+    paint_support_segments:
+    - 49
+    - 50
+    - 51
+    - 52
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uD2B9\uC218 \uD45C\uC2DC \uCE78: accessible"
+    access_options: []
+  - id: bay_23
+    x: 12.371287743656525
+    y: 2.603905594192309
+    yaw: -2.0917952869420544
+    width: 2.286686359307582
+    depth: 5.197844165244972
+    polygon:
+    - - 14.644334319430587
+      - 4.297082690698861
+    - - 12.084891963371124
+      - -0.19218168631512747
+    - - 10.08654064680721
+      - 0.919772273963342
+    - - 12.669384045017178
+      - 5.390949098422166
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '23'
+    paint_support_segments:
+    - 0
+    - 6
+    - 4
+    - 5
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    parking_style: parallel
+    access_options:
+    - kind: side_entry
+      yaw: -2.0917952869420544
+      side: -1
+      evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+        unverified
+      start:
+        x: 10.999649983175058
+        y: 4.94182325211881
+        yaw: -2.0917952869420544
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    - kind: side_entry
+      yaw: 1.0497973666477396
+      side: 1
+      evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+        unverified
+      start:
+        x: 9.660711073551989
+        y: 2.6087260410499726
+        yaw: 1.0497973666477396
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    entrance_edge: 2
+    catalog_state: selectable
+    catalog_reason: Mapped individual goal and aisle access verified; PPO success
+      not certified
+  - id: bay_24
+    x: -15.74270408896833
+    y: 2.91857969635697
+    yaw: 2.62967797808878
+    width: 2.4579128421225898
+    depth: 5.047257822399119
+    polygon:
+    - - -12.952006251749076
+      - 2.760220017134869
+    - - -14.145171630096659
+      - 0.6113025152592935
+    - - -18.53106768851691
+      - 3.0783445854036326
+    - - -17.342570785510677
+      - 5.22445166763009
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '24'
+    paint_support_segments:
+    - 53
+    - 62
+    - 55
+    - 61
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uD2B9\uC218 \uD45C\uC2DC \uCE78: pregnancy"
+    access_options: []
+  - id: bay_25
+    x: -17.12393279845142
+    y: 0.42770963670531886
+    yaw: 2.628586422542371
+    width: 3.2438622013401113
+    depth: 5.052079762794966
+    polygon:
+    - - -14.145171630096659
+      - 0.6113025152592935
+    - - -15.719876671017913
+      - -2.2247764425575083
+    - - -20.099615204173965
+      - 0.2459678887158605
+    - - -18.53106768851691
+      - 3.0783445854036326
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '25'
+    paint_support_segments:
+    - 53
+    - 54
+    - 55
+    - 62
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uD2B9\uC218 \uD45C\uC2DC \uCE78: accessible"
+    access_options: []
+  - id: bay_26
+    x: 9.5822576252939
+    y: -2.2559840826809316
+    yaw: -2.091795286942023
+    width: 2.320951466522863
+    depth: 6.068885293041651
+    polygon:
+    - - 12.084891963371124
+      - -0.19218168631512747
+    - - 9.091621921764403
+      - -5.4423802449016545
+    - - 7.065975969232181
+      - -4.30914667347026
+    - - 10.08654064680721
+      - 0.9197722739633385
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '26'
+    paint_support_segments:
+    - 0
+    - 7
+    - 4
+    - 6
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    parking_style: parallel
+    access_options:
+    - kind: side_entry
+      yaw: -2.091795286942023
+      side: -1
+      evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+        unverified
+      start:
+        x: 8.195760417585381
+        y: 0.09046124909180056
+        yaw: -2.091795286942023
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    - kind: side_entry
+      yaw: 1.0497973666477698
+      side: 1
+      evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+        unverified
+      start:
+        x: 6.856821507962312
+        y: -2.2426359619770815
+        yaw: 1.0497973666477698
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    entrance_edge: 2
+    catalog_state: selectable
+    catalog_reason: Mapped individual goal and aisle access verified; PPO success
+      not certified
+  - id: bay_27
+    x: -31.98984953757696
+    y: -6.676987055177358
+    yaw: 2.623399014686761
+    width: 2.3443074903478824
+    depth: 5.011729565918789
+    polygon:
+    - - -29.26032461730137
+      - -6.883972806841237
+    - - -30.39409351653032
+      - -8.936127793287593
+    - - -34.71717222056054
+      - -6.468675374370169
+    - - -33.58780779591571
+      - -4.419172246210438
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '27'
+    paint_support_segments:
+    - 107
+    - 111
+    - 109
+    - 110
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: bay_28
+    x: -33.120831308242884
+    y: -8.726756068416943
+    yaw: 2.6224986379791817
+    width: 2.341852382955161
+    depth: 5.011292761533701
+    polygon:
+    - - -30.39409351653032
+      - -8.936127793287593
+    - - -31.526689237351974
+      - -10.986159292381094
+    - - -35.84537025852858
+      - -8.516061813628903
+    - - -34.71717222056054
+      - -6.468675374370169
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '28'
+    paint_support_segments:
+    - 107
+    - 108
+    - 109
+    - 111
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: bay_29
+    x: 3.6285736152889045
+    y: -12.630289750080028
+    yaw: -2.09179528694204
+    width: 2.388704890973865
+    depth: 6.026722707425092
+    polygon:
+    - - 6.150211186469999
+      - -10.601617529875634
+    - - 3.172824682832378
+      - -15.823956347445822
+    - - 1.0934385409025178
+      - -14.648244642502522
+    - - 4.097820050950724
+      - -9.447340480496118
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '29'
+    paint_support_segments:
+    - 1
+    - 9
+    - 3
+    - 8
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    parking_style: parallel
+    access_options:
+    - kind: side_entry
+      yaw: -2.09179528694204
+      side: -1
+      evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+        unverified
+      start:
+        x: 2.212694376794714
+        y: -10.266982392980568
+        yaw: -2.09179528694204
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    - kind: side_entry
+      yaw: 1.0497973666477538
+      side: 1
+      evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+        unverified
+      start:
+        x: 0.8737554671716452
+        y: -12.600079604049428
+        yaw: 1.0497973666477538
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    entrance_edge: 2
+    catalog_state: selectable
+    catalog_reason: Mapped individual goal and aisle access verified; PPO success
+      not certified
+  - id: bay_30
+    x: -34.49793152158182
+    y: -14.2464052011555
+    yaw: -2.84862631127445
+    width: 2.353586888079892
+    depth: 5.034540801856892
+    polygon:
+    - - -31.87125892544877
+      - -14.683239827701607
+    - - -36.53945391903269
+      - -16.09038874154872
+    - - -37.182159946262345
+      - -13.827938537676097
+    - - -32.398853295583905
+      - -12.38405369769558
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '30'
+    paint_support_segments:
+    - 112
+    - 113
+    - 114
+    - 115
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: bay_31
+    x: -21.29034862881776
+    y: -14.982654446191342
+    yaw: -2.0779461245843853
+    width: 2.294958862700196
+    depth: 6.038380969664952
+    polygon:
+    - - -18.833397243425807
+      - -12.923263568035857
+    - - -21.75565154121429
+      - -18.179548550571223
+    - - -23.74469609794738
+      - -17.040494743116025
+    - - -20.827649632684015
+      - -11.787310923042265
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '31'
+    paint_support_segments:
+    - 96
+    - 100
+    - 98
+    - 99
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: bay_32
+    x: 0.6636071433500106
+    y: -17.796750098173764
+    yaw: -2.0917952869420358
+    width: 2.422196614922416
+    depth: 5.917398262195421
+    polygon:
+    - - 3.172824682832378
+      - -15.823956347445822
+    - - 0.2470016195743886
+      - -20.955852840536934
+    - - -1.8588362699090148
+      - -19.758946562209758
+    - - 1.0934385409025178
+      - -14.648244642502522
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '32'
+    paint_support_segments:
+    - 1
+    - 2
+    - 3
+    - 9
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    parking_style: parallel
+    access_options:
+    - kind: side_entry
+      yaw: -2.0917952869420358
+      side: -1
+      evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+        unverified
+      start:
+        x: -0.7667961560620715
+        y: -15.425107541753666
+        yaw: -2.0917952869420358
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    - kind: side_entry
+      yaw: 1.0497973666477574
+      side: 1
+      evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+        unverified
+      start:
+        x: -2.10573506568514
+        y: -17.758204752822525
+        yaw: 1.0497973666477574
+        speed: 0.0
+        steer: 0.0
+        gear: -1
+    entrance_edge: 2
+    catalog_state: selectable
+    catalog_reason: Mapped individual goal and aisle access verified; PPO success
+      not certified
+  - id: bay_33
+    x: -12.472657594874422
+    y: -17.805018874660757
+    yaw: 2.6233990146867647
+    width: 2.364585662572698
+    depth: 5.086714717139097
+    polygon:
+    - - -9.695583889851717
+      - -18.02744394773989
+    - - -10.849372510479245
+      - -20.091527087426492
+    - - -15.24747116590857
+      - -17.581256072499205
+    - - -14.098202813258835
+      - -15.519848390977437
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '33'
+    paint_support_segments:
+    - 87
+    - 91
+    - 89
+    - 90
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: bay_34
+    x: -13.623585732677741
+    y: -19.86668887527811
+    yaw: 2.6224986379791897
+    width: 2.3620987447140314
+    depth: 5.08621893839685
+    polygon:
+    - - -10.849372510479245
+      - -20.091527087426492
+    - - -12.00195691804351
+      - -22.153455936599528
+    - - -16.395542336279178
+      - -19.640516404587213
+    - - -15.24747116590857
+      - -17.581256072499205
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '34'
+    paint_support_segments:
+    - 87
+    - 88
+    - 89
+    - 91
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: bay_35
+    x: -24.269343681795757
+    y: -20.344196324943475
+    yaw: -2.0779461245843764
+    width: 2.291912724417471
+    depth: 6.2880939559276285
+    polygon:
+    - - -21.75565154121429
+      - -18.179548550571223
+    - - -24.79669742215845
+      - -23.64950501784562
+    - - -26.780329665863135
+      - -22.507236988241022
+    - - -23.74469609794738
+      - -17.040494743116025
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '35'
+    paint_support_segments:
+    - 96
+    - 97
+    - 98
+    - 100
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: bay_36
+    x: -18.75443397914458
+    y: -24.191576062244863
+    yaw: 1.8131865321884213
+    width: 2.407208721584072
+    depth: 5.18440805287006
+    polygon:
+    - - -16.985408737323148
+      - -26.338589534153762
+    - - -19.29341651074335
+      - -27.019346787443453
+    - - -20.53940422080258
+      - -21.986891698119
+    - - -18.199506447709688
+      - -21.42147622926323
+    source: PAINT_SUPPORTED_INDIVIDUAL
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: '36'
+    paint_support_segments:
+    - 92
+    - 93
+    - 94
+    - 95
+    boundary_line_width: 0.09
+    geometry_tolerance_m: 0.15
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: map_P000000
+    x: 69.3464326130292
+    y: -13.314533529772302
+    yaw: 1.5946997828785712
+    width: 2.2780347771147165
+    depth: 4.899724778577807
+    polygon:
+    - - 70.5456407964599
+      - -15.817731865207573
+    - - 70.42897259459428
+      - -10.984681682143107
+    - - 68.1521912897916
+      - -10.97382957677015
+    - - 68.25892577127078
+      - -15.481890994968365
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000000
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uCC28\uCCB4 \uC804\uCCB4\uC640 \uC548\uC804 \uC5EC\uC720\uAC00\
+      \ \uCE78\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC74C"
+    access_options: []
+  - id: map_P000002
+    x: 66.8057987862413
+    y: -11.800248260682212
+    yaw: 1.594751679878648
+    width: 2.2665036618762784
+    depth: 4.587773024336633
+    polygon:
+    - - 67.99395818939433
+      - -14.078297362730202
+    - - 67.88507186980236
+      - -9.540418669442914
+    - - 65.6183708782335
+      - -9.546126577328092
+    - - 65.72579420753434
+      - -14.036150433227625
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000002
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uCC28\uCCB4 \uC804\uCCB4\uC640 \uC548\uC804 \uC5EC\uC720\uAC00\
+      \ \uCE78\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC74C"
+    access_options: []
+  - id: map_P000005
+    x: 64.24742842266546
+    y: -10.306583191116026
+    yaw: 1.5947548069842998
+    width: 2.3047396815788277
+    depth: 4.538094844724843
+    polygon:
+    - - 65.45379582452068
+      - -12.547866444623633
+    - - 65.34645656854929
+      - -8.066781523989285
+    - - 63.04104337877986
+      - -8.066285779765542
+    - - 63.14841791881203
+      - -12.545399016085637
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000005
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uCC28\uCCB4 \uC804\uCCB4\uC640 \uC548\uC804 \uC5EC\uC720\uAC00\
+      \ \uCE78\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC74C"
+    access_options: []
+  - id: map_P000009
+    x: 61.68979711830079
+    y: -8.836422857919251
+    yaw: 1.5971377117055319
+    width: 2.2638706448098924
+    depth: 4.516321793231599
+    polygon:
+    - - 62.870039833704304
+      - -11.065648244529608
+    - - 62.76208529917362
+      - -6.557522986280976
+    - - 60.49881783770931
+      - -6.610234853276212
+    - - 60.628245502615925
+      - -11.112285347590209
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000009
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uCC28\uCCB4 \uC804\uCCB4\uC640 \uC548\uC804 \uC5EC\uC720\uAC00\
+      \ \uCE78\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC74C"
+    access_options: []
+  - id: map_P000014
+    x: 59.160678743847726
+    y: -7.362581353758369
+    yaw: 1.6017409215571687
+    width: 2.240136183903621
+    depth: 4.51376751157021
+    polygon:
+    - - 60.332041958290084
+      - -9.584838998244736
+    - - 60.21099703801526
+      - -5.09187594715966
+    - - 57.971338947913665
+      - -5.14198382858339
+    - - 58.12833703117146
+      - -9.631626641045687
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000014
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uCC28\uCCB4 \uC804\uCCB4\uC640 \uC548\uC804 \uC5EC\uC720\uAC00\
+      \ \uCE78\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC74C"
+    access_options: []
+  - id: map_P000020
+    x: 56.64448760538886
+    y: -5.843502158667513
+    yaw: 1.6076847558481084
+    width: 2.251879554569013
+    depth: 4.618922218681709
+    polygon:
+    - - 57.828812131119655
+      - -8.112386177888876
+    - - 57.68556400960848
+      - -3.5229944187555984
+    - - 55.43420701724488
+      - -3.5786928722307842
+    - - 55.62936726358197
+      - -8.15993516579479
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000020
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uCC28\uCCB4 \uC804\uCCB4\uC640 \uC548\uC804 \uC5EC\uC720\uAC00\
+      \ \uCE78\uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC74C"
+    access_options: []
+  - id: map_P000090
+    x: 42.45348738659897
+    y: 2.0666602190173915
+    yaw: -2.0959870289224893
+    width: 2.27764787833509
+    depth: 4.795714490986453
+    polygon:
+    - - 42.237758554545444
+      - -0.5768205264099552
+    - - 44.6410826608547
+      - 3.5704068400943205
+    - - 42.66909434446717
+      - 4.710121141908464
+    - - 40.26601398652857
+      - 0.5629334204767346
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000090
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: map_P000104
+    x: 44.62328888137978
+    y: 0.8141899893892531
+    yaw: -2.095237570966048
+    width: 2.27754439053367
+    depth: 4.7953021320839255
+    polygon:
+    - - 44.409550971387795
+      - -1.828865810635365
+    - - 46.80959822931189
+      - 2.3194053540584676
+    - - 44.836723612628475
+      - 3.4573782352498084
+    - - 42.43728271219142
+      - -0.6911578211159056
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000104
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: map_P000119
+    x: 46.77863505297311
+    y: -0.4307636447094524
+    yaw: -2.0950318146439963
+    width: 2.279505834440653
+    depth: 4.798164035182451
+    polygon:
+    - - 46.56429550337408
+      - -3.078460672868515
+    - - 48.96578642650725
+      - 1.07547956853716
+    - - 46.99195668561065
+      - 2.214627727456301
+    - - 44.592501596400446
+      - -1.9347012019627563
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000119
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: map_P000135
+    x: 48.9262991309726
+    y: -1.6717834470069763
+    yaw: -2.095701735538638
+    width: 2.3457469183706054
+    depth: 4.799159991693269
+    polygon:
+    - - 48.73799793175691
+      - -4.332981528324067
+    - - 51.143688706121644
+      - -0.18316709334051495
+    - - 49.11285520681364
+      - 0.9908205840451615
+    - - 46.71065467919801
+      - -3.1618057504084875
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000135
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: map_P000350
+    x: 36.12978997837446
+    y: 5.868885563372006
+    yaw: 1.9033092623442283
+    width: 2.2820321873211347
+    depth: 5.014594931065112
+    polygon:
+    - - 36.392192315543795
+      - 8.60469723261565
+    - - 38.026008898870764
+      - 3.8637251733080644
+    - - 35.834761065868335
+      - 3.2372038355107047
+    - - 34.26619763321518
+      - 7.769916012053603
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000350
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: map_P000377
+    x: 32.89294139122383
+    y: 7.761985015099045
+    yaw: 1.9069410321557854
+    width: 2.2883556119473916
+    depth: 4.806480187271814
+    polygon:
+    - - 33.18471142999303
+      - 10.395756887041337
+    - - 34.74603218284632
+      - 5.8608359467454045
+    - - 32.62001240362417
+      - 5.140622515706182
+    - - 31.021009548431568
+      - 9.650724710903258
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000377
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: map_P000405
+    x: 29.563021365593606
+    y: 9.697236747843654
+    yaw: 1.905005349084405
+    width: 2.2589769309807193
+    depth: 4.768403040322751
+    polygon:
+    - - 29.846458211326944
+      - 12.315619008025507
+    - - 31.412528755103054
+      - 7.814177441487001
+    - - 29.276011793952915
+      - 7.080466670836913
+    - - 27.717086701991743
+      - 11.578683871025193
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P000405
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: map_P001769
+    x: 72.08557771773418
+    y: 1.1284168319292713
+    yaw: 2.609887355967947
+    width: 2.854375249811403
+    depth: 4.860031804462029
+    polygon:
+    - - 74.88303680397311
+      - 1.0967979115084552
+    - - 73.43441527905318
+      - -1.2788098874776674
+    - - 69.26508517371579
+      - 1.1316568360746038
+    - - 70.75977361419466
+      - 3.564022467611686
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P001769
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: map_P001829
+    x: 67.72651993012093
+    y: 3.6275764612419676
+    yaw: 2.6322492222472587
+    width: 2.852797255481028
+    depth: 4.894351392560154
+    polygon:
+    - - 70.57645881913282
+      - 3.6699633917551804
+    - - 69.08115884808535
+      - 1.2375176892264566
+    - - 64.94094220255069
+      - 3.6170105410266182
+    - - 66.3075198507148
+      - 5.985814222959618
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P001829
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: map_P002079
+    x: 40.99306441493056
+    y: 19.171376066870884
+    yaw: 2.6179800238387863
+    width: 2.852135525317605
+    depth: 4.797830825718823
+    polygon:
+    - - 43.74835004786247
+      - 19.22724049073761
+    - - 42.367529639866355
+      - 16.731094262240774
+    - - 38.21453805248537
+      - 19.133563368148746
+    - - 39.64183991950802
+      - 21.593606146356414
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P002079
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  - id: map_P002144
+    x: 36.64874696510674
+    y: 21.6601530422128
+    yaw: 2.6249870956824948
+    width: 2.843718425188059
+    depth: 4.845048432994354
+    polygon:
+    - - 39.45731245886641
+      - 21.69996783550779
+    - - 38.03243411157495
+      - 19.238870525597218
+    - - 33.86029847048741
+      - 21.656318564867448
+    - - 35.24494281949797
+      - 24.045455242878738
+    source: MGEO_INDIVIDUAL_POLYGON
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    display_name: P002144
+    boundary_line_width: 0.09
+    geometry_tolerance_m: null
+    catalog_state: blocked
+    catalog_reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\
+      \uC778"
+    access_options: []
+  obstacles: []
+  geometry_source: LIVE_RVIZ_PAINT_BOUNDARIES
+  occupancy_source: UNKNOWN_NOT_INFERRED_FROM_MAP
+  stage4_neighbor_vehicles: SYNTHETIC_NOT_LIVE_OCCUPANCY
+  world_frame: mgeo_local
+  world_origin:
+  - 20.13814099592897
+  - 1053.5410312608826
+  world_yaw: 1.5886898073756677
+  target_id: angled_01
+  reference_bays:
+  - id: angled_01
+    x: 0.00022638161011544002
+    y: 0.008913465228882783
+    yaw: -0.0035804497901228416
+    width: 2.5790747746202283
+    depth: 5.1111012353979905
+    polygon:
+    - - 2.5285218878210647
+      - 1.2715939680005035
+    - - -2.502585084008752
+      - 1.3073499080354576
+    - - -2.5680821425353892
+      - -1.2715068881216913
+    - - 2.543050865163538
+      - -1.2717831269987347
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.3176833227296299
+      minimum_end_clearance_m: 0.23565579553804122
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_02
+    x: -5.049374294333631
+    y: 0.026955807786797487
+    yaw: 3.1380122037996694
+    width: 2.6145372358488927
+    depth: 5.065738996877638
+    polygon:
+    - - -2.502585084008752
+      - 1.3073499080354576
+    - - -7.54924086197085
+      - 1.343216353011532
+    - - -7.577589088819529
+      - -1.2712361417781115
+    - - -2.5680821425353892
+      - -1.2715068881216913
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.3354527519920389
+      minimum_end_clearance_m: 0.21414408536422258
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_03
+    x: -1.4307257161725717
+    y: -2.4965947793545817
+    yaw: 0.004643097860483003
+    width: 2.4735370755082675
+    depth: 5.099889887646551
+    polygon:
+    - - 1.1029292823571737
+      - -1.2717052934600188
+    - - -3.9227575858608486
+      - -1.2714336726482038
+    - - -3.9855304052461995
+      - -3.7452888735324272
+    - - 1.0824558440593606
+      - -3.697951277777677
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.2592894384505433
+      minimum_end_clearance_m: 0.21600736432712897
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_04
+    x: -6.495473467007257
+    y: -2.520162424691651
+    yaw: -3.13694955572931
+    width: 2.521285907118001
+    depth: 5.157579097207828
+    polygon:
+    - - -3.9227575858608486
+      - -1.2714336726482038
+    - - -9.004920485745155
+      - -1.2711589995042425
+    - - -9.068685391176826
+      - -3.792768153081721
+    - - -3.9855304052461995
+      - -3.7452888735324272
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.2830281041086849
+      minimum_end_clearance_m: 0.23391191384662724
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_05
+    x: -2.900049282228925
+    y: -4.9946055219422405
+    yaw: 0.007069014088007197
+    width: 2.530387441243384
+    depth: 5.139721976777827
+    polygon:
+    - - -0.40052980450758874
+      - -3.7118031257679083
+    - - -5.377374591661946
+      - -3.7582894134331024
+    - - -5.48098440554747
+      - -6.266494401726011
+    - - -0.3413083271984706
+      - -6.2418351468419395
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.29932681932265115
+      minimum_end_clearance_m: 0.2048684633041068
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_06
+    x: -7.93826340935102
+    y: -5.030152225953752
+    yaw: -3.1345236395017864
+    width: 2.5074099067140057
+    depth: 5.119137572635954
+    polygon:
+    - - -5.377374591661946
+      - -3.7582894134331024
+    - - -10.415954906941726
+      - -3.8053523426538054
+    - - -10.478739733252937
+      - -6.290472746002079
+    - - -5.48098440554747
+      - -6.266494401726011
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.2878145166846314
+      minimum_end_clearance_m: 0.18484031500202763
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_07
+    x: -17.44775876382579
+    y: 14.592291311986907
+    yaw: -3.1254293196268326
+    width: 2.3273954787086337
+    depth: 4.894780931407782
+    polygon:
+    - - -15.019427374274166
+      - 15.795394710693563
+    - - -19.898554291556383
+      - 15.69650794219857
+    - - -19.876275564060627
+      - 13.409201292011714
+    - - -14.99677782541199
+      - 13.468061303043777
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18949224078935384
+      minimum_end_clearance_m: 0.15411786957228762
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  - id: angled_08
+    x: -18.750985979606565
+    y: 12.263810096561615
+    yaw: -3.1397219573966906
+    width: 2.367282122395441
+    depth: 4.865640908452274
+    polygon:
+    - - -16.338416313236163
+      - 13.451877494704473
+    - - -21.16905636887381
+      - 13.393606840183066
+    - - -21.181098199058233
+      - 11.125121714193911
+    - - -16.31537303725761
+      - 11.084634337165005
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18113885593138046
+      minimum_end_clearance_m: 0.13693337736242273
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  - id: angled_09
+    x: -20.052570302531212
+    y: 9.967935351144913
+    yaw: 3.129394481578535
+    width: 2.3140024204184044
+    depth: 4.95305781716111
+    polygon:
+    - - -17.65697078991315
+      - 11.095797683269986
+    - - -22.514625070419743
+      - 11.136217903029824
+    - - -22.448753462304907
+      - 8.858920515185531
+    - - -17.589931887486586
+      - 8.780805303094303
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.1837307745998482
+      minimum_end_clearance_m: 0.11170045857169401
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  - id: angled_10
+    x: -21.420430273522797
+    y: 7.665079698065436
+    yaw: 3.124994505526953
+    width: 2.3567698475068344
+    depth: 4.9161036410510075
+    polygon:
+    - - -19.050465914966423
+      - 8.804286289906894
+    - - -23.858550495074144
+      - 8.881585803985411
+    - - -23.790506142590917
+      - 6.528388152582834
+    - - -18.98219854145924
+      - 6.446058545786603
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.22093255260686573
+      minimum_end_clearance_m: 0.082827739372394
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  - id: angled_11
+    x: -22.788980786584066
+    y: 5.332885916104324
+    yaw: 3.140613279102574
+    width: 2.4360099851459482
+    depth: 4.914962524195124
+    polygon:
+    - - -20.396319111590753
+      - 6.4702716369944095
+    - - -25.243005476346003
+      - 6.553258379061625
+    - - -25.18624425275807
+      - 4.117191635124
+    - - -20.330354305640974
+      - 4.190822013237257
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18722531947359156
+      minimum_end_clearance_m: 0.11834678609017145
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  paint_lines:
+  - points:
+    - - 14.644334319430587
+      - 4.297082690698861
+    - - 7.445667969502488
+      - -8.329385074919033
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 7.445667969502488
+      - -8.329385074919033
+    - - 0.2470016195743886
+      - -20.955852840536934
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.2470016195743886
+      - -20.955852840536934
+    - - -1.8588362699090148
+      - -19.758946562209758
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -1.8588362699090148
+      - -19.758946562209758
+    - - 5.405273887554082
+      - -7.183998731893795
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 5.405273887554082
+      - -7.183998731893795
+    - - 12.669384045017178
+      - 5.390949098422168
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 12.669384045017178
+      - 5.390949098422166
+    - - 14.644334319430587
+      - 4.297082690698861
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 12.112791544813673
+      - -0.207706008699273
+    - - 10.063491908019538
+      - 0.9325974144489307
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 9.073391491108426
+      - -5.432181356978941
+    - - 7.0295796023833494
+      - -4.288784978604696
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 6.164087948562073
+      - -10.609421903869148
+    - - 4.047190130464813
+      - -9.418865910411734
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 3.1408495979450053
+      - -15.805877222645176
+    - - 1.029605158094975
+      - -14.612152425756602
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 11.206005227086537
+      - 17.706463663352796
+    - - 8.73370089234268
+      - 13.469486292586932
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 8.73370089234268
+      - 13.469486292586932
+    - - 4.301905448787293
+      - 16.01426557877514
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 4.301905448787293
+      - 16.01426557877514
+    - - 6.764537671482107
+      - 20.245884960376006
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 6.764537671482107
+      - 20.245884960376006
+    - - 11.206005227086537
+      - 17.706463663352796
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 8.922046449139833
+      - 18.96006443353576
+    - - 6.498103293106962
+      - 14.803588190770776
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 5.046390277189857
+      - 21.39194933059962
+    - - 2.501025022897412
+      - 17.007020041112728
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.501025022897412
+      - 17.007020041112728
+    - - 0.23437447110248472
+      - 18.25653523240729
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.23437447110248472
+      - 18.25653523240729
+    - - 2.6963728624945853
+      - 22.681495954349174
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.6963728624945853
+      - 22.681495954349174
+    - - 5.046390277189857
+      - 21.39194933059962
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.628628148407798
+      - 23.917502026447874
+    - - -1.9068053045178148
+      - 19.538117749075695
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -1.9068053045178148
+      - 19.538117749075695
+    - - -12.835344452489336
+      - 25.763609989166497
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -12.835344452489336
+      - 25.763609989166497
+    - - -10.40181742114203
+      - 30.171583224066126
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -10.40181742114203
+      - 30.171583224066126
+    - - 0.628628148407798
+      - 23.917502026447874
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -1.5133629188671622
+      - 25.194060591145114
+    - - -4.043988611619332
+      - 20.81730821803287
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -3.6943524116815243
+      - 26.390662009318863
+    - - -6.220085942109293
+      - 22.016712467640712
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -11.828072156652974
+      - 31.054838643606082
+    - - -14.4207811818121
+      - 26.53670731457338
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.4207811818121
+      - 26.53670731457338
+    - - -16.688553835725028
+      - 27.887221254145494
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.688553835725028
+      - 27.887221254145494
+    - - -14.101090827196106
+      - 32.4024332483034
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.101090827196106
+      - 32.4024332483034
+    - - -11.828072156652974
+      - 31.054838643606082
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.719286417274954
+      - 33.29004264111434
+    - - -19.980872804286548
+      - 35.72804187363268
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.719286417274954
+      - 33.29004264111434
+    - - -18.26057738038335
+      - 28.8541187054717
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -17.873305193078725
+      - 34.47156069085831
+    - - -20.367353773224924
+      - 30.115547117183006
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.980872804286548
+      - 35.72804187363268
+    - - -22.55478770104605
+      - 31.220587946602137
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -17.799518724320134
+      - 28.600036802989848
+    - - -18.26057738038335
+      - 28.8541187054717
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.907149499618725
+      - 29.861956407871887
+    - - -20.367353773224924
+      - 30.115547117183006
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -22.095470245886
+      - 30.967465591527798
+    - - -22.55478770104605
+      - 31.220587946602137
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.5285218878210647
+      - 1.2715939680005035
+    - - -7.54924086197085
+      - 1.343216353011532
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.543050865163538
+      - -1.2717831269987347
+    - - -9.004920485745155
+      - -1.2711589995042425
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 1.0824558440593606
+      - -3.697951277777677
+    - - -10.415954906941726
+      - -3.8053523426538054
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -0.3413083271984706
+      - -6.2418351468419395
+    - - -10.478739733252937
+      - -6.290472746002079
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.5285218878210647
+      - 1.2715939680005035
+    - - 2.543050865163538
+      - -1.2717831269987347
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 1.102883169931883
+      - -1.2771699391619882
+    - - 1.0824558440593606
+      - -3.697951277777677
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -0.39895955489048385
+      - -3.778886589280488
+    - - -0.3413083271984706
+      - -6.2418351468419395
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -7.54924086197085
+      - 1.343216353011532
+    - - -7.577530062413412
+      - -1.2657923538572862
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -9.004920485745155
+      - -1.2711589995042425
+    - - -9.0678055557959
+      - -3.757974704631629
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -10.415954906941726
+      - -3.8053523426538054
+    - - -10.478739733252937
+      - -6.290472746002079
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -2.50411415475559
+      - 1.247144845763806
+    - - -2.567458598229013
+      - -1.2469556867655816
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -3.923380187927404
+      - -1.2959702057430877
+    - - -3.9866234528254845
+      - -3.788365502324976
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -5.375595990789599
+      - -3.7152327239831147
+    - - -5.48165623898055
+      - -6.282758266168992
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.2310808534484166
+      - 4.681370335261286
+    - - 0.2538219280178522
+      - 2.3385193165579623
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.2538219280178522
+      - 2.3385193165579623
+    - - -4.578533116887969
+      - 2.1041995471730144
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -4.578533116887969
+      - 2.1041995471730144
+    - - -4.60124476746142
+      - 4.442066527720013
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -4.60124476746142
+      - 4.442066527720013
+    - - 0.2310808534484166
+      - 4.681370335261286
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -7.6952718522786565
+      - 12.227716106718763
+    - - -15.719876671017913
+      - -2.2247764425575083
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.719876671017913
+      - -2.2247764425575083
+    - - -20.099615204173965
+      - 0.2459678887158605
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.099615204173965
+      - 0.2459678887158605
+    - - -12.106433815785538
+      - 14.679512598635002
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -12.106433815785538
+      - 14.679512598635002
+    - - -7.6952718522786565
+      - 12.227716106718763
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -8.808538067356073
+      - 10.222698782850829
+    - - -13.215333912582606
+      - 12.677136029375243
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -9.32197534961763
+      - 9.297986767241541
+    - - -13.72675827221512
+      - 11.753640614743164
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -10.51906869934919
+      - 7.141994901151513
+    - - -14.919160218611925
+      - 9.600482070072522
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -11.75754909145632
+      - 4.911464047151941
+    - - -16.15278963673199
+      - 7.372877753751412
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -12.952006251749076
+      - 2.7602200171348903
+    - - -17.34257078551045
+      - 5.224451667630011
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.145171630096659
+      - 0.6113025152592757
+    - - -18.53106768851691
+      - 3.0783445854036717
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.019427374274166
+      - 15.795394710693563
+    - - -19.898554291556383
+      - 15.69650794219857
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.99677782541199
+      - 13.468061303043777
+    - - -21.16905636887381
+      - 13.393606840183066
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.31537303725761
+      - 11.084634337165005
+    - - -22.514625070419743
+      - 11.136217903029824
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -17.589931887486586
+      - 8.780805303094303
+    - - -23.858550495074144
+      - 8.881585803985411
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -18.98219854145924
+      - 6.446058545786603
+    - - -25.243005476346003
+      - 6.553258379061625
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.330354305640974
+      - 4.190822013237257
+    - - -25.18624425275807
+      - 4.117191635124
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.019427374274166
+      - 15.795394710693563
+    - - -14.99677782541199
+      - 13.468061303043777
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.33801418152103
+      - 13.410566374189754
+    - - -16.31537303725761
+      - 11.084634337165005
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -17.655024529141752
+      - 11.028589261108397
+    - - -17.589931887486586
+      - 8.780805303094303
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.047228689603678
+      - 8.692459596246094
+    - - -18.98219854145924
+      - 6.446058545786603
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.395323968172015
+      - 6.4358839167760555
+    - - -20.330354305640974
+      - 4.190822013237257
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.898554291556383
+      - 15.69650794219857
+    - - -19.87593468868322
+      - 13.374204386657567
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -21.16905636887381
+      - 13.393606840183066
+    - - -21.18074209453288
+      - 11.192206020052925
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -22.514625070419743
+      - 11.136217903029824
+    - - -22.449747230269914
+      - 8.893276822186882
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -23.858550495074144
+      - 8.881585803985411
+    - - -23.793732891460273
+      - 6.639979748125445
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -25.243005476346003
+      - 6.553258379061625
+    - - -25.18624425275807
+      - 4.117191635124
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -25.417095451317294
+      - 22.37834406620358
+    - - -29.60004379749363
+      - 24.902735530006655
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -29.60004379749363
+      - 24.902735530006655
+    - - -36.11798651204388
+      - 13.369651448871451
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -36.11798651204388
+      - 13.369651448871453
+    - - -32.00143187325695
+      - 10.755221943914451
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -26.76559147196996
+      - 19.923817272337065
+    - - -30.943486555914294
+      - 22.451187153553157
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -28.188583401962347
+      - 17.51483802109529
+    - - -32.36115391030116
+      - 20.045013700187937
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -28.3988632364339
+      - 17.132070166616735
+    - - -32.61254024026024
+      - 19.58625677393838
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -29.575684906407062
+      - 14.989927022688944
+    - - -33.74306396715255
+      - 17.5231549732714
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -30.827215281301314
+      - 12.89272018751987
+    - - -34.9481148734967
+      - 15.504656288286139
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -9.695583889851717
+      - -18.02744394773989
+    - - -12.00195691804351
+      - -22.153455936599528
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -12.00195691804351
+      - -22.153455936599528
+    - - -16.395542336279178
+      - -19.640516404587213
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.395542336279178
+      - -19.640516404587213
+    - - -14.098202813258835
+      - -15.519848390977437
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.098202813258835
+      - -15.519848390977437
+    - - -9.695583889851717
+      - -18.02744394773989
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -10.849372510479244
+      - -20.091527087426435
+    - - -15.24747116590857
+      - -17.581256072499198
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.985408737323148
+      - -26.338589534153762
+    - - -19.29341651074335
+      - -27.019346787443453
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.29341651074335
+      - -27.019346787443453
+    - - -20.53940422080258
+      - -21.986891698119
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.53940422080258
+      - -21.986891698119
+    - - -18.199506447709688
+      - -21.42147622926323
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -18.199506447709688
+      - -21.42147622926323
+    - - -16.985408737323148
+      - -26.338589534153762
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -18.833397243425807
+      - -12.923263568035857
+    - - -24.79669742215845
+      - -23.64950501784562
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -24.79669742215845
+      - -23.64950501784562
+    - - -26.780329665863135
+      - -22.507236988241022
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -26.780329665863135
+      - -22.507236988241022
+    - - -20.827649632684015
+      - -11.787310923042265
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.827649632684015
+      - -11.787310923042265
+    - - -18.833397243425807
+      - -12.923263568035857
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -21.75565154121429
+      - -18.179548550571187
+    - - -23.74469609794738
+      - -17.040494743116025
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -22.546613238472904
+      - -10.707895139393957
+    - - -28.490150286366738
+      - -21.422650948052336
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -28.490150286366738
+      - -21.422650948052336
+    - - -30.46732454586799
+      - -20.284189127640303
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -30.46732454586799
+      - -20.284189127640303
+    - - -24.534355481079682
+      - -9.575738642939195
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -24.534355481079682
+      - -9.575738642939195
+    - - -22.546613238472904
+      - -10.707895139393957
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -24.531371915924144
+      - -14.285933670430236
+    - - -26.51558200365102
+      - -13.151665954248847
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -26.51254770088088
+      - -17.857513115259255
+    - - -28.493235138960852
+      - -16.721143638038978
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -29.26032461730137
+      - -6.883972806841237
+    - - -31.526689237351974
+      - -10.986159292381094
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -31.526689237351974
+      - -10.986159292381094
+    - - -35.84537025852858
+      - -8.516061813628903
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -35.84537025852858
+      - -8.516061813628903
+    - - -33.58780779591571
+      - -4.419172246210438
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -33.58780779591571
+      - -4.419172246210438
+    - - -29.26032461730137
+      - -6.883972806841237
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -30.39409351653032
+      - -8.936127793287604
+    - - -34.71717222056043
+      - -6.468675374370245
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -31.87125892544877
+      - -14.683239827701607
+    - - -36.53945391903269
+      - -16.09038874154872
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -36.53945391903269
+      - -16.09038874154872
+    - - -37.182159946262345
+      - -13.827938537676097
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -37.182159946262345
+      - -13.827938537676097
+    - - -32.398853295583905
+      - -12.38405369769558
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -32.398853295583905
+      - -12.38405369769558
+    - - -31.87125892544877
+      - -14.683239827701607
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.3935712302438595
+      - 1.855243769841176
+    - - -4.560074575564463
+      - 1.58840206348802
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -0.03172133290001162
+      - 2.194017049794758
+    - - 0.4203032316451665
+      - 1.5363647292993061
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -0.9064250303625504
+      - 2.277361482212414
+    - - -0.4198302844995876
+      - 1.499192257140723
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -1.8235195215289772
+      - 2.283483211836249
+    - - -1.3373132515405135
+      - 1.5056293726501229
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -2.7398741057786378
+      - 2.2896000024814542
+    - - -2.2540558432842555
+      - 1.5120612936420395
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -3.655489678179151
+      - 2.2957118601227235
+    - - -3.1700589555535634
+      - 1.5184880264016312
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -4.492617215487544
+      - 2.258325577719745
+    - - -4.085323482725721
+      - 1.5249095772038939
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -9.62565937620062
+      - 10.576930720088011
+    - - -9.279198018763232
+      - 9.37502969576126
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -10.476810905215522
+      - 11.051031172918323
+    - - -10.130602969120776
+      - 9.849647859009234
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -11.327327424335829
+      - 11.524777918484467
+    - - -10.98137262792677
+      - 10.323911877135936
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -12.177209643928975
+      - 11.998171352468953
+    - - -11.831507705967294
+      - 10.79782214637142
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -13.026458273304359
+      - 12.471211869964357
+    - - -12.681008912969718
+      - 11.271379062354907
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -28.67946659846121
+      - 17.88903370616023
+    - - -28.3988632364339
+      - 17.132070166616735
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -29.28823808660978
+      - 18.229014385703643
+    - - -29.007783562646907
+      - 17.472295546551752
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -29.896681959808305
+      - 18.56881210209017
+    - - -29.616376154363508
+      - 17.81233780960141
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -30.504798482448226
+      - 18.90842700297459
+    - - -30.224641276103377
+      - 18.15219710356231
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -31.11258791863707
+      - 19.247859235852836
+    - - -30.832579192101687
+      - 18.491873576072056
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -31.720050532197863
+      - 19.587108948062205
+    - - -31.440190166310153
+      - 18.831367374609464
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -32.32718658666983
+      - 19.926176286781594
+    - - -32.047474462395435
+      - 19.170678646494753
+    width: 0.09
+    kind: access_hatching
+  render_near_half_extent:
+  - 9.0
+  - 7.0
+  rviz_topic: /parking/paint_map
+  live_geometry_alignment_verified: false
+  aisle_polygons:
+  - - - 18.793045524188525
+      - 16.30042503927321
+    - - -2.279000413019498
+      - -21.240020159794078
+    - - -8.493507984176565
+      - -17.703176466314655
+    - - 12.4618668679644
+      - 19.76786891915132
+  - - - 11.735110858440306
+      - 12.0184700117241
+    - - 6.733909809485488
+      - 3.090102983651184
+    - - -26.15985448268814
+      - 21.389002370600465
+    - - -21.303258639068805
+      - 30.22976067427125
+  - - - -1.2646258436923639
+      - -11.189239378244984
+    - - -5.778819381680184
+      - -19.24817889065179
+    - - -38.31215831166928
+      - -0.7325791742057688
+    - - -33.92776918864085
+      - 7.248592369409628
+  - - - -1.6148099464292942
+      - 9.253035035726585
+    - - -10.836739619021099
+      - -7.297963193473383
+    - - -16.69761443907989
+      - -3.9857040056270905
+    - - -7.5239006002079805
+      - 12.53635956015444
+  - - - -13.229347784207985
+      - 25.779288704931258
+    - - -30.360989963716392
+      - -5.257803305844626
+    - - -38.31215831166928
+      - -0.7325791742057688
+    - - -21.303258639068805
+      - 30.22976067427125
+  aisle_exclusions:
+  - - - 2.5285218878210647
+      - 1.2715939680005035
+    - - -2.50411415475559
+      - 1.247144845763806
+    - - -2.567458598229013
+      - -1.2469556867655816
+    - - 2.543050865163538
+      - -1.2717831269987347
+  - - - -2.50411415475559
+      - 1.247144845763806
+    - - -7.54924086197085
+      - 1.343216353011532
+    - - -7.577530062413412
+      - -1.2657923538572862
+    - - -2.567458598229013
+      - -1.2469556867655816
+  - - - 1.102883169931883
+      - -1.2771699391619882
+    - - -3.923380187927404
+      - -1.2959702057430877
+    - - -3.9866234528254845
+      - -3.788365502324976
+    - - 1.0824558440593606
+      - -3.697951277777677
+  - - - -3.923380187927404
+      - -1.2959702057430877
+    - - -9.004920485745155
+      - -1.2711589995042425
+    - - -9.0678055557959
+      - -3.757974704631629
+    - - -3.9866234528254845
+      - -3.788365502324976
+  - - - -0.39895955489048385
+      - -3.778886589280488
+    - - -5.375595990789599
+      - -3.7152327239831147
+    - - -5.48165623898055
+      - -6.282758266168992
+    - - -0.3413083271984706
+      - -6.2418351468419395
+  - - - -5.375595990789599
+      - -3.7152327239831147
+    - - -10.415954906941726
+      - -3.8053523426538054
+    - - -10.478739733252937
+      - -6.290472746002079
+    - - -5.48165623898055
+      - -6.282758266168992
+  - - - -15.019427374274166
+      - 15.795394710693563
+    - - -19.898554291556383
+      - 15.69650794219857
+    - - -19.87593468868322
+      - 13.374204386657567
+    - - -14.99677782541199
+      - 13.468061303043777
+  - - - -16.33801418152103
+      - 13.410566374189754
+    - - -21.16905636887381
+      - 13.393606840183066
+    - - -21.18074209453288
+      - 11.192206020052925
+    - - -16.31537303725761
+      - 11.084634337165005
+  - - - -17.655024529141752
+      - 11.028589261108397
+    - - -22.514625070419743
+      - 11.136217903029824
+    - - -22.449747230269914
+      - 8.893276822186882
+    - - -17.589931887486586
+      - 8.780805303094303
+  - - - -19.047228689603678
+      - 8.692459596246094
+    - - -23.858550495074144
+      - 8.881585803985411
+    - - -23.793732891460273
+      - 6.639979748125445
+    - - -18.98219854145924
+      - 6.446058545786603
+  - - - -20.395323968172015
+      - 6.4358839167760555
+    - - -25.243005476346003
+      - 6.553258379061625
+    - - -25.18624425275807
+      - 4.117191635124
+    - - -20.330354305640974
+      - 4.190822013237257
+  - - - 0.2310808534484166
+      - 4.681370335261286
+    - - 0.2538219280178522
+      - 2.3385193165579623
+    - - -4.578533116887969
+      - 2.1041995471730144
+    - - -4.60124476746142
+      - 4.442066527720013
+  - - - -7.6952718522786565
+      - 12.227716106718763
+    - - -8.808538067356073
+      - 10.222698782850829
+    - - -13.215333912582606
+      - 12.677136029375243
+    - - -12.106433815785538
+      - 14.679512598635002
+  - - - -14.145171630096659
+      - 0.6113025152592757
+    - - -15.719876671017913
+      - -2.2247764425575083
+    - - -20.099615204173965
+      - 0.2459678887158605
+    - - -18.53106768851691
+      - 3.0783445854036717
+  - - - -12.952006251749076
+      - 2.7602200171348903
+    - - -14.145171630096659
+      - 0.6113025152592757
+    - - -18.53106768851691
+      - 3.0783445854036717
+    - - -17.34257078551045
+      - 5.224451667630011
+  - - - 14.644334319430587
+      - 4.297082690698861
+    - - 0.2470016195743886
+      - -20.955852840536934
+    - - -1.8588362699090148
+      - -19.758946562209758
+    - - 12.669384045017178
+      - 5.390949098422166
+  - - - 11.33671521266712
+      - 17.94020159796212
+    - - 8.768893992803497
+      - 13.348377754426464
+    - - 0.11315275757732801
+      - 18.222036336662324
+    - - 2.6613605163337395
+      - 22.802152061151908
+  - - - 0.8362451421702385
+      - 24.107672532542836
+    - - -1.793988537330974
+      - 19.37469188451678
+    - - -12.997820298168769
+      - 25.65166696061528
+    - - -10.393698783918264
+      - 30.368862015863247
+  - - - -11.665422072975732
+      - 31.167235407048548
+    - - -14.309187264669008
+      - 26.374513921752357
+    - - -16.80798124310129
+      - 27.85246551070593
+    - - -14.212709125954685
+      - 32.564355495768275
+  - - - -15.557195967817988
+      - 33.40240948602987
+    - - -18.191800882705483
+      - 28.61518836008251
+    - - -22.715868329485552
+      - 31.108728352596863
+    - - -20.091918856903355
+      - 35.889385359904836
+  - - - -25.332759376823187
+      - 22.53185223483318
+    - - -31.891561633658633
+      - 10.593547910228425
+    - - -36.43620209597718
+      - 13.149882822155018
+    - - -29.90423467930234
+      - 25.071742563315865
+  - - - -7.5748873001020005
+      - 12.261775556394289
+    - - -15.727949303248174
+      - -2.421397619444435
+    - - -21.334011837599988
+      - 0.7416493381415246
+    - - -13.22180572687023
+      - 15.40017609250056
+  - - - 0.7223800008491418
+      - 2.076967972543768
+    - - -4.6030306023691265
+      - 1.5113531450010118
+    - - -4.72585110094794
+      - 2.3887963417917537
+    - - 0.43461038741475033
+      - 2.8455171238866206
+  aisle_source: EXISTING_ParkingCorridor_USER_LAYOUT_NOT_LIVE_FREE_SPACE
+  aisle_geometry_live_verified: false
+  forbidden_regions:
+  - id: unresolved_A5256W000004
+    geometry:
+      type: MultiPolygon
+      coordinates:
+      - - - - 1.3868227879222121
+            - -3.1817034935328743
+          - - 1.4004083270069905
+            - -1.571721373649519
+          - - 2.299935446551833
+            - -1.5717699866434165
+          - - 1.3868227879222121
+            - -3.1817034935328743
+      - - - - -0.05341687920437268
+            - -5.72102881790051
+          - - -0.09349223873376974
+            - -4.008948330476295
+          - - 0.9230160615119516
+            - -3.999453617257314
+          - - -0.05341687920437268
+            - -5.72102881790051
+      - - - - -9.325508308215767
+            - -2.08152018723693
+          - - -9.361263857219916
+            - -3.4954879013185494
+          - - -10.117701223685772
+            - -3.5025534152050612
+          - - -9.325508308215767
+            - -2.08152018723693
+      - - - - -7.857846600583103
+            - 0.5511668934415429
+          - - -7.874353680065738
+            - -0.9712201049336753
+          - - -8.70651680754515
+            - -0.9711751272067356
+          - - -7.857846600583103
+            - 0.5511668934415429
+  - id: unresolved_A5256W000005
+    geometry:
+      type: Polygon
+      coordinates:
+      - - - 6.285906815408716
+          - -10.33374314740651
+        - - 4.316360606298257
+          - -9.226058575820336
+        - - 6.944473778500268
+          - -4.5849286872647825
+        - - 8.923136953484844
+          - -5.691878063355502
+        - - 6.285906815408716
+          - -10.33374314740651
+  - id: unresolved_A5256W000006
+    geometry:
+      type: MultiPolygon
+      coordinates:
+      - - - - -16.01875022910663
+            - 11.43303476983583
+          - - -16.035517189730147
+            - 13.155509457429588
+          - - -15.020224458156289
+            - 13.167756644697132
+          - - -16.01875022910663
+            - 11.43303476983583
+      - - - - -17.302049122539756
+            - 9.203581382463366
+          - - -17.348082718186
+            - 10.793217054605826
+          - - -16.391617736796576
+            - 10.78525837704506
+          - - -17.302049122539756
+            - 9.203581382463366
+      - - - - -18.691996197449946
+            - 6.7888499194472365
+          - - -18.74151075357895
+            - 8.499280448942681
+          - - -17.71693432930203
+            - 8.482808354200237
+          - - -18.691996197449946
+            - 6.7888499194472365
+      - - - - -20.037754699459516
+            - 4.4508865141614296
+          - - -20.08735747341091
+            - 6.164937504955249
+          - - -19.061240559033127
+            - 6.147367956895797
+          - - -20.037754699459516
+            - 4.4508865141614296
+      - - - - -24.14045594163005
+            - 8.251480185383183
+          - - -24.099460480401767
+            - 6.833722163078834
+          - - -24.965821957709757
+            - 6.848556319263968
+          - - -24.14045594163005
+            - 8.251480185383183
+      - - - - -22.797344131536246
+            - 10.534447470851877
+          - - -22.75770132986311
+            - 9.163926231437118
+          - - -23.595720770816474
+            - 9.17739905890198
+          - - -22.797344131536246
+            - 10.534447470851877
+      - - - - -21.4722820669453
+            - 12.786734526883013
+          - - -21.479496699161995
+            - 11.427615052647843
+          - - -22.268017060452106
+            - 11.434176277877762
+          - - -21.4722820669453
+            - 12.786734526883013
+      - - - - -20.191432521493073
+            - 14.963870926026287
+          - - -20.179176463538063
+            - 13.705569303495782
+          - - -20.937093324652285
+            - 13.696426766221183
+          - - -20.191432521493073
+            - 14.963870926026287
+  - id: unresolved_A5256W000010
+    geometry:
+      type: Polygon
+      coordinates:
+      - - - -22.294473907794327
+          - 31.328780093339535
+        - - -19.77947554581983
+          - 35.69773527494256
+        - - -15.44341733733083
+          - 33.11290256176026
+        - - -17.95415176081077
+          - 28.80572356491923
+        - - -22.294473907794327
+          - 31.328780093339535
+  - id: unresolved_A5256W000014
+    geometry:
+      type: Polygon
+      coordinates:
+      - - - -24.534883534972614
+          - -9.684873766364323
+        - - -22.536851836899764
+          - -10.824114445796516
+        - - -28.45532724386006
+          - -21.358966384809612
+        - - -30.474119316135702
+          - -20.216709905025155
+        - - -24.534883534972614
+          - -9.684873766364323
+  - id: unresolved_A5256W000016
+    geometry:
+      type: Polygon
+      coordinates:
+      - - - -36.17322276703268
+          - 13.260983797620957
+        - - -29.557648064821684
+          - 25.00309724446941
+        - - -25.26528004776602
+          - 22.438808487199463
+        - - -31.96670211263148
+          - 10.747980817393762
+        - - -36.17322276703268
+          - 13.260983797620957
+  - id: unresolved_A5256W000059
+    geometry:
+      type: Polygon
+      coordinates:
+      - - - -1.7994273470258368
+          - 19.490370017655003
+        - - -3.765043610450816
+          - 20.70040646777025
+        - - -1.280685175420456
+          - 24.997138971711042
+        - - -1.276583273430654
+          - 25.00511740975737
+        - - 0.6858768142568852
+          - 23.838898119124412
+        - - -1.7994273470258368
+          - 19.490370017655003
+  - id: unresolved_P001710
+    geometry:
+      type: Polygon
+      coordinates:
+      - - - 59.1736574542441
+          - 6.973412138263811
+        - - 48.07206997497531
+          - 13.436653239932328
+        - - 49.485686957862065
+          - 15.868824413482368
+        - - 60.58115845795403
+          - 9.40491263476406
+        - - 59.1736574542441
+          - 6.973412138263811
+  map_catalog:
+    records:
+    - id: angled_01
+      source: LIVE_RVIZ_PAINT_BOUNDARIES
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: end_entry
+        yaw: 1.5851093575855444
+        start_world:
+          x: 20.07691256571037
+          y: 1057.195723741379
+          yaw: 1.5851093575855444
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        evidence: Whole-body straight access envelope in existing mapped aisle; not
+          a follower path
+      state: selectable
+      reason: Existing surveyed target retained
+      entry_kind: existing
+    - id: angled_02
+      source: LIVE_RVIZ_PAINT_BOUNDARIES
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: selectable
+      reason: Existing surveyed target retained
+      entry_kind: existing
+    - id: angled_03
+      source: LIVE_RVIZ_PAINT_BOUNDARIES
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: selectable
+      reason: Existing surveyed target retained
+      entry_kind: existing
+    - id: angled_04
+      source: LIVE_RVIZ_PAINT_BOUNDARIES
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: selectable
+      reason: Existing surveyed target retained
+      entry_kind: existing
+    - id: angled_05
+      source: LIVE_RVIZ_PAINT_BOUNDARIES
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: selectable
+      reason: Existing surveyed target retained
+      entry_kind: existing
+    - id: angled_06
+      source: LIVE_RVIZ_PAINT_BOUNDARIES
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: end_entry
+        yaw: -1.5458338321261187
+        start_world:
+          x: 25.400752000049327
+          y: 1042.0401794730267
+          yaw: -1.5458338321261187
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        evidence: Whole-body straight access envelope in existing mapped aisle; not
+          a follower path
+      state: selectable
+      reason: Existing surveyed target retained
+      entry_kind: existing
+    - id: angled_07
+      source: LIVE_RVIZ_PAINT_BOUNDARIES
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: selectable
+      reason: Existing surveyed target retained
+      entry_kind: existing
+    - id: angled_08
+      source: LIVE_RVIZ_PAINT_BOUNDARIES
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: selectable
+      reason: Existing surveyed target retained
+      entry_kind: existing
+    - id: angled_09
+      source: LIVE_RVIZ_PAINT_BOUNDARIES
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: selectable
+      reason: Existing surveyed target retained
+      entry_kind: existing
+    - id: angled_10
+      source: LIVE_RVIZ_PAINT_BOUNDARIES
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: selectable
+      reason: Existing surveyed target retained
+      entry_kind: existing
+    - id: angled_11
+      source: LIVE_RVIZ_PAINT_BOUNDARIES
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: end_entry
+        yaw: -1.553882220701345
+        start_world:
+          x: 15.275679325473465
+          y: 1027.0058026396146
+          yaw: -1.553882220701345
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        evidence: Whole-body straight access envelope in existing mapped aisle; not
+          a follower path
+      state: selectable
+      reason: Existing surveyed target retained
+      entry_kind: existing
+    - id: bay_12
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: bay_13
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: bay_14
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: bay_15
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: end_entry
+        yaw: -0.4989455787325445
+        start_world:
+          x: 3.469605947788649
+          y: 1054.0563504951176
+          yaw: -0.4989455787325445
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        evidence: Whole-body straight access envelope in existing mapped aisle; not
+          a follower path
+      state: selectable
+      reason: Mapped individual goal and aisle access verified; PPO success not certified
+      entry_kind: end_entry
+    - id: bay_16
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: end_entry
+        yaw: -0.509608284362276
+        start_world:
+          x: 5.706732202458927
+          y: 1058.0655582797685
+          yaw: -0.509608284362276
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        evidence: Whole-body straight access envelope in existing mapped aisle; not
+          a follower path
+      state: selectable
+      reason: Mapped individual goal and aisle access verified; PPO success not certified
+      entry_kind: end_entry
+    - id: bay_17
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: end_entry
+        yaw: -0.5101856498735304
+        start_world:
+          x: 6.936857605247177
+          y: 1060.3044193765643
+          yaw: -0.5101856498735304
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        evidence: Whole-body straight access envelope in existing mapped aisle; not
+          a follower path
+      - kind: side_entry
+        yaw: -0.5101856498735304
+        start_world:
+          x: 3.8004171035271805
+          y: 1064.9384376732496
+          yaw: -0.5101856498735304
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        side: 1
+        evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+          unverified
+      - kind: side_entry
+        yaw: 2.6314070037162622
+        start_world:
+          x: 6.147855993819435
+          y: 1063.624805054766
+          yaw: 2.6314070037162622
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        side: -1
+        evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+          unverified
+      state: selectable
+      reason: Mapped individual goal and aisle access verified; PPO success not certified
+      entry_kind: end_entry
+    - id: bay_18
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: accessible
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: side_entry
+        yaw: -2.060639759070791
+        start_world:
+          x: 6.428720551032484
+          y: 1045.1591405739678
+          yaw: -2.060639759070791
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        side: -1
+        evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+          unverified
+      - kind: end_entry
+        yaw: 1.080952894519002
+        start_world:
+          x: 9.595092432712852
+          y: 1046.0887130859626
+          yaw: 1.080952894519002
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        evidence: Whole-body straight access envelope in existing mapped aisle; not
+          a follower path
+      - kind: side_entry
+        yaw: 1.080952894519002
+        start_world:
+          x: 5.1631085370073455
+          y: 1042.7854670012211
+          yaw: 1.080952894519002
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        side: 1
+        evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+          unverified
+      state: blocked
+      reason: "\uD2B9\uC218 \uD45C\uC2DC \uCE78: accessible"
+    - id: bay_19
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: end_entry
+        yaw: 1.079636761626669
+        start_world:
+          x: 12.631891998960501
+          y: 1044.4751029458516
+          yaw: 1.079636761626669
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        evidence: Whole-body straight access envelope in existing mapped aisle; not
+          a follower path
+      state: selectable
+      reason: Mapped individual goal and aisle access verified; PPO success not certified
+      entry_kind: end_entry
+    - id: bay_20
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: end_entry
+        yaw: 1.078676228643201
+        start_world:
+          x: 14.848204051892331
+          y: 1043.2974561301235
+          yaw: 1.078676228643201
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        evidence: Whole-body straight access envelope in existing mapped aisle; not
+          a follower path
+      state: selectable
+      reason: Mapped individual goal and aisle access verified; PPO success not certified
+      entry_kind: end_entry
+    - id: bay_21
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: end_entry
+        yaw: 1.077716741021522
+        start_world:
+          x: 17.06211793638103
+          y: 1042.121079780685
+          yaw: 1.077716741021522
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        evidence: Whole-body straight access envelope in existing mapped aisle; not
+          a follower path
+      state: selectable
+      reason: Mapped individual goal and aisle access verified; PPO success not certified
+      entry_kind: end_entry
+    - id: bay_22
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: accessible
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uD2B9\uC218 \uD45C\uC2DC \uCE78: accessible"
+    - id: bay_23
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: side_entry
+        yaw: -0.5031054795663867
+        start_world:
+          x: 15.00029733033408
+          y: 1064.4504986757224
+          yaw: -0.5031054795663867
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        side: -1
+        evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+          unverified
+      - kind: side_entry
+        yaw: 2.638487174023407
+        start_world:
+          x: 17.356978048665418
+          y: 1063.1535191107928
+          yaw: 2.638487174023407
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        side: 1
+        evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+          unverified
+      state: selectable
+      reason: Mapped individual goal and aisle access verified; PPO success not certified
+      entry_kind: side_entry
+    - id: bay_24
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: pregnancy
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: end_entry
+        yaw: 1.0767751318746548
+        start_world:
+          x: 19.23479699339808
+          y: 1040.9666101000942
+          yaw: 1.0767751318746548
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        evidence: Whole-body straight access envelope in existing mapped aisle; not
+          a follower path
+      state: blocked
+      reason: "\uD2B9\uC218 \uD45C\uC2DC \uCE78: pregnancy"
+    - id: bay_25
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: accessible
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: end_entry
+        yaw: 1.0756835763282453
+        start_world:
+          x: 21.75349354932258
+          y: 1039.6282767773573
+          yaw: 1.0756835763282453
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        evidence: Whole-body straight access envelope in existing mapped aisle; not
+          a follower path
+      state: blocked
+      reason: "\uD2B9\uC218 \uD45C\uC2DC \uCE78: accessible"
+    - id: bay_26
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: side_entry
+        yaw: -0.5031054795663552
+        start_world:
+          x: 19.901051373925675
+          y: 1061.7338610876998
+          yaw: -0.5031054795663552
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        side: -1
+        evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+          unverified
+      - kind: side_entry
+        yaw: 2.638487174023438
+        start_world:
+          x: 22.257732092257058
+          y: 1060.4368815227701
+          yaw: 2.638487174023438
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        side: 1
+        evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+          unverified
+      state: selectable
+      reason: Mapped individual goal and aisle access verified; PPO success not certified
+      entry_kind: side_entry
+    - id: bay_27
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: bay_28
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: bay_29
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: side_entry
+        yaw: -0.5031054795663725
+        start_world:
+          x: 30.363889117648718
+          y: 1055.937073667439
+          yaw: -0.5031054795663725
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        side: -1
+        evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+          unverified
+      - kind: side_entry
+        yaw: 2.638487174023421
+        start_world:
+          x: 32.72056983598008
+          y: 1054.6400941025095
+          yaw: 2.638487174023421
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        side: 1
+        evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+          unverified
+      state: selectable
+      reason: Mapped individual goal and aisle access verified; PPO success not certified
+      entry_kind: side_entry
+    - id: bay_30
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: bay_31
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: bay_32
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options:
+      - kind: side_entry
+        yaw: -0.5031054795663681
+        start_world:
+          x: 35.57449914392753
+          y: 1053.0503519905483
+          yaw: -0.5031054795663681
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        side: -1
+        evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+          unverified
+      - kind: side_entry
+        yaw: 2.6384871740234246
+        start_world:
+          x: 37.931179862258894
+          y: 1051.7533724256186
+          yaw: 2.6384871740234246
+          speed: 0.0
+          steer: 0.0
+          gear: -1
+        side: 1
+        evidence: Whole-body valid goal and adjacent parallel start; maneuver success
+          unverified
+      state: selectable
+      reason: Mapped individual goal and aisle access verified; PPO success not certified
+      entry_kind: side_entry
+    - id: bay_33
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: bay_34
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: bay_35
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: bay_36
+      source: PAINT_SUPPORTED_INDIVIDUAL
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: map_P000000
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uCC28\uCCB4 \uC804\uCCB4\uC640 \uC548\uC804 \uC5EC\uC720\uAC00 \uCE78\
+        \uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC74C"
+    - id: map_P000002
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uCC28\uCCB4 \uC804\uCCB4\uC640 \uC548\uC804 \uC5EC\uC720\uAC00 \uCE78\
+        \uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC74C"
+    - id: map_P000005
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uCC28\uCCB4 \uC804\uCCB4\uC640 \uC548\uC804 \uC5EC\uC720\uAC00 \uCE78\
+        \uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC74C"
+    - id: map_P000009
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uCC28\uCCB4 \uC804\uCCB4\uC640 \uC548\uC804 \uC5EC\uC720\uAC00 \uCE78\
+        \uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC74C"
+    - id: map_P000014
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uCC28\uCCB4 \uC804\uCCB4\uC640 \uC548\uC804 \uC5EC\uC720\uAC00 \uCE78\
+        \uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC74C"
+    - id: map_P000020
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uCC28\uCCB4 \uC804\uCCB4\uC640 \uC548\uC804 \uC5EC\uC720\uAC00 \uCE78\
+        \uC5D0 \uB4E4\uC5B4\uAC00\uC9C0 \uC54A\uC74C"
+    - id: map_P000090
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: map_P000104
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: map_P000119
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: map_P000135
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: map_P000350
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: map_P000377
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: map_P000405
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: map_P001769
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: map_P001829
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: map_P002079
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    - id: map_P002144
+      source: MGEO_INDIVIDUAL_POLYGON
+      map_kind: ordinary
+      policy_success: UNVERIFIED
+      occupancy: UNKNOWN
+      access_options: []
+      state: blocked
+      reason: "\uC5F0\uACB0 \uD1B5\uB85C/\uC9C4\uC785 \uC790\uC138 \uBBF8\uD655\uC778"
+    raw_records:
+    - map_id: A5256W000003
+      polygon:
+      - - 15.474386542860884
+        - 1053.897717455402
+      - - 18.777710270078387
+        - 1053.9590216064826
+      - - 18.936645352921914
+        - 1048.9906233963557
+      - - 15.597550906823017
+        - 1048.912852650974
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual_alias
+      bay_ids:
+      - bay_22
+    - map_id: A5256W000004
+      polygon:
+      - - 19.015157282992732
+        - 1046.055235933978
+      - - 18.936645352921914
+        - 1048.9906233963557
+      - - 18.777710270078387
+        - 1053.9590216064826
+      - - 18.72281247045612
+        - 1056.083328669425
+      - - 21.203475762915332
+        - 1056.1215870929882
+      - - 26.267886555579025
+        - 1053.3677646010183
+      - - 26.570951940550003
+        - 1043.3928235033527
+      - - 24.09691471105907
+        - 1043.3402995234355
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Need four individual bay corners
+      bay_ids:
+      - angled_01
+      - angled_02
+      - angled_03
+      - angled_04
+      - angled_05
+      - angled_06
+    - map_id: A5256W000005
+      polygon:
+      - - 14.520932395302225
+        - 1066.0370034622028
+      - - 15.623162980831694
+        - 1068.036862145178
+      - - 41.09587575530168
+        - 1054.161704251077
+      - - 39.983787449251395
+        - 1052.2140030097216
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Not a supported individual passenger-car bay
+      bay_ids:
+      - bay_23
+      - bay_26
+      - bay_29
+      - bay_32
+    - map_id: A5256W000006
+      polygon:
+      - - 4.739380179264117
+        - 1038.3947424823418
+      - - 6.916259043675382
+        - 1038.4670071536675
+      - - 16.26986037066672
+        - 1033.303541280795
+      - - 16.47069709439529
+        - 1028.3115858845413
+      - - 14.088820967066567
+        - 1028.2582880095579
+      - - 4.877969424123876
+        - 1033.4576306096278
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Need four individual bay corners
+      bay_ids:
+      - angled_07
+      - angled_08
+      - angled_09
+      - angled_10
+      - angled_11
+    - map_id: A5256W000007
+      polygon:
+      - - 6.4689969619503245
+        - 1062.0539722694084
+      - - 4.043713943567127
+        - 1057.5396964377724
+      - - -0.22659591515548527
+        - 1060.0077745071612
+      - - 2.204486406117212
+        - 1064.3091141860932
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Not a supported individual passenger-car bay
+      bay_ids:
+      - bay_16
+      - bay_17
+    - map_id: A5256W000008
+      polygon:
+      - - 3.0351910531753674
+        - 1055.8308696006425
+      - - 1.820920970698353
+        - 1053.6990689812228
+      - - -2.4368232160340995
+        - 1056.124272981193
+      - - -1.1994742362294346
+        - 1058.2965914420784
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual_alias
+      bay_ids:
+      - bay_15
+    - map_id: A5256W000009
+      polygon:
+      - - -6.236366268713027
+        - 1038.8598149055615
+      - - -7.445244071306661
+        - 1036.652070356533
+      - - -11.876357314700726
+        - 1039.1275823344477
+      - - -10.618764673592523
+        - 1041.2951780254953
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual_alias
+      bay_ids:
+      - bay_12
+    - map_id: A5256W000010
+      polygon:
+      - - -8.341726109327283
+        - 1035.0743465228006
+      - - -10.786719410854857
+        - 1030.6895753382705
+      - - -15.199974865361582
+        - 1033.125999446027
+      - - -12.693138975824695
+        - 1037.5076127066277
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Not a supported individual passenger-car bay
+      bay_ids: []
+    - map_id: A5256W000011
+      polygon:
+      - - 38.53087339660851
+        - 1044.099917051848
+      - - 42.4057959310594
+        - 1041.9738864987157
+      - - 39.97736157756299
+        - 1037.578861572314
+      - - 35.97626741667045
+        - 1039.7662905454636
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Not a supported individual passenger-car bay
+      bay_ids:
+      - bay_33
+      - bay_34
+    - map_id: A5256W000012
+      polygon:
+      - - 46.5709549303283
+        - 1036.948433299549
+      - - 47.14038417994743
+        - 1034.7200369406492
+      - - 42.199157470080536
+        - 1033.4573894743808
+      - - 41.629728221159894
+        - 1035.6857858342119
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual_alias
+      bay_ids:
+      - bay_36
+    - map_id: A5256W000013
+      polygon:
+      - - 27.61229322553845
+        - 1024.3594789765775
+      - - 31.61315522826044
+        - 1022.2294403593987
+      - - 29.21465854695998
+        - 1017.8422757084481
+      - - 25.188536845438648
+        - 1019.9942964827642
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Not a supported individual passenger-car bay
+      bay_ids:
+      - bay_27
+      - bay_28
+    - map_id: A5256W000014
+      polygon:
+      - - 40.89687349268934
+        - 1023.4335183678195
+      - - 30.260455403884407
+        - 1029.1833622227423
+      - - 31.36376387544442
+        - 1031.2014579609968
+      - - 42.002825826290064
+        - 1025.4724251171574
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Not a supported individual passenger-car bay
+      bay_ids: []
+    - map_id: A5256W000015
+      polygon:
+      - - 42.76917255856097
+        - 1027.330274633132
+      - - 32.24881164444378
+        - 1032.8945174533874
+      - - 33.334467124019284
+        - 1034.9221644108184
+      - - 43.798645480303094
+        - 1029.3187743579037
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Not a supported individual passenger-car bay
+      bay_ids:
+      - bay_31
+      - bay_35
+    - map_id: A5256W000016
+      polygon:
+      - - 9.963845799560659
+        - 1021.3871379839256
+      - - 7.526510390162002
+        - 1017.1363267558627
+      - - -4.332092672295403
+        - 1023.5407463428564
+      - - -1.845015722035896
+        - 1027.8783088228665
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Not a supported individual passenger-car bay
+      bay_ids: []
+    - map_id: A5256W000038
+      polygon:
+      - - 17.562252438627183
+        - 1040.6518796235323
+      - - 15.151913258130662
+        - 1036.235606157221
+      - - 8.546000128961168
+        - 1039.8410194898024
+      - - 10.965167644899338
+        - 1044.2504080417566
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Not a supported individual passenger-car bay
+      bay_ids:
+      - bay_19
+      - bay_20
+      - bay_21
+    - map_id: A5256W000039
+      polygon:
+      - - 33.10872777790064
+        - 1021.3594073024578
+      - - 35.34555056260433
+        - 1022.0441191419959
+      - - 36.83846936270129
+        - 1017.1257054312155
+      - - 34.63498954667011
+        - 1016.4603622844443
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual_alias
+      bay_ids:
+      - bay_30
+    - map_id: A5256W000052
+      polygon:
+      - - 5.663831237528939
+        - 1041.4140662350692
+      - - 8.075045024219435
+        - 1045.8268904890865
+      - - 10.965167644899338
+        - 1044.2504080417566
+      - - 8.546000128961168
+        - 1039.8410194898024
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual_alias
+      bay_ids:
+      - bay_18
+    - map_id: A5256W000053
+      polygon:
+      - - 20.242850549693685
+        - 1033.457045066636
+      - - 17.33608303539222
+        - 1035.043517390266
+      - - 19.722617336374242
+        - 1039.4734599548392
+      - - 22.647589512111153
+        - 1037.8779680328444
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual_alias
+      bay_ids:
+      - bay_25
+    - map_id: A5256W000059
+      polygon:
+      - - -3.7092129643424414
+        - 1053.8002601787448
+      - - 0.6830873758299276
+        - 1051.3931600260548
+      - - -1.8721230031223968
+        - 1047.0710369129665
+      - - -6.179683530819602
+        - 1049.468408727087
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Not a supported individual passenger-car bay
+      bay_ids:
+      - bay_13
+      - bay_14
+    - map_id: A5256W000002
+      polygon:
+      - - 15.151913258130662
+        - 1036.235606157221
+      - - 17.562252438627183
+        - 1040.6518796235323
+      - - 19.722617336374242
+        - 1039.4734599548392
+      - - 17.33608303539222
+        - 1035.043517390266
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual_alias
+      bay_ids:
+      - bay_24
+    - map_id: P000000
+      polygon:
+      - - 34.691101
+        - 1124.358398
+      - - 29.860912
+        - 1124.155273
+      - - 29.890799
+        - 1121.878662
+      - - 34.396229
+        - 1122.06604
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000000
+    - map_id: P000002
+      polygon:
+      - - 32.997601
+        - 1121.776001
+      - - 28.462397
+        - 1121.585938
+      - - 28.508661
+        - 1119.319702
+      - - 32.996044
+        - 1119.507446
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000002
+    - map_id: P000005
+      polygon:
+      - - 31.512865
+        - 1119.208862
+      - - 27.034418
+        - 1119.021362
+      - - 27.075172
+        - 1116.716309
+      - - 31.551647
+        - 1116.903809
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000005
+    - map_id: P000009
+      polygon:
+      - - 30.077114
+        - 1116.598999
+      - - 25.571642
+        - 1116.4104
+      - - 25.664841
+        - 1114.148438
+      - - 30.163855
+        - 1114.358398
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000009
+    - map_id: P000014
+      polygon:
+      - - 28.641953
+        - 1114.034912
+      - - 24.151875
+        - 1113.833496
+      - - 24.242048
+        - 1111.595093
+      - - 28.728163
+        - 1111.832397
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000014
+    - map_id: P000020
+      polygon:
+      - - 27.214525
+        - 1111.505737
+      - - 22.628431
+        - 1111.280396
+      - - 22.724403
+        - 1109.030396
+      - - 27.30142
+        - 1109.307495
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000020
+    - map_id: P000090
+      polygon:
+      - - 19.959129
+        - 1095.782349
+      - - 15.769564
+        - 1098.111084
+      - - 14.665316
+        - 1096.119019
+      - - 18.854837
+        - 1093.790527
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000090
+    - map_id: P000104
+      polygon:
+      - - 21.172115
+        - 1097.976196
+      - - 16.981565
+        - 1100.301636
+      - - 15.879074
+        - 1098.308716
+      - - 20.069878
+        - 1095.983887
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000104
+    - map_id: P000119
+      polygon:
+      - - 22.382956
+        - 1100.152954
+      - - 18.186712
+        - 1102.479736
+      - - 17.083063
+        - 1100.48584
+      - - 21.27466
+        - 1098.161011
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000119
+    - map_id: P000135
+      polygon:
+      - - 23.598383
+        - 1102.348755
+      - - 19.406189
+        - 1104.67981
+      - - 18.268726
+        - 1102.628296
+      - - 22.463669
+        - 1100.300781
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000135
+    - map_id: P000350
+      polygon:
+      - - 10.883673
+        - 1089.773438
+      - - 15.594653
+        - 1091.491821
+      - - 16.260281
+        - 1089.312134
+      - - 11.75636
+        - 1087.66272
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000350
+    - map_id: P000377
+      polygon:
+      - - 9.15029
+        - 1086.534424
+      - - 13.656549
+        - 1088.176636
+      - - 14.414687
+        - 1086.063843
+      - - 9.933917
+        - 1084.384399
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000377
+    - map_id: P000405
+      polygon:
+      - - 7.290465
+        - 1083.162354
+      - - 11.763165
+        - 1084.808716
+      - - 12.534986
+        - 1082.685669
+      - - 8.065382
+        - 1081.046509
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P000405
+    - map_id: P001710
+      polygon:
+      - - 9.650784
+        - 1113.944214
+      - - 12.107079
+        - 1112.580444
+      - - 5.843508
+        - 1101.36499
+      - - 3.386433
+        - 1102.734863
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: area_group
+      reason: Not a supported individual passenger-car bay
+      bay_ids: []
+    - map_id: P001769
+      polygon:
+      - - 17.701672
+        - 1128.392456
+      - - 20.102819
+        - 1126.986572
+      - - 17.767338
+        - 1122.77478
+      - - 15.308618
+        - 1124.225708
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P001769
+    - map_id: P001829
+      polygon:
+      - - 15.205974
+        - 1124.040527
+      - - 17.664785
+        - 1122.588989
+      - - 15.359752
+        - 1118.40686
+      - - 12.966876
+        - 1119.730835
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P001829
+    - map_id: P002079
+      polygon:
+      - - 0.13121
+        - 1096.938354
+      - - 2.651663
+        - 1095.602417
+      - - 0.323886
+        - 1091.407104
+      - - -2.161301
+        - 1092.790161
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P002079
+    - map_id: P002144
+      polygon:
+      - - -2.264344
+        - 1092.60376
+      - - 0.221854
+        - 1091.223145
+      - - -2.120557
+        - 1087.008423
+      - - -4.534086
+        - 1088.350098
+      occupancy: UNKNOWN
+      source: MGEO_PARKING_SPACE_SET
+      kind: individual
+      bay_ids:
+      - map_P002144
+    unsupported_faces:
+    - area_m2: 38.57993304134703
+      reason: Not a supported individual passenger-car bay
+    - area_m2: 5.329447342830618
+      reason: Not a supported individual passenger-car bay
+    - area_m2: 9.350954045730166
+      reason: Not a supported individual passenger-car bay
+    - area_m2: 9.325655982394764
+      reason: Not a supported individual passenger-car bay
+    - area_m2: 9.300449091985152
+      reason: Not a supported individual passenger-car bay
+    group_registration_tolerance_m: 0.3
+    scope: Mapped geometry and configured access; no occupancy, camera or PPO success
+      claim
+reward:
+  position_progress: 2.0
+  angle_progress: 2.0
+  time: -0.02
+  steering_change: -0.02
+  gear_change: -0.05
+  success: 100.0
+  collision: -50.0
+  out_of_bounds: -30.0
+  line_contact: -2.0
+  line_entry: -1.0
+  center_progress: 4.0
+  centered_success: 20.0
+perception:
+  source: truth
+  position_std: 0.05
+  yaw_std: 0.02
+  bias_std: 0.04
+  delay_s: 0.15
+  dropout: 0.1
+  observe_period: 0.2
+  memory_ttl: 5.0
+  uncertainty_growth: 0.02
+training:
+  seed: 20261110
+  device: cpu
+  threads: 1
+  learning_rate: 3.0e-05
+  n_steps: 512
+  batch_size: 256
+  n_epochs: 4
+  gamma: 0.997
+  gae_lambda: 0.98
+  ent_coef: 0.0
+  net_arch:
+  - 128
+  - 128
+  vec_normalize: true
+  eval_every: 1000000000000
+  eval_episodes: 126
+  checkpoint_every: 4096
+  curriculum: false
+  promotion_success: 0.8
+  retention_success: 0.7
+  promotion_checks: 2
+  eval_deterministic: true
+  selection_stage: 3
+  target_kl: 0.01
+  freeze_obs_normalization: true
+  stop_file: /home/a/morai_ws/rear_parking/runs/morai_stall_history_20261110_01/STOP
+  use_sde: true
+  sde_sample_freq: 8
+  policy_kwargs:
+    squash_output: true
+    log_std_init: -3.0
+  num_envs: 2
+  evaluation_workers: 8
+  total_rollout_steps: 4096
+  exploration_std_bounds:
+  - 0.03
+  - 0.15
+  demonstration_anchor:
+    dataset: /home/a/morai_ws/rear_parking/runs/morai_stall_history_20261110_01/dataset
+    sha256: f5821daef18ebbc026e57460740596c2d3191c4996621454b3b053b669b57b60
+    steps: 4
+    batch_size: 256
+    coefficient: 0.1
+    action_weights:
+    - 1.0
+    - 4.0
+line_rules:
+  enabled: true
+  kinds:
+  - parking_paint
+  exclude_target_entrance: true
+  entrance_tolerance_m: 0.08
+centering:
+  enabled: true
+  lateral_scale_m: 0.15
+observation:
+  paint_rays: true
+  drivable_rays: true
+  goal_frame_features: true
+  control_history: true
+bootstrap:
+  train_episodes: 200
+  dev_episodes: 50
+  max_attempt_multiplier: 8
+  train_seed: 12000000
+  dev_seed: 12100000
+  epochs: 400
+  batch_size: 256
+  actor_learning_rate: 0.001
+  critic_learning_rate: 0.001
+  policy_std:
+  - 0.04
+  - 0.02
+  teacher_stop_position: 0.05
+  teacher_stop_angle: 0.01
+  collection_profile: 0
+  terminal_weight: 1.0
+  dev_selection: action_mse
+  actor_lr_decay: false
+  demo_kinds:
+  - aisle
+  - aisle
+  - aisle
+  - aisle
+  - aisle
+  - aisle
+  - aisle
+  - aisle
+  - recovery
+  - recovery
+  recovery_steps: 5
+  recovery_steer_norm: 0.12
+  teacher_min_creep_speed: 0.07
+  teacher_approach_gain: 0.5
+  balanced_targets: true
+  actor_imitation_inputs: 9
+full_maneuver:
+  scope: RViz bay/aisle map, unknown real occupancy and uncalibrated dynamics
+  starts: Whole body in aisle, initial D gear, no internal reset
+  path_feasibility: Requires physical probe; never implied by valid starts
+hierarchy:
+  approach_timeout_s: 120.0
+  approach_reward:
+    position: 1.0
+    angle: 1.0
+    completed_handoff: 20.0
+  scope: Single validated angled_10 handoff; prototype approach-only learning
+direct_ppo:
+  target_ids:
+  - bay_17
+  required_observation_inputs: 68
+  source_bundle: /home/a/morai_ws/rear_parking/runs/parking_boundary_ppo_v2/checkpoint_704086
+  training_starts:
+  - state:
+      x: 9.464654911721814
+      y: 17.022737614450268
+      yaw: -2.133884240521096
+      speed: 0.0
+      steer: -0.5373598226622003
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.985391930159329
+      y: 16.911831262195488
+      yaw: -1.8399487889460462
+      speed: 0.0
+      steer: 0.5679204466618569
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.445027594871725
+      y: 16.408521080072823
+      yaw: -1.9851862645178544
+      speed: 0.0
+      steer: -0.26275571269079145
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.29793604097063
+      y: 17.041111729432416
+      yaw: -2.0665088415276913
+      speed: 0.0
+      steer: -0.28382868541212813
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.188748229190303
+      y: 16.371652531218512
+      yaw: -2.0272705009425374
+      speed: 0.0
+      steer: -0.06992448998840473
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.494311549553794
+      y: 16.82721782916516
+      yaw: -2.049136087688297
+      speed: 0.0
+      steer: -0.36185190844919335
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.226871880546932
+      y: 16.756817183990528
+      yaw: -2.0911169877197984
+      speed: 0.0
+      steer: 0.42739097297292317
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.268994572792554
+      y: 16.86120573143493
+      yaw: -1.910827030358762
+      speed: 0.0
+      steer: 0.524788591517732
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.157690712817143
+      y: 16.788024946319474
+      yaw: -1.8203391355473872
+      speed: 0.0
+      steer: -0.11823881067119357
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.920908349054889
+      y: 16.213091738621312
+      yaw: -2.1003356650560443
+      speed: 0.0
+      steer: -0.48371394961548964
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.791671420214382
+      y: 16.655632087830988
+      yaw: -1.9122821181045688
+      speed: 0.0
+      steer: -0.5084681064321384
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.953393847665495
+      y: 17.15486041588114
+      yaw: -1.780599674333087
+      speed: 0.0
+      steer: -0.5885859318490314
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.936373505122093
+      y: 16.516771747958167
+      yaw: -2.154165003188822
+      speed: 0.0
+      steer: 0.30516792226827416
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.952425232827217
+      y: 16.512245647772005
+      yaw: -1.8821869842045191
+      speed: 0.0
+      steer: 0.03385476696063272
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.916780619826216
+      y: 16.383303479575005
+      yaw: -2.004333702984693
+      speed: 0.0
+      steer: -0.1646686517431759
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.138066887712174
+      y: 16.96652692331779
+      yaw: -2.0532794211090146
+      speed: 0.0
+      steer: -0.4380591341092708
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.456739262786222
+      y: 16.494156017419083
+      yaw: -1.989727644723977
+      speed: 0.0
+      steer: -0.44625637485528924
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.09826715229029
+      y: 16.99548255535955
+      yaw: -2.0443558225604286
+      speed: 0.0
+      steer: 0.3521223457936462
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.93158060963695
+      y: 16.467217073498347
+      yaw: -2.053511247118289
+      speed: 0.0
+      steer: 0.5522758172466152
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.197587772050248
+      y: 16.430935923214935
+      yaw: -1.9808146983535153
+      speed: 0.0
+      steer: -0.40548366476368347
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.523744101583397
+      y: 17.059975484346914
+      yaw: -1.8539537597225595
+      speed: 0.0
+      steer: -0.24580641767283395
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.171698596896723
+      y: 16.961156816954894
+      yaw: -2.131738001077187
+      speed: 0.0
+      steer: -0.3816202949725975
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.366445236389277
+      y: 16.893920300776
+      yaw: -2.007542832706928
+      speed: 0.0
+      steer: -0.44715365200298696
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.15766419010231
+      y: 16.44357740102762
+      yaw: -1.9685905020375654
+      speed: 0.0
+      steer: 0.20550805353128787
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.834564601226548
+      y: 16.199031746440188
+      yaw: -2.042728770520881
+      speed: 0.0
+      steer: -0.20255800962437737
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.802881060844093
+      y: 16.851727549935294
+      yaw: -1.7990392476200792
+      speed: 0.0
+      steer: -0.5593758490980274
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.167611094104046
+      y: 17.16973556931728
+      yaw: -1.919604758979019
+      speed: 0.0
+      steer: -0.6005399346377928
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.080865605051343
+      y: 16.563655654742817
+      yaw: -2.166383788039889
+      speed: 0.0
+      steer: 0.2926007982565777
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.8151884085456
+      y: 16.34832890856388
+      yaw: -1.7980147095594856
+      speed: 0.0
+      steer: -0.42050163842138777
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.183544388742067
+      y: 16.995891223245852
+      yaw: -1.7798408278873863
+      speed: 0.0
+      steer: 0.4658627448114244
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.979124766301318
+      y: 16.316640453929246
+      yaw: -2.0408448445544054
+      speed: 0.0
+      steer: -0.008307974920507055
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.44303086034009
+      y: 16.71668986371528
+      yaw: -1.978914034487573
+      speed: 0.0
+      steer: 0.24451338844190218
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.63194132352197
+      y: 16.72595245929338
+      yaw: -1.861442549875809
+      speed: 0.0
+      steer: -0.03591948656292654
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.97338160500257
+      y: 16.300122202622394
+      yaw: -2.1642266966731416
+      speed: 0.0
+      steer: 0.5491590247511716
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.729471651744593
+      y: 16.85468982967192
+      yaw: -1.8404141900082485
+      speed: 0.0
+      steer: 0.1622868184952122
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.324875889888126
+      y: 16.656860458768737
+      yaw: -2.0106566573058284
+      speed: 0.0
+      steer: 0.037961824387455545
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.135495540050004
+      y: 16.746898270712492
+      yaw: -2.152673980655225
+      speed: 0.0
+      steer: 0.5732369446129765
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.148032564030904
+      y: 16.65882643056951
+      yaw: -1.9213525744477598
+      speed: 0.0
+      steer: -0.5106202264285093
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.508321733374293
+      y: 17.07132574391622
+      yaw: -2.0412545253930374
+      speed: 0.0
+      steer: -0.07664319873265535
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.974714184417724
+      y: 16.389571244966138
+      yaw: -2.082226049027894
+      speed: 0.0
+      steer: 0.2203264719128044
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.508297498228915
+      y: 16.454546155400376
+      yaw: -1.9680758177936282
+      speed: 0.0
+      steer: -0.439712115473582
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.17678713581872
+      y: 16.97779932551463
+      yaw: -1.8106976824112964
+      speed: 0.0
+      steer: 0.23110428264006921
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.727182021786925
+      y: 16.289202417513177
+      yaw: -2.0477895611800374
+      speed: 0.0
+      steer: 0.31555029650259836
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.383912021531383
+      y: 16.61313936412778
+      yaw: -1.994708783133581
+      speed: 0.0
+      steer: -0.44678575760681005
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.271664687195855
+      y: 17.098216239786556
+      yaw: -1.8921190416347586
+      speed: 0.0
+      steer: -0.17505071839034386
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.718316318692311
+      y: 16.131535497065578
+      yaw: -2.1017938835602656
+      speed: 0.0
+      steer: -0.4370519992102277
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.658281529777026
+      y: 16.82031529975796
+      yaw: -1.914433952326983
+      speed: 0.0
+      steer: 0.1997911634015842
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.716072792150054
+      y: 16.345041144164934
+      yaw: -1.9098747814439538
+      speed: 0.0
+      steer: -0.27499839705580975
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.325327258325883
+      y: 16.920230250483264
+      yaw: -2.020711707850124
+      speed: 0.0
+      steer: 0.07307730166836723
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.387643477368268
+      y: 16.61356591696725
+      yaw: -1.8234635875712961
+      speed: 0.0
+      steer: -0.3755525708191595
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.260423673917382
+      y: 17.233821536205113
+      yaw: -1.8063845983695546
+      speed: 0.0
+      steer: -0.26058809949242356
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.948462805949985
+      y: 16.26655684652353
+      yaw: -2.1325038304131145
+      speed: 0.0
+      steer: 0.11122949165904217
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.89821771431436
+      y: 16.44519511399538
+      yaw: -1.9676302166470092
+      speed: 0.0
+      steer: -0.39484924266777066
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.937483569144515
+      y: 16.982417304031237
+      yaw: -1.8973798823083527
+      speed: 0.0
+      steer: 0.2740516752623918
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.344254568305319
+      y: 16.838969026542593
+      yaw: -2.045752502354282
+      speed: 0.0
+      steer: 0.45093747282914454
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.057553474613284
+      y: 16.88479212751812
+      yaw: -1.846751014060672
+      speed: 0.0
+      steer: -0.13494149544759393
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.567140805136804
+      y: 16.969026982730025
+      yaw: -2.0191468615311585
+      speed: 0.0
+      steer: 0.6241797043855738
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.02340365363192
+      y: 16.396926373706354
+      yaw: -2.159955090996704
+      speed: 0.0
+      steer: 0.5222868309842496
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.04061891918249
+      y: 17.006388509644026
+      yaw: -1.899250436171877
+      speed: 0.0
+      steer: 0.1973468887999228
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.177404564305665
+      y: 16.585853420293567
+      yaw: -1.8923354521536835
+      speed: 0.0
+      steer: 0.08588216209767197
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.07397880380556
+      y: 16.860077586886312
+      yaw: -2.0471871521755363
+      speed: 0.0
+      steer: 0.041760759870960174
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.817204147364224
+      y: 16.32546778804295
+      yaw: -1.9446857854721609
+      speed: 0.0
+      steer: -0.3719108465501814
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.480810525738141
+      y: 16.553800632046844
+      yaw: -1.7772356698151013
+      speed: 0.0
+      steer: -0.27364544516995637
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.08759134980319
+      y: 16.443424425061213
+      yaw: -2.0524227306257417
+      speed: 0.0
+      steer: -0.6288760360085691
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.953095731245584
+      y: 16.370784673430986
+      yaw: -1.8500593378954997
+      speed: 0.0
+      steer: 0.13519571302959654
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.470508099192168
+      y: 16.842267202209626
+      yaw: -1.993529604232324
+      speed: 0.0
+      steer: -0.24734195169516981
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.732599124930836
+      y: 16.309069737414415
+      yaw: -2.124420074399353
+      speed: 0.0
+      steer: -0.5566921893520574
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.927430112679813
+      y: 17.00305912546344
+      yaw: -1.7543435250694923
+      speed: 0.0
+      steer: 0.1623578236283979
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.613256165018312
+      y: 16.833948412581087
+      yaw: -1.7630874648245929
+      speed: 0.0
+      steer: -0.4901859467654788
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.907058803523043
+      y: 16.332975982892776
+      yaw: -2.0541853948799598
+      speed: 0.0
+      steer: -0.3097437797463505
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.518776639512486
+      y: 16.45548544014508
+      yaw: -1.8747404885781935
+      speed: 0.0
+      steer: -0.3416160210378295
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.623105983463384
+      y: 16.354623646017142
+      yaw: -1.8352147086868433
+      speed: 0.0
+      steer: 0.42056762585225915
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.95562292995113
+      y: 16.22353179833504
+      yaw: -2.1125218386392848
+      speed: 0.0
+      steer: -0.537599683436564
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.303172304675082
+      y: 16.636776958803818
+      yaw: -1.9230094122531245
+      speed: 0.0
+      steer: 0.5283835238558828
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.97643726189847
+      y: 16.644785957186027
+      yaw: -1.9579386542406312
+      speed: 0.0
+      steer: -0.08976946751178361
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.970817558426235
+      y: 16.30396733094138
+      yaw: -2.1296429199999065
+      speed: 0.0
+      steer: -0.12450584479000049
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.889326034615554
+      y: 17.063293073355194
+      yaw: -1.7546301696893738
+      speed: 0.0
+      steer: 0.3156781777143761
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.916484998162607
+      y: 16.619900215782767
+      yaw: -1.9567784164327082
+      speed: 0.0
+      steer: -0.6076289904861565
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.84011588271117
+      y: 16.417440412026085
+      yaw: -2.1130365055236826
+      speed: 0.0
+      steer: 0.4300161636778427
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.349920843608267
+      y: 17.047391437270097
+      yaw: -1.8508486222885998
+      speed: 0.0
+      steer: -0.2649851900173557
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.871798967876487
+      y: 17.142234130871334
+      yaw: -2.037394490510792
+      speed: 0.0
+      steer: 0.5522890583631151
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.239599252970322
+      y: 16.999614672481194
+      yaw: -2.133872106142098
+      speed: 0.0
+      steer: 0.22141292185365913
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.124860732375524
+      y: 16.656863797899582
+      yaw: -1.8714385467083443
+      speed: 0.0
+      steer: -0.09113665047341635
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.64197088246555
+      y: 17.002081536299023
+      yaw: -2.0235698196848206
+      speed: 0.0
+      steer: 0.44751225379572757
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.815614057536914
+      y: 16.444784482620545
+      yaw: -2.109774990905716
+      speed: 0.0
+      steer: 0.457619325164888
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.783947938848707
+      y: 16.965021683804025
+      yaw: -2.02463405801591
+      speed: 0.0
+      steer: 0.34555991666189223
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.766393124650994
+      y: 17.268795198122405
+      yaw: -2.016880821159228
+      speed: 0.0
+      steer: -0.10037605655287818
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.310702844343645
+      y: 16.91020085054377
+      yaw: -2.0482296146422954
+      speed: 0.0
+      steer: -0.20822934036493007
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.645354810799944
+      y: 16.97208369905613
+      yaw: -1.8626819111262964
+      speed: 0.0
+      steer: 0.05862767580426709
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.418217335868373
+      y: 16.506287854945867
+      yaw: -1.9817185329395015
+      speed: 0.0
+      steer: -0.5053348631376563
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.115838243179613
+      y: 16.9189355268198
+      yaw: -2.0659232678977766
+      speed: 0.0
+      steer: 0.5295795753919953
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.163632317179461
+      y: 16.777500520863
+      yaw: -1.7943753815151118
+      speed: 0.0
+      steer: 0.0483829910234177
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.601681465531259
+      y: 16.724067850771764
+      yaw: -2.006170388930117
+      speed: 0.0
+      steer: 0.06001705456576678
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.11948005155472
+      y: 16.81082006499473
+      yaw: -2.043052530522129
+      speed: 0.0
+      steer: 0.32731889103691325
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.304051024063867
+      y: 16.548141238997466
+      yaw: -1.861556032395323
+      speed: 0.0
+      steer: -0.06321026630151805
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.046756930062271
+      y: 16.717024665936073
+      yaw: -1.8815201485978925
+      speed: 0.0
+      steer: -0.4772066021491612
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.983579591720083
+      y: 16.266043205971457
+      yaw: -2.131607111303875
+      speed: 0.0
+      steer: -0.2503290651588291
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.687165896715083
+      y: 16.647008451422842
+      yaw: -1.8074587494296122
+      speed: 0.0
+      steer: -0.5508846462379098
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.976769900270586
+      y: 16.517746463812106
+      yaw: -1.8917402246749335
+      speed: 0.0
+      steer: 0.6080070811443868
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.129359555736377
+      y: 16.97853244704584
+      yaw: -2.0757492780263513
+      speed: 0.0
+      steer: -0.004078241096298729
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.36070869761311
+      y: 17.058248543096216
+      yaw: -1.9139025042953357
+      speed: 0.0
+      steer: 0.5616161717628879
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.897799593766507
+      y: 16.535838363369102
+      yaw: -1.9083803941733213
+      speed: 0.0
+      steer: -0.47443133476630217
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.850766360500408
+      y: 16.330533741964643
+      yaw: -2.024518399937807
+      speed: 0.0
+      steer: -0.4054879368216796
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.487604170993535
+      y: 17.08569702590435
+      yaw: -1.7761566624166216
+      speed: 0.0
+      steer: 0.5842807447804822
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.061919852377816
+      y: 17.011574918296063
+      yaw: -1.9437596298289341
+      speed: 0.0
+      steer: 0.600663223177261
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.084784135546478
+      y: 16.919172554206526
+      yaw: -2.0516629583981922
+      speed: 0.0
+      steer: -0.2405273772786783
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.361338351006603
+      y: 16.881227449969444
+      yaw: -1.8330832302811153
+      speed: 0.0
+      steer: -0.04515015497625263
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.112474651303819
+      y: 17.240977891537046
+      yaw: -1.7736222667124177
+      speed: 0.0
+      steer: 0.07374301237428182
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.997305128566454
+      y: 16.25047162951835
+      yaw: -2.1675836705846705
+      speed: 0.0
+      steer: -0.44334508344520207
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.356219585737541
+      y: 16.384012077025087
+      yaw: -1.845541260902828
+      speed: 0.0
+      steer: -0.07541243568608613
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.14857767456725
+      y: 16.999916779903064
+      yaw: -1.8454023544547535
+      speed: 0.0
+      steer: 0.12410315562035379
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.141929510969138
+      y: 16.654102810919966
+      yaw: -2.071840447376446
+      speed: 0.0
+      steer: -0.4882877545537422
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.708981765356825
+      y: 16.845349909480316
+      yaw: -1.9861385761115935
+      speed: 0.0
+      steer: -0.3704188545876032
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.771290387925465
+      y: 16.9551046535179
+      yaw: -1.9910074412801786
+      speed: 0.0
+      steer: -0.36375794404916667
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.008117200604113
+      y: 16.610258902446326
+      yaw: -2.16412148836821
+      speed: 0.0
+      steer: -0.017541205530198445
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.726734590262257
+      y: 16.844004553887952
+      yaw: -1.9404165668998261
+      speed: 0.0
+      steer: -0.4542341620731254
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.424697600480693
+      y: 16.892355477277363
+      yaw: -1.9472056986217945
+      speed: 0.0
+      steer: -0.10154879831468355
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.326563088363338
+      y: 16.905649903305537
+      yaw: -2.1324808051781536
+      speed: 0.0
+      steer: -0.42443356693676193
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.468935197566681
+      y: 17.035841199780467
+      yaw: -1.891703096531436
+      speed: 0.0
+      steer: 0.3826503636339863
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.073745787884281
+      y: 16.379089116232407
+      yaw: -1.8233682697453042
+      speed: 0.0
+      steer: -0.2068458104817928
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.060408240292235
+      y: 16.37263121206664
+      yaw: -2.020129728366186
+      speed: 0.0
+      steer: -0.49391700089514096
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.58004299597644
+      y: 16.674040881642014
+      yaw: -2.049763071573098
+      speed: 0.0
+      steer: 0.11936776066744637
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.289735519072167
+      y: 16.954902964840343
+      yaw: -1.9377372679890714
+      speed: 0.0
+      steer: -0.5899084365342738
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.216210956557463
+      y: 17.140528769931308
+      yaw: -2.0574213891745163
+      speed: 0.0
+      steer: -0.1865404366058081
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.46131985487997
+      y: 16.528602157032758
+      yaw: -1.9536672917008007
+      speed: 0.0
+      steer: -0.1691303844478682
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.306901066220913
+      y: 16.970390026399166
+      yaw: -2.0213380381415895
+      speed: 0.0
+      steer: 0.0435546918831492
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 9.199365486678852
+      y: 17.04275431998518
+      yaw: -2.0507820582259475
+      speed: 0.0
+      steer: -0.5875641783487517
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.800184417153336
+      y: 17.138740166565395
+      yaw: -1.9158711819429626
+      speed: 0.0
+      steer: -0.21417493202922777
+      gear: 1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_stall_neighborhood
+  - state:
+      x: 8.64963261418231
+      y: 16.807543347126508
+      yaw: -1.9027759023836972
+      speed: -7.914752112962257e-08
+      steer: 0.6326818538479445
+      gear: -1
+    stage: 3
+    bay_index: 16
+    start_kind: recorded_morai_stall
+  scope: Expanded mapped targets; PPO-only, unchanged 61-input semantics
+  live_deployment_accepted: false
+  live_map_region_veto: false
+  runtime_policy_label: bay17_stall_recovery_68_candidate
+  live_speed_deadband_mps: 0.025
+  balanced_scenarios: false
+  stopped_initialization:
+    wire_gear: 2
+    front_steer_rad: -0.4167299160579724
+handoff_starts:
+  scope: Search stops in D near selected bay; PPO handles the parking maneuver
+  map_entrance_local_xy:
+  - 17.42295083030488
+  - 18.23013662479065
+  distance_to_goal_m:
+  - 3.0
+  - 10.0
+  forward_access_prefix_m: 2.0
+  heading_jitter_deg: 8.0
+  start_speed_mps: 0.0
+  start_gear: 1
+  buckets:
+    before:
+    - -3.0
+    - -1.0
+    alongside:
+    - -1.0
+    - 1.0
+    past:
+    - 1.0
+    - 3.0
+  lanes:
+    angled_01:
+      aisle_index: 0
+      yaw: -2.08228577999276
+      portal:
+      - 2.535786376492301
+      - -9.457949911562125e-05
+      axis:
+      - -0.48947661699671136
+      - -0.8720164226741689
+      side:
+      - 0.8720164226741689
+      - -0.48947661699671136
+    angled_02:
+      aisle_index: 3
+      yaw: -2.0779590201409945
+      portal:
+      - -7.56341497539519
+      - 0.03599010561671023
+      axis:
+      - -0.48569904141909204
+      - -0.8741261014090445
+      side:
+      - -0.8741261014090445
+      - 0.48569904141909204
+    angled_03:
+      aisle_index: 0
+      yaw: -2.08228577999276
+      portal:
+      - 1.0926925632082671
+      - -2.484828285618848
+      axis:
+      - -0.48947661699671136
+      - -0.8720164226741689
+      side:
+      - 0.8720164226741689
+      - -0.48947661699671136
+    angled_04:
+      aisle_index: 3
+      yaw: -2.0779590201409945
+      portal:
+      - -9.03680293846099
+      - -2.531963576292982
+      axis:
+      - -0.48569904141909204
+      - -0.8741261014090445
+      side:
+      - -0.8741261014090445
+      - 0.48569904141909204
+    angled_05:
+      aisle_index: 0
+      yaw: -2.08228577999276
+      portal:
+      - -0.3709190658530297
+      - -4.976819136304924
+      axis:
+      - -0.48947661699671136
+      - -0.8720164226741689
+      side:
+      - 0.8720164226741689
+      - -0.48947661699671136
+    angled_06:
+      aisle_index: 3
+      yaw: -2.0779590201409945
+      portal:
+      - -10.447347320097332
+      - -5.047912544327942
+      axis:
+      - -0.48569904141909204
+      - -0.8741261014090445
+      side:
+      - -0.8741261014090445
+      - 0.48569904141909204
+    angled_07:
+      aisle_index: 4
+      yaw: 1.06701970929702
+      portal:
+      - -19.887414927808507
+      - 14.55285461710514
+      axis:
+      - 0.48273640540399043
+      - 0.8757657009141396
+      side:
+      - -0.8757657009141396
+      - 0.48273640540399043
+    angled_08:
+      aisle_index: 4
+      yaw: 1.06701970929702
+      portal:
+      - -21.175077283966022
+      - 12.259364277188489
+      axis:
+      - 0.48273640540399043
+      - 0.8757657009141396
+      side:
+      - -0.8757657009141396
+      - 0.48273640540399043
+    angled_09:
+      aisle_index: 4
+      yaw: 1.06701970929702
+      portal:
+      - -22.481689266362324
+      - 9.997569209107677
+      axis:
+      - 0.48273640540399043
+      - 0.8757657009141396
+      side:
+      - -0.8757657009141396
+      - 0.48273640540399043
+    angled_10:
+      aisle_index: 4
+      yaw: 1.06701970929702
+      portal:
+      - -23.82452831883253
+      - 7.704986978284122
+      axis:
+      - 0.48273640540399043
+      - 0.8757657009141396
+      side:
+      - -0.8757657009141396
+      - 0.48273640540399043
+    angled_11:
+      aisle_index: 4
+      yaw: 1.06701970929702
+      portal:
+      - -25.214624864552036
+      - 5.335225007092813
+      axis:
+      - 0.48273640540399043
+      - 0.8757657009141396
+      side:
+      - -0.8757657009141396
+      - 0.48273640540399043
+    bay_15:
+      aisle_index: 1
+      yaw: 2.6378160360919076
+      portal:
+      - 1.3676997469999483
+      - 17.63177763676001
+      axis:
+      - -0.8757657009141353
+      - 0.48273640540399826
+      side:
+      - -0.48273640540399826
+      - -0.8757657009141353
+    bay_16:
+      aisle_index: 1
+      yaw: 2.6378160360919076
+      portal:
+      - 5.38899495445383
+      - 15.390048398292306
+      axis:
+      - -0.8757657009141353
+      - 0.48273640540399826
+      side:
+      - -0.48273640540399826
+      - -0.8757657009141353
+    bay_17:
+      aisle_index: 1
+      yaw: 2.6378160360919076
+      portal:
+      - 7.604892676231524
+      - 14.117658755198201
+      axis:
+      - -0.8757657009141353
+      - 0.48273640540399826
+      side:
+      - -0.48273640540399826
+      - -0.8757657009141353
+    bay_19:
+      aisle_index: 3
+      yaw: -2.0779590201409945
+      portal:
+      - -9.92052202448341
+      - 8.21999083419653
+      axis:
+      - -0.48569904141909204
+      - -0.8741261014090445
+      side:
+      - 0.8741261014090445
+      - -0.48569904141909204
+    bay_20:
+      aisle_index: 3
+      yaw: -2.0779590201409945
+      portal:
+      - -11.138308895402869
+      - 6.026729474151783
+      axis:
+      - -0.48569904141909204
+      - -0.8741261014090445
+      side:
+      - 0.8741261014090445
+      - -0.48569904141909204
+    bay_21:
+      aisle_index: 3
+      yaw: -2.0779590201409945
+      portal:
+      - -12.354777671602697
+      - 3.835842032143421
+      axis:
+      - -0.48569904141909204
+      - -0.8741261014090445
+      side:
+      - 0.8741261014090445
+      - -0.48569904141909204
+    bay_23:
+      aisle_index: 0
+      yaw: -2.08228577999276
+      portal:
+      - 11.377962345912195
+      - 3.155360686192754
+      axis:
+      - -0.48947661699671136
+      - -0.8720164226741689
+      side:
+      - -0.8720164226741689
+      - 0.48947661699671136
+    bay_26:
+      aisle_index: 0
+      yaw: -2.08228577999276
+      portal:
+      - 8.576258308019696
+      - -1.694687199753461
+      axis:
+      - -0.48947661699671136
+      - -0.8720164226741689
+      side:
+      - -0.8720164226741689
+      - 0.48947661699671136
+    bay_29:
+      aisle_index: 0
+      yaw: -2.08228577999276
+      portal:
+      - 2.5956292959266207
+      - -12.047792561499321
+      axis:
+      - -0.48947661699671136
+      - -0.8720164226741689
+      side:
+      - -0.8720164226741689
+      - 0.48947661699671136
+    bay_32:
+      aisle_index: 0
+      yaw: -2.08228577999276
+      portal:
+      - -0.3826988645032485
+      - -17.20359560235614
+      axis:
+      - -0.48947661699671136
+      - -0.8720164226741689
+      side:
+      - -0.8720164226741689
+      - 0.48947661699671136
+auto_training:
+  profiles:
+  - name: mixed_21_bays_3_positions
+    target_ids:
+    - angled_01
+    - angled_02
+    - angled_03
+    - angled_04
+    - angled_05
+    - angled_06
+    - angled_07
+    - angled_08
+    - angled_09
+    - angled_10
+    - angled_11
+    - bay_15
+    - bay_16
+    - bay_17
+    - bay_19
+    - bay_20
+    - bay_21
+    - bay_23
+    - bay_26
+    - bay_29
+    - bay_32
+    start_bank: /home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/all_twenty_one/starts.json
+    validation: /home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/all_twenty_one/validation.json
+    held_out: /home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/all_twenty_one/held_out.json
+    simulation:
+      horizon: 180.0
+  steps_per_round: 32768
+  max_rounds: null
+  promotion_success: 0.8
+  promotion_target_success: 0.8
+  promotion_checks: 2
+  retention_success: 0.8
+  retention_cases_per_profile: 20
+  plateau_rounds: 3
+  plateau_action: report
+  stop_on_plateau: false
+  zero_success_stop_rounds: 0
+  steering_limit_stop_rounds: 0
+  selection_metric: clean_success_rate
+  resume_strategy: latest
+  validate_baseline: false
+  stop_on_target: false
+  max_line_violation_rate: 0.2
+  selection_retention_guard: true
+  selection_retention_drop: 0.0
+  method_start_timesteps: 785330
+  rollback_after_bad_rounds: 0
+  recover_previous_profile: false
+  start_profile: 0
+  resume_promotion_streak: 0
+  resume_zero_success_rounds: 0
+  resume_steering_limit_rounds: 0
+  resume_stale_rounds: 0
+  resume_best: {}
+  case_mode: mixed
+recovery:
+  source_bundle: /home/a/morai_ws/rear_parking/runs/parking_curriculum_20261110_043832_ok_0hhi3/round_052/final
+  dataset: /home/a/morai_ws/rear_parking/runs/parking_recovery_demos_20261110_merged_01
+  inference: Neural PPO only; no planner or demonstration lookup
+  normalization: train-only recalibration

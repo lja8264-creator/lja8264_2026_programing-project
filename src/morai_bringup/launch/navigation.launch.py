@@ -27,7 +27,7 @@ def start(context):
         guard_policy.update({k:float(follow_guard[k]) for k in guard_policy if k in follow_guard})
     follower_profile=dict(vehicle_geometry)
     follower_profile.update(yaml.safe_load(config.with_name('lattice_follow.yaml').read_text()).get('path_tracker',{}).get('ros__parameters',{}))
-    pursuit_policy={**{'guard_pursuit_'+k:follower_profile.get(k,v)for k,v in [('lookahead_base_m',2.),('lookahead_time_s',.8),('maximum_lookahead_m',30.),('minimum_lookahead_time_s',0.)]},'guard_pursuit_curvature_lookahead':follower_profile.get('curvature_lookahead',False),
+    pursuit_policy={**{'guard_pursuit_'+k:follower_profile.get(k,v)for k,v in [('lookahead_base_m',2.),('lookahead_time_s',.8),('maximum_lookahead_m',30.),('minimum_lookahead_time_s',0.),('control_prediction_s',0.)]},'guard_pursuit_curvature_lookahead':follower_profile.get('curvature_lookahead',False),
                     'guard_pursuit_turn_preview_angle':follower_profile.get('turn_preview_angle',.5),
                     'guard_pursuit_minimum_lookahead_m':follower_profile.get('minimum_lookahead_m',1.2),
                     'guard_pursuit_steering_rate_per_second':follower_profile.get('steering_rate_per_second',.7),

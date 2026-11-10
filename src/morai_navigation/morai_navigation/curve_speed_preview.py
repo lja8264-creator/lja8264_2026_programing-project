@@ -22,6 +22,7 @@ class CurveSpeedSettings:
     turn_context_m: float=12.
     angle_speed_profile: bool=False
     angle_curvature_weighting: bool=False
+    angle_severity_exponent: float=1.5
     gentle_curvature: float=.008
     sharp_curvature: float=.04
     tight_curvature_threshold: float=.08
@@ -33,7 +34,7 @@ class CurveSpeedSettings:
                 or not math.isfinite(self.gentle_curvature) or not math.isfinite(self.sharp_curvature)
                 or not 0<self.gentle_curvature<self.sharp_curvature):
             raise ValueError('Invalid corner curvature weighting')
-        if not all(math.isfinite(v) and v>0 for v in (self.tight_curvature_threshold,self.tight_curve_lateral_acceleration_mps2)):
+        if not all(math.isfinite(v) and v>0 for v in (self.tight_curvature_threshold,self.tight_curve_lateral_acceleration_mps2,self.angle_severity_exponent)):
             raise ValueError('Invalid tight corner speed policy')
         if not all(math.isfinite(v) and v>0 for v in (self.curvature_threshold,self.corner_speed_mps,
             self.lateral_acceleration_mps2,self.deceleration_mps2,self.response_s,self.front_m,
@@ -85,7 +86,7 @@ def curve_speed_preview(xy,pose,cruise_mps,settings=None):
             angle=abs(float(heading[min(end,len(xy)-1)]-heading[max(0,begin-1)]))
             angles[begin:end]=angle
             peaks[begin:end]=float(curvature[begin:end].max())
-        severity=np.clip(angles[bends]/(math.pi/2),0.,1.)**1.5
+        severity=np.clip(angles[bends]/(math.pi/2),0.,1.)**settings.angle_severity_exponent
         if settings.angle_curvature_weighting:
             # A broad road bend can turn through 90 degrees without being a
             # tight corner. Use both turn angle and radius, not angle alone.

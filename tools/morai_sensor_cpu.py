@@ -37,7 +37,9 @@ def select_group(pid,first,second,third,period,hz):
         if min(b['ticks']-a['ticks'],c['ticks']-b['ticks'])>=.8*period*hz:group.append(tid)
     if len(group)!=5 or max(group)-min(group)>8:return []
     births=[third[t]['start']for t in group]
-    if max(births)-min(births)>.05*hz or min(births)<=third[pid]['start']:return []
+    # The same five sensor threads take 60ms to start on a loaded launch.
+    # Keep the exact count/name/busy/adjacent-TID checks; allow 100ms births.
+    if max(births)-min(births)>.1*hz or min(births)<=third[pid]['start']:return []
     return sorted(group)
 
 

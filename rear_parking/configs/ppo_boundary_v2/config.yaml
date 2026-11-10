@@ -1,0 +1,5471 @@
+provenance: map_based_bays_unvalidated_dynamics
+vehicle:
+  wheelbase: 2.7
+  front: 3.58
+  rear: 0.89
+  width: 1.82
+  max_steer: 0.6326818538479445
+  steer_rate: 7.454515265230724
+  steer_tau: 0.017314432124189153
+  max_speed: 1.4
+  acceleration: 4.9796318400781265
+  deceleration: 2.5482381218693555
+  speed_gain: 10.25015345931442
+  gear_stop_speed: 0.03
+  gear_dwell: 0.35
+  speed_deadband_mps: 0.05
+  longitudinal_model: second_order_v1
+  longitudinal_response:
+    schema: second_order_v1
+    natural_frequency: 5.400169932828418
+    damping: 0.6147842295140274
+    delay_s: 0.2
+    stop_gain: 10.804336368611896
+simulation:
+  dt: 0.5
+  sub_dt: 0.02
+  sweep_resolution: 0.03
+  horizon: 180.0
+  stage: 3
+  bounds:
+  - -38.31215831166928
+  - 18.793045524188525
+  - -21.240020159794078
+  - 30.22976067427125
+  success_position: 0.25
+  success_angle: 0.0872664626
+  success_speed: 0.05
+  success_hold: 0.6
+  containment_margin: 0.04
+  initial_gear: 1
+  start_mode: aisle
+  aisle_probability: 1.0
+  aisle_start:
+    stand_off_m:
+    - 5.5
+    - 7.6
+    lateral_offset_m:
+    - -1.0
+    - 1.0
+    heading_jitter_rad: 0.03490658503988659
+    both_directions: false
+    random_gear: false
+    clearance: 0.1
+    goal_distance_m:
+    - 9.5
+    - 11.5
+    min_entrance_body_gap_m: 2.5
+    heading_blend: 0.0
+    target_ids:
+    - angled_06
+    - angled_07
+    - angled_08
+    - angled_09
+    - angled_10
+    - angled_11
+    heading_mode: toward_bay
+    heading_offsets_rad:
+    - - -0.5235987755982988
+      - -0.2617993877991494
+    - - 0.2617993877991494
+      - 0.5235987755982988
+  retention_stage: 1
+  retention_stages:
+  - 1
+  - 2
+  maneuver_drivable: true
+  drivable_margin_m: 0.12
+  exclude_other_bays: true
+  live_braking_map_padding_m: 0.0
+  command_speed_cap_mps: 0.25
+layout:
+  bays:
+  - id: angled_01
+    x: 0.00022638161011544002
+    y: 0.008913465228882783
+    yaw: -0.0035804497901228416
+    width: 2.5790747746202283
+    depth: 5.1111012353979905
+    polygon:
+    - - 2.5285218878210647
+      - 1.2715939680005035
+    - - -2.502585084008752
+      - 1.3073499080354576
+    - - -2.5680821425353892
+      - -1.2715068881216913
+    - - 2.543050865163538
+      - -1.2717831269987347
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.3176833227296299
+      minimum_end_clearance_m: 0.23565579553804122
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_02
+    x: -5.049374294333631
+    y: 0.026955807786797487
+    yaw: 3.1380122037996694
+    width: 2.6145372358488927
+    depth: 5.065738996877638
+    polygon:
+    - - -2.502585084008752
+      - 1.3073499080354576
+    - - -7.54924086197085
+      - 1.343216353011532
+    - - -7.577589088819529
+      - -1.2712361417781115
+    - - -2.5680821425353892
+      - -1.2715068881216913
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.3354527519920389
+      minimum_end_clearance_m: 0.21414408536422258
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_03
+    x: -1.4307257161725717
+    y: -2.4965947793545817
+    yaw: 0.004643097860483003
+    width: 2.4735370755082675
+    depth: 5.099889887646551
+    polygon:
+    - - 1.1029292823571737
+      - -1.2717052934600188
+    - - -3.9227575858608486
+      - -1.2714336726482038
+    - - -3.9855304052461995
+      - -3.7452888735324272
+    - - 1.0824558440593606
+      - -3.697951277777677
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.2592894384505433
+      minimum_end_clearance_m: 0.21600736432712897
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_04
+    x: -6.495473467007257
+    y: -2.520162424691651
+    yaw: -3.13694955572931
+    width: 2.521285907118001
+    depth: 5.157579097207828
+    polygon:
+    - - -3.9227575858608486
+      - -1.2714336726482038
+    - - -9.004920485745155
+      - -1.2711589995042425
+    - - -9.068685391176826
+      - -3.792768153081721
+    - - -3.9855304052461995
+      - -3.7452888735324272
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.2830281041086849
+      minimum_end_clearance_m: 0.23391191384662724
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_05
+    x: -2.900049282228925
+    y: -4.9946055219422405
+    yaw: 0.007069014088007197
+    width: 2.530387441243384
+    depth: 5.139721976777827
+    polygon:
+    - - -0.40052980450758874
+      - -3.7118031257679083
+    - - -5.377374591661946
+      - -3.7582894134331024
+    - - -5.48098440554747
+      - -6.266494401726011
+    - - -0.3413083271984706
+      - -6.2418351468419395
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.29932681932265115
+      minimum_end_clearance_m: 0.2048684633041068
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_06
+    x: -7.93826340935102
+    y: -5.030152225953752
+    yaw: -3.1345236395017864
+    width: 2.5074099067140057
+    depth: 5.119137572635954
+    polygon:
+    - - -5.377374591661946
+      - -3.7582894134331024
+    - - -10.415954906941726
+      - -3.8053523426538054
+    - - -10.478739733252937
+      - -6.290472746002079
+    - - -5.48098440554747
+      - -6.266494401726011
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.2878145166846314
+      minimum_end_clearance_m: 0.18484031500202763
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_07
+    x: -17.44775876382579
+    y: 14.592291311986907
+    yaw: -3.1254293196268326
+    width: 2.3273954787086337
+    depth: 4.894780931407782
+    polygon:
+    - - -15.019427374274166
+      - 15.795394710693563
+    - - -19.898554291556383
+      - 15.69650794219857
+    - - -19.876275564060627
+      - 13.409201292011714
+    - - -14.99677782541199
+      - 13.468061303043777
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18949224078935384
+      minimum_end_clearance_m: 0.15411786957228762
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  - id: angled_08
+    x: -18.750985979606565
+    y: 12.263810096561615
+    yaw: -3.1397219573966906
+    width: 2.367282122395441
+    depth: 4.865640908452274
+    polygon:
+    - - -16.338416313236163
+      - 13.451877494704473
+    - - -21.16905636887381
+      - 13.393606840183066
+    - - -21.181098199058233
+      - 11.125121714193911
+    - - -16.31537303725761
+      - 11.084634337165005
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18113885593138046
+      minimum_end_clearance_m: 0.13693337736242273
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  - id: angled_09
+    x: -20.052570302531212
+    y: 9.967935351144913
+    yaw: 3.129394481578535
+    width: 2.3140024204184044
+    depth: 4.95305781716111
+    polygon:
+    - - -17.65697078991315
+      - 11.095797683269986
+    - - -22.514625070419743
+      - 11.136217903029824
+    - - -22.448753462304907
+      - 8.858920515185531
+    - - -17.589931887486586
+      - 8.780805303094303
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.1837307745998482
+      minimum_end_clearance_m: 0.11170045857169401
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  - id: angled_10
+    x: -21.420430273522797
+    y: 7.665079698065436
+    yaw: 3.124994505526953
+    width: 2.3567698475068344
+    depth: 4.9161036410510075
+    polygon:
+    - - -19.050465914966423
+      - 8.804286289906894
+    - - -23.858550495074144
+      - 8.881585803985411
+    - - -23.790506142590917
+      - 6.528388152582834
+    - - -18.98219854145924
+      - 6.446058545786603
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.22093255260686573
+      minimum_end_clearance_m: 0.082827739372394
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  - id: angled_11
+    x: -22.788980786584066
+    y: 5.332885916104324
+    yaw: 3.140613279102574
+    width: 2.4360099851459482
+    depth: 4.914962524195124
+    polygon:
+    - - -20.396319111590753
+      - 6.4702716369944095
+    - - -25.243005476346003
+      - 6.553258379061625
+    - - -25.18624425275807
+      - 4.117191635124
+    - - -20.330354305640974
+      - 4.190822013237257
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18722531947359156
+      minimum_end_clearance_m: 0.11834678609017145
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  obstacles: []
+  geometry_source: LIVE_RVIZ_PAINT_BOUNDARIES
+  occupancy_source: UNKNOWN_NOT_INFERRED_FROM_MAP
+  stage4_neighbor_vehicles: SYNTHETIC_NOT_LIVE_OCCUPANCY
+  world_frame: mgeo_local
+  world_origin:
+  - 20.13814099592897
+  - 1053.5410312608826
+  world_yaw: 1.5886898073756677
+  target_id: angled_01
+  reference_bays:
+  - id: angled_01
+    x: 0.00022638161011544002
+    y: 0.008913465228882783
+    yaw: -0.0035804497901228416
+    width: 2.5790747746202283
+    depth: 5.1111012353979905
+    polygon:
+    - - 2.5285218878210647
+      - 1.2715939680005035
+    - - -2.502585084008752
+      - 1.3073499080354576
+    - - -2.5680821425353892
+      - -1.2715068881216913
+    - - 2.543050865163538
+      - -1.2717831269987347
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.3176833227296299
+      minimum_end_clearance_m: 0.23565579553804122
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_02
+    x: -5.049374294333631
+    y: 0.026955807786797487
+    yaw: 3.1380122037996694
+    width: 2.6145372358488927
+    depth: 5.065738996877638
+    polygon:
+    - - -2.502585084008752
+      - 1.3073499080354576
+    - - -7.54924086197085
+      - 1.343216353011532
+    - - -7.577589088819529
+      - -1.2712361417781115
+    - - -2.5680821425353892
+      - -1.2715068881216913
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.3354527519920389
+      minimum_end_clearance_m: 0.21414408536422258
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_03
+    x: -1.4307257161725717
+    y: -2.4965947793545817
+    yaw: 0.004643097860483003
+    width: 2.4735370755082675
+    depth: 5.099889887646551
+    polygon:
+    - - 1.1029292823571737
+      - -1.2717052934600188
+    - - -3.9227575858608486
+      - -1.2714336726482038
+    - - -3.9855304052461995
+      - -3.7452888735324272
+    - - 1.0824558440593606
+      - -3.697951277777677
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.2592894384505433
+      minimum_end_clearance_m: 0.21600736432712897
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_04
+    x: -6.495473467007257
+    y: -2.520162424691651
+    yaw: -3.13694955572931
+    width: 2.521285907118001
+    depth: 5.157579097207828
+    polygon:
+    - - -3.9227575858608486
+      - -1.2714336726482038
+    - - -9.004920485745155
+      - -1.2711589995042425
+    - - -9.068685391176826
+      - -3.792768153081721
+    - - -3.9855304052461995
+      - -3.7452888735324272
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.2830281041086849
+      minimum_end_clearance_m: 0.23391191384662724
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_05
+    x: -2.900049282228925
+    y: -4.9946055219422405
+    yaw: 0.007069014088007197
+    width: 2.530387441243384
+    depth: 5.139721976777827
+    polygon:
+    - - -0.40052980450758874
+      - -3.7118031257679083
+    - - -5.377374591661946
+      - -3.7582894134331024
+    - - -5.48098440554747
+      - -6.266494401726011
+    - - -0.3413083271984706
+      - -6.2418351468419395
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.29932681932265115
+      minimum_end_clearance_m: 0.2048684633041068
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_06
+    x: -7.93826340935102
+    y: -5.030152225953752
+    yaw: -3.1345236395017864
+    width: 2.5074099067140057
+    depth: 5.119137572635954
+    polygon:
+    - - -5.377374591661946
+      - -3.7582894134331024
+    - - -10.415954906941726
+      - -3.8053523426538054
+    - - -10.478739733252937
+      - -6.290472746002079
+    - - -5.48098440554747
+      - -6.266494401726011
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.2878145166846314
+      minimum_end_clearance_m: 0.18484031500202763
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+  - id: angled_07
+    x: -17.44775876382579
+    y: 14.592291311986907
+    yaw: -3.1254293196268326
+    width: 2.3273954787086337
+    depth: 4.894780931407782
+    polygon:
+    - - -15.019427374274166
+      - 15.795394710693563
+    - - -19.898554291556383
+      - 15.69650794219857
+    - - -19.876275564060627
+      - 13.409201292011714
+    - - -14.99677782541199
+      - 13.468061303043777
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18949224078935384
+      minimum_end_clearance_m: 0.15411786957228762
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  - id: angled_08
+    x: -18.750985979606565
+    y: 12.263810096561615
+    yaw: -3.1397219573966906
+    width: 2.367282122395441
+    depth: 4.865640908452274
+    polygon:
+    - - -16.338416313236163
+      - 13.451877494704473
+    - - -21.16905636887381
+      - 13.393606840183066
+    - - -21.181098199058233
+      - 11.125121714193911
+    - - -16.31537303725761
+      - 11.084634337165005
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18113885593138046
+      minimum_end_clearance_m: 0.13693337736242273
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  - id: angled_09
+    x: -20.052570302531212
+    y: 9.967935351144913
+    yaw: 3.129394481578535
+    width: 2.3140024204184044
+    depth: 4.95305781716111
+    polygon:
+    - - -17.65697078991315
+      - 11.095797683269986
+    - - -22.514625070419743
+      - 11.136217903029824
+    - - -22.448753462304907
+      - 8.858920515185531
+    - - -17.589931887486586
+      - 8.780805303094303
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.1837307745998482
+      minimum_end_clearance_m: 0.11170045857169401
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  - id: angled_10
+    x: -21.420430273522797
+    y: 7.665079698065436
+    yaw: 3.124994505526953
+    width: 2.3567698475068344
+    depth: 4.9161036410510075
+    polygon:
+    - - -19.050465914966423
+      - 8.804286289906894
+    - - -23.858550495074144
+      - 8.881585803985411
+    - - -23.790506142590917
+      - 6.528388152582834
+    - - -18.98219854145924
+      - 6.446058545786603
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.22093255260686573
+      minimum_end_clearance_m: 0.082827739372394
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  - id: angled_11
+    x: -22.788980786584066
+    y: 5.332885916104324
+    yaw: 3.140613279102574
+    width: 2.4360099851459482
+    depth: 4.914962524195124
+    polygon:
+    - - -20.396319111590753
+      - 6.4702716369944095
+    - - -25.243005476346003
+      - 6.553258379061625
+    - - -25.18624425275807
+      - 4.117191635124
+    - - -20.330354305640974
+      - 4.190822013237257
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18722531947359156
+      minimum_end_clearance_m: 0.11834678609017145
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+  paint_lines:
+  - points:
+    - - 14.644334319430587
+      - 4.297082690698861
+    - - 7.445667969502488
+      - -8.329385074919033
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 7.445667969502488
+      - -8.329385074919033
+    - - 0.2470016195743886
+      - -20.955852840536934
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.2470016195743886
+      - -20.955852840536934
+    - - -1.8588362699090148
+      - -19.758946562209758
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -1.8588362699090148
+      - -19.758946562209758
+    - - 5.405273887554082
+      - -7.183998731893795
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 5.405273887554082
+      - -7.183998731893795
+    - - 12.669384045017178
+      - 5.390949098422168
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 12.669384045017178
+      - 5.390949098422166
+    - - 14.644334319430587
+      - 4.297082690698861
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 12.112791544813673
+      - -0.207706008699273
+    - - 10.063491908019538
+      - 0.9325974144489307
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 9.073391491108426
+      - -5.432181356978941
+    - - 7.0295796023833494
+      - -4.288784978604696
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 6.164087948562073
+      - -10.609421903869148
+    - - 4.047190130464813
+      - -9.418865910411734
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 3.1408495979450053
+      - -15.805877222645176
+    - - 1.029605158094975
+      - -14.612152425756602
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 11.206005227086537
+      - 17.706463663352796
+    - - 8.73370089234268
+      - 13.469486292586932
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 8.73370089234268
+      - 13.469486292586932
+    - - 4.301905448787293
+      - 16.01426557877514
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 4.301905448787293
+      - 16.01426557877514
+    - - 6.764537671482107
+      - 20.245884960376006
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 6.764537671482107
+      - 20.245884960376006
+    - - 11.206005227086537
+      - 17.706463663352796
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 8.922046449139833
+      - 18.96006443353576
+    - - 6.498103293106962
+      - 14.803588190770776
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 5.046390277189857
+      - 21.39194933059962
+    - - 2.501025022897412
+      - 17.007020041112728
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.501025022897412
+      - 17.007020041112728
+    - - 0.23437447110248472
+      - 18.25653523240729
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.23437447110248472
+      - 18.25653523240729
+    - - 2.6963728624945853
+      - 22.681495954349174
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.6963728624945853
+      - 22.681495954349174
+    - - 5.046390277189857
+      - 21.39194933059962
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.628628148407798
+      - 23.917502026447874
+    - - -1.9068053045178148
+      - 19.538117749075695
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -1.9068053045178148
+      - 19.538117749075695
+    - - -12.835344452489336
+      - 25.763609989166497
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -12.835344452489336
+      - 25.763609989166497
+    - - -10.40181742114203
+      - 30.171583224066126
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -10.40181742114203
+      - 30.171583224066126
+    - - 0.628628148407798
+      - 23.917502026447874
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -1.5133629188671622
+      - 25.194060591145114
+    - - -4.043988611619332
+      - 20.81730821803287
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -3.6943524116815243
+      - 26.390662009318863
+    - - -6.220085942109293
+      - 22.016712467640712
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -11.828072156652974
+      - 31.054838643606082
+    - - -14.4207811818121
+      - 26.53670731457338
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.4207811818121
+      - 26.53670731457338
+    - - -16.688553835725028
+      - 27.887221254145494
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.688553835725028
+      - 27.887221254145494
+    - - -14.101090827196106
+      - 32.4024332483034
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.101090827196106
+      - 32.4024332483034
+    - - -11.828072156652974
+      - 31.054838643606082
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.719286417274954
+      - 33.29004264111434
+    - - -19.980872804286548
+      - 35.72804187363268
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.719286417274954
+      - 33.29004264111434
+    - - -18.26057738038335
+      - 28.8541187054717
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -17.873305193078725
+      - 34.47156069085831
+    - - -20.367353773224924
+      - 30.115547117183006
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.980872804286548
+      - 35.72804187363268
+    - - -22.55478770104605
+      - 31.220587946602137
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -17.799518724320134
+      - 28.600036802989848
+    - - -18.26057738038335
+      - 28.8541187054717
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.907149499618725
+      - 29.861956407871887
+    - - -20.367353773224924
+      - 30.115547117183006
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -22.095470245886
+      - 30.967465591527798
+    - - -22.55478770104605
+      - 31.220587946602137
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.5285218878210647
+      - 1.2715939680005035
+    - - -7.54924086197085
+      - 1.343216353011532
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.543050865163538
+      - -1.2717831269987347
+    - - -9.004920485745155
+      - -1.2711589995042425
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 1.0824558440593606
+      - -3.697951277777677
+    - - -10.415954906941726
+      - -3.8053523426538054
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -0.3413083271984706
+      - -6.2418351468419395
+    - - -10.478739733252937
+      - -6.290472746002079
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.5285218878210647
+      - 1.2715939680005035
+    - - 2.543050865163538
+      - -1.2717831269987347
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 1.102883169931883
+      - -1.2771699391619882
+    - - 1.0824558440593606
+      - -3.697951277777677
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -0.39895955489048385
+      - -3.778886589280488
+    - - -0.3413083271984706
+      - -6.2418351468419395
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -7.54924086197085
+      - 1.343216353011532
+    - - -7.577530062413412
+      - -1.2657923538572862
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -9.004920485745155
+      - -1.2711589995042425
+    - - -9.0678055557959
+      - -3.757974704631629
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -10.415954906941726
+      - -3.8053523426538054
+    - - -10.478739733252937
+      - -6.290472746002079
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -2.50411415475559
+      - 1.247144845763806
+    - - -2.567458598229013
+      - -1.2469556867655816
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -3.923380187927404
+      - -1.2959702057430877
+    - - -3.9866234528254845
+      - -3.788365502324976
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -5.375595990789599
+      - -3.7152327239831147
+    - - -5.48165623898055
+      - -6.282758266168992
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.2310808534484166
+      - 4.681370335261286
+    - - 0.2538219280178522
+      - 2.3385193165579623
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.2538219280178522
+      - 2.3385193165579623
+    - - -4.578533116887969
+      - 2.1041995471730144
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -4.578533116887969
+      - 2.1041995471730144
+    - - -4.60124476746142
+      - 4.442066527720013
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -4.60124476746142
+      - 4.442066527720013
+    - - 0.2310808534484166
+      - 4.681370335261286
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -7.6952718522786565
+      - 12.227716106718763
+    - - -15.719876671017913
+      - -2.2247764425575083
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.719876671017913
+      - -2.2247764425575083
+    - - -20.099615204173965
+      - 0.2459678887158605
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.099615204173965
+      - 0.2459678887158605
+    - - -12.106433815785538
+      - 14.679512598635002
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -12.106433815785538
+      - 14.679512598635002
+    - - -7.6952718522786565
+      - 12.227716106718763
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -8.808538067356073
+      - 10.222698782850829
+    - - -13.215333912582606
+      - 12.677136029375243
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -9.32197534961763
+      - 9.297986767241541
+    - - -13.72675827221512
+      - 11.753640614743164
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -10.51906869934919
+      - 7.141994901151513
+    - - -14.919160218611925
+      - 9.600482070072522
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -11.75754909145632
+      - 4.911464047151941
+    - - -16.15278963673199
+      - 7.372877753751412
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -12.952006251749076
+      - 2.7602200171348903
+    - - -17.34257078551045
+      - 5.224451667630011
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.145171630096659
+      - 0.6113025152592757
+    - - -18.53106768851691
+      - 3.0783445854036717
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.019427374274166
+      - 15.795394710693563
+    - - -19.898554291556383
+      - 15.69650794219857
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.99677782541199
+      - 13.468061303043777
+    - - -21.16905636887381
+      - 13.393606840183066
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.31537303725761
+      - 11.084634337165005
+    - - -22.514625070419743
+      - 11.136217903029824
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -17.589931887486586
+      - 8.780805303094303
+    - - -23.858550495074144
+      - 8.881585803985411
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -18.98219854145924
+      - 6.446058545786603
+    - - -25.243005476346003
+      - 6.553258379061625
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.330354305640974
+      - 4.190822013237257
+    - - -25.18624425275807
+      - 4.117191635124
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.019427374274166
+      - 15.795394710693563
+    - - -14.99677782541199
+      - 13.468061303043777
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.33801418152103
+      - 13.410566374189754
+    - - -16.31537303725761
+      - 11.084634337165005
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -17.655024529141752
+      - 11.028589261108397
+    - - -17.589931887486586
+      - 8.780805303094303
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.047228689603678
+      - 8.692459596246094
+    - - -18.98219854145924
+      - 6.446058545786603
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.395323968172015
+      - 6.4358839167760555
+    - - -20.330354305640974
+      - 4.190822013237257
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.898554291556383
+      - 15.69650794219857
+    - - -19.87593468868322
+      - 13.374204386657567
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -21.16905636887381
+      - 13.393606840183066
+    - - -21.18074209453288
+      - 11.192206020052925
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -22.514625070419743
+      - 11.136217903029824
+    - - -22.449747230269914
+      - 8.893276822186882
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -23.858550495074144
+      - 8.881585803985411
+    - - -23.793732891460273
+      - 6.639979748125445
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -25.243005476346003
+      - 6.553258379061625
+    - - -25.18624425275807
+      - 4.117191635124
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -25.417095451317294
+      - 22.37834406620358
+    - - -29.60004379749363
+      - 24.902735530006655
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -29.60004379749363
+      - 24.902735530006655
+    - - -36.11798651204388
+      - 13.369651448871451
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -36.11798651204388
+      - 13.369651448871453
+    - - -32.00143187325695
+      - 10.755221943914451
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -26.76559147196996
+      - 19.923817272337065
+    - - -30.943486555914294
+      - 22.451187153553157
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -28.188583401962347
+      - 17.51483802109529
+    - - -32.36115391030116
+      - 20.045013700187937
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -28.3988632364339
+      - 17.132070166616735
+    - - -32.61254024026024
+      - 19.58625677393838
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -29.575684906407062
+      - 14.989927022688944
+    - - -33.74306396715255
+      - 17.5231549732714
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -30.827215281301314
+      - 12.89272018751987
+    - - -34.9481148734967
+      - 15.504656288286139
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -9.695583889851717
+      - -18.02744394773989
+    - - -12.00195691804351
+      - -22.153455936599528
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -12.00195691804351
+      - -22.153455936599528
+    - - -16.395542336279178
+      - -19.640516404587213
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.395542336279178
+      - -19.640516404587213
+    - - -14.098202813258835
+      - -15.519848390977437
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.098202813258835
+      - -15.519848390977437
+    - - -9.695583889851717
+      - -18.02744394773989
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -10.849372510479244
+      - -20.091527087426435
+    - - -15.24747116590857
+      - -17.581256072499198
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.985408737323148
+      - -26.338589534153762
+    - - -19.29341651074335
+      - -27.019346787443453
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.29341651074335
+      - -27.019346787443453
+    - - -20.53940422080258
+      - -21.986891698119
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.53940422080258
+      - -21.986891698119
+    - - -18.199506447709688
+      - -21.42147622926323
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -18.199506447709688
+      - -21.42147622926323
+    - - -16.985408737323148
+      - -26.338589534153762
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -18.833397243425807
+      - -12.923263568035857
+    - - -24.79669742215845
+      - -23.64950501784562
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -24.79669742215845
+      - -23.64950501784562
+    - - -26.780329665863135
+      - -22.507236988241022
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -26.780329665863135
+      - -22.507236988241022
+    - - -20.827649632684015
+      - -11.787310923042265
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.827649632684015
+      - -11.787310923042265
+    - - -18.833397243425807
+      - -12.923263568035857
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -21.75565154121429
+      - -18.179548550571187
+    - - -23.74469609794738
+      - -17.040494743116025
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -22.546613238472904
+      - -10.707895139393957
+    - - -28.490150286366738
+      - -21.422650948052336
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -28.490150286366738
+      - -21.422650948052336
+    - - -30.46732454586799
+      - -20.284189127640303
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -30.46732454586799
+      - -20.284189127640303
+    - - -24.534355481079682
+      - -9.575738642939195
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -24.534355481079682
+      - -9.575738642939195
+    - - -22.546613238472904
+      - -10.707895139393957
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -24.531371915924144
+      - -14.285933670430236
+    - - -26.51558200365102
+      - -13.151665954248847
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -26.51254770088088
+      - -17.857513115259255
+    - - -28.493235138960852
+      - -16.721143638038978
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -29.26032461730137
+      - -6.883972806841237
+    - - -31.526689237351974
+      - -10.986159292381094
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -31.526689237351974
+      - -10.986159292381094
+    - - -35.84537025852858
+      - -8.516061813628903
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -35.84537025852858
+      - -8.516061813628903
+    - - -33.58780779591571
+      - -4.419172246210438
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -33.58780779591571
+      - -4.419172246210438
+    - - -29.26032461730137
+      - -6.883972806841237
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -30.39409351653032
+      - -8.936127793287604
+    - - -34.71717222056043
+      - -6.468675374370245
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -31.87125892544877
+      - -14.683239827701607
+    - - -36.53945391903269
+      - -16.09038874154872
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -36.53945391903269
+      - -16.09038874154872
+    - - -37.182159946262345
+      - -13.827938537676097
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -37.182159946262345
+      - -13.827938537676097
+    - - -32.398853295583905
+      - -12.38405369769558
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -32.398853295583905
+      - -12.38405369769558
+    - - -31.87125892544877
+      - -14.683239827701607
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.3935712302438595
+      - 1.855243769841176
+    - - -4.560074575564463
+      - 1.58840206348802
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -0.03172133290001162
+      - 2.194017049794758
+    - - 0.4203032316451665
+      - 1.5363647292993061
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -0.9064250303625504
+      - 2.277361482212414
+    - - -0.4198302844995876
+      - 1.499192257140723
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -1.8235195215289772
+      - 2.283483211836249
+    - - -1.3373132515405135
+      - 1.5056293726501229
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -2.7398741057786378
+      - 2.2896000024814542
+    - - -2.2540558432842555
+      - 1.5120612936420395
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -3.655489678179151
+      - 2.2957118601227235
+    - - -3.1700589555535634
+      - 1.5184880264016312
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -4.492617215487544
+      - 2.258325577719745
+    - - -4.085323482725721
+      - 1.5249095772038939
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -9.62565937620062
+      - 10.576930720088011
+    - - -9.279198018763232
+      - 9.37502969576126
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -10.476810905215522
+      - 11.051031172918323
+    - - -10.130602969120776
+      - 9.849647859009234
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -11.327327424335829
+      - 11.524777918484467
+    - - -10.98137262792677
+      - 10.323911877135936
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -12.177209643928975
+      - 11.998171352468953
+    - - -11.831507705967294
+      - 10.79782214637142
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -13.026458273304359
+      - 12.471211869964357
+    - - -12.681008912969718
+      - 11.271379062354907
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -28.67946659846121
+      - 17.88903370616023
+    - - -28.3988632364339
+      - 17.132070166616735
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -29.28823808660978
+      - 18.229014385703643
+    - - -29.007783562646907
+      - 17.472295546551752
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -29.896681959808305
+      - 18.56881210209017
+    - - -29.616376154363508
+      - 17.81233780960141
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -30.504798482448226
+      - 18.90842700297459
+    - - -30.224641276103377
+      - 18.15219710356231
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -31.11258791863707
+      - 19.247859235852836
+    - - -30.832579192101687
+      - 18.491873576072056
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -31.720050532197863
+      - 19.587108948062205
+    - - -31.440190166310153
+      - 18.831367374609464
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -32.32718658666983
+      - 19.926176286781594
+    - - -32.047474462395435
+      - 19.170678646494753
+    width: 0.09
+    kind: access_hatching
+  render_near_half_extent:
+  - 9.0
+  - 7.0
+  rviz_topic: /parking/paint_map
+  live_geometry_alignment_verified: false
+  aisle_polygons:
+  - - - 18.793045524188525
+      - 16.30042503927321
+    - - -2.279000413019498
+      - -21.240020159794078
+    - - -8.493507984176565
+      - -17.703176466314655
+    - - 12.4618668679644
+      - 19.76786891915132
+  - - - 11.735110858440306
+      - 12.0184700117241
+    - - 6.733909809485488
+      - 3.090102983651184
+    - - -26.15985448268814
+      - 21.389002370600465
+    - - -21.303258639068805
+      - 30.22976067427125
+  - - - -1.2646258436923639
+      - -11.189239378244984
+    - - -5.778819381680184
+      - -19.24817889065179
+    - - -38.31215831166928
+      - -0.7325791742057688
+    - - -33.92776918864085
+      - 7.248592369409628
+  - - - -1.6148099464292942
+      - 9.253035035726585
+    - - -10.836739619021099
+      - -7.297963193473383
+    - - -16.69761443907989
+      - -3.9857040056270905
+    - - -7.5239006002079805
+      - 12.53635956015444
+  - - - -13.229347784207985
+      - 25.779288704931258
+    - - -30.360989963716392
+      - -5.257803305844626
+    - - -38.31215831166928
+      - -0.7325791742057688
+    - - -21.303258639068805
+      - 30.22976067427125
+  aisle_exclusions:
+  - - - 2.5285218878210647
+      - 1.2715939680005035
+    - - -2.50411415475559
+      - 1.247144845763806
+    - - -2.567458598229013
+      - -1.2469556867655816
+    - - 2.543050865163538
+      - -1.2717831269987347
+  - - - -2.50411415475559
+      - 1.247144845763806
+    - - -7.54924086197085
+      - 1.343216353011532
+    - - -7.577530062413412
+      - -1.2657923538572862
+    - - -2.567458598229013
+      - -1.2469556867655816
+  - - - 1.102883169931883
+      - -1.2771699391619882
+    - - -3.923380187927404
+      - -1.2959702057430877
+    - - -3.9866234528254845
+      - -3.788365502324976
+    - - 1.0824558440593606
+      - -3.697951277777677
+  - - - -3.923380187927404
+      - -1.2959702057430877
+    - - -9.004920485745155
+      - -1.2711589995042425
+    - - -9.0678055557959
+      - -3.757974704631629
+    - - -3.9866234528254845
+      - -3.788365502324976
+  - - - -0.39895955489048385
+      - -3.778886589280488
+    - - -5.375595990789599
+      - -3.7152327239831147
+    - - -5.48165623898055
+      - -6.282758266168992
+    - - -0.3413083271984706
+      - -6.2418351468419395
+  - - - -5.375595990789599
+      - -3.7152327239831147
+    - - -10.415954906941726
+      - -3.8053523426538054
+    - - -10.478739733252937
+      - -6.290472746002079
+    - - -5.48165623898055
+      - -6.282758266168992
+  - - - -15.019427374274166
+      - 15.795394710693563
+    - - -19.898554291556383
+      - 15.69650794219857
+    - - -19.87593468868322
+      - 13.374204386657567
+    - - -14.99677782541199
+      - 13.468061303043777
+  - - - -16.33801418152103
+      - 13.410566374189754
+    - - -21.16905636887381
+      - 13.393606840183066
+    - - -21.18074209453288
+      - 11.192206020052925
+    - - -16.31537303725761
+      - 11.084634337165005
+  - - - -17.655024529141752
+      - 11.028589261108397
+    - - -22.514625070419743
+      - 11.136217903029824
+    - - -22.449747230269914
+      - 8.893276822186882
+    - - -17.589931887486586
+      - 8.780805303094303
+  - - - -19.047228689603678
+      - 8.692459596246094
+    - - -23.858550495074144
+      - 8.881585803985411
+    - - -23.793732891460273
+      - 6.639979748125445
+    - - -18.98219854145924
+      - 6.446058545786603
+  - - - -20.395323968172015
+      - 6.4358839167760555
+    - - -25.243005476346003
+      - 6.553258379061625
+    - - -25.18624425275807
+      - 4.117191635124
+    - - -20.330354305640974
+      - 4.190822013237257
+  - - - 0.2310808534484166
+      - 4.681370335261286
+    - - 0.2538219280178522
+      - 2.3385193165579623
+    - - -4.578533116887969
+      - 2.1041995471730144
+    - - -4.60124476746142
+      - 4.442066527720013
+  - - - -7.6952718522786565
+      - 12.227716106718763
+    - - -8.808538067356073
+      - 10.222698782850829
+    - - -13.215333912582606
+      - 12.677136029375243
+    - - -12.106433815785538
+      - 14.679512598635002
+  - - - -14.145171630096659
+      - 0.6113025152592757
+    - - -15.719876671017913
+      - -2.2247764425575083
+    - - -20.099615204173965
+      - 0.2459678887158605
+    - - -18.53106768851691
+      - 3.0783445854036717
+  - - - -12.952006251749076
+      - 2.7602200171348903
+    - - -14.145171630096659
+      - 0.6113025152592757
+    - - -18.53106768851691
+      - 3.0783445854036717
+    - - -17.34257078551045
+      - 5.224451667630011
+  - - - 14.644334319430587
+      - 4.297082690698861
+    - - 0.2470016195743886
+      - -20.955852840536934
+    - - -1.8588362699090148
+      - -19.758946562209758
+    - - 12.669384045017178
+      - 5.390949098422166
+  - - - 11.33671521266712
+      - 17.94020159796212
+    - - 8.768893992803497
+      - 13.348377754426464
+    - - 0.11315275757732801
+      - 18.222036336662324
+    - - 2.6613605163337395
+      - 22.802152061151908
+  - - - 0.8362451421702385
+      - 24.107672532542836
+    - - -1.793988537330974
+      - 19.37469188451678
+    - - -12.997820298168769
+      - 25.65166696061528
+    - - -10.393698783918264
+      - 30.368862015863247
+  - - - -11.665422072975732
+      - 31.167235407048548
+    - - -14.309187264669008
+      - 26.374513921752357
+    - - -16.80798124310129
+      - 27.85246551070593
+    - - -14.212709125954685
+      - 32.564355495768275
+  - - - -15.557195967817988
+      - 33.40240948602987
+    - - -18.191800882705483
+      - 28.61518836008251
+    - - -22.715868329485552
+      - 31.108728352596863
+    - - -20.091918856903355
+      - 35.889385359904836
+  - - - -25.332759376823187
+      - 22.53185223483318
+    - - -31.891561633658633
+      - 10.593547910228425
+    - - -36.43620209597718
+      - 13.149882822155018
+    - - -29.90423467930234
+      - 25.071742563315865
+  - - - -7.5748873001020005
+      - 12.261775556394289
+    - - -15.727949303248174
+      - -2.421397619444435
+    - - -21.334011837599988
+      - 0.7416493381415246
+    - - -13.22180572687023
+      - 15.40017609250056
+  - - - 0.7223800008491418
+      - 2.076967972543768
+    - - -4.6030306023691265
+      - 1.5113531450010118
+    - - -4.72585110094794
+      - 2.3887963417917537
+    - - 0.43461038741475033
+      - 2.8455171238866206
+  aisle_source: EXISTING_ParkingCorridor_USER_LAYOUT_NOT_LIVE_FREE_SPACE
+  aisle_geometry_live_verified: false
+reward:
+  position_progress: 2.0
+  angle_progress: 2.0
+  time: -0.02
+  steering_change: -0.02
+  gear_change: -0.05
+  success: 100.0
+  collision: -50.0
+  out_of_bounds: -30.0
+  line_contact: -2.0
+  line_entry: -1.0
+  center_progress: 4.0
+  centered_success: 20.0
+perception:
+  source: truth
+  position_std: 0.05
+  yaw_std: 0.02
+  bias_std: 0.04
+  delay_s: 0.15
+  dropout: 0.1
+  observe_period: 0.2
+  memory_ttl: 5.0
+  uncertainty_growth: 0.02
+training:
+  seed: 2668
+  device: cpu
+  threads: 1
+  learning_rate: 3.0e-05
+  n_steps: 512
+  batch_size: 128
+  n_epochs: 4
+  gamma: 0.99
+  gae_lambda: 0.95
+  ent_coef: 0.0001
+  net_arch:
+  - 64
+  - 64
+  vec_normalize: true
+  eval_every: 4096
+  eval_episodes: 44
+  checkpoint_every: 4096
+  curriculum: false
+  promotion_success: 0.8
+  retention_success: 0.7
+  promotion_checks: 2
+  eval_deterministic: true
+  selection_stage: 3
+  target_kl: 0.01
+  freeze_obs_normalization: true
+  stop_file: rear_parking/configs/ppo_boundary_v2/STOP
+line_rules:
+  enabled: true
+  kinds:
+  - parking_paint
+  exclude_target_entrance: true
+  entrance_tolerance_m: 0.08
+centering:
+  enabled: true
+  lateral_scale_m: 0.15
+observation:
+  paint_rays: true
+  drivable_rays: true
+bootstrap:
+  train_episodes: 200
+  dev_episodes: 50
+  max_attempt_multiplier: 8
+  train_seed: 12000000
+  dev_seed: 12100000
+  epochs: 400
+  batch_size: 256
+  actor_learning_rate: 0.001
+  critic_learning_rate: 0.001
+  policy_std:
+  - 0.04
+  - 0.02
+  teacher_stop_position: 0.05
+  teacher_stop_angle: 0.01
+  collection_profile: 0
+  terminal_weight: 1.0
+  dev_selection: action_mse
+  actor_lr_decay: false
+  demo_kinds:
+  - aisle
+  - aisle
+  - aisle
+  - aisle
+  - aisle
+  - aisle
+  - aisle
+  - aisle
+  - recovery
+  - recovery
+  recovery_steps: 5
+  recovery_steer_norm: 0.12
+  teacher_min_creep_speed: 0.07
+  teacher_approach_gain: 0.5
+  balanced_targets: true
+  actor_imitation_inputs: 9
+full_maneuver:
+  scope: RViz bay/aisle map, unknown real occupancy and uncalibrated dynamics
+  starts: Whole body in aisle, initial D gear, no internal reset
+  path_feasibility: Requires physical probe; never implied by valid starts
+hierarchy:
+  approach_timeout_s: 120.0
+  approach_reward:
+    position: 1.0
+    angle: 1.0
+    completed_handoff: 20.0
+  scope: Single validated angled_10 handoff; prototype approach-only learning
+direct_ppo:
+  training_starts:
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 4.896009917380615
+      y: 0.07676596744472448
+      yaw: -0.02220081666488838
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 2.906430607281499
+      y: -0.13570211709183239
+      yaw: 0.005350649369816107
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 4.739650379397673
+      y: 2.0529034283823515
+      yaw: -0.5927732928782845
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 5.524361644006811
+      y: 9.728124321423357
+      yaw: -2.9455463015807246
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 5.353175730323972
+      y: 0.08223810406980636
+      yaw: 0.02061733758986284
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 4.017570302299086
+      y: -0.1400027787379844
+      yaw: 0.01330056280020031
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 5.932922342167249
+      y: 1.7425496924683208
+      yaw: -0.1533419748621414
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 0
+    state:
+      x: -28.795026868524776
+      y: 2.8104270937285354
+      yaw: 1.3691086952506364
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 4.942508796340851
+      y: 0.0685485919384924
+      yaw: 0.01795800463796393
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 3.369546532396403
+      y: 0.006537999969851459
+      yaw: -0.03413332753088083
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 5.384935440476821
+      y: 1.0015397216863586
+      yaw: -0.8957028405833212
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 0
+    state:
+      x: -5.158521129936281
+      y: 11.985037838903194
+      yaw: -2.3096790727404546
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 5.2632755459502745
+      y: 0.10827711418426973
+      yaw: 0.02518611106503066
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 2.8527598575500077
+      y: 0.001960995313384714
+      yaw: -0.033542451037307686
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 7.803531162095081
+      y: 2.472667648815471
+      yaw: 0.7871387630501685
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 0
+    state:
+      x: -19.971821100426002
+      y: 23.710166061919647
+      yaw: -2.7991900133748295
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 4.704798109178475
+      y: -0.049165696071011
+      yaw: 0.02456548435311845
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 3.2740553763320905
+      y: -0.0824491890152305
+      yaw: -0.04921346168454166
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 7.256998774215131
+      y: 3.407841889406127
+      yaw: -0.5129878828079919
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 0
+    state:
+      x: -14.419133841955341
+      y: -4.4957912086067475
+      yaw: -1.7117761321618992
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 5.158243422352972
+      y: -0.05576815875465073
+      yaw: -0.005994719176430241
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 2.7744528028916173
+      y: 0.09406643547169091
+      yaw: -0.012198842051090342
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 4.872944689400254
+      y: 2.7216448590774966
+      yaw: 0.688369695557633
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 4.076281140141595
+      y: 10.606392217814074
+      yaw: -0.8245272518329125
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 4.746837595023181
+      y: 0.10158725447232766
+      yaw: -0.029961064665116055
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 3.4600177346924657
+      y: -0.1316777367649103
+      yaw: 0.05111050123577243
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 5.164464465826198
+      y: 1.0557975149945866
+      yaw: -0.29507059311127026
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 0
+    state:
+      x: -6.769378770489744
+      y: 6.9019515569325725
+      yaw: -2.6568192025514143
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 4.9313662898124875
+      y: 0.09192391555835563
+      yaw: 0.02054369025498559
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 3.0652701831697415
+      y: -0.06760845786002646
+      yaw: -0.039085332183148136
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 0
+    state:
+      x: 8.105163757100808
+      y: 1.6125502190641503
+      yaw: 0.7355722399314262
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 0
+    state:
+      x: -13.243813687986904
+      y: 19.425312537351843
+      yaw: -1.4732372501727595
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -9.979236530229116
+      y: -0.05933804016741638
+      yaw: -3.1226308742373377
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -8.703216885257092
+      y: -0.0684053101841648
+      yaw: -3.092651707601547
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -11.347757813686407
+      y: -1.5212700044151226
+      yaw: -2.8769118054541956
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -5.783800825707226
+      y: -13.625498957699106
+      yaw: -0.5204705218995027
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -9.946826337096219
+      y: 0.05616687039831876
+      yaw: 3.1390430518445687
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -8.372081139838595
+      y: 0.1845042622383109
+      yaw: 3.1330814357814063
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -13.236541347943126
+      y: -3.3793680324731317
+      yaw: -2.570507940501912
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -11.339312395708781
+      y: 1.599036125875732
+      yaw: 0.005005226684548614
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -10.097566262763312
+      y: -0.02288919798212457
+      yaw: -3.1368136010268346
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -8.677552189329436
+      y: -0.0321663064515576
+      yaw: -3.104553567349633
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -11.202906267648508
+      y: -2.6010125009164837
+      yaw: 2.6849524017296282
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -4.749039634906882
+      y: 12.364233798980475
+      yaw: -0.8526935149444768
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -9.719779205451
+      y: 0.05858837107589681
+      yaw: 3.1236822326754368
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -8.163762775943145
+      y: 0.051896061511923525
+      yaw: 3.095626912663228
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -10.299748156709455
+      y: -1.6029533183188434
+      yaw: -3.051064270495896
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 1
+    state:
+      x: 8.441156020464566
+      y: 4.479815867525898
+      yaw: 1.2562938306462934
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -9.972729775537697
+      y: 0.020589000566723577
+      yaw: -3.125966937023291
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -8.622229967573539
+      y: -0.01713927536893465
+      yaw: -3.0929815792866524
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -9.801461585747566
+      y: 1.4450741868004198
+      yaw: -2.2778568805327435
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -12.311672989631395
+      y: 0.31423674047312744
+      yaw: -0.10217327452553882
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -10.237673611870408
+      y: -0.07200466365604002
+      yaw: -3.112486929511223
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -8.59830157377791
+      y: -0.08033260964420758
+      yaw: -3.102647672923456
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -11.944168120942889
+      y: -2.1210774432684776
+      yaw: -2.646494129657712
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 1
+    state:
+      x: 9.232109581988006
+      y: 5.585198883631661
+      yaw: -2.587365928861101
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -10.169393238542536
+      y: 0.01376304597861832
+      yaw: 3.11156063857959
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -7.78400430680809
+      y: 0.11356677798176323
+      yaw: -3.100390884317788
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -10.728820718730262
+      y: -0.980160698942495
+      yaw: -2.9177970984310724
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -21.684730376553034
+      y: 23.468615538193756
+      yaw: -2.5252839062898733
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -10.029522197025155
+      y: -0.06768416715319674
+      yaw: -3.12909378858651
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -8.272722647309177
+      y: -0.04206263418379429
+      yaw: 3.12363463032258
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -10.775986672770983
+      y: 1.6614714022621335
+      yaw: -2.4163634637048546
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 1
+    state:
+      x: -14.170484820635956
+      y: -11.73408800693828
+      yaw: 0.7665084691311295
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 3.3345696878674946
+      y: -2.4176656720491425
+      yaw: -0.02983620504412121
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 1.9609618887948352
+      y: -2.420697130684874
+      yaw: -0.03906251804022265
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 4.739360478125965
+      y: 0.45073085437738625
+      yaw: -0.9470912674809919
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 2
+    state:
+      x: -22.172196254383515
+      y: 23.585350910480546
+      yaw: -1.9877826552098847
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 3.702113632434492
+      y: -2.443508090396327
+      yaw: -0.03414934389335533
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 2.595418222080056
+      y: -2.491318450614786
+      yaw: 0.05391497212223895
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 5.638860906563891
+      y: 0.5586991954109375
+      yaw: 0.9454625544166335
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 2
+    state:
+      x: -20.75317395544611
+      y: 25.186657167392763
+      yaw: 0.4054515362769493
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 3.9779441383342506
+      y: -2.483833607921034
+      yaw: -0.0013329828826429413
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 1.8943854804762639
+      y: -2.3926072366551674
+      yaw: 0.05577736526548449
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 4.975935199189802
+      y: 0.7246077771292003
+      yaw: 0.17004725542886412
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 2
+    state:
+      x: -2.373189345223821
+      y: -11.43068957321277
+      yaw: 2.9767379966138288
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 3.3608565767510594
+      y: -2.5095887952521982
+      yaw: 0.027470855241642056
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 2.3651252222015167
+      y: -2.50910719213263
+      yaw: 0.005194191853595598
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 4.921219985968201
+      y: -0.17389662723522248
+      yaw: 0.8898194168887317
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 2
+    state:
+      x: -2.49737636467398
+      y: -10.31655947400505
+      yaw: -1.3271830879742725
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 3.3195346894086883
+      y: -2.5725841723667515
+      yaw: -0.011632352598961226
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 1.2994282984094978
+      y: -2.3877950042686877
+      yaw: -0.027964224329278586
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 5.52369359010537
+      y: -1.5225235073953653
+      yaw: 0.8554957199198014
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 2
+    state:
+      x: -11.954972492184261
+      y: 19.666018716915996
+      yaw: 1.691164802012577
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 3.8562903939960664
+      y: -2.530766444140032
+      yaw: 0.031798440280718765
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 1.4215439032568478
+      y: -2.4382889184397287
+      yaw: -0.005825959774935718
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 3.9651196625609595
+      y: -0.29798113449813
+      yaw: 0.6709312966151568
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 3.7352615122902364
+      y: 1.629008634824043
+      yaw: -0.7477245869827627
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 3.7375057839884107
+      y: -2.4615881292619135
+      yaw: -0.02501048624021962
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 1.789532254442526
+      y: -2.630434922101037
+      yaw: 0.0058282846849695424
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 4.636096672893138
+      y: 0.7647567733994141
+      yaw: 0.8758229724778213
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 2
+    state:
+      x: -11.25733816165718
+      y: -2.939112149540631
+      yaw: -2.506364646972725
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 3.843944914360841
+      y: -2.5623725970668048
+      yaw: 0.0037909186019478014
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 2.266662039687965
+      y: -2.4254487100011533
+      yaw: 0.028447669764466
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 2
+    state:
+      x: 5.276086741282355
+      y: 0.2535657351510814
+      yaw: 0.27096166935705757
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 2
+    state:
+      x: -4.764483866903536
+      y: 8.861637305172314
+      yaw: 0.5321231684382486
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -11.451699437226932
+      y: -2.560596136115744
+      yaw: -3.127921978445392
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -10.041587698608886
+      y: -2.6539201843972173
+      yaw: 3.115234492280962
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -11.525258933390386
+      y: -0.27982577430512645
+      yaw: -2.152731962651355
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -24.390926260181406
+      y: -0.5646105560353836
+      yaw: -1.6777306348168062
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -11.530473561492805
+      y: -2.5143447256559535
+      yaw: -3.09874738046961
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -9.533417482786856
+      y: -2.5334876676375946
+      yaw: 3.096833149721933
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -14.636471713104495
+      y: -4.802661831749075
+      yaw: 3.0812438638460957
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -15.696003540241765
+      y: -7.281275385091929
+      yaw: -1.5763990925956035
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -11.228382128679396
+      y: -2.4459234848490987
+      yaw: 3.124177411634955
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -9.719036999345974
+      y: -2.499892755191555
+      yaw: 3.1298260304056313
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -13.17403102822308
+      y: -5.056646259806977
+      yaw: -2.4047539926682617
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -29.21985648253624
+      y: 8.870474085788798
+      yaw: -0.738976485058112
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -11.424307294612724
+      y: -2.631092772709248
+      yaw: 3.1238103021268007
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -9.347807235192466
+      y: -2.4446880180369477
+      yaw: -3.1266370770238914
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -11.930078389658943
+      y: -3.620020817271581
+      yaw: 3.0965887872624718
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -0.7934049655323268
+      y: 12.187238368202687
+      yaw: 0.5276558425492555
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -11.230581078181697
+      y: -2.65631875521957
+      yaw: 3.1256998262538307
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -9.071461335471136
+      y: -2.567179533307075
+      yaw: -3.088255464868231
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -12.289002755747653
+      y: -3.933744623343931
+      yaw: 2.9750492588676902
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -0.05556029318420297
+      y: -9.517987970038206
+      yaw: 1.0069854991278948
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -11.360528750652641
+      y: -2.5448587431786227
+      yaw: -3.1012978670752434
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -9.372110780676444
+      y: -2.472997512239072
+      yaw: -3.0790692617361755
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -11.65815344688173
+      y: 0.2591115965089408
+      yaw: -2.156337359084961
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -7.771688129398882
+      y: 15.790712233862514
+      yaw: 1.1550689187313754
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -11.544885865152303
+      y: -2.497442600463217
+      yaw: -3.122584787411883
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -10.105240757705946
+      y: -2.646214132839637
+      yaw: -3.1238512864232635
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -12.553061502969062
+      y: -5.025241022777965
+      yaw: 2.699740097188405
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -29.902628195911074
+      y: 9.280890598338777
+      yaw: -1.4648017398647775
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -11.707039062712553
+      y: -2.6319827399377673
+      yaw: 3.1399675947968895
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -10.55584166263831
+      y: -2.657234557979056
+      yaw: -3.133117896049682
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -11.664566963670893
+      y: -4.103146931838013
+      yaw: -3.05468366747027
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 3
+    state:
+      x: -2.634988181992799
+      y: 10.372844695202655
+      yaw: -0.06589379751770963
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 2.4395799913136837
+      y: -4.8405652921875335
+      yaw: 0.03617098894707471
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 1.0056577497634187
+      y: -4.983074837707556
+      yaw: 0.05927137767388713
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 4.836729310233426
+      y: -2.6703763171301986
+      yaw: 0.6121898392360992
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 0.9638122187136346
+      y: 12.819656906210952
+      yaw: 1.7133400799397185
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 2.2286095440962237
+      y: -4.861530699304148
+      yaw: 0.045047126276407834
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 0.018908397449629355
+      y: -5.084186472035171
+      yaw: 0.05919372445368776
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 3.4097430982238075
+      y: -2.4649994952496015
+      yaw: 0.19686169494854866
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 4
+    state:
+      x: -2.9734558388577454
+      y: -13.316619193158385
+      yaw: 1.394579562626074
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 2.0245065222281546
+      y: -4.915144369382055
+      yaw: -0.008661035579608178
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 0.2752167175733904
+      y: -4.900485721590519
+      yaw: -0.0255829480218579
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 3.4898096057239476
+      y: -3.420521614669889
+      yaw: 0.08411920016764585
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 4
+    state:
+      x: -0.2811650109305184
+      y: 12.68370067655356
+      yaw: 0.6828961558211661
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 2.3525141202603086
+      y: -4.984318829496923
+      yaw: 0.034972850484007
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: -0.23572911750394443
+      y: -4.975897474567221
+      yaw: -0.05139193616956339
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 3.2891591111994503
+      y: -2.5153162192942653
+      yaw: 0.9871225732937123
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 4
+    state:
+      x: -26.391463304035778
+      y: -2.4777151036344733
+      yaw: -2.4180718599510533
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 1.9357645535325565
+      y: -4.952604177628445
+      yaw: 0.025577973974261425
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 0.48822543647650285
+      y: -4.9612343722258725
+      yaw: 0.06506027106747458
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 2.4865128948317254
+      y: -3.9207725756792957
+      yaw: 0.8575950097602201
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 4
+    state:
+      x: -34.145776604338096
+      y: 2.472044860999417
+      yaw: -1.0286109353979853
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 1.8495872868674352
+      y: -4.951753771690549
+      yaw: 0.02372216312711073
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: -0.27510826093964313
+      y: -4.8587025000659585
+      yaw: -0.033249725917628314
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 2.774962283410244
+      y: -5.849966378369004
+      yaw: 0.6313606556865947
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 4
+    state:
+      x: -0.6876161286438247
+      y: 13.353961932144124
+      yaw: 2.8303871447071627
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 2.213383524391797
+      y: -4.903914028705373
+      yaw: -0.02043657679996036
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: -0.24093694128037768
+      y: -4.864321425782141
+      yaw: -0.021839086369908944
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 3.9035500688774
+      y: -2.963508945011888
+      yaw: 0.16382038267688293
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 5.372634967971163
+      y: 12.764105624913835
+      yaw: 2.9721982638343434
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 2.056036858447124
+      y: -5.0101696597509715
+      yaw: 0.029824670248915552
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 0.5053159128718292
+      y: -4.898943526901196
+      yaw: -0.03208441720792532
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 3.653026688585485
+      y: -2.4555938307706056
+      yaw: 0.869885170392795
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 4
+    state:
+      x: 9.02315763302526
+      y: 11.191941339676006
+      yaw: 0.8662724213471815
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -13.452807944443183
+      y: -5.035907809934102
+      yaw: 3.1271125511056406
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -11.978524997155008
+      y: -4.985514692942702
+      yaw: -3.13091630173085
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -12.66271056307094
+      y: -6.138944854672966
+      yaw: 2.514503948643881
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 5
+    state:
+      x: 4.514881562073267
+      y: 6.305277816899369
+      yaw: 2.3215698096699455
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -13.422795147622928
+      y: -5.01106791044328
+      yaw: 3.130009822246807
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -11.876594454588638
+      y: -5.008130002223175
+      yaw: 3.134529934774007
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -15.474635646463195
+      y: -6.871846295988858
+      yaw: -3.1263304069990436
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -4.799084309540067
+      y: 18.596547628881705
+      yaw: -1.906799615706245
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -13.383934211619778
+      y: -5.182517529481002
+      yaw: -3.1121787936512795
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -10.884596843487444
+      y: -5.1261984915191405
+      yaw: -3.1032268848327713
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -13.763546243161056
+      y: -6.588994679722842
+      yaw: 2.498353284819135
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -7.2950295548520625
+      y: 16.61357153425801
+      yaw: 0.2557297422649043
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -13.31390634542655
+      y: -5.004648414307414
+      yaw: -3.135767030675881
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -12.05433496447202
+      y: -4.942625356307433
+      yaw: -3.0849793590563914
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -12.966553553377677
+      y: -6.76656419760149
+      yaw: 3.1379235427256775
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -12.06434531890049
+      y: -4.573159137549661
+      yaw: -2.135549318345608
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -13.130348529589272
+      y: -5.1278428406162515
+      yaw: 3.1156787491039317
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -10.396631274839873
+      y: -4.980953358581863
+      yaw: 3.105736997242886
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -15.491162716651429
+      y: -4.172964881822708
+      yaw: -2.5726185644028354
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -26.477660242483843
+      y: 16.192901006822837
+      yaw: -2.384343005124015
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -13.627685906500822
+      y: -5.062982749496457
+      yaw: -3.1076925676811125
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -10.595595180790653
+      y: -5.094457634290985
+      yaw: -3.130213235535352
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -12.675303137661672
+      y: -6.578271387692109
+      yaw: 2.758059997652283
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -10.959842362898282
+      y: 20.487938131678483
+      yaw: -0.5603234310077734
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -12.830959007841557
+      y: -5.081987579266456
+      yaw: -3.120423971748315
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -11.016782867932495
+      y: -5.01906089506116
+      yaw: 3.1285572672463227
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -12.957852922470204
+      y: -6.679105875862238
+      yaw: -2.524314222689883
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -22.831539649679357
+      y: -0.34243507662167616
+      yaw: -2.002145039571586
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -12.610837554421522
+      y: -4.995366425320315
+      yaw: -3.0991000102851003
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -10.859842875507587
+      y: -5.064277500198049
+      yaw: 3.121625251200803
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -13.712813021274
+      y: -6.728060441088474
+      yaw: -2.23704907652854
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 5
+    state:
+      x: -20.60043160966903
+      y: 17.34239451113962
+      yaw: 0.983970186822253
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -22.33319763644505
+      y: 14.451505032162967
+      yaw: 3.1305697737670926
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -21.159005082192714
+      y: 14.529886068554394
+      yaw: 3.115507066851782
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -23.673368131493458
+      y: 16.49563325047337
+      yaw: 2.707483299754874
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -22.27140481499761
+      y: -5.104429033335423
+      yaw: -0.7694798937774272
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -23.394599889046045
+      y: 14.552654586432096
+      yaw: -3.1202097764766616
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -20.979760524998674
+      y: 14.58548552025322
+      yaw: -3.1051792992719447
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -22.95023473809764
+      y: 16.709085728984217
+      yaw: 2.4550819006956504
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 6
+    state:
+      x: 1.2682624923259915
+      y: 8.415206450331738
+      yaw: 2.418639851392923
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -23.320366534446112
+      y: 14.599872102489053
+      yaw: 3.1360680213889154
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -21.18077691344446
+      y: 14.477532738222923
+      yaw: -3.124609187508087
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -24.34166888131073
+      y: 16.217802744541036
+      yaw: -3.1337930584274964
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -27.338937545025743
+      y: -5.11739003986124
+      yaw: -0.3668977656877561
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -22.551787132965146
+      y: 14.533167365259976
+      yaw: -3.1110572896089166
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -21.019987084456545
+      y: 14.553165712944832
+      yaw: 3.1031198344037056
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -23.43762899458972
+      y: 12.838268440545953
+      yaw: 2.2949019892625735
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -15.782299062425714
+      y: 18.580969539878105
+      yaw: 1.5830265572853488
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -22.50471157963819
+      y: 14.549897121487318
+      yaw: -3.098810076425637
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -21.41397643683732
+      y: 14.653161058999942
+      yaw: 3.100265755811847
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -25.661604547685364
+      y: 12.890030206575089
+      yaw: 2.661718089825209
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -5.455173554410605
+      y: 15.688046791395989
+      yaw: 2.158415244325468
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -22.232943636155962
+      y: 14.531374151711828
+      yaw: 3.12170508022232
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -21.39646721775707
+      y: 14.588600718073696
+      yaw: -3.0813480269134503
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -24.506070918769392
+      y: 15.917953547893621
+      yaw: -2.9324703763774966
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -21.679599613452645
+      y: -3.9057305767812363
+      yaw: -2.1758930184117933
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -22.477405914412493
+      y: 14.492773120289781
+      yaw: -3.099175730702505
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -21.152211505819054
+      y: 14.655244754451097
+      yaw: -3.131282348031175
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -25.10486856159561
+      y: 17.009180935813607
+      yaw: -2.5798474885109197
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -10.847827672661236
+      y: -10.48142025029094
+      yaw: 2.524771517607279
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -22.39294465040545
+      y: 14.487122432979445
+      yaw: 3.135207544752449
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -21.36097818026503
+      y: 14.48873584992683
+      yaw: -3.09195731325009
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -25.97365750741912
+      y: 12.37884035634685
+      yaw: 2.633726448966132
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 6
+    state:
+      x: -4.745902775113386
+      y: 16.456250831846624
+      yaw: -2.268400456247169
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -24.207722661957717
+      y: 12.371899953002924
+      yaw: -3.1159967291434403
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -22.427683128903706
+      y: 12.18397078418797
+      yaw: -3.138538631852456
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -26.8409790719168
+      y: 9.326045853523173
+      yaw: 2.303749434862743
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -22.149008044625834
+      y: 17.307319409268594
+      yaw: -2.7238425860149214
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -24.724774539150058
+      y: 12.174946108153593
+      yaw: -3.1256783276109488
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -22.608130079557206
+      y: 12.224185605643395
+      yaw: 3.1180120987587534
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -26.477547552028277
+      y: 10.879832265859335
+      yaw: 2.157685368686926
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -33.38156110835669
+      y: 5.111930055555457
+      yaw: -1.3432017340552678
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -24.87378350321835
+      y: 12.244074256716269
+      yaw: -3.1282701061807123
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -22.644359171415523
+      y: 12.225595248671299
+      yaw: -3.1340815446095776
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -23.570455035014874
+      y: 15.163215518063616
+      yaw: 2.466997586987576
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -5.250472712342832
+      y: 17.765094840415625
+      yaw: 2.132554360495792
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -24.14210263143824
+      y: 12.143306143544539
+      yaw: -3.11682535421906
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -22.813452209417072
+      y: 12.334115676214799
+      yaw: -3.125916795754727
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -27.107030292191304
+      y: 10.170877794524683
+      yaw: 3.056805446055571
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -9.448201870764006
+      y: -12.940037979625401
+      yaw: 2.2922506475263216
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -24.80043364556233
+      y: 12.210369427196857
+      yaw: -3.119251671048192
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -22.519133410867987
+      y: 12.34486894690674
+      yaw: -3.097069520649254
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -25.70755171381149
+      y: 15.487495484797298
+      yaw: -2.659108282310329
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -5.557024515615504
+      y: 8.542662385160657
+      yaw: -1.8990237223862976
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -23.515259315634722
+      y: 12.249920957667882
+      yaw: -3.103935080980162
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -21.820197432181125
+      y: 12.403230351526183
+      yaw: -3.0880824008332333
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -26.787451356933737
+      y: 13.2611937418407
+      yaw: -2.753982425382307
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 7
+    state:
+      x: 0.32598789084117996
+      y: 9.906465767298279
+      yaw: -0.6214193699992685
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -24.34666181615983
+      y: 12.185368319790005
+      yaw: 3.114677799080699
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -22.10186617276922
+      y: 12.3852282518698
+      yaw: -3.1118028843935654
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -24.31255300739446
+      y: 15.481366809675015
+      yaw: 2.773915982626436
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 7
+    state:
+      x: 9.641773165850527
+      y: 9.636832797118098
+      yaw: 1.3871108424590162
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -23.79074092653791
+      y: 12.25198627324039
+      yaw: 3.1361548466001103
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -22.358531272599123
+      y: 12.290234453408408
+      yaw: 3.1036462297500043
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 7
+    state:
+      x: -25.064457780221222
+      y: 10.558922537220212
+      yaw: 2.4704553187478115
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 7
+    state:
+      x: 3.3645160901755773
+      y: 11.30673425053093
+      yaw: 0.6222425447877908
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -25.895674257408285
+      y: 10.031240501733551
+      yaw: -3.128551877736369
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -24.188546745945867
+      y: 9.953021759566429
+      yaw: 3.1359047664236055
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -26.272016866889565
+      y: 10.982018247276438
+      yaw: -2.179251764893932
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 8
+    state:
+      x: 10.025492722069945
+      y: 6.883622591096161
+      yaw: 1.4783593420552457
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -25.558152025430875
+      y: 9.957667462735358
+      yaw: 3.1103295552963317
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -23.198131989832472
+      y: 10.116259223679196
+      yaw: 3.130549687520878
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -25.525406501488426
+      y: 12.305558657997837
+      yaw: -3.024570208154601
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -6.19629900824453
+      y: 13.144479207197584
+      yaw: -0.5351209150751952
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -26.114511028914105
+      y: 10.046042684151274
+      yaw: 3.1183966938456233
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -23.83483369526216
+      y: 10.019754076290095
+      yaw: 3.1306288767523274
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -26.459566529448388
+      y: 7.166953754967267
+      yaw: -3.1272911415385884
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 8
+    state:
+      x: 4.0552891829895295
+      y: 6.674889438723675
+      yaw: 0.783275232725666
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -26.185817034086682
+      y: 10.0248014360739
+      yaw: 3.1096840783701545
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -23.73753095845548
+      y: 9.959764547725626
+      yaw: 3.082933111052368
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -25.917080871462105
+      y: 8.819758672562587
+      yaw: 3.127622632664126
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -22.02740111744859
+      y: 16.958710456235842
+      yaw: -2.149021480393916
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -25.434894677503664
+      y: 10.036615346921007
+      yaw: -3.1201396606872507
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -24.03872809190711
+      y: 10.101910943951486
+      yaw: -3.1326920382698304
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -26.296723087985093
+      y: 12.419850820163017
+      yaw: -2.181214995055063
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -7.684225374250641
+      y: 19.122972049310363
+      yaw: -1.699522340822421
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -25.749166256181795
+      y: 10.01651181608429
+      yaw: 3.1244603072529875
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -23.56628424043611
+      y: 10.093704832845791
+      yaw: 3.107069231266216
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -25.217742315463273
+      y: 11.468775409853837
+      yaw: 2.5092634950126484
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -16.488329894867213
+      y: -9.05626253607297
+      yaw: 0.6055427834818738
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -26.076551212954996
+      y: 10.14973497415061
+      yaw: 3.138057749680751
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -24.06664831425545
+      y: 10.131894283929412
+      yaw: -3.115584511331269
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -26.940092820363745
+      y: 8.771481683681369
+      yaw: -2.489207963563615
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -4.876048507463521
+      y: 16.032940429536517
+      yaw: 1.3505500141447744
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -25.06456982469019
+      y: 9.967860012529657
+      yaw: 3.1388792536330428
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -23.758176418953003
+      y: 10.095224568869405
+      yaw: 3.111649737422386
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -27.962247405632194
+      y: 7.686209608850707
+      yaw: 2.2085846107925198
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 8
+    state:
+      x: -19.213918240838904
+      y: -4.136256950024807
+      yaw: -2.4622142735299617
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -26.418904039921713
+      y: 7.746159181037779
+      yaw: 3.1138814240710317
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -24.821023831600883
+      y: 7.768797543762515
+      yaw: 3.090877701269683
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -26.975479573447128
+      y: 10.046887636161154
+      yaw: -2.4568851465778225
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -7.404688059937428
+      y: 19.363253625222328
+      yaw: 2.5421713160905712
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -26.33456919546851
+      y: 7.803343025943425
+      yaw: 3.1399784727733664
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -25.36561077487037
+      y: 7.690936301724926
+      yaw: -3.1094076823038446
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -29.685238351560116
+      y: 5.957622193958367
+      yaw: -2.3157664131048126
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -5.03172545381886
+      y: -10.764450026925783
+      yaw: -2.159027494490614
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -26.369032228028633
+      y: 7.692784729623415
+      yaw: 3.102270752987387
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -25.48323928485821
+      y: 7.647452193660348
+      yaw: 3.1364139358584735
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -28.401133032164868
+      y: 6.330059484032914
+      yaw: 2.504747237893115
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -11.543757987773706
+      y: 2.4729400992609527
+      yaw: 0.7900209066379271
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -26.998069275695762
+      y: 7.838800163776656
+      yaw: 3.0937791789413023
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -24.94792838985828
+      y: 7.860117481774881
+      yaw: -3.1083599497039556
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -26.11446460469584
+      y: 10.053005086999574
+      yaw: 2.4723487070066383
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -1.0224134933218103
+      y: -15.614927077349154
+      yaw: -2.396364613677079
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -26.793406098748232
+      y: 7.813646125561473
+      yaw: 3.086961229455495
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -23.989658072413512
+      y: 7.7191202914321515
+      yaw: 3.0673622589693093
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -28.592408446324427
+      y: 6.277612273803371
+      yaw: 2.8243883465992967
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -7.456191299033058
+      y: 6.671410458075687
+      yaw: -0.7612744914705196
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -27.422377518792885
+      y: 7.658324490326269
+      yaw: 3.112914790407629
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -24.913768734133807
+      y: 7.73985338418227
+      yaw: -3.1081882836492785
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -28.692977815976974
+      y: 10.49609135047856
+      yaw: -2.5599023278528676
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -13.403927366418564
+      y: 20.48684142099381
+      yaw: 0.9149250910362214
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -26.213791722174832
+      y: 7.805689650194974
+      yaw: 3.118244852311568
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -25.072486956548822
+      y: 7.801961737098449
+      yaw: -3.0982342816732684
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -29.05200582578093
+      y: 6.721642550216436
+      yaw: -2.5743815818654223
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -26.79496111740866
+      y: 1.3668945300189117
+      yaw: -1.2740015633479622
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -26.941323580776
+      y: 7.797329137295211
+      yaw: 3.129359404450023
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -25.569772554549687
+      y: 7.735160012085126
+      yaw: -3.130378082788549
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -29.408325311608387
+      y: 6.745269836764846
+      yaw: -2.9838217396210993
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 9
+    state:
+      x: -10.145182341248344
+      y: -0.6371292953404817
+      yaw: 2.474023271925488
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -27.887928976072008
+      y: 5.240786015059501
+      yaw: -3.1314607079348153
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -25.343756455283877
+      y: 5.42776908270259
+      yaw: -3.134274395516968
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -29.448066077426148
+      y: 4.327780669898758
+      yaw: -2.165001318040268
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -2.184985213414958
+      y: 14.734393140828177
+      yaw: 1.6491905923228343
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -28.534527071968434
+      y: 5.227793335674941
+      yaw: 3.137344118595281
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -26.77858119396092
+      y: 5.33493384717692
+      yaw: -3.1053772065554526
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -28.076598775027023
+      y: 8.69616057841652
+      yaw: 2.9985430575924443
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -17.97549206465912
+      y: -4.959116206403838
+      yaw: -1.1592293958219155
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -28.28827507980697
+      y: 5.334672244172471
+      yaw: 3.103038926210612
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -26.073996564146857
+      y: 5.379714915456206
+      yaw: 3.0968632222086168
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -29.676482024716517
+      y: 3.7470342683778695
+      yaw: -2.401760968325152
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -27.64672602737401
+      y: 14.296082371878171
+      yaw: 0.10440370411008582
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -28.262325401655353
+      y: 5.227184378962348
+      yaw: -3.1155641466930097
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -25.322434791293823
+      y: 5.3706213473273685
+      yaw: 3.1351521799323674
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -27.681318235651105
+      y: 7.726859974676902
+      yaw: -2.4883406884337322
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -6.711423201995359
+      y: 6.084318172859054
+      yaw: 0.49713746553567795
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -28.361841080709173
+      y: 5.326217506673519
+      yaw: 3.1241059606290067
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -25.949647112203614
+      y: 5.237367693815116
+      yaw: 3.113748036385294
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -29.111132004509233
+      y: 6.144506752721452
+      yaw: 2.3592648395411935
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -18.500792371231118
+      y: 26.798932965995128
+      yaw: -1.6585388255397504
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -28.767555717638977
+      y: 5.265627804586047
+      yaw: -3.1036680872890514
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -25.272684222673305
+      y: 5.392191420563463
+      yaw: 3.081422363621188
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -29.676673991015775
+      y: 2.8440970626153166
+      yaw: -2.164741953270372
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -25.06500139151439
+      y: 14.710388377615796
+      yaw: 1.545200905046114
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -27.45265189376736
+      y: 5.389896026558602
+      yaw: 3.1325255775082095
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -26.149788322308954
+      y: 5.291815762139545
+      yaw: 3.102042711462442
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -30.397396519639628
+      y: 3.3917580849473357
+      yaw: -2.58918552558489
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -23.74905337250039
+      y: -3.2087197457631156
+      yaw: 0.4689221414110549
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_aisle
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -28.131568875684344
+      y: 5.2467311315992635
+      yaw: -3.1138702217998038
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_rear_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -25.78554902784979
+      y: 5.253591785757552
+      yaw: 3.0862483764587125
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_near_retention
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -30.870609104086157
+      y: 7.2677243100627384
+      yaw: -2.203112638775865
+      speed: 0.0
+      steer: 0.0
+      gear: -1
+    start_kind: boundary_turning
+  - stage: 3
+    bay_index: 10
+    state:
+      x: -11.116287543140364
+      y: -2.737613319560472
+      yaw: 2.584356675265635
+      speed: 0.0
+      steer: 0.0
+      gear: 1
+    start_kind: boundary_aisle
+  target_ids:
+  - angled_01
+  - angled_02
+  - angled_03
+  - angled_04
+  - angled_05
+  - angled_06
+  - angled_07
+  - angled_08
+  - angled_09
+  - angled_10
+  - angled_11
+  source_bundle: /home/a/morai_ws/rear_parking/runs/parking_direct_ppo_v1/final
+  scope: All 11 surveyed rear bays; independent whole-episode resets, no path input
+    or teacher actions; not unseen-map or parallel-policy certification
+  action_controller: PPO at every decision
+  live_deployment_accepted: false
+  required_observation_inputs: 61

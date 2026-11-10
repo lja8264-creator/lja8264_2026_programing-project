@@ -126,11 +126,15 @@ class TrafficLightFsmNode(Node):
             self.fsm.observe('UNKNOWN',now,now);return
         if value['signal_id'] not in target.signal_ids:
             self.association=dict(reason='SIMULATOR_SIGNAL_ID_MISMATCH',matches=[],received_id=value['signal_id'])
-            self.fsm.observe('UNKNOWN',now,now);return
+            # An unrelated head is no new observation of our route signal.
+            # Preserve its confirmation and original timestamp; update() still
+            # expires that evidence after signal_timeout_s. Never renew a green
+            # permission using another head's packets.
+            return
         color,reason=simulator_permission(value,target.maneuver,self.three_lamp_left)
         self.association=dict(reason='MATCHED_SIMULATOR_SIGNAL',permission_reason=reason,
             source='simulator_udp',simulator_status=value.copy(),matches=[])
-        self.fsm.observe(color,self.simulator_status_stamp,now)
+        self.fsm.observe(color,self.simulator_status_stamp,now,debounce_red=reason=='SIMULATOR_RED')
 
     def observe_target(self, target, now):
         if target.maneuver=='unknown':
@@ -149,7 +153,8 @@ class TrafficLightFsmNode(Node):
         p = tf.transform.translation;q = tf.transform.rotation
         color, self.association = associate_signal(data['detections'], target.signal_ids, self.map.all_signals,
             self.camera, np.array([p.x, p.y, p.z]), [q.x, q.y, q.z, q.w], target.maneuver, self.confidence, self.height_uncertainty)
-        self.fsm.observe(color, t, now);self.last_detection_key = key
+        red_only=set(self.association.get('observed_classes',[]))=={'red'}
+        self.fsm.observe(color, t, now,debounce_red=red_only);self.last_detection_key = key
 
     def tick(self):
         now = self.get_clock().now().nanoseconds/1e9

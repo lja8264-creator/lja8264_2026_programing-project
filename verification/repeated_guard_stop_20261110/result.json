@@ -1,0 +1,38 @@
+{
+  "finished": true,
+  "route": [
+    1794302932,
+    223711927,
+    1
+  ],
+  "start_time": 1794303110.2694988,
+  "end_time": 1794303123.1696844,
+  "unexpected_active_to_inactive_events": [],
+  "active_to_inactive_events": [
+    {
+      "time": 1794303123.1696844,
+      "message": "FINISHED",
+      "state": {
+        "stamp": 1794303123.1350245,
+        "x": 66.15990447998047,
+        "y": 1851.3668212890625,
+        "yaw": 0.10416282987907532,
+        "speed_mps": 0.11789093414942423,
+        "status": 1
+      }
+    }
+  ],
+  "invalid_execution_plan_during_tracking": [],
+  "max_speed_kmh": 24.115848541259766,
+  "start_position": [
+    35.842506408691406,
+    1822.4892578125
+  ],
+  "end_position": [
+    66.15990447998047,
+    1851.3668212890625
+  ],
+  "trace": "prefetch_validation.jsonl",
+  "tests": "stopped_entry_tests.txt: 29 passed",
+  "limitation": "One actual simulator replay of the specified roundabout segment; not proof for every scene. Safety status was not recorded by this trace."
+}

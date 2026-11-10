@@ -1,0 +1,11 @@
+{
+  "source": "rear_parking/runs/morai_stall_history_fit_20261110_01/ppo/final",
+  "target": "bay_17",
+  "automatic_deployment": false,
+  "new_ppo_environment_steps": 8192,
+  "training_deadband_mps": 0.01,
+  "execution_deadband_mps": 0.05,
+  "scope": "Experimental single-bay candidate; changed execution profile; broad retention unverified",
+  "commands_sent": false,
+  "morai_parking_success": false
+}

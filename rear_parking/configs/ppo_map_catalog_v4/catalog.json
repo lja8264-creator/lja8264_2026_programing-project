@@ -1,0 +1,2003 @@
+{
+  "records": [
+    {
+      "id": "angled_01",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "end_entry",
+          "yaw": 1.5851093575855444,
+          "start_world": {
+            "x": 20.07691256571037,
+            "y": 1057.195723741379,
+            "yaw": 1.5851093575855444,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "evidence": "Whole-body straight access envelope in existing mapped aisle; not a follower path"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Existing surveyed target retained",
+      "entry_kind": "existing"
+    },
+    {
+      "id": "angled_02",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "selectable",
+      "reason": "Existing surveyed target retained",
+      "entry_kind": "existing"
+    },
+    {
+      "id": "angled_03",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "selectable",
+      "reason": "Existing surveyed target retained",
+      "entry_kind": "existing"
+    },
+    {
+      "id": "angled_04",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "selectable",
+      "reason": "Existing surveyed target retained",
+      "entry_kind": "existing"
+    },
+    {
+      "id": "angled_05",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "selectable",
+      "reason": "Existing surveyed target retained",
+      "entry_kind": "existing"
+    },
+    {
+      "id": "angled_06",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "end_entry",
+          "yaw": -1.5458338321261187,
+          "start_world": {
+            "x": 25.400752000049327,
+            "y": 1042.0401794730267,
+            "yaw": -1.5458338321261187,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "evidence": "Whole-body straight access envelope in existing mapped aisle; not a follower path"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Existing surveyed target retained",
+      "entry_kind": "existing"
+    },
+    {
+      "id": "angled_07",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "selectable",
+      "reason": "Existing surveyed target retained",
+      "entry_kind": "existing"
+    },
+    {
+      "id": "angled_08",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "selectable",
+      "reason": "Existing surveyed target retained",
+      "entry_kind": "existing"
+    },
+    {
+      "id": "angled_09",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "selectable",
+      "reason": "Existing surveyed target retained",
+      "entry_kind": "existing"
+    },
+    {
+      "id": "angled_10",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "selectable",
+      "reason": "Existing surveyed target retained",
+      "entry_kind": "existing"
+    },
+    {
+      "id": "angled_11",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "end_entry",
+          "yaw": -1.553882220701345,
+          "start_world": {
+            "x": 15.275679325473465,
+            "y": 1027.0058026396146,
+            "yaw": -1.553882220701345,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "evidence": "Whole-body straight access envelope in existing mapped aisle; not a follower path"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Existing surveyed target retained",
+      "entry_kind": "existing"
+    },
+    {
+      "id": "bay_12",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "bay_13",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "bay_14",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "bay_15",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "end_entry",
+          "yaw": -0.4989455787325445,
+          "start_world": {
+            "x": 3.469605947788649,
+            "y": 1054.0563504951176,
+            "yaw": -0.4989455787325445,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "evidence": "Whole-body straight access envelope in existing mapped aisle; not a follower path"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "entry_kind": "end_entry"
+    },
+    {
+      "id": "bay_16",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "end_entry",
+          "yaw": -0.509608284362276,
+          "start_world": {
+            "x": 5.706732202458927,
+            "y": 1058.0655582797685,
+            "yaw": -0.509608284362276,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "evidence": "Whole-body straight access envelope in existing mapped aisle; not a follower path"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "entry_kind": "end_entry"
+    },
+    {
+      "id": "bay_17",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "end_entry",
+          "yaw": -0.5101856498735304,
+          "start_world": {
+            "x": 6.936857605247177,
+            "y": 1060.3044193765643,
+            "yaw": -0.5101856498735304,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "evidence": "Whole-body straight access envelope in existing mapped aisle; not a follower path"
+        },
+        {
+          "kind": "side_entry",
+          "yaw": -0.5101856498735304,
+          "start_world": {
+            "x": 3.8004171035271805,
+            "y": 1064.9384376732496,
+            "yaw": -0.5101856498735304,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "side": 1,
+          "evidence": "Whole-body valid goal and adjacent parallel start; maneuver success unverified"
+        },
+        {
+          "kind": "side_entry",
+          "yaw": 2.6314070037162622,
+          "start_world": {
+            "x": 6.147855993819435,
+            "y": 1063.624805054766,
+            "yaw": 2.6314070037162622,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "side": -1,
+          "evidence": "Whole-body valid goal and adjacent parallel start; maneuver success unverified"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "entry_kind": "end_entry"
+    },
+    {
+      "id": "bay_18",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "accessible",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "side_entry",
+          "yaw": -2.060639759070791,
+          "start_world": {
+            "x": 6.428720551032484,
+            "y": 1045.1591405739678,
+            "yaw": -2.060639759070791,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "side": -1,
+          "evidence": "Whole-body valid goal and adjacent parallel start; maneuver success unverified"
+        },
+        {
+          "kind": "end_entry",
+          "yaw": 1.080952894519002,
+          "start_world": {
+            "x": 9.595092432712852,
+            "y": 1046.0887130859626,
+            "yaw": 1.080952894519002,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "evidence": "Whole-body straight access envelope in existing mapped aisle; not a follower path"
+        },
+        {
+          "kind": "side_entry",
+          "yaw": 1.080952894519002,
+          "start_world": {
+            "x": 5.1631085370073455,
+            "y": 1042.7854670012211,
+            "yaw": 1.080952894519002,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "side": 1,
+          "evidence": "Whole-body valid goal and adjacent parallel start; maneuver success unverified"
+        }
+      ],
+      "state": "blocked",
+      "reason": "\ud2b9\uc218 \ud45c\uc2dc \uce78: accessible"
+    },
+    {
+      "id": "bay_19",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "end_entry",
+          "yaw": 1.079636761626669,
+          "start_world": {
+            "x": 12.631891998960501,
+            "y": 1044.4751029458516,
+            "yaw": 1.079636761626669,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "evidence": "Whole-body straight access envelope in existing mapped aisle; not a follower path"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "entry_kind": "end_entry"
+    },
+    {
+      "id": "bay_20",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "end_entry",
+          "yaw": 1.078676228643201,
+          "start_world": {
+            "x": 14.848204051892331,
+            "y": 1043.2974561301235,
+            "yaw": 1.078676228643201,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "evidence": "Whole-body straight access envelope in existing mapped aisle; not a follower path"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "entry_kind": "end_entry"
+    },
+    {
+      "id": "bay_21",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "end_entry",
+          "yaw": 1.077716741021522,
+          "start_world": {
+            "x": 17.06211793638103,
+            "y": 1042.121079780685,
+            "yaw": 1.077716741021522,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "evidence": "Whole-body straight access envelope in existing mapped aisle; not a follower path"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "entry_kind": "end_entry"
+    },
+    {
+      "id": "bay_22",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "accessible",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\ud2b9\uc218 \ud45c\uc2dc \uce78: accessible"
+    },
+    {
+      "id": "bay_23",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "side_entry",
+          "yaw": -0.5031054795663867,
+          "start_world": {
+            "x": 15.00029733033408,
+            "y": 1064.4504986757224,
+            "yaw": -0.5031054795663867,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "side": -1,
+          "evidence": "Whole-body valid goal and adjacent parallel start; maneuver success unverified"
+        },
+        {
+          "kind": "side_entry",
+          "yaw": 2.638487174023407,
+          "start_world": {
+            "x": 17.356978048665418,
+            "y": 1063.1535191107928,
+            "yaw": 2.638487174023407,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "side": 1,
+          "evidence": "Whole-body valid goal and adjacent parallel start; maneuver success unverified"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "entry_kind": "side_entry"
+    },
+    {
+      "id": "bay_24",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "pregnancy",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "end_entry",
+          "yaw": 1.0767751318746548,
+          "start_world": {
+            "x": 19.23479699339808,
+            "y": 1040.9666101000942,
+            "yaw": 1.0767751318746548,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "evidence": "Whole-body straight access envelope in existing mapped aisle; not a follower path"
+        }
+      ],
+      "state": "blocked",
+      "reason": "\ud2b9\uc218 \ud45c\uc2dc \uce78: pregnancy"
+    },
+    {
+      "id": "bay_25",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "accessible",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "end_entry",
+          "yaw": 1.0756835763282453,
+          "start_world": {
+            "x": 21.75349354932258,
+            "y": 1039.6282767773573,
+            "yaw": 1.0756835763282453,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "evidence": "Whole-body straight access envelope in existing mapped aisle; not a follower path"
+        }
+      ],
+      "state": "blocked",
+      "reason": "\ud2b9\uc218 \ud45c\uc2dc \uce78: accessible"
+    },
+    {
+      "id": "bay_26",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "side_entry",
+          "yaw": -0.5031054795663552,
+          "start_world": {
+            "x": 19.901051373925675,
+            "y": 1061.7338610876998,
+            "yaw": -0.5031054795663552,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "side": -1,
+          "evidence": "Whole-body valid goal and adjacent parallel start; maneuver success unverified"
+        },
+        {
+          "kind": "side_entry",
+          "yaw": 2.638487174023438,
+          "start_world": {
+            "x": 22.257732092257058,
+            "y": 1060.4368815227701,
+            "yaw": 2.638487174023438,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "side": 1,
+          "evidence": "Whole-body valid goal and adjacent parallel start; maneuver success unverified"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "entry_kind": "side_entry"
+    },
+    {
+      "id": "bay_27",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "bay_28",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "bay_29",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "side_entry",
+          "yaw": -0.5031054795663725,
+          "start_world": {
+            "x": 30.363889117648718,
+            "y": 1055.937073667439,
+            "yaw": -0.5031054795663725,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "side": -1,
+          "evidence": "Whole-body valid goal and adjacent parallel start; maneuver success unverified"
+        },
+        {
+          "kind": "side_entry",
+          "yaw": 2.638487174023421,
+          "start_world": {
+            "x": 32.72056983598008,
+            "y": 1054.6400941025095,
+            "yaw": 2.638487174023421,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "side": 1,
+          "evidence": "Whole-body valid goal and adjacent parallel start; maneuver success unverified"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "entry_kind": "side_entry"
+    },
+    {
+      "id": "bay_30",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "bay_31",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "bay_32",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [
+        {
+          "kind": "side_entry",
+          "yaw": -0.5031054795663681,
+          "start_world": {
+            "x": 35.57449914392753,
+            "y": 1053.0503519905483,
+            "yaw": -0.5031054795663681,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "side": -1,
+          "evidence": "Whole-body valid goal and adjacent parallel start; maneuver success unverified"
+        },
+        {
+          "kind": "side_entry",
+          "yaw": 2.6384871740234246,
+          "start_world": {
+            "x": 37.931179862258894,
+            "y": 1051.7533724256186,
+            "yaw": 2.6384871740234246,
+            "speed": 0.0,
+            "steer": 0.0,
+            "gear": -1
+          },
+          "side": 1,
+          "evidence": "Whole-body valid goal and adjacent parallel start; maneuver success unverified"
+        }
+      ],
+      "state": "selectable",
+      "reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "entry_kind": "side_entry"
+    },
+    {
+      "id": "bay_33",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "bay_34",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "bay_35",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "bay_36",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "map_P000000",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\ucc28\uccb4 \uc804\uccb4\uc640 \uc548\uc804 \uc5ec\uc720\uac00 \uce78\uc5d0 \ub4e4\uc5b4\uac00\uc9c0 \uc54a\uc74c"
+    },
+    {
+      "id": "map_P000002",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\ucc28\uccb4 \uc804\uccb4\uc640 \uc548\uc804 \uc5ec\uc720\uac00 \uce78\uc5d0 \ub4e4\uc5b4\uac00\uc9c0 \uc54a\uc74c"
+    },
+    {
+      "id": "map_P000005",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\ucc28\uccb4 \uc804\uccb4\uc640 \uc548\uc804 \uc5ec\uc720\uac00 \uce78\uc5d0 \ub4e4\uc5b4\uac00\uc9c0 \uc54a\uc74c"
+    },
+    {
+      "id": "map_P000009",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\ucc28\uccb4 \uc804\uccb4\uc640 \uc548\uc804 \uc5ec\uc720\uac00 \uce78\uc5d0 \ub4e4\uc5b4\uac00\uc9c0 \uc54a\uc74c"
+    },
+    {
+      "id": "map_P000014",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\ucc28\uccb4 \uc804\uccb4\uc640 \uc548\uc804 \uc5ec\uc720\uac00 \uce78\uc5d0 \ub4e4\uc5b4\uac00\uc9c0 \uc54a\uc74c"
+    },
+    {
+      "id": "map_P000020",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\ucc28\uccb4 \uc804\uccb4\uc640 \uc548\uc804 \uc5ec\uc720\uac00 \uce78\uc5d0 \ub4e4\uc5b4\uac00\uc9c0 \uc54a\uc74c"
+    },
+    {
+      "id": "map_P000090",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "map_P000104",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "map_P000119",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "map_P000135",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "map_P000350",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "map_P000377",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "map_P000405",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "map_P001769",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "map_P001829",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "map_P002079",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    },
+    {
+      "id": "map_P002144",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "map_kind": "ordinary",
+      "policy_success": "UNVERIFIED",
+      "occupancy": "UNKNOWN",
+      "access_options": [],
+      "state": "blocked",
+      "reason": "\uc5f0\uacb0 \ud1b5\ub85c/\uc9c4\uc785 \uc790\uc138 \ubbf8\ud655\uc778"
+    }
+  ],
+  "raw_records": [
+    {
+      "map_id": "A5256W000003",
+      "polygon": [
+        [
+          15.474386542860884,
+          1053.897717455402
+        ],
+        [
+          18.777710270078387,
+          1053.9590216064826
+        ],
+        [
+          18.936645352921914,
+          1048.9906233963557
+        ],
+        [
+          15.597550906823017,
+          1048.912852650974
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual_alias",
+      "bay_ids": [
+        "bay_22"
+      ]
+    },
+    {
+      "map_id": "A5256W000004",
+      "polygon": [
+        [
+          19.015157282992732,
+          1046.055235933978
+        ],
+        [
+          18.936645352921914,
+          1048.9906233963557
+        ],
+        [
+          18.777710270078387,
+          1053.9590216064826
+        ],
+        [
+          18.72281247045612,
+          1056.083328669425
+        ],
+        [
+          21.203475762915332,
+          1056.1215870929882
+        ],
+        [
+          26.267886555579025,
+          1053.3677646010183
+        ],
+        [
+          26.570951940550003,
+          1043.3928235033527
+        ],
+        [
+          24.09691471105907,
+          1043.3402995234355
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Need four individual bay corners",
+      "bay_ids": [
+        "angled_01",
+        "angled_02",
+        "angled_03",
+        "angled_04",
+        "angled_05",
+        "angled_06"
+      ]
+    },
+    {
+      "map_id": "A5256W000005",
+      "polygon": [
+        [
+          14.520932395302225,
+          1066.0370034622028
+        ],
+        [
+          15.623162980831694,
+          1068.036862145178
+        ],
+        [
+          41.09587575530168,
+          1054.161704251077
+        ],
+        [
+          39.983787449251395,
+          1052.2140030097216
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Not a supported individual passenger-car bay",
+      "bay_ids": [
+        "bay_23",
+        "bay_26",
+        "bay_29",
+        "bay_32"
+      ]
+    },
+    {
+      "map_id": "A5256W000006",
+      "polygon": [
+        [
+          4.739380179264117,
+          1038.3947424823418
+        ],
+        [
+          6.916259043675382,
+          1038.4670071536675
+        ],
+        [
+          16.26986037066672,
+          1033.303541280795
+        ],
+        [
+          16.47069709439529,
+          1028.3115858845413
+        ],
+        [
+          14.088820967066567,
+          1028.2582880095579
+        ],
+        [
+          4.877969424123876,
+          1033.4576306096278
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Need four individual bay corners",
+      "bay_ids": [
+        "angled_07",
+        "angled_08",
+        "angled_09",
+        "angled_10",
+        "angled_11"
+      ]
+    },
+    {
+      "map_id": "A5256W000007",
+      "polygon": [
+        [
+          6.4689969619503245,
+          1062.0539722694084
+        ],
+        [
+          4.043713943567127,
+          1057.5396964377724
+        ],
+        [
+          -0.22659591515548527,
+          1060.0077745071612
+        ],
+        [
+          2.204486406117212,
+          1064.3091141860932
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Not a supported individual passenger-car bay",
+      "bay_ids": [
+        "bay_16",
+        "bay_17"
+      ]
+    },
+    {
+      "map_id": "A5256W000008",
+      "polygon": [
+        [
+          3.0351910531753674,
+          1055.8308696006425
+        ],
+        [
+          1.820920970698353,
+          1053.6990689812228
+        ],
+        [
+          -2.4368232160340995,
+          1056.124272981193
+        ],
+        [
+          -1.1994742362294346,
+          1058.2965914420784
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual_alias",
+      "bay_ids": [
+        "bay_15"
+      ]
+    },
+    {
+      "map_id": "A5256W000009",
+      "polygon": [
+        [
+          -6.236366268713027,
+          1038.8598149055615
+        ],
+        [
+          -7.445244071306661,
+          1036.652070356533
+        ],
+        [
+          -11.876357314700726,
+          1039.1275823344477
+        ],
+        [
+          -10.618764673592523,
+          1041.2951780254953
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual_alias",
+      "bay_ids": [
+        "bay_12"
+      ]
+    },
+    {
+      "map_id": "A5256W000010",
+      "polygon": [
+        [
+          -8.341726109327283,
+          1035.0743465228006
+        ],
+        [
+          -10.786719410854857,
+          1030.6895753382705
+        ],
+        [
+          -15.199974865361582,
+          1033.125999446027
+        ],
+        [
+          -12.693138975824695,
+          1037.5076127066277
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Not a supported individual passenger-car bay",
+      "bay_ids": []
+    },
+    {
+      "map_id": "A5256W000011",
+      "polygon": [
+        [
+          38.53087339660851,
+          1044.099917051848
+        ],
+        [
+          42.4057959310594,
+          1041.9738864987157
+        ],
+        [
+          39.97736157756299,
+          1037.578861572314
+        ],
+        [
+          35.97626741667045,
+          1039.7662905454636
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Not a supported individual passenger-car bay",
+      "bay_ids": [
+        "bay_33",
+        "bay_34"
+      ]
+    },
+    {
+      "map_id": "A5256W000012",
+      "polygon": [
+        [
+          46.5709549303283,
+          1036.948433299549
+        ],
+        [
+          47.14038417994743,
+          1034.7200369406492
+        ],
+        [
+          42.199157470080536,
+          1033.4573894743808
+        ],
+        [
+          41.629728221159894,
+          1035.6857858342119
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual_alias",
+      "bay_ids": [
+        "bay_36"
+      ]
+    },
+    {
+      "map_id": "A5256W000013",
+      "polygon": [
+        [
+          27.61229322553845,
+          1024.3594789765775
+        ],
+        [
+          31.61315522826044,
+          1022.2294403593987
+        ],
+        [
+          29.21465854695998,
+          1017.8422757084481
+        ],
+        [
+          25.188536845438648,
+          1019.9942964827642
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Not a supported individual passenger-car bay",
+      "bay_ids": [
+        "bay_27",
+        "bay_28"
+      ]
+    },
+    {
+      "map_id": "A5256W000014",
+      "polygon": [
+        [
+          40.89687349268934,
+          1023.4335183678195
+        ],
+        [
+          30.260455403884407,
+          1029.1833622227423
+        ],
+        [
+          31.36376387544442,
+          1031.2014579609968
+        ],
+        [
+          42.002825826290064,
+          1025.4724251171574
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Not a supported individual passenger-car bay",
+      "bay_ids": []
+    },
+    {
+      "map_id": "A5256W000015",
+      "polygon": [
+        [
+          42.76917255856097,
+          1027.330274633132
+        ],
+        [
+          32.24881164444378,
+          1032.8945174533874
+        ],
+        [
+          33.334467124019284,
+          1034.9221644108184
+        ],
+        [
+          43.798645480303094,
+          1029.3187743579037
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Not a supported individual passenger-car bay",
+      "bay_ids": [
+        "bay_31",
+        "bay_35"
+      ]
+    },
+    {
+      "map_id": "A5256W000016",
+      "polygon": [
+        [
+          9.963845799560659,
+          1021.3871379839256
+        ],
+        [
+          7.526510390162002,
+          1017.1363267558627
+        ],
+        [
+          -4.332092672295403,
+          1023.5407463428564
+        ],
+        [
+          -1.845015722035896,
+          1027.8783088228665
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Not a supported individual passenger-car bay",
+      "bay_ids": []
+    },
+    {
+      "map_id": "A5256W000038",
+      "polygon": [
+        [
+          17.562252438627183,
+          1040.6518796235323
+        ],
+        [
+          15.151913258130662,
+          1036.235606157221
+        ],
+        [
+          8.546000128961168,
+          1039.8410194898024
+        ],
+        [
+          10.965167644899338,
+          1044.2504080417566
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Not a supported individual passenger-car bay",
+      "bay_ids": [
+        "bay_19",
+        "bay_20",
+        "bay_21"
+      ]
+    },
+    {
+      "map_id": "A5256W000039",
+      "polygon": [
+        [
+          33.10872777790064,
+          1021.3594073024578
+        ],
+        [
+          35.34555056260433,
+          1022.0441191419959
+        ],
+        [
+          36.83846936270129,
+          1017.1257054312155
+        ],
+        [
+          34.63498954667011,
+          1016.4603622844443
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual_alias",
+      "bay_ids": [
+        "bay_30"
+      ]
+    },
+    {
+      "map_id": "A5256W000052",
+      "polygon": [
+        [
+          5.663831237528939,
+          1041.4140662350692
+        ],
+        [
+          8.075045024219435,
+          1045.8268904890865
+        ],
+        [
+          10.965167644899338,
+          1044.2504080417566
+        ],
+        [
+          8.546000128961168,
+          1039.8410194898024
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual_alias",
+      "bay_ids": [
+        "bay_18"
+      ]
+    },
+    {
+      "map_id": "A5256W000053",
+      "polygon": [
+        [
+          20.242850549693685,
+          1033.457045066636
+        ],
+        [
+          17.33608303539222,
+          1035.043517390266
+        ],
+        [
+          19.722617336374242,
+          1039.4734599548392
+        ],
+        [
+          22.647589512111153,
+          1037.8779680328444
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual_alias",
+      "bay_ids": [
+        "bay_25"
+      ]
+    },
+    {
+      "map_id": "A5256W000059",
+      "polygon": [
+        [
+          -3.7092129643424414,
+          1053.8002601787448
+        ],
+        [
+          0.6830873758299276,
+          1051.3931600260548
+        ],
+        [
+          -1.8721230031223968,
+          1047.0710369129665
+        ],
+        [
+          -6.179683530819602,
+          1049.468408727087
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Not a supported individual passenger-car bay",
+      "bay_ids": [
+        "bay_13",
+        "bay_14"
+      ]
+    },
+    {
+      "map_id": "A5256W000002",
+      "polygon": [
+        [
+          15.151913258130662,
+          1036.235606157221
+        ],
+        [
+          17.562252438627183,
+          1040.6518796235323
+        ],
+        [
+          19.722617336374242,
+          1039.4734599548392
+        ],
+        [
+          17.33608303539222,
+          1035.043517390266
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual_alias",
+      "bay_ids": [
+        "bay_24"
+      ]
+    },
+    {
+      "map_id": "P000000",
+      "polygon": [
+        [
+          34.691101,
+          1124.358398
+        ],
+        [
+          29.860912,
+          1124.155273
+        ],
+        [
+          29.890799,
+          1121.878662
+        ],
+        [
+          34.396229,
+          1122.06604
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000000"
+      ]
+    },
+    {
+      "map_id": "P000002",
+      "polygon": [
+        [
+          32.997601,
+          1121.776001
+        ],
+        [
+          28.462397,
+          1121.585938
+        ],
+        [
+          28.508661,
+          1119.319702
+        ],
+        [
+          32.996044,
+          1119.507446
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000002"
+      ]
+    },
+    {
+      "map_id": "P000005",
+      "polygon": [
+        [
+          31.512865,
+          1119.208862
+        ],
+        [
+          27.034418,
+          1119.021362
+        ],
+        [
+          27.075172,
+          1116.716309
+        ],
+        [
+          31.551647,
+          1116.903809
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000005"
+      ]
+    },
+    {
+      "map_id": "P000009",
+      "polygon": [
+        [
+          30.077114,
+          1116.598999
+        ],
+        [
+          25.571642,
+          1116.4104
+        ],
+        [
+          25.664841,
+          1114.148438
+        ],
+        [
+          30.163855,
+          1114.358398
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000009"
+      ]
+    },
+    {
+      "map_id": "P000014",
+      "polygon": [
+        [
+          28.641953,
+          1114.034912
+        ],
+        [
+          24.151875,
+          1113.833496
+        ],
+        [
+          24.242048,
+          1111.595093
+        ],
+        [
+          28.728163,
+          1111.832397
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000014"
+      ]
+    },
+    {
+      "map_id": "P000020",
+      "polygon": [
+        [
+          27.214525,
+          1111.505737
+        ],
+        [
+          22.628431,
+          1111.280396
+        ],
+        [
+          22.724403,
+          1109.030396
+        ],
+        [
+          27.30142,
+          1109.307495
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000020"
+      ]
+    },
+    {
+      "map_id": "P000090",
+      "polygon": [
+        [
+          19.959129,
+          1095.782349
+        ],
+        [
+          15.769564,
+          1098.111084
+        ],
+        [
+          14.665316,
+          1096.119019
+        ],
+        [
+          18.854837,
+          1093.790527
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000090"
+      ]
+    },
+    {
+      "map_id": "P000104",
+      "polygon": [
+        [
+          21.172115,
+          1097.976196
+        ],
+        [
+          16.981565,
+          1100.301636
+        ],
+        [
+          15.879074,
+          1098.308716
+        ],
+        [
+          20.069878,
+          1095.983887
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000104"
+      ]
+    },
+    {
+      "map_id": "P000119",
+      "polygon": [
+        [
+          22.382956,
+          1100.152954
+        ],
+        [
+          18.186712,
+          1102.479736
+        ],
+        [
+          17.083063,
+          1100.48584
+        ],
+        [
+          21.27466,
+          1098.161011
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000119"
+      ]
+    },
+    {
+      "map_id": "P000135",
+      "polygon": [
+        [
+          23.598383,
+          1102.348755
+        ],
+        [
+          19.406189,
+          1104.67981
+        ],
+        [
+          18.268726,
+          1102.628296
+        ],
+        [
+          22.463669,
+          1100.300781
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000135"
+      ]
+    },
+    {
+      "map_id": "P000350",
+      "polygon": [
+        [
+          10.883673,
+          1089.773438
+        ],
+        [
+          15.594653,
+          1091.491821
+        ],
+        [
+          16.260281,
+          1089.312134
+        ],
+        [
+          11.75636,
+          1087.66272
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000350"
+      ]
+    },
+    {
+      "map_id": "P000377",
+      "polygon": [
+        [
+          9.15029,
+          1086.534424
+        ],
+        [
+          13.656549,
+          1088.176636
+        ],
+        [
+          14.414687,
+          1086.063843
+        ],
+        [
+          9.933917,
+          1084.384399
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000377"
+      ]
+    },
+    {
+      "map_id": "P000405",
+      "polygon": [
+        [
+          7.290465,
+          1083.162354
+        ],
+        [
+          11.763165,
+          1084.808716
+        ],
+        [
+          12.534986,
+          1082.685669
+        ],
+        [
+          8.065382,
+          1081.046509
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P000405"
+      ]
+    },
+    {
+      "map_id": "P001710",
+      "polygon": [
+        [
+          9.650784,
+          1113.944214
+        ],
+        [
+          12.107079,
+          1112.580444
+        ],
+        [
+          5.843508,
+          1101.36499
+        ],
+        [
+          3.386433,
+          1102.734863
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "area_group",
+      "reason": "Not a supported individual passenger-car bay",
+      "bay_ids": []
+    },
+    {
+      "map_id": "P001769",
+      "polygon": [
+        [
+          17.701672,
+          1128.392456
+        ],
+        [
+          20.102819,
+          1126.986572
+        ],
+        [
+          17.767338,
+          1122.77478
+        ],
+        [
+          15.308618,
+          1124.225708
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P001769"
+      ]
+    },
+    {
+      "map_id": "P001829",
+      "polygon": [
+        [
+          15.205974,
+          1124.040527
+        ],
+        [
+          17.664785,
+          1122.588989
+        ],
+        [
+          15.359752,
+          1118.40686
+        ],
+        [
+          12.966876,
+          1119.730835
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P001829"
+      ]
+    },
+    {
+      "map_id": "P002079",
+      "polygon": [
+        [
+          0.13121,
+          1096.938354
+        ],
+        [
+          2.651663,
+          1095.602417
+        ],
+        [
+          0.323886,
+          1091.407104
+        ],
+        [
+          -2.161301,
+          1092.790161
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P002079"
+      ]
+    },
+    {
+      "map_id": "P002144",
+      "polygon": [
+        [
+          -2.264344,
+          1092.60376
+        ],
+        [
+          0.221854,
+          1091.223145
+        ],
+        [
+          -2.120557,
+          1087.008423
+        ],
+        [
+          -4.534086,
+          1088.350098
+        ]
+      ],
+      "occupancy": "UNKNOWN",
+      "source": "MGEO_PARKING_SPACE_SET",
+      "kind": "individual",
+      "bay_ids": [
+        "map_P002144"
+      ]
+    }
+  ],
+  "selectable_targets": [
+    "angled_01",
+    "angled_02",
+    "angled_03",
+    "angled_04",
+    "angled_05",
+    "angled_06",
+    "angled_07",
+    "angled_08",
+    "angled_09",
+    "angled_10",
+    "angled_11",
+    "bay_15",
+    "bay_16",
+    "bay_17",
+    "bay_19",
+    "bay_20",
+    "bay_21",
+    "bay_23",
+    "bay_26",
+    "bay_29",
+    "bay_32"
+  ],
+  "source_map_records": 38,
+  "individual_bays": 53,
+  "selectable": 21,
+  "blocked": 32,
+  "old_targets": 11,
+  "source_sha256": {
+    "src/morai_navigation/maps/katri/parking_space_set.json": "e656c339bf1d11331d2d7e2b4b7be2c6a6ff086068e9a93b364d8da8a351d7a5",
+    "config/topdown_parking_lines.json": "5940f6610dd27000f59fbd178e04e6ac549bb45867ef0e8090c9067bfe58a5a6"
+  }
+}

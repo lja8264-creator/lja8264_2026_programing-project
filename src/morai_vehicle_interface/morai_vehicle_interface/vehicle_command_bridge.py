@@ -17,7 +17,7 @@ from rclpy.qos import QoSProfile, DurabilityPolicy
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from morai_common.occupancy import decode_occupancy,stamp_seconds
-from morai_common.safety import VehicleEnvelope,braking_envelope,arrival_times
+from morai_common.safety import VehicleEnvelope,braking_envelope,arrival_times,anticipatory_braking_cap
 from morai_common.collision import collision_mask
 from morai_common.body_clearance import observed_body_clearance
 from morai_common.traffic_constraint import traffic_constraint_limit
@@ -133,7 +133,9 @@ class VehicleCommandBridge(Node):
                     'stale_timeout': .3, 'frame_id': 'mgeo_local',
                     'hold_steering_on_stop':False,'traffic_light_fsm_enabled':False,
                     'longitudinal_control_mode':'velocity','longitudinal_speed_gain':1.,
-                    'longitudinal_pid_enabled':False,'speed_pid_kp':1.2,'speed_pid_ki':.25,'speed_pid_kd':.08,
+                    'anticipatory_braking_enabled':False,'anticipatory_braking_deceleration_mps2':1.2,
+                    'anticipatory_braking_preview_s':.25,'anticipatory_braking_speed_reserve_mps':.5,
+                    'longitudinal_pid_enabled':False,'speed_pid_deceleration_feedforward':False,'speed_pid_kp':1.2,'speed_pid_ki':.25,'speed_pid_kd':.08,
                     'speed_pid_integral_limit':.35,'speed_pid_derivative_tau':.15,
                     'longitudinal_max_accel_mps2':1.,'longitudinal_max_decel_mps2':1.,
                     'safety_enabled':False,'safety_latch_enabled':True,'auto_safety_recovery':False,'recover_clearance_near_miss':False,'safety_latch_restore_path':'',
@@ -157,10 +159,15 @@ class VehicleCommandBridge(Node):
             raise ValueError('Nominal acceleration exceeds configured driving/braking policy')
         self.speed_pid=(SpeedPID(self.cfg['speed_pid_kp'],self.cfg['speed_pid_ki'],self.cfg['speed_pid_kd'],
             self.cfg['speed_pid_integral_limit'],self.cfg['speed_pid_derivative_tau'],
-            self.cfg['longitudinal_max_accel_mps2'],self.cfg['longitudinal_max_decel_mps2'])
+            self.cfg['longitudinal_max_accel_mps2'],self.cfg['longitudinal_max_decel_mps2'],
+            deceleration_feedforward=self.cfg['speed_pid_deceleration_feedforward'])
             if self.cfg['longitudinal_pid_enabled'] else None)
         if self.speed_pid is not None and self.cfg['longitudinal_control_mode']!='acceleration':
             raise ValueError('Speed PID requires MORAI acceleration mode')
+        if not (0<self.cfg['anticipatory_braking_deceleration_mps2']<=self.cfg['safety_deceleration_mps2']
+                and 0<=self.cfg['anticipatory_braking_preview_s']<=.5
+                and 0<=self.cfg['anticipatory_braking_speed_reserve_mps']<=1.):raise ValueError('Invalid anticipatory braking settings')
+        self.curvature_rate=0.;self.last_curvature_sample=None
         self.last_sent_acceleration=None
         self.traffic_route=None;self.traffic_constraint=None;self.traffic_rx=0.;self.traffic_pause_key=None
         self.state = self.command = None
@@ -198,8 +205,8 @@ class VehicleCommandBridge(Node):
             self.create_subscription(String,'/behavior/traffic_light_constraint',self.on_traffic_constraint,1)
             self.create_subscription(RoutePlan,'/planning/route',self.on_traffic_route,
                 QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL))
-        self.safety_pub=self.create_publisher(String,'/safety/status',10)
-        self.safe_command_pub=self.create_publisher(VehicleControl,'/safety/safe_control_cmd',10)
+        self.safety_pub=self.create_publisher(String,'/safety/status' if self.cfg['drive_enabled'] else '~/preview_safety_status',10)
+        self.safe_command_pub=self.create_publisher(VehicleControl,'/safety/safe_control_cmd' if self.cfg['drive_enabled'] else '~/preview_safe_control_cmd',10)
         self.create_subscription(String,'/planning/steering_alignment',self.on_alignment_proposal,1)
         self.create_subscription(RoutePlan,'/planning/route',self.on_alignment_route,
             QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL))
@@ -298,6 +305,12 @@ class VehicleCommandBridge(Node):
                 turn=(yaw-old_yaw+math.pi)%(2*math.pi)-math.pi
                 measured=turn/dt/abs(msg.twist.linear.x)
                 self.curvature=.7*self.curvature+.3*measured
+        previous=getattr(self,'last_curvature_sample',None)
+        if previous is not None and .01<=t-previous[0]<=.3 and previous[2]==msg.map_id and abs(msg.twist.linear.x)>.5:
+            raw=(self.curvature-previous[1])/(t-previous[0])
+            self.curvature_rate=.5*getattr(self,'curvature_rate',0.)+.5*float(np.clip(raw,-.2,.2))
+        elif previous is None or t!=previous[0] or abs(msg.twist.linear.x)<=.5:self.curvature_rate=0.
+        if previous is None or t>previous[0]:self.last_curvature_sample=(t,self.curvature,msg.map_id)
         self.last_pose=(t,p.x,p.y,yaw,msg.map_id)
 
     def on_obstacles(self,msg):self.tracked=msg;self.tracked_rx=time.monotonic()
@@ -307,6 +320,7 @@ class VehicleCommandBridge(Node):
         angle=command.steering_tire_angle if command is not None else None
         return dict(source_node='vehicle_command_bridge',stamp_s=self.get_clock().now().nanoseconds/1e9,
                     state_stamp_s=stamp_seconds(self.state.header.stamp) if self.state is not None else None,
+                    obstacle_stamp_s=stamp_seconds(self.tracked.header.stamp) if getattr(self,'tracked',None) is not None else None,
                     map_id=int(self.state.map_id) if self.state is not None else None,
                     measured_curvature=float(self.curvature) if math.isfinite(self.curvature) else None,
                     sent_curvature=math.tan(self.last_sent_angle)/self.cfg['wheelbase'] if getattr(self,'last_sent_stamp',None) is not None else None,
@@ -358,6 +372,14 @@ class VehicleCommandBridge(Node):
                         # Evidence must never prevent or release an emergency.
                         self.safety_latch_event=dict(captured_at=now,reason=result['reason'],diagnostic_error=str(error))
                     self.get_logger().warning('Safety latch trigger: '+json.dumps(self.safety_latch_event))
+            if self.cfg.get('anticipatory_braking_enabled',False) and not result['emergency']:
+                soft=anticipatory_braking_cap([p.x,p.y,yaw,state.twist.linear.x],objects,self.envelope,
+                    requested,curvature,now-stamp_seconds(self.tracked.header.stamp),
+                    reaction=self.cfg['safety_reaction_s'],deceleration=self.cfg['anticipatory_braking_deceleration_mps2'],
+                    clearance=self.cfg['safety_clearance_m'],curvature_rate=self.curvature_rate,
+                    preview_s=self.cfg['anticipatory_braking_preview_s'],speed_reserve=self.cfg['anticipatory_braking_speed_reserve_mps'])
+                result['anticipatory_braking']=soft
+                result['speed_cap_mps']=min(result['speed_cap_mps'],soft['speed_cap_mps'])
             result['steering_alignment_ready']=aligned
             result['safety_latch_enabled']=self.cfg['safety_latch_enabled']
             result.update(input_valid=True,emergency_latched=self.safety_latched)
@@ -594,8 +616,12 @@ class VehicleCommandBridge(Node):
             self.active_map = s.map_id
             self.active = True
             self.brake_until = 0.
-            self.send(min(c.target_speed_mps, self.cfg['max_speed_kmh']/3.6,safety['speed_cap_mps']),
-                      c.steering_tire_angle, False)
+            target=min(c.target_speed_mps,self.cfg['max_speed_kmh']/3.6,safety['speed_cap_mps'])
+            # An ordinary zero-speed ceiling keeps the mission armed. PID
+            # handles the moving phase; brake hold starts only near rest.
+            hold=bool(self.cfg.get('anticipatory_braking_enabled',False)
+                and c.target_speed_mps>.01 and target<=.01 and abs(s.twist.linear.x)<=.1)
+            self.send(target,c.steering_tire_angle,hold)
         else:
             if self.active:
                 self.blocked = True

@@ -20,6 +20,9 @@ def observation_contract(config):
         schema+='__control_history_v1';names+=['last_target_steer/max','last_target_speed/max','stopped_time/5']
     if config.get('observation',{}).get('drivable_rays',False):
         schema+='__drivable_rays_v1';names+=[f'drivable_ray_{i}/12' for i in range(16)]
+    if config.get('observation',{}).get('forward_entry',False):
+        schema+='__forward_entry_v1'
+        names+=['entry_required','entry_remaining/12','entry_heading_sin','entry_heading_cos']
     return schema,names
 
 

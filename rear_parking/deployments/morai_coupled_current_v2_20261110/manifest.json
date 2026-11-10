@@ -1,0 +1,16 @@
+{
+  "source": "rear_parking/runs/coupled_current_20261110_01/ppo/final",
+  "supervised_warm_start": true,
+  "additional_ppo_steps_in_this_bundle": 8192,
+  "policy_timesteps": 2526130,
+  "planner_at_inference": false,
+  "automatic_deployment": false,
+  "morai_success_verified": false,
+  "files": {
+    "config.yaml": "3eac77a6ffe9892d5894e66914c6f29bb731a2ab437d8e0fd358e3f5df1b2f7f",
+    "model.zip": "9153fea5bf7e9049783745ef8e838f1e3de2ca132f6ce0562fe0c0e9002bc7a0",
+    "vecnormalize.pkl": "327c36f0472b10e28f1eb083dc9ecc3e080782a08ea857ac76755a0e40737b7a",
+    "metadata.json": "3ff82e315d61dfc3d012289f353f16362e73d97bd925a1f71a61e8bb7c5ba48b"
+  },
+  "runtime_sha256": "c8290b43a088b833ba9aef94cd434d51ea2efafe4ae25e0ec61035c635c7c941"
+}

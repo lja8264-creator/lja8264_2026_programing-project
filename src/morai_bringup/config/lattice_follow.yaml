@@ -1,41 +1,15 @@
 lattice_inspector:
   ros__parameters:
-    # Additional MORAI stopping reserve, after vehicle footprint and margins.
-    safety_clearance_m: 1.0
-    # MORAI user-selected policy: displayed noncontact candidate lines may be
-    # local paths. Physical road/steering checks and the live bridge remain.
-    polyline_local_paths: true
-    # Only the merge back to global must prove the complete vehicle sweep.
-    return_full_body_checks: true
-    # Continue exact GLOBAL tracking across a small corner-exit deviation.
     global_entry_distance_m: 1.0
     global_entry_heading_rad: 0.4
-    # First pair by bumper gap: >=3m 2/4; 2..3m 1/5; below 2m 0/6.
-    # If that pair is unavailable, continue through the other lateral pairs.
-    distance_candidate_selection_enabled: true
-    # Keep a band until the measured gap crosses its threshold by 20cm.
-    distance_candidate_hysteresis_m: 0.2
-    # Prefer a wider complete pass initially; narrower valid lines remain usable.
-    candidate_preferred_clearance_m: 0.30
-    candidate_handoff_enabled: true
-    # Distance chooses the initial pair; a valid avoidance survives band changes.
-    retain_avoidance_until_blocked: true
-    candidate_bundle_size: 7
-    # Shorter quintic lateral transition gives more pronounced local curves.
-    transition: 13.0
     collision_prefix_enabled: true
-    # Bumper gap at a collision-truncated endpoint, not a high-speed exemption.
     obstacle_follow_gap_m: 2.0
     avoidance_distance_enabled: true
-    # Retain the former 16m transition + 3.5m body trigger floor.
-    avoidance_trigger_min_m: 19.5
+    avoidance_trigger_min_m: 0.0
     prioritize_global_return: true
     independent_return_confirmation: true
     continuous_return_enabled: true
     immediate_safe_return_enabled: true
-    # A freshly checked, speed-feasible return wins over distance-pair avoidance.
-    fast_global_return_enabled: true
-    # Approach on a checked prefix until speed-dependent avoidance range.
     early_avoidance_search_enabled: false
     cruise_lane_change_enabled: false
     smooth_avoidance_enabled: true
@@ -45,31 +19,20 @@ lattice_inspector:
     return_enabled: true
     return_max_solve_s: 0.1
     return_preferred_road_clearance_m: 0.1
-    # Clear cruising targets 30; anticipate braking requirements on the actual
-    # active global/local/return curve, independently of side-candidate colors.
-    guard_preview_enabled: true
+    guard_preview_enabled: false
     guard_preview_maneuvers_only: false
-    # Plan for the oldest still-valid scan, rather than assuming that a very
-    # fresh scan stays equally fresh throughout computation and speed response.
     guard_preview_sensor_age_reserve_s: 0.5
-    # Acceleration-mode bridge braking is bounded at 2m/s².
-    # Reserve headroom with a 1.8m/s² finite-path braking plan.
-    guard_planning_deceleration_mps2: 1.8
-    # Keep 60 km/h on clear straights; anticipate actual active-path bends
-    # using the existing speed policy, without changing Stage1 motion checks.
+    guard_planning_deceleration_mps2: 1.2
     tracking_curvature_speed_profile: true
-    # Normal road speed is owned by the executor's turn-angle preview.
-    road_angle_speed_profile_enabled: true
     tracking_lateral_acceleration_mps2: 1.5
-    # Geometry is only a restart/replan search seed. New-route, latest-input
-    # full validation remains mandatory; no sensor data/authority is cached.
-    global_curve_seed_path: "~/.ros/morai_navigation/global_curve_seed.json"
+    global_curve_seed_path: ~/.ros/morai_navigation/global_curve_seed.json
     global_curve_seed_write_period_s: 1.0
     guard_controller_preview: true
     guard_preview_max_samples: 6
-    # Additional near-term controller samples; retain all six original ones.
     guard_preview_near_samples_enabled: true
-    guard_preview_near_samples_m: [0.5, 3.0]
+    guard_preview_near_samples_m:
+    - 0.5
+    - 3.0
     guard_preview_controller_rollout: true
     guard_preview_full_controller_rollout: true
     update_period_s: 0.2
@@ -78,119 +41,91 @@ lattice_inspector:
     turn_max_deviation_m: 1.3
     turn_preview_extension_m: 15.0
     turn_knot_spacing_m: 5.0
-    # Dense validated body clearance, retaining reserve for tracking error.
     turn_road_buffer_m: 0.15
     turn_curvature_ratio: 0.98
     turn_max_iterations: 30
     turn_retry_s: 1.0
     turn_max_solve_s: 4.0
+    road_angle_speed_profile_enabled: true
 global_planner:
   ros__parameters:
     route_regularization_sigma_m: 6.0
-traffic_light_fsm:
-  ros__parameters:
-    # Later, firmer signal braking, below the bridge's 2m/s² bound.
-    deceleration_mps2: 1.8
-    # Include the acceleration-mode PID's tracking response in stop clearance.
-    response_s: 1.0
 path_tracker:
   ros__parameters:
-    # Target rises faster; actual acceleration stays bounded by the bridge at 2.
     command_speed_rise_mps2: 3.0
+    terminal_pid_stop_enabled: true
     resume_started_mission: true
-    # Optional simulation restart policy; the launch argument explicitly
-    # enables both tracker and independent bridge. Manual stops remain sticky.
     auto_safety_recovery: false
     recover_clearance_near_miss: true
     safety_recovery_clear_s: 0.6
     safety_recovery_max_per_route: 3
     safety_recovery_rpc_timeout_s: 2.0
-    # Reacquire motion with a bounded target; the normal supervised profile
-    # takes over after fresh feedback and observed forward movement.
     safety_recovery_probe_speed_mps: 1.0
-    corner_speed_hold_enabled: true
+    corner_speed_hold_enabled: false
     corner_angle_speed_profile_enabled: true
     corner_tracking_lateral_acceleration_mps2: 4.5
     corner_hold_lateral_acceleration_mps2: 1.5
-    # Match the configured bridge acceleration ceiling when a bend clears.
     corner_speed_release_accel_mps2: 3.0
     corner_finite_clearance_recovery_enabled: true
     corner_low_speed_ramp_enabled: true
     speed_limit_release_s: 0.2
     speed_limit_release_scans: 2
-    # Recorded 30 km/h S bend needs 1.8795 normalized steering units/s.
-    # Keep the physical tire-angle limit; remove the legacy 0.7/s software lag.
     steering_rate_per_second: 2.0
     curvature_lookahead: true
-    # Shared with the guardian rollout; metres and speed in m/s.
     lookahead_base_m: 2.0
     lookahead_time_s: 0.55
-    # The recorded A219BS010612 corner exits the road with the 1.2s floor.
-    # 0.6s retains the straight lookahead and follows the tight turn sooner.
     minimum_lookahead_time_s: 0.6
+    control_prediction_s: 0.1
     maximum_lookahead_m: 12.0
     turn_preview_angle: 0.35
     minimum_lookahead_m: 1.5
 local_path_executor:
   ros__parameters:
-    return_full_body_checks: true
     global_entry_distance_m: 1.0
     global_entry_heading_rad: 0.4
-    candidate_handoff_enabled: true
-    retain_avoidance_until_blocked: true
-    # Preempt a narrowing line only when a currently enterable line is wider.
-    candidate_switch_clearance_m: 0.15
-    candidate_replacement_clearance_m: 0.30
-    safety_clearance_m: 1.0
-    polyline_local_paths: true
-    # Road-corner cap only: never on lateral avoidance / return proposals.
     curve_speed_preview_enabled: true
     curve_reference_only: true
     smooth_terminal_stop_enabled: true
     terminal_response_s: 0.5
-    curve_angle_speed_profile: true
-    curve_angle_curvature_weighting: true
-    curve_gentle_curvature: 0.008
-    curve_sharp_curvature: 0.04
-    # Very small-radius bends need less than the nominal 30km/h target.
-    curve_tight_curvature_threshold: 0.08
-    curve_tight_curve_lateral_acceleration_mps2: 4.5
     curve_minimum_heading_change_rad: 0.08726646259971647
-    curve_sustained_turn_rad: 0.08726646259971647
     curve_curvature_threshold: 0.003
     curve_corner_speed_mps: 8.333333333333334
     curve_lateral_acceleration_mps2: 1.0
-    curve_deceleration_mps2: 1.5
+    curve_deceleration_mps2: 1.7
     curve_response_s: 0.7
     curve_front_m: 3.5
     road_geometry_cache_enabled: true
     collision_prefix_enabled: true
-    # Bumper gap at a collision-truncated endpoint, not a high-speed exemption.
     obstacle_follow_gap_m: 2.0
-    # Re-evaluate the guard's spatial braking envelope as the vehicle moves,
-    # rather than reusing one scalar speed from an older planning pose.
-    moving_guard_profile_enabled: true
-    planning_deceleration_mps2: 1.8
-    nominal_guard_enabled: true
-    nominal_cap_carry_enabled: true
-    # Normal comfort cap only: all objects remain in full-body collision,
-    # future emergency preview and the independent live guardian.
+    moving_guard_profile_enabled: false
+    planning_deceleration_mps2: 1.2
+    nominal_guard_enabled: false
+    nominal_cap_carry_enabled: false
     offroad_comfort_filter_enabled: true
     offroad_comfort_map_margin_m: 0.25
     nominal_guard_sensor_age_reserve_s: 0.5
     retain_validated_geometry: true
     update_period_s: 0.05
     candidate_timeout_s: 0.8
-
+    curve_angle_speed_profile: true
+    curve_angle_curvature_weighting: true
+    curve_angle_severity_exponent: 2.0
+    curve_gentle_curvature: 0.012
+    curve_sharp_curvature: 0.05
+    curve_tight_curvature_threshold: 0.08
+    curve_tight_curve_lateral_acceleration_mps2: 4.5
+    curve_sustained_turn_rad: 0.08726646259971647
 vehicle_command_bridge:
   ros__parameters:
+    anticipatory_braking_enabled: true
+    anticipatory_braking_deceleration_mps2: 1.0
+    anticipatory_braking_preview_s: 0.5
+    anticipatory_braking_speed_reserve_mps: 1.0
     safety_clearance_m: 1.0
-    # MORAI type3: direct bounded acceleration from fresh measured speed.
-    # Avoid the observed type2 full-brake/restart overshoot. Base launch
-    # remains velocity mode; stop/emergency packets still use type1 brake=1.
     recover_clearance_near_miss: true
     longitudinal_control_mode: acceleration
     longitudinal_pid_enabled: true
+    speed_pid_deceleration_feedforward: true
     speed_pid_kp: 1.2
     speed_pid_ki: 0.25
     speed_pid_kd: 0.08
@@ -199,3 +134,9 @@ vehicle_command_bridge:
     longitudinal_speed_gain: 3.0
     longitudinal_max_accel_mps2: 2.0
     longitudinal_max_decel_mps2: 2.0
+traffic_light_fsm:
+  ros__parameters:
+    deceleration_mps2: 1.7
+    response_s: 0.5
+    red_confirm_s: 0.12
+    red_confirm_frames: 2

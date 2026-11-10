@@ -1,0 +1,10 @@
+{
+  "source": "/home/a/morai_ws/rear_parking/runs/parking_boundary_ppo_v2/checkpoint_704086",
+  "old_inputs": 61,
+  "new_inputs": 65,
+  "old_weights_and_normalization": "copied",
+  "new_weights": "zero",
+  "new_stats": "mean0 variance1",
+  "optimizer_reset": true,
+  "timesteps": 704086
+}

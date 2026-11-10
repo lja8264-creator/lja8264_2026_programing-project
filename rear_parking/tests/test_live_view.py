@@ -73,6 +73,16 @@ def test_auto_view_does_not_wait_for_stopped_controller(tmp_path):
     with pytest.raises(RuntimeError,match='stopped'):wait_for_run(tmp_path,1.)
 
 
+def test_view_waits_even_before_any_launcher_files_exist(tmp_path,monkeypatch):
+    run=tmp_path/'round_001'
+    def initialize(_):
+        (run/'initial').mkdir(parents=True)
+        (run/'initial/metadata.json').write_text('{}')
+        (tmp_path/'latest_run.json').write_text(json.dumps(dict(run=str(run))))
+    monkeypatch.setattr('parking_rl.live_view.time.sleep',initialize)
+    assert wait_for_run(tmp_path,1.)==run
+
+
 @pytest.mark.parametrize('phase,training,label',[
     ('training',True,'TRAINING - round 2'),('validating',False,'VALIDATING'),
     ('needs_review',False,'no validation improvement'),('stopped',False,'stop requested'),
@@ -87,6 +97,13 @@ def test_dead_controller_never_displayed_as_training(tmp_path):
     (tmp_path/'auto_status.json').write_text(json.dumps(dict(phase='training',pid=999999999)))
     state=learner_status(tmp_path,tmp_path/'round_002')
     assert state['training'] is False and state['phase']=='process_exited'
+
+
+def test_parallel_validation_reports_completed_cases(tmp_path):
+    (tmp_path/'auto_status.json').write_text(json.dumps(dict(phase='validating',pid=os.getpid(),active_round=2)))
+    (tmp_path/'evaluation_progress.json').write_text(json.dumps(dict(completed=17,total=100,workers=4)))
+    state=learner_status(tmp_path,tmp_path/'round_002')
+    assert state['training'] is False and '17/100' in state['label'] and '4 workers' in state['label']
 
 
 def test_latest_full_state_display_and_independent_dynamics_check(config,tmp_path,monkeypatch):

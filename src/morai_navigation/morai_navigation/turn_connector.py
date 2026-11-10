@@ -85,8 +85,10 @@ def _entry_turn(reference_spline,station,length,pose,road,cfg,settings,deadline)
     return None
 
 
-def fit_turn(reference,pose,road,cfg,progress,horizon,settings):
+def fit_turn(reference,pose,road,cfg,progress,horizon,settings,*,initial_offset_m=0.):
     settings.validate()
+    if not math.isfinite(initial_offset_m) or abs(initial_offset_m)>settings.max_deviation_m:
+        raise ValueError('Invalid turn fit initialization')
     if not settings.enabled or not hasattr(road,'clearance'):return None
     station,lateral,heading,arc=projection(reference,pose,progress,forward_window=12.)
     length=min(horizon+settings.preview_extension_m,float(arc[-1]-station))
@@ -112,7 +114,7 @@ def fit_turn(reference,pose,road,cfg,progress,horizon,settings):
     curvature0=float(direction[0]*acceleration[1]-direction[1]*acceleration[0])/max(speed**3,1e-9)
     slope=speed*(1-lateral*curvature0)*math.tan(float(wrap(pose[2]-heading)))
     if abs(slope)>.8:return None
-    variables=np.zeros(len(knots)-2);origin=np.asarray(pose[:2]);limit=cfg.route_curvature_limit*settings.curvature_ratio
+    variables=np.full(len(knots)-2,initial_offset_m);origin=np.asarray(pose[:2]);limit=cfg.route_curvature_limit*settings.curvature_ratio
     def check_budget():
         if time.monotonic()>deadline:raise _FitTimeout
     for step in (max(cfg.step,.5),cfg.step):

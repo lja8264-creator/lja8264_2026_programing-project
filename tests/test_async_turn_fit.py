@@ -360,3 +360,20 @@ def test_old_entry_proposal_cannot_be_promoted_at_a_different_pose(recorded_corn
     chosen = update(selector, pose, now=.1)
     assert chosen['path'] is None and chosen['speed_mps'] == 0.
     assert selector.turn_cache is None
+
+def test_next_turn_fit_starts_before_current_window_is_exhausted():
+    straight=np.c_[np.arange(0.,60.25,.25),np.zeros(241)]
+    tail=np.c_[np.full(120,60.),np.arange(.25,30.25,.25)]
+    ref=np.vstack([straight,tail]);pool=ControlledExecutor();cfg=InspectionConfig()
+    core=LocalRouteSelector(ref,BroadRoad(),cfg,turn_executor=pool,
+        turn_settings=TurnSettings(max_solve_s=4.))
+    xy=straight[:201].copy();curve=dict(xy=xy,yaw=np.zeros(len(xy)),stations=xy[:,0].copy(),
+        release_station=60.,max_deviation_m=0.,kind='lateral_spline')
+    core.turn_cache=curve;core.active=dict(xy=xy,yaw=curve['yaw'],offset=0.,end_station=50.,global_follow=True,turn_connector=curve)
+    pose=np.array([0.,0.,0.,6.]);result=inspect_candidates(pose,[],cfg,ref,reference_source='GLOBAL_PATH')
+    chosen=core.update(result,pose,[],0.,0)
+    assert chosen['path']is not None and chosen['speed_mps']>0
+    assert not chosen['path'].get('window_limited',False)
+    assert len(pool.calls)==1 and result['turn_worker']['prefetch']
+    assert core.turn_job.audit['commitment_points']==len(curve['xy'])
+    assert core.validate(chosen['path'],pose,[])[0]

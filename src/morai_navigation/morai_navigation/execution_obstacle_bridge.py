@@ -32,7 +32,7 @@ class ExecutionObstacleBridge(Node):
         self.timing_pub=self.create_publisher(String,'/safety/occupancy_timing',1)
         latest=QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT)
         self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.on_state,1)
-        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_pose,1)
+        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_pose,256)
         self.create_subscription(LidarObstacles,'/perception/lidar_obstacles',self.on_raw,latest)
         self.create_subscription(TrackedObstacles,'/perception/planning_obstacles',self.on_obstacles,latest)
         self.create_timer(.04,self.tick)

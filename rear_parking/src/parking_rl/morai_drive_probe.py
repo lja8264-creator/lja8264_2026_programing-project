@@ -28,7 +28,8 @@ def phases(validation=False):
         ('reverse_arc',4.,-.3,.2,2),('final_stop',3.,0.,0.,2)]
 
 
-def run(output,bridge_pid,validation=False):
+def run(output,bridge_pid,validation=False,direction_check=False,direction_steer=0.):
+    if not math.isfinite(direction_steer) or abs(direction_steer)>math.radians(36.25):raise ValueError('Invalid direction diagnostic steering')
     import rclpy
     from rclpy.node import Node
     from rclpy.qos import QoSProfile,ReliabilityPolicy
@@ -106,7 +107,8 @@ def run(output,bridge_pid,validation=False):
         # Suspend only this process; the ROS launch cannot respawn a live paused process.
         if bridge_pid is not None:os.kill(bridge_pid,signal.SIGSTOP);paused=True
         record('ownership',dict(paused_bridge_pid=bridge_pid))
-        for phase,duration,speed,angle,gear in phases(validation):
+        plan=[('settle_brake',1.,0.,0.,initial_gear),('reverse_settle',1.,0.,direction_steer,2),('reverse_direction',2.,-.10,direction_steer,2),('stop_reverse',1.,0.,direction_steer,2)] if direction_check else phases(validation)
+        for phase,duration,speed,angle,gear in plan:
             shift(gear);start=time.monotonic();next_send=0.
             next_ownership_check=0.
             while time.monotonic()-start<duration:
@@ -116,10 +118,10 @@ def run(output,bridge_pid,validation=False):
                     next_ownership_check=time.monotonic()+.25
                 if not healthy():raise RuntimeError('Stale/invalid state or steering feedback')
                 if state.map_id!=map_id:raise RuntimeError('Map changed')
-                if abs(state.twist.linear.x)>1.2:raise RuntimeError('Observed speed exceeds probe limit')
-                if math.hypot(state.pose.position.x-origin[0],state.pose.position.y-origin[1])>7.:
-                    raise RuntimeError('Displacement exceeds 7m limit')
-                if time.monotonic()>=next_send:send(speed,angle,gear);next_send=time.monotonic()+.05
+                if abs(state.twist.linear.x)>(.25 if direction_check else 1.2):raise RuntimeError('Observed speed exceeds probe limit')
+                if math.hypot(state.pose.position.x-origin[0],state.pose.position.y-origin[1])>(.30 if direction_check else 7.):
+                    raise RuntimeError('Displacement exceeds probe limit')
+                if time.monotonic()>=next_send:send(speed,angle,gear,stop=direction_check and abs(speed)<1e-9);next_send=time.monotonic()+.05
             if any(pid!=bridge_pid for pid in other_bridges()):raise RuntimeError('A competing command bridge started')
         phase='restore_initial_gear';shift(initial_gear)
     except BaseException as exc:
@@ -135,7 +137,7 @@ def run(output,bridge_pid,validation=False):
                 except ProcessLookupError:pass
         sock.close();node.destroy_node();rclpy.shutdown();stream.close()
         summary=dict(error=error,completed=error is None,commands=sends,**counts,bridge_was_paused=paused,bridge_resumed=resumed,split='validation' if validation else 'identification',
-            source_pose_reference='UNCONFIRMED',steering_sign='RAW_PENDING_VALIDATION',control_mode='velocity_except_emergency_brake',
+            direction_check=direction_check,direction_steer_rad=direction_steer,source_pose_reference='UNCONFIRMED',steering_sign='RAW_PENDING_VALIDATION',control_mode='velocity_except_emergency_brake',
             geometry_from_feedback=telemetry,calibration_applied=False)
         (root/'summary.json').write_text(json.dumps(summary,indent=2));print(json.dumps(summary,indent=2))
     if error:raise RuntimeError(error)
@@ -144,8 +146,9 @@ def run(output,bridge_pid,validation=False):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True)
     own=p.add_mutually_exclusive_group(required=True);own.add_argument('--bridge-pid',type=int);own.add_argument('--no-road-bridge',action='store_true')
-    p.add_argument('--validation',action='store_true')
-    a=p.parse_args();run(a.output,a.bridge_pid,a.validation)
+    p.add_argument('--validation',action='store_true');p.add_argument('--direction-check',action='store_true',help='2s straight reverse at 0.10m/s, max 0.30m displacement and 0.25m/s measured speed')
+    p.add_argument('--direction-steer',type=float,default=0.)
+    a=p.parse_args();run(a.output,a.bridge_pid,a.validation,a.direction_check,a.direction_steer)
 
 
 if __name__=='__main__':main()

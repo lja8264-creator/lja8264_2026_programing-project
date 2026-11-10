@@ -1,0 +1,15 @@
+{
+  "applied_live": true,
+  "tests": "........................................................................ [ 70%]\n..............................                                           [100%]\n102 passed in 3.06s",
+  "target_cruise_kmh": 60,
+  "gentle_bend_target_example_kmh": 54,
+  "sharp_right_angle_target_kmh": 30,
+  "red_confirmation_s": 0.12,
+  "red_confirmation_frames": 2,
+  "near_stop_line_red_immediate": true,
+  "hard_safety_enabled": true,
+  "nominal_guard_enabled": false,
+  "unwinding_trend_hypothesis_removed": true,
+  "actual_fifty_kmh_after_final_changes_verified": false,
+  "actual_evidence": "Before final change: road profile48.6km/h vs nominal guard25.0km/h; final change applied at destination standstill"
+}

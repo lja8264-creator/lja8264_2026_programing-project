@@ -20,7 +20,7 @@ def bend(degrees,radius=18.):
     return np.vstack([xy,tail])
 
 
-@pytest.mark.parametrize('angle,expected',[(90,30),(45,42.93),(20,47.90)])
+@pytest.mark.parametrize('angle,expected',[(90,30),(45,45.0),(20,49.01)])
 def test_requested_road_angle_targets(angle,expected):
     result=curve_speed_preview(bend(angle),[0.,0.,0.,50/3.6],50/3.6,settings())
     assert result['speed_policy']=='ROAD_TURN_ANGLE'
@@ -62,3 +62,18 @@ def test_tracker_holds_angle_target_without_duplicate_comfort_cap_but_keeps_lowe
     assert PathTracker.corner_speed_limit(n,request,upcoming_minor_bend(),np.array([0.,0.,0.,8.]),steer,0.,1)==pytest.approx(request)
     n.safety_status['safe_speed_limit_mps']=3.
     assert PathTracker.corner_speed_limit(n,request,upcoming_minor_bend(),np.array([0.,0.,0.,8.]),steer,0.,2)==3.
+
+@pytest.mark.parametrize('angle,expected',[(90,30.),(45,52.5),(20,58.52)])
+def test_follow_sixty_cruise_and_proportional_small_turn_reduction(angle,expected):
+    result=curve_speed_preview(bend(angle),[0.,0.,0.,60/3.6],60/3.6,settings())
+    assert result['limit_mps']*3.6==pytest.approx(expected,abs=.65)
+
+def test_broad_curve_reduces_less_than_tight_curve():
+    tight=curve_speed_preview(bend(90,18),[0.,0.,0.,8.],60/3.6,settings())
+    broad=curve_speed_preview(bend(90,100),[0.,0.,0.,8.],60/3.6,settings())
+    assert broad['limit_mps']>tight['limit_mps']
+    assert broad['limit_mps']*3.6>57.
+
+def test_gentle_fifty_metre_radius_road_turn_stays_near_fifty():
+    result=curve_speed_preview(bend(90,50.),[0.,0.,0.,50/3.6],60/3.6,settings())
+    assert 50.<result['limit_mps']*3.6<57.

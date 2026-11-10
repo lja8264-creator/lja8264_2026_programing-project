@@ -1,0 +1,10 @@
+{
+  "applied_live": true,
+  "node_pid": 91780,
+  "tests": "50 passed",
+  "source_sha256": "5e8a2a1d5d0a55bd7df837e4fa47bc009254b0e48750d82d7a612847f4bb1617",
+  "change": "Ignore unrelated simulator head observations without renewing the target signal timestamp",
+  "preserved_timeout_s": 0.5,
+  "live_state_after_reload": "STOPPED_RED with matching route signal; natural standstill used for reload",
+  "real_green_mismatch_after_fix_observed": false
+}

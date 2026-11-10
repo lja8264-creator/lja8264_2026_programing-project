@@ -1,0 +1,39 @@
+ManifestFileVersion: 0
+CRC: 1941816385
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 0e141eee60e9180a3eb3d27868ef2af8
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 4c9832631d4c6214640653a456f1a663
+HashAppended: 0
+ClassTypes:
+- Class: 1
+  Script: {instanceID: 0}
+- Class: 4
+  Script: {instanceID: 0}
+- Class: 21
+  Script: {instanceID: 0}
+- Class: 23
+  Script: {instanceID: 0}
+- Class: 28
+  Script: {instanceID: 0}
+- Class: 33
+  Script: {instanceID: 0}
+- Class: 43
+  Script: {instanceID: 0}
+- Class: 48
+  Script: {instanceID: 0}
+- Class: 54
+  Script: {instanceID: 0}
+- Class: 65
+  Script: {instanceID: 0}
+- Class: 114
+  Script: {fileID: 11500000, guid: e28ed43eb32eb1eea90e272f143ee4c0, type: 3}
+- Class: 115
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/AssetBundle/obstacle/parking_sign.prefab
+Dependencies: []

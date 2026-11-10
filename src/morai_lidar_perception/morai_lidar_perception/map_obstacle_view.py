@@ -114,7 +114,7 @@ class MapObstacleView(Node):
         self.canonical_pub=self.create_publisher(TrackedObstacles,'/perception/planning_obstacles',latch)
         self.canonical_message=None
         self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.on_state,1,callback_group=self.state_group)
-        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_odom,1,callback_group=self.odom_group)
+        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_odom,256,callback_group=self.odom_group)
         self.create_subscription(LidarObstacles,'/perception/lidar_obstacles',self.on_objects,1,callback_group=self.objects_group)
         self.create_subscription(RoutePlan,'/planning/route',self.on_route,latch)
         self.create_timer(.1,self.tick)

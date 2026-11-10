@@ -35,8 +35,8 @@ def main():
     subscriptions.append(node.create_subscription(RosPath,'/planning/local_path',execution_path,qos))
     subscriptions.append(node.create_subscription(LocalPlan,'/planning/local_plan',execution_plan,qos))
     subscriptions.append(node.create_subscription(MarkerArray,'/planning/lattice_candidates',candidates,qos))
-    for topic,key,fields in [('/navigation/controller_status','controller',['message','active','started','corner_speed_hold','corner_hold_context','speed_hold_ceiling_mps']),
-            ('/planning/execution_status','executor',['reason','active_path_valid','curve_speed_preview','road_curve_preview','selected_tracking_curve_preview']),
+    for topic,key,fields in [('/navigation/controller_status','controller',['message','active','started','corner_speed_hold','corner_hold_context','speed_hold_ceiling_mps','speed_limit_sources','traffic_light_constraint']),
+            ('/planning/execution_status','executor',['reason','active_path_valid','curve_speed_preview','road_curve_preview','selected_tracking_curve_preview','narrow_global','narrow_global_check','narrow_global_enabled']),
             ('/planning/selection_status','planner',['execution_state','selection_reason','target_speed_mps'])]:
         def update(m,key=key,fields=fields):
             try:

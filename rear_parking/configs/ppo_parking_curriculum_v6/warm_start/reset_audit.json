@@ -1,0 +1,39 @@
+{
+  "source": "/home/a/morai_ws/rear_parking/runs/parking_near_bay_20261110_030231_9ugxvrhx/final",
+  "copied_hidden_parameters": [
+    "mlp_extractor.policy_net.0.weight",
+    "mlp_extractor.policy_net.0.bias",
+    "mlp_extractor.policy_net.2.weight",
+    "mlp_extractor.policy_net.2.bias",
+    "mlp_extractor.value_net.0.weight",
+    "mlp_extractor.value_net.0.bias",
+    "mlp_extractor.value_net.2.weight",
+    "mlp_extractor.value_net.2.bias"
+  ],
+  "reset_parameters": [
+    "action_net.weight",
+    "action_net.bias",
+    "value_net.weight",
+    "value_net.bias",
+    "log_std",
+    "optimizer"
+  ],
+  "observation_statistics": "copied and frozen",
+  "distribution": "gSDE with tanh-bounded actions; noise renewed every 8 decisions",
+  "target_latent_action_std": [
+    0.35,
+    0.45
+  ],
+  "sampled_action_std": [
+    0.3142596185207367,
+    0.38443899154663086
+  ],
+  "old_deterministic_steering_limit_fraction": 1.0,
+  "new_deterministic_steering_limit_fraction": 0.0,
+  "new_stochastic_steering_limit_fraction": 0.0,
+  "max_abs_initial_deterministic_action": 0.014272921718657017,
+  "action_speed_scale": "normalized action times current physical speed cap",
+  "source_timesteps": 785330,
+  "initial_success_not_assumed": true,
+  "commands_sent": false
+}

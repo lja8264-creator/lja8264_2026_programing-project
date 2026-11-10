@@ -4,6 +4,10 @@ lidar_obstacle_detector:
     target_frame: base_link
     process_hz: 10.0
     deskew_enabled: true
+    # MORAI emits unique poses about every 0.12-0.21s under rendering load.
+    # Interpolate between real observations only; never extrapolate. This
+    # remains below the independent 0.3s vehicle / 0.5s scan freshness guards.
+    deskew_max_pose_gap_s: 0.25
     stale_timeout: 0.5
     x_min: -35.0
     x_max: 50.0

@@ -32,3 +32,6 @@ rear_parking/runs/
 rear_parking/reports/
 .cache/
 logs/
+
+# Local extracted ROS dependency binaries
+rear_parking/.ros-deps/

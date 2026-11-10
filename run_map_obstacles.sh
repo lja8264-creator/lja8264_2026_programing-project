@@ -2,9 +2,15 @@
 set -eo pipefail
 workspace="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 exec 8>"$workspace/.navigation.lock"
+if ! flock -w 5 8; then
+  echo '기존 지도 세션을 stop_map_obstacles.sh로 종료하세요.' >&2
+  exit 1
+fi
+# Take over the complete read-only pipeline before owning its LiDAR lock.
+/usr/bin/python3 "$workspace/tools/parking_input_handoff.py"
 exec 9>"$workspace/.lidar.lock"
-if ! flock -w 5 8 || ! flock -w 5 9; then
-  echo '기존 지도/라이다 세션을 먼저 stop_navigation.sh, stop_lidar.sh로 종료하세요. 통합 화면은 stop_map_obstacles.sh로 종료합니다.' >&2
+if ! flock -w 5 9; then
+  echo '기존 라이다 세션을 stop_lidar.sh로 종료하세요.' >&2
   exit 1
 fi
 # Point clouds exceed the default 512KiB Fast DDS shared-memory segment.

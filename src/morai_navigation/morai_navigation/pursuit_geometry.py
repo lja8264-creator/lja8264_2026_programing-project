@@ -27,8 +27,11 @@ class PurePursuitSettings:
     lookahead_time_s: float=.8
     maximum_lookahead_m: float=30.
     minimum_lookahead_time_s: float=0.
+    control_prediction_s: float=0.
 
     def __post_init__(self):
+        if not math.isfinite(self.control_prediction_s) or not 0<=self.control_prediction_s<=.25:
+            raise ValueError('Invalid pursuit control prediction')
         if not math.isfinite(self.minimum_lookahead_time_s) or self.minimum_lookahead_time_s<0:
             raise ValueError('Invalid minimum lookahead time')
         if not math.isfinite(self.steering_rate_per_second) or self.steering_rate_per_second<=0:
@@ -51,7 +54,7 @@ class PursuitGeometry:
         return self.tx>.1
 
 
-def pursuit_geometry(xy,arc,curvature,progress,pose,settings):
+def pursuit_geometry(xy,arc,curvature,progress,pose,settings,*,current_curvature=0.):
     """Evaluate the follower's exact target and normalized desired steering.
 
     ``arc`` and ``progress`` are metres; pose is x/y/yaw/speed in SI units.
@@ -60,6 +63,19 @@ def pursuit_geometry(xy,arc,curvature,progress,pose,settings):
     actuator memory and the tx<=0.1 fault remain the caller's responsibility.
     """
     xy=np.asarray(xy,float);arc=np.asarray(arc,float);pose=np.asarray(pose,float)
+    if settings.control_prediction_s:
+        if not math.isfinite(current_curvature):raise ValueError('Invalid current steering curvature')
+        # Evaluate the target in the pose at which this command will take effect.
+        # This never advances the caller's real progress or collision geometry.
+        distance=min(max(0.,float(pose[3]))*settings.control_prediction_s,
+            max(0.,float(arc[-1])-float(progress)-.8))
+        turn=distance*current_curvature
+        local=(np.array([distance,0.]) if abs(current_curvature)<1e-9 else
+            np.array([math.sin(turn),1.-math.cos(turn)])/current_curvature)
+        c,s=math.cos(pose[2]),math.sin(pose[2]);pose=pose.copy()
+        pose[:2]+=np.array([c*local[0]-s*local[1],s*local[0]+c*local[1]])
+        pose[2]+=turn
+        # Keep the path station anchored to the observed projection.
     lookahead=min(settings.maximum_lookahead_m,settings.lookahead_base_m+abs(pose[3])*settings.lookahead_time_s)
     if settings.curvature_lookahead:
         window=(arc>=progress)&(arc<=progress+lookahead+3.5)

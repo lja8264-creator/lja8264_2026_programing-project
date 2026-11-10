@@ -1,0 +1,131 @@
+{
+  "source": "truth",
+  "horizon_seconds": 180.0,
+  "policy_mode": "deterministic",
+  "aggregate": {
+    "attempts": 1,
+    "success_rate": 0.0,
+    "clean_success_rate": 0.0,
+    "mean_center_error_m": 0.5186022615665064,
+    "mean_success_center_error_m": null,
+    "collision_rate": 0.0,
+    "timeout_rate": 1.0,
+    "out_of_bounds_rate": 0.0,
+    "line_violation_rate": 1.0,
+    "mean_line_contact_seconds": 125.3936170212766,
+    "mean_line_crossings": 3.0,
+    "mean_success_parking_time_s": null,
+    "mean_steering_limit_fraction": 0.35,
+    "mean_position_error": 1.5404396596172516,
+    "mean_angle_error": 0.17509475281257547,
+    "mean_elapsed": 180.00000000000549,
+    "mean_gear_switches": 73.0
+  },
+  "stages": {
+    "3": {
+      "attempts": 1,
+      "success_rate": 0.0,
+      "clean_success_rate": 0.0,
+      "mean_center_error_m": 0.5186022615665064,
+      "mean_success_center_error_m": null,
+      "collision_rate": 0.0,
+      "timeout_rate": 1.0,
+      "out_of_bounds_rate": 0.0,
+      "line_violation_rate": 1.0,
+      "mean_line_contact_seconds": 125.3936170212766,
+      "mean_line_crossings": 3.0,
+      "mean_success_parking_time_s": null,
+      "mean_steering_limit_fraction": 0.35,
+      "mean_position_error": 1.5404396596172516,
+      "mean_angle_error": 0.17509475281257547,
+      "mean_elapsed": 180.00000000000549,
+      "mean_gear_switches": 73.0
+    }
+  },
+  "episodes": [
+    {
+      "case": "continuation",
+      "stage": 3,
+      "seed": 312,
+      "target_id": "bay_17",
+      "parking_style": "rviz_rear",
+      "region_id": "rviz",
+      "reward": -264.27677170810824,
+      "steering_limit_fraction": 0.35,
+      "reason": "timeout",
+      "position_error": 1.5404396596172516,
+      "angle_error": 0.17509475281257547,
+      "elapsed": 180.00000000000549,
+      "gear_switches": 73,
+      "line_contact_seconds": 125.3936170212766,
+      "line_crossings": 3,
+      "center_error_m": 0.5186022615665064,
+      "left_clearance_m": -0.5472732399020025,
+      "right_clearance_m": 0.48993128323101026,
+      "center_quality": 0.0
+    }
+  ],
+  "styles": {
+    "rviz_rear": {
+      "attempts": 1,
+      "success_rate": 0.0,
+      "clean_success_rate": 0.0,
+      "mean_center_error_m": 0.5186022615665064,
+      "mean_success_center_error_m": null,
+      "collision_rate": 0.0,
+      "timeout_rate": 1.0,
+      "out_of_bounds_rate": 0.0,
+      "line_violation_rate": 1.0,
+      "mean_line_contact_seconds": 125.3936170212766,
+      "mean_line_crossings": 3.0,
+      "mean_success_parking_time_s": null,
+      "mean_steering_limit_fraction": 0.35,
+      "mean_position_error": 1.5404396596172516,
+      "mean_angle_error": 0.17509475281257547,
+      "mean_elapsed": 180.00000000000549,
+      "mean_gear_switches": 73.0
+    }
+  },
+  "targets": {
+    "bay_17": {
+      "attempts": 1,
+      "success_rate": 0.0,
+      "clean_success_rate": 0.0,
+      "mean_center_error_m": 0.5186022615665064,
+      "mean_success_center_error_m": null,
+      "collision_rate": 0.0,
+      "timeout_rate": 1.0,
+      "out_of_bounds_rate": 0.0,
+      "line_violation_rate": 1.0,
+      "mean_line_contact_seconds": 125.3936170212766,
+      "mean_line_crossings": 3.0,
+      "mean_success_parking_time_s": null,
+      "mean_steering_limit_fraction": 0.35,
+      "mean_position_error": 1.5404396596172516,
+      "mean_angle_error": 0.17509475281257547,
+      "mean_elapsed": 180.00000000000549,
+      "mean_gear_switches": 73.0
+    }
+  },
+  "regions": {
+    "rviz": {
+      "attempts": 1,
+      "success_rate": 0.0,
+      "clean_success_rate": 0.0,
+      "mean_center_error_m": 0.5186022615665064,
+      "mean_success_center_error_m": null,
+      "collision_rate": 0.0,
+      "timeout_rate": 1.0,
+      "out_of_bounds_rate": 0.0,
+      "line_violation_rate": 1.0,
+      "mean_line_contact_seconds": 125.3936170212766,
+      "mean_line_crossings": 3.0,
+      "mean_success_parking_time_s": null,
+      "mean_steering_limit_fraction": 0.35,
+      "mean_position_error": 1.5404396596172516,
+      "mean_angle_error": 0.17509475281257547,
+      "mean_elapsed": 180.00000000000549,
+      "mean_gear_switches": 73.0
+    }
+  }
+}

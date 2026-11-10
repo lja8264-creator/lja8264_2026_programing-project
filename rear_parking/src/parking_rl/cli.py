@@ -58,8 +58,10 @@ def main():
         status=json.loads((Path(args.output)/'auto_status.json').read_text())
         try:
             process=psutil.Process(status['pid'])
+            command=process.cmdline()
+            recognized=('auto-train' in command or any(m in command for m in ['parking_rl.parallel_tracking','parking_rl.front_tracking']) and 'train' in command)
             status['controller_alive']=(process.is_running() and process.status()!=psutil.STATUS_ZOMBIE
-                                        and 'auto-train' in process.cmdline())
+                                        and recognized)
         except psutil.NoSuchProcess:status['controller_alive']=False
         except psutil.AccessDenied:status['controller_alive']=None
         active=status.get('active_run')

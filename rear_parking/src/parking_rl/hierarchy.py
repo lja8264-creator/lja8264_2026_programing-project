@@ -56,15 +56,18 @@ class HandoffGate:
     def update(self,obs,target_id,dt):
         if not np.isfinite(obs).all() or not math.isfinite(dt) or dt<=0:
             self.reset();return False
+        okay=self.contains(obs,target_id)
+        self.held=self.held+dt if okay and self.last_valid else 0.
+        self.last_valid=okay
+        return okay and self.held+1e-9>=self.b['stop_hold_s']
+    def contains(self,obs,target_id):
+        if not np.isfinite(obs).all():return False
         b=self.b;p=relative_pose(obs);error=p-np.asarray(b['local_pose']);error[2]=wrap(error[2])
-        okay=(target_id==b['target_id'] and obs[25]>.5 and obs[26]*5<=b['max_age_s']
+        return bool(target_id==b['target_id'] and obs[25]>.5 and obs[26]*5<=b['max_age_s']
             and obs[27]<=b['max_position_sigma_m'] and obs[28]*.5<=b['max_yaw_sigma_rad']
             and np.max(np.abs(error[:2]))<=b['position_tolerance_m'] and abs(error[2])<=b['yaw_tolerance_rad']
             and abs(obs[6]*self.c['max_speed'])<=b['stop_speed_mps']
             and abs(obs[7]*self.c['max_steer'])<=b['steer_tolerance_rad'])
-        self.held=self.held+dt if okay and self.last_valid else 0.
-        self.last_valid=okay
-        return okay and self.held+1e-9>=b['stop_hold_s']
 
 
 def approach_observation(obs,bank):

@@ -32,6 +32,20 @@ def test_vectorized_planner_checks_match_actual_collision_and_paint_geometry():
     finally:e.close()
 
 
+def test_explicit_paint_cost_mode_keeps_physical_collision_checks():
+    e=ParkingEnv(config());e.reset(seed=17,options=dict(bay_index=11))
+    hard=ParallelPlanner(e);soft=ParallelPlanner(e,paint_mode='penalize')
+    rng=np.random.default_rng(73);poses=np.column_stack([rng.uniform(-1,10,50),rng.uniform(-.5,5,50),rng.uniform(-.9,.9,50)])
+    predicted=soft.valid(poses)
+    try:
+        assert np.any(predicted & ~hard.valid(poses))
+        for pose,result in zip(poses,predicted):
+            xy=e.goal[:2]+rotation(e.goal[2])@pose[:2]
+            e.state=State(x=float(xy[0]),y=float(xy[1]),yaw=float(pose[2]+e.goal[2]))
+            assert result==(not (e._collision(padding=soft.margin) or e._outside()))
+    finally:e.close()
+
+
 def test_planned_reference_really_completes_all_three_places_without_lines():
     c=profile_config(config());e=ParkingEnv(c)
     try:

@@ -1,6 +1,9 @@
 # 자세 잡기와 기존 후면주차 연결
 
-현재 실행은 `runs/parking_hierarchy_approach_v2_ongoing`이다. 기존 전체 동작 혼합
+**현재 실행은 [FRONT_TRACKING.md](FRONT_TRACKING.md)의 검증 경로 + 학습 보정 분기다.**
+아래 직접 접근 학습은 round_092에서 저장·종료했고 기록을 보존했다.
+
+이 문서 작성 당시 실행은 `runs/parking_hierarchy_approach_v2_ongoing`이다. 기존 전체 동작 혼합
 학습은 저장·종료하고 모델과 로그를 보존했다. 평행주차 학습은 별도로 유지한다.
 새 PPO는 **자세 잡기만** 학습한다. 후면주차 모델은
 `runs/parking_far_curriculum_ongoing/round_003/final`을 읽기 전용으로 사용한다.

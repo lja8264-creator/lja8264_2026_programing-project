@@ -1,0 +1,15 @@
+{
+  "src/morai_common/morai_common/safety.py": "6852378ed108c1aa6fade84d11cbe8a9268af71de0671736215c7b175fa2cfe5",
+  "src/morai_vehicle_interface/morai_vehicle_interface/vehicle_command_bridge.py": "e0886fc399fb3d8396009e2d3927abe7a5e69de908c8410b349b58db2c9a770e",
+  "src/morai_navigation/morai_navigation/turn_fit_job.py": "75319360edc1e5fa40e598128a1e3f838ff86bd578ef1f2bb0f55a5f0400c7d5",
+  "src/morai_navigation/morai_navigation/local_route_core.py": "8b46b50676e8132dcea05065e8fcb81236d9f84593adc5b9c6091fe4e66cd6e0",
+  "src/morai_bringup/config/lattice_follow.yaml": "b25193d9fde96ed1539057913ae8c8d3d0b1d7a5b8bee2021c41a61aa7060a00",
+  "src/morai_navigation/morai_navigation/road_corridor.py": "f33c91e1c1ca972c575bd96387ade3701d32bd9b443a354c6832389bfa11706a",
+  "src/morai_navigation/morai_navigation/lattice_road.py": "c2ea45137a2463ba6cb8db515ed65bb0f2f42b4bb3481a51b006f73190de39d7",
+  "src/morai_navigation/morai_navigation/lattice_route_planner.py": "31d62b1bc3351b5a2ee50e53d233e3eebf9031c87ea44cfe09e8193e99d54206",
+  "tools/parking_input_handoff.py": "c2b10a7d0517ab82cfda390ba7703f256e18a54574619bb0200a4f5843527dfb",
+  "run_map_obstacles.sh": "fac8e94c46cb837e98a3d0cc48232f75bf3bafdf88b91a6c69ea8dd7edeb90f1",
+  "rear_parking/scripts/start_morai_parking_inputs.sh": "f8953ef7aadb3a46e6d448445050c10e04484da0c2e001a96d66a00b64652cff",
+  "tests/test_endpoint_body_surface.py": "3145da6f8f6a5e7b4b495abd3d02a8e814048516567b1088c1ae5aa734479aa9",
+  "tests/fixtures/roundabout_stopped_entry_20261110.json": "13c1c134dc00af66598e1f5d8da60fd5ca6ec89cfdee822bb6f2ba20c1476f5f"
+}

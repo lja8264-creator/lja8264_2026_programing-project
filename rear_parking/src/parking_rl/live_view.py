@@ -26,6 +26,17 @@ def learner_status(root,run):
     path=Path(root)/'auto_status.json'
     if not path.exists():
         finished=(Path(run)/'benchmark.json').exists()
+        job=Path(root)/'learner_job.json'
+        if not finished and job.exists():
+            state=json.loads(job.read_text())
+            try:
+                process=psutil.Process(state['pid'])
+                alive=process.is_running() and process.status()!=psutil.STATUS_ZOMBIE
+                matches=str(Path(run).resolve()) in ' '.join(process.cmdline())
+            except (psutil.NoSuchProcess,psutil.AccessDenied):alive=False;matches=False
+            if alive and matches:
+                return dict(phase='running',training=None,label='LEARNER RUNNING - training / periodic validation')
+            return dict(phase='process_exited',training=False,label='LEARNER STOPPED - saved logs only')
         return dict(phase='finished' if finished else 'unknown',training=False if finished else None,
                     label='LEARNING FINISHED' if finished else 'LOG VIEW - learner status unverified')
     state=json.loads(path.read_text());phase=state['phase']
@@ -42,7 +53,12 @@ def learner_status(root,run):
                 finished='LEARNING FINISHED',budget_complete='LEARNING STOPPED - round budget completed',
                 validation_target_met='LEARNING STOPPED - validation target met')
     if phase=='training':label=f"TRAINING - round {state.get('active_round','?')}"
-    elif phase.startswith('validating') or phase=='final_evaluation':label='VALIDATING - model updates paused'
+    elif phase.startswith('validating') or phase=='final_evaluation':
+        label='VALIDATING - model updates paused'
+        progress=Path(root)/'evaluation_progress.json'
+        if progress.exists():
+            measured=json.loads(progress.read_text())
+            label=f"VALIDATING {measured['completed']}/{measured['total']} | {measured['workers']} workers - updates paused"
     else:label=labels.get(phase,f'CONTROLLER: {phase}')
     if state.get('profile_name'):label+=' | '+state['profile_name']
     return dict(phase=phase,training=phase=='training' and alive is True,label=label)
@@ -50,10 +66,8 @@ def learner_status(root,run):
 
 def wait_for_run(path,timeout=300.):
     root=Path(path)
-    # The launcher may create its job file before the controller's first status.
-    # Keep waiting in that startup window instead of opening a nonexistent run.
-    if not any((root/name).exists() for name in ('auto_status.json','controller_job.json','.controller.lock')):
-        return resolve_run(root)
+    # Viewers can start before even the launcher's job/status file exists.
+    # Always wait for a complete initial bundle, for controllers and direct runs.
     deadline=time.monotonic()+timeout;announced=False
     while True:
         current=resolve_run(root)
@@ -85,11 +99,15 @@ class LineTail:
 
 
 class TrainingReplay:
-    def __init__(self,run):
+    def __init__(self,run,env_id=0):
         self.run=Path(run);self.config=load_config(self.run/'initial/config.yaml')
+        self.env_id=env_id
+        if not 0<=env_id<int(self.config['training'].get('num_envs',1)):
+            raise ValueError('Unknown parallel environment index')
         if self.config['perception']['source']!='truth':
             raise ValueError('Training-log state reconstruction currently supports truth-input runs only')
-        self.actions=LineTail(self.run/'reward_terms.csv');self.starts=LineTail(self.run/'start_states.jsonl')
+        directory=self.run if env_id==0 else self.run/'workers'/f'env_{env_id:03d}'
+        self.actions=LineTail(directory/'reward_terms.csv');self.starts=LineTail(directory/'start_states.jsonl')
         self.header=None;self.rows=deque(maxlen=3200);self.episodes=deque(maxlen=64)
         self.env=ParkingEnv(self.config);self.cursor=0;self.current=None;self.info=None
         self.max_verified_error=0.;self.slow=None;self.slow_index=0
@@ -131,7 +149,7 @@ class TrainingReplay:
         start=eligible[-1]
         if self.current is None or self.current['step']!=start['step'] or self.slow is not None:
             self.slow=None;self.reset_episode(start)
-        if logged_state and 'actual_x' in self.rows[-1]:
+        if logged_state and {'actual_x','line_contact_seconds','line_crossings','line_hit_ids'}<=self.rows[-1].keys():
             row=self.rows[-1]
             if row.get('target_id',str(start['target_id']))!=str(start['target_id']):return False
             self.env.state=State(**{name:float(row[key]) for name,key in
@@ -141,6 +159,9 @@ class TrainingReplay:
             self.env.line_hit_ids=json.loads(row['line_hit_ids'])
             self.env.center_metrics=self.env.centering.measure(footprint(self.env.state,self.env.c))
             self.env.done=row['reason']!='running';self.cursor=row['step'];self.info={'reason':row['reason']}
+            if self.env.entry_rule:
+                self.env.entry_complete=row['entry_complete']=='True'
+            self.env.estimate=self.env.provider.read(self.env)
             self.logged_state_mode=True;return True
         for row in self.rows:
             if row['step']>self.cursor:
@@ -164,9 +185,10 @@ class TrainingReplay:
         if self.slow is not None and self.slow_index<len(self.slow):
             self.step_row(self.slow[self.slow_index]);self.slow_index+=1
 
-    def close(self):
+    def close(self,close_display=True):
         self.actions.close();self.starts.close()
-        self.env.render_mode='human';self.env.close()
+        if close_display:self.env.render_mode='human'
+        self.env.close()
 
 
 def main():
@@ -175,8 +197,9 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--run',required=True)
     parser.add_argument('--check-only',action='store_true');parser.add_argument('--max-frames',type=int)
     parser.add_argument('--ready-file');parser.add_argument('--wait-seconds',type=float,default=300.)
+    parser.add_argument('--env',type=int,default=0,help='Parallel environment to display (default: 0)')
     args=parser.parse_args()
-    replay=TrainingReplay(wait_for_run(args.run,args.wait_seconds));frames=0;paused=False;follow=True
+    replay=TrainingReplay(wait_for_run(args.run,args.wait_seconds),args.env);frames=0;paused=False;follow=True
     try:
         replay.poll()
         if args.check_only:
@@ -191,7 +214,7 @@ def main():
         while running:
             latest=resolve_run(args.run)
             if latest!=replay.run and (latest/'initial/metadata.json').exists():
-                replay.close();replay=TrainingReplay(latest);follow=True
+                replay.close();replay=TrainingReplay(latest,args.env);follow=True
                 pygame.display.init()
             for event in pygame.event.get():
                 if event.type==pygame.QUIT:running=False
@@ -219,7 +242,9 @@ def main():
             if follow and status['phase'] in ('needs_review','stopped','failed','finished','budget_complete','process_exited'):
                 mode='LAST TRAINING LOG - NO NEW LEARNING'
             if paused:mode+=' - VIEW PAUSED'
-            lines=[f'{mode} | {replay.run.name} | step {replay.cursor:,}',
+            display_step=int(replay.rows[-1].get('global_step',replay.cursor)) if replay.rows and follow else replay.cursor
+            suffix=f' | env {args.env}' if replay.config['training'].get('num_envs',1)>1 else ''
+            lines=[f'{mode} | {replay.run.name} | step {display_step:,}{suffix}',
                    status['label'],
                    'R: Replay latest completed episode   V: Latest   P: Pause view   M: Map   ESC: Close view']
             for i,line in enumerate(lines):

@@ -9,7 +9,7 @@ def angle_wrap(x):
 class Follower:
     def __init__(self, route, speed=5, wheelbase=2.7, max_steer=36.25, sign=-1, command_limit=1.,
                  curvature_lookahead=False,turn_preview_angle=.5,minimum_lookahead=1.2,terminal=True,
-                 steering_rate_per_second=STEERING_RATE_PER_SECOND,lookahead_base_m=2.,lookahead_time_s=.8,maximum_lookahead_m=30.,minimum_lookahead_time_s=0.):
+                 steering_rate_per_second=STEERING_RATE_PER_SECOND,lookahead_base_m=2.,lookahead_time_s=.8,maximum_lookahead_m=30.,minimum_lookahead_time_s=0.,control_prediction_s=0.):
         self.route=route;self.xy=route[:,:2]
         self.lengths=np.linalg.norm(np.diff(self.xy,axis=0),axis=1)
         self.arc=np.r_[0,np.cumsum(self.lengths)]
@@ -24,6 +24,9 @@ class Follower:
         if not math.isfinite(minimum_lookahead_time_s) or minimum_lookahead_time_s<0:
             raise ValueError('Invalid minimum lookahead time')
         self.minimum_lookahead_time_s=minimum_lookahead_time_s
+        if not math.isfinite(control_prediction_s) or not 0<=control_prediction_s<=.25:
+            raise ValueError('Invalid pursuit control prediction')
+        self.control_prediction_s=control_prediction_s
         self.started=False;self.done=False;self.fault=False;self.steer=0.
         self.reason='WAIT';self.target=self.xy[0].copy();self.cross_track=0.
         self.last_position=None
@@ -107,11 +110,12 @@ class Follower:
         if remaining<.65 and np.linalg.norm(self.xy[-1]-pose[:2])<.8:
             if self.terminal:self.done=True
             return self.stop('FINISHED' if self.terminal else 'STOP: PATH_EXHAUSTED')
-        geometry=pursuit_geometry(self.xy,self.arc,self.curvature,self.progress,pose,
-            PurePursuitSettings(self.wheelbase,self.max_steer,self.sign,self.command_limit,
+        geometry_settings=PurePursuitSettings(self.wheelbase,self.max_steer,self.sign,self.command_limit,
                 self.curvature_lookahead,self.turn_preview_angle,self.minimum_lookahead,
                 steering_rate_per_second=self.steering_rate_per_second,lookahead_base_m=self.lookahead_base_m,
-                lookahead_time_s=self.lookahead_time_s,maximum_lookahead_m=self.maximum_lookahead_m,minimum_lookahead_time_s=self.minimum_lookahead_time_s))
+                lookahead_time_s=self.lookahead_time_s,maximum_lookahead_m=self.maximum_lookahead_m,minimum_lookahead_time_s=self.minimum_lookahead_time_s,control_prediction_s=self.control_prediction_s)
+        geometry=pursuit_geometry(self.xy,self.arc,self.curvature,self.progress,pose,geometry_settings,
+            **({"current_curvature":math.tan(self.steer*self.max_steer)/self.wheelbase} if self.control_prediction_s else {}))
         self.target=geometry.target
         if geometry.tx<=.1:
             self.fault=True;return self.stop('Target behind vehicle')

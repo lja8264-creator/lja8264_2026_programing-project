@@ -40,7 +40,11 @@ class LidarObstacleDetector(Node):
         self.cfg=Config(**{k:param(k,v) for k,v in asdict(Config()).items()});self.cfg.validate()
         self.frame=param('target_frame','base_link')
         self.deskew_enabled=param('deskew_enabled',False)
-        self.poses=PoseHistory()
+        self.pose_max_gap=param('deskew_max_pose_gap_s',.15)
+        if not np.isfinite(self.pose_max_gap) or not 0<self.pose_max_gap<=.3:
+            raise ValueError('deskew_max_pose_gap_s must be in (0,0.3]')
+        self.poses=PoseHistory(max_gap=self.pose_max_gap)
+        self.pose_wait_timeout=max(.2,self.pose_max_gap)
         self.deskew_status='DISABLED'
         self.point_time_span=0.
         self.pose_lag=None
@@ -219,7 +223,7 @@ class LidarObstacleDetector(Node):
         if self.deskew_enabled:
             try:self.poses.interpolate(stamp+self.scan_time_bounds(msg))
             except ValueError as error:
-                if str(error)=='POSE_COVERAGE' and age<.2:
+                if str(error)=='POSE_COVERAGE' and age<self.pose_wait_timeout:
                     self.waiting_scans+=1;self.deskew_status='POSE_COVERAGE';return
                 if str(error)=='POSE_GAP' and self.wait_for_pose_gap(age):return
                 self.deskew_status=str(error);invalid('DESKEW_'+str(error));return
@@ -258,7 +262,7 @@ class LidarObstacleDetector(Node):
                     # Allow telemetry to cover the end of this scan; do not
                     # mark processed or silently publish uncompensated points.
                     if str(error)=='POSE_GAP' and self.wait_for_pose_gap(age):return
-                    if str(error)=='POSE_COVERAGE' and age<.2:
+                    if str(error)=='POSE_COVERAGE' and age<self.pose_wait_timeout:
                         self.waiting_scans+=1;return
                     invalid('DESKEW_'+str(error));return
                 self.deskew_status='COMPENSATED_HOST_TIME'
@@ -329,6 +333,7 @@ class LidarObstacleDetector(Node):
                 'scan_to_latest_pose_seconds':self.pose_lag,'clock_basis':'host_receive_time',
                 'compensated_scans':self.compensated_scans,'pose_wait_attempts':self.waiting_scans,
                 'pose_ready_selections':self.pose_ready_selections}
+        values['deskew_max_pose_gap_s']=self.pose_max_gap
         values['pose_gap_wait_attempts']=self.pose_gap_waits
         with self.poses.lock:
             samples=list(self.poses.samples)

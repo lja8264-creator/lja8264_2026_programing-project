@@ -12,10 +12,11 @@ from .providers import TruthProvider, NoisyProvider, encode, observation_contrac
 from .aisle_starts import sample_aisle_start,valid_aisle_start,valid_start_distance
 from .paint import PaintLines
 from .centering import Centering
+from .action_codec import encoding,decode,validate
 
 
 def load_config(path):
-    with open(path) as f: config=yaml.safe_load(f)
+    with open(path) as f: config=yaml.load(f,Loader=getattr(yaml,'CSafeLoader',yaml.SafeLoader))
     c=config['vehicle'];sim=config['simulation']
     positive=('wheelbase','front','rear','width','max_steer','steer_rate','steer_tau',
               'max_speed','acceleration','deceleration','speed_gain','gear_dwell')
@@ -34,13 +35,33 @@ class ParkingEnv(gym.Env):
         super().__init__()
         self.config=load_config(config) if isinstance(config,(str,Path)) else copy.deepcopy(config)
         self.c=self.config['vehicle'];self.sim=self.config['simulation']
+        if self.sim.get('action_speed_scale','vehicle_max') not in ('vehicle_max','command_cap'):
+            raise ValueError('Unknown action speed scale')
+        cap=self.sim.get('command_speed_cap_mps',self.c['max_speed'])
+        if not math.isfinite(cap) or not 0<cap<=self.c['max_speed']:raise ValueError('Invalid actuator command speed cap')
+        profile_keys=('parking_speed_cap_mps','parking_slowdown_distance_m','parking_speed_transition_m')
+        if any(key in self.sim for key in profile_keys):
+            if not all(key in self.sim for key in profile_keys):raise ValueError('Incomplete parking speed profile')
+            parking,distance,transition=[self.sim[key] for key in profile_keys]
+            if not all(math.isfinite(x) for x in (parking,distance,transition)) or not 0<parking<=cap or min(distance,transition)<=0:
+                raise ValueError('Invalid parking speed profile')
         self.base_bounds=copy.deepcopy(self.sim['bounds'])
         if self.config.get('observation',{}).get('drivable_rays',False) and not self.sim.get('maneuver_drivable',False):
             raise ValueError('Drivable rays require an explicit configured drivable region')
         if render_mode not in (None,'human','rgb_array'):raise ValueError('Unknown render mode')
         self.render_mode=render_mode;self.screen=None;self.clock=None
         self.action_space=spaces.Box(-1.,1.,shape=(2,),dtype=np.float32)
+        if encoding(self.config):
+            validate(encoding(self.config))
+            self.action_space=spaces.MultiDiscrete([len(encoding(self.config)[k]) for k in ('steering','speed')])
         self.observation_schema,names=observation_contract(self.config)
+        self.entry_rule=self.sim.get('forward_entry')
+        if bool(self.entry_rule)!=bool(self.config.get('observation',{}).get('forward_entry',False)):
+            raise ValueError('Forward entry requires matching rule and observable phase')
+        if self.entry_rule:
+            from .forward_entry import validate_rule
+            validate_rule(self.entry_rule)
+        self.entry_complete=True
         self.observation_space=spaces.Box(-1.,1.,shape=(len(names),),dtype=np.float32)
         self.metadata=dict(self.metadata,render_fps=1/self.sim['dt'])
         self.observed_paint=np.empty((0,4,2))
@@ -153,6 +174,12 @@ class ParkingEnv(gym.Env):
                     if 'state' in options or valid_start_distance(self.state,self.bay,self.config):break
             if 'state' in options:raise ValueError('Requested start is invalid/colliding/outside')
         else:raise RuntimeError('No valid start after 500 attempts; inspect layout')
+        self.entry_complete=not bool(self.entry_rule)
+        if self.entry_rule:
+            if self.state.gear!=1 or abs(self.state.speed)>self.sim['success_speed']:
+                raise ValueError('Forward entry must start stopped in D')
+            if self.entry_progress()>=self.entry_rule['inside_m'] or self.entry_heading_cos()<=0:
+                raise ValueError('Forward entry must start before the gate, facing inward')
         self.provider.reset(self);self.estimate=self.provider.read(self)
         self.center_metrics=self.centering.measure(footprint(self.state,self.c))
         self.previous_center_quality=self.center_metrics['center_quality']
@@ -170,8 +197,24 @@ class ParkingEnv(gym.Env):
                 self.observed_approach_side=1. if goal_frame_features(plain)[1]>=0 else -1.
             side=self.observed_approach_side
         values=encode(self.estimate,self.c,self.sim['bounds'],history,side)
+        if self.entry_rule:
+            # Phase is observable; pose comes from the same provider as the other inputs.
+            state=self.estimate.vehicle
+            delta=wrap(self.entry_rule['yaw']-state.yaw)
+            progress=self.entry_progress(state)
+            extra=[float(not self.entry_complete),
+                   (self.entry_rule['inside_m']-progress)/12.,math.sin(delta),math.cos(delta)]
+            values=np.r_[values,np.clip(extra,-1.,1.)].astype(np.float32)
         if values.shape!=self.observation_space.shape:raise ValueError('Provider does not match observation contract')
         return values
+
+    def entry_progress(self,state=None):
+        state=self.state if state is None else state
+        direction=np.array([math.cos(self.entry_rule['yaw']),math.sin(self.entry_rule['yaw'])])
+        return float((state.pose()[:2]-self.entry_rule['xy'])@direction)
+
+    def entry_heading_cos(self):
+        return math.cos(wrap(self.state.yaw-self.entry_rule['yaw']))
 
     def errors(self):
         return float(np.linalg.norm(self.state.pose()[:2]-self.goal[:2])),abs(wrap(self.state.yaw-self.goal[2]))
@@ -187,27 +230,69 @@ class ParkingEnv(gym.Env):
         return bool(np.any(p[:,0]<x0) or np.any(p[:,0]>x1) or np.any(p[:,1]<y0) or np.any(p[:,1]>y1)
                     or self.drivable is not None and not self.drivable.covers(p))
 
-    def success_geometry(self):
+    def _motion_outside(self,body,padding):
+        return self.drivable is not None and not self.drivable.covers(body,padding=padding)
+
+    def kinematic_wheelbase(self):
+        return self.c['wheelbase']
+
+    def parking_geometry(self):
         p,a=self.errors()
         # RViz publishes paint centerlines: reserve half the actual line width
         # before applying the configured body-to-paint clearance.
         margin=self.sim['containment_margin']+self.bay.get('boundary_line_width',0.)/2
-        return (contained(footprint(self.state,self.c),self.bay,margin)
+        return (self.entry_complete and contained(footprint(self.state,self.c),self.bay,margin)
                 and p<=self.sim['success_position'] and a<=self.sim['success_angle']
-                and abs(self.state.speed)<=self.sim['success_speed'] and self.state.gear==-1)
+                and abs(self.state.speed)<=self.sim['success_speed'])
+
+    def success_geometry(self):
+        return self.parking_geometry() and self.state.gear==-1
+
+    def command_speed_cap(self):
+        cap=self.sim.get('command_speed_cap_mps',self.c['max_speed'])
+        parking=self.sim.get('parking_speed_cap_mps')
+        if parking is None:return cap
+        # Use the same measured target/vehicle pose supplied to PPO.
+        distance=float(np.linalg.norm(self.estimate.goal[:2]-self.estimate.vehicle.pose()[:2]))
+        fraction=float(np.clip((distance-self.sim['parking_slowdown_distance_m'])/
+                               self.sim['parking_speed_transition_m'],0.,1.))
+        return parking+(cap-parking)*fraction
+
+    def command_targets(self,action):
+        """Shared trained action decoding/scaling for simulation and live PPO."""
+        a=np.asarray(decode(self.config,action),float)
+        if a.shape!=(2,) or not np.isfinite(a).all():raise ValueError('Action must be finite shape (2,)')
+        cap=self.command_speed_cap()
+        scale=cap if self.sim.get('action_speed_scale')=='command_cap' else self.c['max_speed']
+        a=np.clip(a,-1.,1.);target_steer=float(a[0]*self.c['max_steer']);target_speed=float(a[1]*scale)
+        target_speed=float(np.clip(target_speed,-cap,cap))
+        return a,target_steer,target_speed
 
     def step(self, action):
         if self.done:raise RuntimeError('Episode ended; call reset before step')
-        a=np.asarray(action,float)
-        if a.shape!=(2,) or not np.isfinite(a).all():raise ValueError('Action must be finite shape (2,)')
-        a=np.clip(a,-1.,1.);target_steer=float(a[0]*self.c['max_steer']);target_speed=float(a[1]*self.c['max_speed'])
+        a,target_steer,target_speed=self.command_targets(action)
         invalid=not self.estimate.valid
         if invalid: target_speed=0.;target_steer=self.state.steer
+        entry_pending=bool(self.entry_rule and not self.entry_complete)
+        started_in_entry=entry_pending
+        entry_before=self.entry_progress() if entry_pending else 0.
+        # Reject an invalid manoeuvre before applying reverse torque or shifting.
+        # Steering/speed are still selected by PPO, never supplied by a path follower.
+        entry_violation=entry_pending and target_speed<-.01
+        if entry_violation:
+            self.steps+=1;self.done=True
+            keys=('position','angle','time','steering','gear','success','collision','out_of_bounds',
+                  'line_contact','line_entry','center_progress','centered_success','entry_progress','entry_violation')
+            terms=dict.fromkeys(keys,0.)
+            terms['entry_violation']=self.entry_rule['violation_penalty']
+            info=self.info('forward_entry_violation',terms);info['safety_stop']=invalid
+            if self.render_mode=='human':self.render()
+            return self.observation(),float(sum(terms.values())),True,False,info
         switches=self.actuator.switches;old_steer=self.state.steer;previous_elapsed=self.elapsed
         # Upper bound on ANY body point speed; conservative endpoint expansion
         # covers inter-sample movement, including arbitrarily thin obstacles.
         radius=math.hypot(max(self.c['front'],self.c['rear']),self.c['width']/2)
-        max_corner_speed=self.c['max_speed']*(1+radius*math.tan(self.c['max_steer'])/self.c['wheelbase'])
+        max_corner_speed=self.c['max_speed']*(1+radius*math.tan(self.c['max_steer'])/self.kinematic_wheelbase())
         n=math.ceil(self.sim['dt']/min(self.sim['sub_dt'],self.sim['sweep_resolution']/max_corner_speed))
         dt=self.sim['dt']/n;collision=False;outside=False
         line_seconds=0.;line_entries=0;line_hits=set()
@@ -216,12 +301,17 @@ class ParkingEnv(gym.Env):
             movement=abs(speed)*dt*(1+radius*abs(math.tan(steer))/self.c['wheelbase'])
             collision=self._collision(padding=movement) if self.obstacles else False
             if collision: break
-            if self.drivable is not None and not self.drivable.covers(footprint(self.state,self.c),padding=movement):
+            if self._motion_outside(footprint(self.state,self.c),movement):
                 outside=True;break
             # Bound every body's inter-sample movement, including crossing thin paint.
             hits=self.paint.contact_ids(footprint(self.state,self.c),padding=movement)
-            integrate(self.state,speed,steer,dt,self.c['wheelbase'])
+            integrate(self.state,speed,steer,dt,self.kinematic_wheelbase())
             self.elapsed+=dt
+            if entry_pending:
+                if self.entry_heading_cos()<=0 or speed<-.01:
+                    entry_violation=True
+                elif self.entry_progress()>=self.entry_rule['inside_m']:
+                    self.entry_complete=True;entry_pending=False
             hits.extend(self.paint.contact_ids(footprint(self.state,self.c)))
             touching=bool(hits)
             if touching:
@@ -230,14 +320,14 @@ class ParkingEnv(gym.Env):
             self.line_active=touching
             collision=self._collision();outside=self._outside()
             self.hold=self.hold+dt if self.success_geometry() and not collision and not outside else 0.
-            if collision or outside or self.hold+1e-9>=self.sim['success_hold']:break
+            if collision or outside or entry_violation or self.hold+1e-9>=self.sim['success_hold']:break
         self.steps+=1
         self.line_contact_seconds+=line_seconds;self.line_crossings+=line_entries
         self.line_hit_ids=sorted(line_hits)
-        success=self.hold+1e-9>=self.sim['success_hold'] and not collision and not outside
-        terminated=bool(success or collision or outside)
+        success=self.hold+1e-9>=self.sim['success_hold'] and not collision and not outside and not entry_violation
+        terminated=bool(success or collision or outside or entry_violation)
         truncated=bool(not terminated and self.elapsed+1e-9>=self.sim['horizon'])
-        reason='success' if success else 'collision' if collision else 'out_of_bounds' if outside else 'timeout' if truncated else 'running'
+        reason='success' if success else 'collision' if collision else 'out_of_bounds' if outside else 'forward_entry_violation' if entry_violation else 'timeout' if truncated else 'running'
         p,angle=self.errors();previous_p,previous_a=self.previous_error;r=self.config['reward']
         self.center_metrics=self.centering.measure(footprint(self.state,self.c))
         quality=self.center_metrics['center_quality']
@@ -251,6 +341,13 @@ class ParkingEnv(gym.Env):
                    line_entry=r.get('line_entry',0.)*line_entries,
                    center_progress=r.get('center_progress',0.)*(quality-self.previous_center_quality),
                    centered_success=r.get('centered_success',0.)*quality*success)
+        if self.entry_rule:
+            # Entry progress replaces bay-distance shaping until the gate is crossed.
+            was_pending=started_in_entry
+            terms['entry_progress']=self.entry_rule['progress_reward']*(self.entry_progress()-entry_before) if was_pending else 0.
+            terms['entry_violation']=self.entry_rule['violation_penalty']*entry_violation
+            if was_pending:
+                terms['position']=0.;terms['angle']=0.;terms['center_progress']=0.
         self.previous_center_quality=quality
         self.previous_error=(p,angle);self.done=terminated or truncated
         self.estimate=self.provider.read(self)
@@ -263,7 +360,7 @@ class ParkingEnv(gym.Env):
 
     def info(self, reason, terms):
         p,a=self.errors()
-        return dict(reason=reason,is_success=reason=='success',position_error=p,angle_error=a,
+        result=dict(reason=reason,is_success=reason=='success',position_error=p,angle_error=a,
                     elapsed=self.elapsed,gear_switches=self.actuator.switches,reward_terms=terms,
                     line_touched=bool(self.line_hit_ids),line_hit_ids=list(self.line_hit_ids),
                     line_contact_seconds=self.line_contact_seconds,line_crossings=self.line_crossings,
@@ -273,6 +370,10 @@ class ParkingEnv(gym.Env):
                     target_age=float(self.estimate.age),start_kind=self.start_kind,
                     parking_style=self.bay.get('parking_style','rviz_rear'),region_id=self.bay.get('region_id','rviz'),
                     target_id=str(self.bay['id']),episode_step=self.steps,initial_state=dict(self.initial_state) if hasattr(self,'initial_state') else self.state.to_dict())
+        if self.entry_rule:
+            result.update(entry_complete=self.entry_complete,entry_progress_m=self.entry_progress(),
+                          maneuver_phase='parking' if self.entry_complete else 'forward_entry')
+        return result
 
     def render(self):
         import pygame
@@ -319,6 +420,11 @@ class ParkingEnv(gym.Env):
         text=f'Stage {self.episode_stage} / {self.start_kind} | v={self.state.speed:+.2f} m/s | steer={math.degrees(self.state.steer):+.1f} deg | gear={self.state.gear:+d} | {self.elapsed:.1f}s'
         self.screen.blit(font.render(text,True,(240,240,240)),(15,15))
         dimensions=f"Target {self.bay['id']} | width {self.bay['width']:.2f}m x depth {self.bay['depth']:.2f}m"
+        if 'parking_speed_cap_mps' in self.sim:
+            dimensions+=f' | cap {self.command_speed_cap()*3.6:.2f}km/h'
+        if self.entry_rule:
+            phase='PARKING (reverse allowed)' if self.entry_complete else 'FORWARD ENTRY (D only)'
+            dimensions+=f" | {phase} {self.entry_progress():.1f}/{self.entry_rule['inside_m']:.1f}m"
         if hasattr(self,'initial_state'):
             start_distance=np.linalg.norm(np.array([self.initial_state['x'],self.initial_state['y']])-self.goal[:2])
             dimensions+=f' | start goal {start_distance:.2f}m'

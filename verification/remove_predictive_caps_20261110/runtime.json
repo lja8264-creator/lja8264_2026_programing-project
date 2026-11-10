@@ -1,0 +1,258 @@
+{
+  "controller": {
+    "source_node": "path_tracker",
+    "message": "ACTIVE: TRACK, target=0.00km/h; TRAFFIC: STOPPED_RED",
+    "active": true,
+    "started": true,
+    "last_stop_reason": "",
+    "data_hold": false,
+    "obstacle_wait": false,
+    "active_target_speed_mps": 0.0,
+    "speed_limit_sources": {
+      "plan_mps": 8.694822787735976,
+      "safety_mps": 16.666666666666668,
+      "after_holds_mps": 8.694806010545408,
+      "acceleration_ramp_mps": 0.1501650840145885,
+      "traffic_mps": 0.0,
+      "final_mps": 0.0
+    },
+    "controller_inhibited": false,
+    "fsm_stop_input": "STOPPED_RED",
+    "traffic_light_constraint": {
+      "stamp": 1794305775.50258,
+      "frame_id": "mgeo_local",
+      "map_id": 1,
+      "route_stamp": [
+        1794305648,
+        639812134
+      ],
+      "state_stamp": 1794305775.470272,
+      "input_valid": true,
+      "state": "STOPPED_RED",
+      "speed_limit_mps": 0.0,
+      "stop": true,
+      "signal_source": "simulator_udp",
+      "remaining_m": 0.1918966643801241,
+      "late_braking": false,
+      "target": {
+        "key": "A119BS010702@284.115",
+        "station_m": 284.1152265999316,
+        "node_id": "A119BS010702",
+        "link_id": "A219BS010469",
+        "signal_ids": [
+          "C119BS010025"
+        ],
+        "maneuver": "straight"
+      },
+      "distance_to_stop_line_m": 4.691896664380124,
+      "signal": "STOP",
+      "association": {
+        "reason": "MATCHED_SIMULATOR_SIGNAL",
+        "permission_reason": "SIMULATOR_YELLOW",
+        "source": "simulator_udp",
+        "simulator_status": {
+          "signal_id": "C119BS010025",
+          "light_type": 2,
+          "status": 5
+        },
+        "matches": []
+      }
+    },
+    "safety_recovery_state": "DISABLED",
+    "safety_recovery_count": 0,
+    "safety_recovery_last_response": null,
+    "restart_speed_ceiling_kmh": null,
+    "corner_speed_hold": null,
+    "corner_hold_context": null,
+    "speed_hold_requested_mps": 8.694822787735976,
+    "speed_hold_ceiling_mps": 8.694806010545408,
+    "fixed_speed": true,
+    "max_speed_kmh": 60.0,
+    "drive_enabled": true,
+    "auto_start": false,
+    "lattice_enabled": true,
+    "hold_steering_on_stop": true,
+    "last_emitted_steer": 0.02903787263174717,
+    "steering_rate_per_second": 2.0,
+    "safety": {
+      "speed_cap_mps": 0.0,
+      "safe_speed_limit_mps": 16.666666666666668,
+      "clearance_m": null,
+      "required_stopping_m": 1.0000002802820955,
+      "emergency": false,
+      "sensor_age_s": 0.2104320526123047,
+      "reason": "CLEAR",
+      "anticipatory_braking": {
+        "speed_cap_mps": 0.0,
+        "model": "ANTICIPATORY_PID_BRAKING",
+        "curvature_rate": 0.0,
+        "hypotheses": [
+          0.0
+        ],
+        "limiting": null,
+        "planning_deceleration_mps2": 1.0,
+        "speed_reserve_mps": 1.0
+      },
+      "steering_alignment_ready": false,
+      "safety_latch_enabled": false,
+      "input_valid": true,
+      "emergency_latched": false,
+      "source_node": "vehicle_command_bridge",
+      "stamp_s": 1794305775.486632,
+      "state_stamp_s": 1794305775.470272,
+      "obstacle_stamp_s": 1794305775.2719815,
+      "map_id": 1,
+      "measured_curvature": 0.0,
+      "sent_curvature": 0.006805111968223889,
+      "sent_stamp_s": 1794305775.4391613,
+      "sent_map_id": 1,
+      "sent_target_speed_mps": 0.0,
+      "sent_stop": true,
+      "longitudinal_mode": "acceleration",
+      "speed_pid": {
+        "state": "RESET",
+        "p": 0.0,
+        "i": 0.0,
+        "d": 0.0,
+        "acceleration_mps2": 0.0
+      },
+      "sent_acceleration_mps2": null,
+      "commanded_curvature": 0.006805111968223889,
+      "auto_recovery_enabled": false,
+      "recovery_count": 0
+    },
+    "route_stamp": [
+      1794305648,
+      639812134
+    ]
+  },
+  "traffic": {
+    "stamp": 1794305775.50258,
+    "frame_id": "mgeo_local",
+    "map_id": 1,
+    "route_stamp": [
+      1794305648,
+      639812134
+    ],
+    "state_stamp": 1794305775.470272,
+    "input_valid": true,
+    "state": "STOPPED_RED",
+    "speed_limit_mps": 0.0,
+    "stop": true,
+    "signal_source": "simulator_udp",
+    "remaining_m": 0.1918966643801241,
+    "late_braking": false,
+    "target": {
+      "key": "A119BS010702@284.115",
+      "station_m": 284.1152265999316,
+      "node_id": "A119BS010702",
+      "link_id": "A219BS010469",
+      "signal_ids": [
+        "C119BS010025"
+      ],
+      "maneuver": "straight"
+    },
+    "distance_to_stop_line_m": 4.691896664380124,
+    "signal": "STOP",
+    "association": {
+      "reason": "MATCHED_SIMULATOR_SIGNAL",
+      "permission_reason": "SIMULATOR_YELLOW",
+      "source": "simulator_udp",
+      "simulator_status": {
+        "signal_id": "C119BS010025",
+        "light_type": 2,
+        "status": 5
+      },
+      "matches": []
+    }
+  },
+  "execution": {
+    "active_path_valid": true,
+    "search_status": "FOLLOW_GLOBAL",
+    "retained_while_replanning": false,
+    "validation_attempts": 1,
+    "candidate_age_s": 0.11487650871276855,
+    "curve_speed_preview": {
+      "model": "SELECTED_PATH_BEND_PREVIEW",
+      "limit_mps": 16.666666666666668,
+      "bend_detected": true,
+      "front_reserve_m": 3.5,
+      "heading_span_rad": 3.161837230205366,
+      "sustained_turn_threshold_rad": 0.08726646259971647,
+      "response_reserve_m": 3.5690015288815226e-07,
+      "planning_deceleration_mps2": 1.7,
+      "curvature_weighted": true,
+      "tight_corner_limit_applied": true,
+      "speed_policy": "ROAD_TURN_ANGLE",
+      "maximum_turn_angle_deg": 91.48716040808701,
+      "first_bend_distance_m": 26.296816281360975,
+      "limiting_bend_distance_m": 26.296816281360975,
+      "bend_target_mps": 16.666666666666668,
+      "limiting_curvature": 0.004986138422766517
+    },
+    "road_curve_preview": {
+      "model": "SELECTED_PATH_BEND_PREVIEW",
+      "limit_mps": 16.666666666666668,
+      "bend_detected": true,
+      "front_reserve_m": 3.5,
+      "heading_span_rad": 3.161837230205366,
+      "sustained_turn_threshold_rad": 0.08726646259971647,
+      "response_reserve_m": 3.5690015288815226e-07,
+      "planning_deceleration_mps2": 1.7,
+      "curvature_weighted": true,
+      "tight_corner_limit_applied": true,
+      "speed_policy": "ROAD_TURN_ANGLE",
+      "maximum_turn_angle_deg": 91.48716040808701,
+      "first_bend_distance_m": 26.296816281360975,
+      "limiting_bend_distance_m": 26.296816281360975,
+      "bend_target_mps": 16.666666666666668,
+      "limiting_curvature": 0.004986138422766517
+    },
+    "selected_tracking_curve_preview": {
+      "model": "EXECUTED_TIGHT_CURVE",
+      "limit_mps": 16.666666666666668,
+      "bend_detected": false
+    },
+    "checked_state_stamp_s": 1794305775.49874,
+    "checked_obstacle_stamp_s": 1794305775.4179664,
+    "checked_state_age_s": 0.04710793495178223,
+    "checked_sensor_age_s": 0.12788152694702148,
+    "reason": "FRESH_PATH_VALIDATED",
+    "sensor_age_s": 0.12788152694702148,
+    "source_generation_stamp_s": 1794305775.4258013,
+    "retained_pending_candidate": false,
+    "moving_guard_profile_reason": "DISABLED",
+    "nominal_guard_reason": "LOW_SPEED_UNOBSERVED_CURVATURE",
+    "nominal_guard_feedback": null,
+    "offroad_comfort_filter": null,
+    "road_geometry_cache": {
+      "enabled": true,
+      "hits": 393145,
+      "misses": 42299,
+      "entries": 16384,
+      "capacity": 16384
+    },
+    "processing_ms": 7.597848001751117
+  },
+  "traffic_light_fsm_deceleration_mps2_parameters": {
+    "deceleration_mps2": 1.7,
+    "response_s": 0.5,
+    "signal_source": "simulator_udp"
+  },
+  "local_path_executor_curve_angle_severity_exponent_parameters": {
+    "curve_angle_severity_exponent": 2.0,
+    "curve_deceleration_mps2": 1.7,
+    "curve_corner_speed_mps": 8.333333333333334,
+    "max_speed_kmh": 60.0
+  },
+  "path_tracker_max_speed_kmh_parameters": {
+    "max_speed_kmh": 60.0,
+    "corner_speed_hold_enabled": false
+  },
+  "lattice_inspector_guard_preview_enabled_parameters": {
+    "guard_preview_enabled": false
+  },
+  "local_path_executor_moving_guard_profile_enabled_parameters": {
+    "moving_guard_profile_enabled": false
+  }
+}

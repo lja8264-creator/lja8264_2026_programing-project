@@ -7,6 +7,40 @@ from dataclasses import replace
 import time
 import numpy as np
 from .turn_connector import fit_turn,bounded_curvature
+from .lattice_core import vehicle_samples
+
+
+def _fit_window(reference,pose,road,cfg,station,horizon,settings):
+    remaining=float(np.linalg.norm(np.diff(reference,axis=0),axis=1).sum())-station
+    terminal=remaining<=40. and horizon+settings.preview_extension_m>=remaining-.01
+    preferred=settings;alternate=None;began=None
+    if terminal:
+        began=time.monotonic()
+        fine=replace(settings,knot_spacing_m=min(settings.knot_spacing_m,1.5),
+            max_iterations=max(settings.max_iterations,80))
+        needs_endpoint_surface=False
+        if hasattr(road,'endcaps'):
+            direction=reference[-1]-reference[-2];yaw=np.array([np.arctan2(direction[1],direction[0])])
+            body=vehicle_samples(np.asarray(reference[-1:]),yaw,cfg,0.)
+            needs_endpoint_surface=bool(np.min(road.clearance(body,yaw,include_endcaps=False))<0.)
+        # A terminal pose straddling a link seam needs local spline freedom.
+        # Keep the successful coarse-first policy for other short curves.
+        preferred,alternate=(fine,settings) if needs_endpoint_surface else (settings,fine)
+    result=fit_turn(reference,pose,road,cfg,station,horizon,preferred)
+    if result is not None or not terminal:return result
+    # Clearance to the union of mapped lane surfaces is non-convex. A zero
+    # offset can converge to an infeasible seam even when a small displaced
+    # initialization finds a fully valid curve. These are search seeds only;
+    # all original road/curvature constraints and the single budget remain.
+    for offset in (-.25,.25):
+        budget=settings.max_solve_s-(time.monotonic()-began)
+        if budget<=.05:return None
+        result=fit_turn(reference,pose,road,cfg,station,horizon,
+            replace(preferred,max_solve_s=budget),initial_offset_m=offset)
+        if result is not None:return result
+    budget=settings.max_solve_s-(time.monotonic()-began)
+    if budget<=.05:return None
+    return fit_turn(reference,pose,road,cfg,station,horizon,replace(alternate,max_solve_s=budget))
 
 
 def fit_preview_turn(reference,pose,road,cfg,station,horizon,settings,commitment=None):
@@ -33,7 +67,7 @@ def fit_preview_turn(reference,pose,road,cfg,station,horizon,settings,commitment
             remaining=settings.max_solve_s-(time.monotonic()-started)
             if remaining<=.05:return None
             entry=np.r_[xy[anchor],yaw[anchor],pose[3]]
-            tail=fit_turn(reference,entry,road,cfg,float(stations[anchor]),min(horizon,20.),
+            tail=_fit_window(reference,entry,road,cfg,float(stations[anchor]),min(horizon,20.),
                 replace(settings,max_solve_s=remaining))
             if tail is not None:
                 joined=dict(tail,xy=np.vstack([xy[:anchor],tail['xy']]),
@@ -44,12 +78,15 @@ def fit_preview_turn(reference,pose,road,cfg,station,horizon,settings,commitment
         if remaining<=.05:return None
         settings=replace(settings,max_solve_s=remaining)
         started=time.monotonic()
-    nearby=min(horizon,35.)
-    result=fit_turn(reference,pose,road,cfg,station,nearby,settings)
+    # A stopped entry has no committed curve yet. Solve a shorter local
+    # window first so a distant exit cannot prevent a feasible initial curve;
+    # the normal prefetch worker extends its immutable geometry immediately.
+    nearby=min(horizon,15. if pose is not None and abs(pose[3])<.5 else 35.)
+    result=_fit_window(reference,pose,road,cfg,station,nearby,settings)
     if result is not None or nearby>=horizon:return result
     remaining=settings.max_solve_s-(time.monotonic()-started)
     if remaining<=.05:return None
-    return fit_turn(reference,pose,road,cfg,station,horizon,
+    return _fit_window(reference,pose,road,cfg,station,horizon,
         replace(settings,max_solve_s=remaining))
 
 

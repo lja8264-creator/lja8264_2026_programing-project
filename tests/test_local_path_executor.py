@@ -111,3 +111,17 @@ def test_non_timing_failure_still_revokes_geometry(executor,reason):
     failure.valid=False;failure.blocked=True;failure.status='BLOCKED: '+reason
     n.on_candidate(failure);assert n.candidate is None
     n.tick();assert n.output.msg.blocked and not n.output.msg.valid
+
+
+def test_startup_sensor_wait_does_not_mask_current_search_or_block_recovery(executor):
+    n=executor;n.candidate_handoff_enabled=True;ready=copy.deepcopy(n.candidate)
+    n.clear_candidate('BLOCKED: Canonical obstacle input invalid: WAIT LIDAR')
+    failure=copy.deepcopy(ready);failure.header.stamp=n.get_clock().now().to_msg()
+    failure.valid=False;failure.blocked=True
+    failure.status='BLOCKED: DISTANCE_CANDIDATES_UNAVAILABLE: 2,4,1,5,0,6'
+    n.on_candidate(failure);n.tick()
+    assert n.hard_stop==failure.status and n.output.msg.blocked
+    assert 'DISTANCE_CANDIDATES_UNAVAILABLE' in n.output.msg.status
+    assert 'WAIT LIDAR' not in n.output.msg.status
+    ready.header.stamp=n.get_clock().now().to_msg();n.on_candidate(ready);n.tick()
+    assert n.output.msg.valid and not n.output.msg.blocked and n.hard_stop is None

@@ -1,0 +1,31 @@
+{
+  "source": "/home/a/morai_ws/rear_parking/runs/parking_boundary_ppo_v2/checkpoint_704086",
+  "entrance": {
+    "xy": [
+      1.59918212890625,
+      1070.635009765625
+    ],
+    "yaw": -0.8551048341832502,
+    "map_id": 1,
+    "frame_id": "mgeo_local",
+    "source": "RViz entrance pose"
+  },
+  "entrance_local_xy": [
+    17.42295083030488,
+    18.23013662479065
+  ],
+  "entrance_local_yaw": -2.443794641558918,
+  "first_full_body_valid_offset_m": 2.5,
+  "start_anchor_inward_offset_m": 2.65,
+  "entry_gate_inside_m": 8.0,
+  "start_gear": 1,
+  "reverse_before_entry": "failure before actuation",
+  "map_enlarged": false,
+  "training_starts": 176,
+  "validation_starts": 11,
+  "held_out_starts": 22,
+  "horizon_s": 420.0,
+  "command_speed_cap_mps": 0.25,
+  "previous_runs_preserved": true,
+  "commands_sent": false
+}

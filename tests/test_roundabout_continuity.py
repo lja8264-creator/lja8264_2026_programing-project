@@ -71,7 +71,7 @@ def test_nearby_fit_falls_back_with_only_remaining_worker_budget(monkeypatch):
     def fit(*args):
         calls.append((args[5],args[6].max_solve_s));return None if len(calls)==1 else {'fit':True}
     monkeypatch.setattr(jobs,'fit_turn',fit)
-    assert fit_preview_turn(None,None,None,None,0.,100.,TurnSettings())=={'fit':True}
+    assert fit_preview_turn(np.c_[np.arange(101.),np.zeros(101)],None,None,None,0.,100.,TurnSettings())=={'fit':True}
     assert calls==[(35.,2.),(100.,1.4)]
 
 
@@ -80,7 +80,7 @@ def test_failed_nearby_fit_cannot_double_the_time_budget(monkeypatch):
     clock=iter([0.,2.01]);calls=[]
     monkeypatch.setattr(jobs.time,'monotonic',lambda:next(clock))
     monkeypatch.setattr(jobs,'fit_turn',lambda *a:calls.append(a)or None)
-    assert fit_preview_turn(None,None,None,None,0.,100.,TurnSettings())is None
+    assert fit_preview_turn(np.c_[np.arange(101.),np.zeros(101)],None,None,None,0.,100.,TurnSettings())is None
     assert len(calls)==1
 
 

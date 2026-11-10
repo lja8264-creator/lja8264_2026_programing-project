@@ -11,7 +11,7 @@ from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
 import numpy as np
 from nav_msgs.msg import Path as RosPath
 from std_msgs.msg import String
-from vehicle_state_interface_msgs.msg import LocalPlan,LocalPlanCandidates,TrackedObstacles,CmdAndPoseVel
+from vehicle_state_interface_msgs.msg import LocalPlan,TrackedObstacles,CmdAndPoseVel
 from tf2_ros import TransformException
 from morai_common.occupancy import decode_occupancy,stamp_seconds
 from morai_common.safety import VehicleEnvelope
@@ -32,7 +32,6 @@ from .moving_guard_profile import build_guard_profile
 from .checked_collision_prefix import checked_collision_prefix,checked_forward_remainder
 from .return_confirmation import ReturnConfirmation
 from .telemetry_motion import telemetry_repositioned
-from .candidate_handoff import ranked_candidates
 
 
 def guard_profile_payload(geometry,preview,deceleration):
@@ -59,10 +58,6 @@ class LatticeRoutePlanner(LatticeInspector):
         self.advisory_only=False;self.selector=None;self.telemetry_state=None;self.pose_recovery_stamp=None
         self.cfg.cruise_mps=parameter(self,'max_speed_kmh',30.)/3.6
         self.allow_adjacent=parameter(self,'allow_lane_changes',True)
-        self.candidate_handoff_enabled=parameter(self,'candidate_handoff_enabled',False)
-        self.candidate_bundle_size=parameter(self,'candidate_bundle_size',3)
-        if type(self.candidate_bundle_size) is not int or not 1<=self.candidate_bundle_size<=7:
-            raise ValueError('Candidate bundle size must be 1..7')
         self.road_geometry_cache_enabled=parameter(self,'road_geometry_cache_enabled',False)
         self.maneuver_speed=parameter(self,'maneuver_speed_kmh',10.)
         self.turn_settings=TurnSettings(**{k:parameter(self,'turn_'+k,v) for k,v in TurnSettings().__dict__.items()})
@@ -108,8 +103,8 @@ class LatticeRoutePlanner(LatticeInspector):
             self.guard_preview_settings=replace(self.guard_preview_settings,controller_rollout_full_horizon=True)
         self.guard_preview_settings.validate()
         self.tracking_curvature_speed_profile=parameter(self,'tracking_curvature_speed_profile',False)
-        self.tracking_lateral_acceleration=parameter(self,'tracking_lateral_acceleration_mps2',1.5)
         self.road_angle_speed_profile=parameter(self,'road_angle_speed_profile_enabled',False)
+        self.tracking_lateral_acceleration=parameter(self,'tracking_lateral_acceleration_mps2',1.5)
         if not math.isfinite(self.tracking_lateral_acceleration) or self.tracking_lateral_acceleration<=0:
             raise ValueError('Invalid tracking lateral acceleration policy')
         self.pursuit_settings=PurePursuitSettings(wheelbase=self.cfg.wheelbase,max_steer_rad=math.radians(self.cfg.max_steer_deg),
@@ -122,13 +117,13 @@ class LatticeRoutePlanner(LatticeInspector):
             lookahead_base_m=parameter(self,'guard_pursuit_lookahead_base_m',2.),
             lookahead_time_s=parameter(self,'guard_pursuit_lookahead_time_s',.8),
             maximum_lookahead_m=parameter(self,'guard_pursuit_maximum_lookahead_m',30.),
-            minimum_lookahead_time_s=parameter(self,'guard_pursuit_minimum_lookahead_time_s',0.)) if parameter(self,'guard_controller_preview',False) else None
+            minimum_lookahead_time_s=parameter(self,'guard_pursuit_minimum_lookahead_time_s',0.),
+            control_prediction_s=parameter(self,'guard_pursuit_control_prediction_s',0.)) if parameter(self,'guard_controller_preview',False) else None
         self.guard_envelope=VehicleEnvelope(**{k:getattr(self.cfg,k) for k in
             ('front','rear','half_width','wheelbase','max_steer_deg','steering_command_limit','continuous_polygon_sweep')})
         self.guard_feedback=None;self.guard_feedback_rx=0.
         self.create_subscription(String,'/safety/status',self.on_guard_feedback,1,callback_group=self.input_group)
         self.output=self.create_publisher(LocalPlan,'/planning/local_plan',1)
-        self.candidates_pub=self.create_publisher(LocalPlanCandidates,'/planning/local_plan_candidates',1)
         self.active_pub=self.create_publisher(RosPath,'/planning/local_path',1)
         self.control_occupancy=self.create_publisher(TrackedObstacles,'/planning/control_obstacles',1)
         self.selection_pub=self.create_publisher(String,'/planning/selection_status',1)
@@ -313,7 +308,6 @@ class LatticeRoutePlanner(LatticeInspector):
 
     def retain_checked_collision_prefix(self,execution,path,pose,objects):
         if not getattr(self,'collision_prefix_enabled',False):return None
-        if self.cfg.return_full_body_checks and execution.get('state')=='RETURN_GLOBAL':return None
         forward,forward_evidence=checked_forward_remainder(path,pose,objects,self.cfg,self.selector.validate)
         execution['forward_remainder']=forward_evidence
         if forward is not None:
@@ -328,7 +322,7 @@ class LatticeRoutePlanner(LatticeInspector):
                 reason='CHECKED_COLLISION_PREFIX: follow validated braking remainder while replanning')
         return prefix
 
-    def revalidate_after_preview(self,execution,planned_route,label='POST_PREVIEW_RECHECK'):
+    def revalidate_after_preview(self,execution,planned_route):
         """Authorize the same world curve using inputs received during preview.
 
         This never repeats path selection or preview. The preview remains an
@@ -354,38 +348,12 @@ class LatticeRoutePlanner(LatticeInspector):
                 prefix=self.retain_checked_collision_prefix(execution,path,pose,checked)
                 if prefix is not None:
                     path=prefix;valid=True
-            if not valid:raise ValueError(label+': '+why)
+            if not valid:raise ValueError('POST_PREVIEW_RECHECK: '+why)
         execution['path']=path
         if path.get('window_limited'):
             execution['speed_mps']=self.selector.finite_prefix_speed(path,pose,execution['speed_mps'])
             if execution['speed_mps']<=1e-6:raise ValueError('FINITE_PATH_BRAKING_LIMIT')
         return occupancy,source
-
-    def checked_alternatives(self,result,execution,pose,objects):
-        """Prepare bounded exact displayed curves for a fast execution recheck."""
-        audit=result.get('distance_candidate_selection') or {}
-        if (not self.candidate_handoff_enabled or not self.cfg.polyline_local_paths
-                or execution['state']!='FOLLOW_LOCAL' or execution.get('terminal') or execution['path'] is None
-                or execution['path'].get('global_follow') or execution['path'].get('braking_prefix')
-                or getattr(self,'candidate_bundle_size',3)<=1):return []
-        chosen=execution['path'];alternatives=[]
-        groups=audit['candidate_groups'] if audit.get('active') else [[0,1,2,4,5,6]]
-        for group in groups:
-            choices=ranked_candidates([p for p in result['paths'] if p['index'] in group
-                and p['index']!=result['selected_index']],chosen['offset'],objects,self.cfg.candidate_preferred_clearance_m)
-            for p in choices:
-                begin=max(0,int(np.argmin(np.linalg.norm(p['xy']-pose[:2],axis=1)))-1)
-                path=dict(xy=p['xy'][begin:].copy(),yaw=p['yaw'][begin:].copy(),offset=p['offset_m'],
-                    global_follow=False,end_station=result['reference']['station']+result['reference']['horizon_m'])
-                if not self.selector.validate(path,pose,objects)[0]:continue
-                proposal=dict(path=path,state='FOLLOW_LOCAL',terminal=False,
-                    speed_mps=min(execution['speed_mps'],route_speed_limit(path['xy'],self.cfg.cruise_mps*3.6,False,
-                        fixed_cruise_speed=self.cfg.fixed_cruise_speed)/3.6))
-                self.apply_tracking_speed_profile(proposal)
-                if proposal['speed_mps']<=0:continue
-                alternatives.append((p['index'],proposal))
-                if len(alternatives)>=getattr(self,'candidate_bundle_size',3)-1:return alternatives
-        return alternatives
 
     def publish(self,result,stamp,objects,road_check,error=None):
         execution_started=time.monotonic()
@@ -401,7 +369,7 @@ class LatticeRoutePlanner(LatticeInspector):
         execution=dict(path=None,state='STOPPED',reason=error or 'WAIT_VALID_GLOBAL_PATH',speed_mps=0.,terminal=False)
         occupancy=TrackedObstacles();occupancy.header=msg.header;occupancy.map_id=self.state.map_id if self.state else -1
         finished=False;active=RosPath();active.header=msg.header
-        preview_geometry=None;preview=None;alternatives=[];alternate_obstacle_stamp=None
+        preview_geometry=None;preview=None
         try:
             self.drain_inputs()
             if self.route is not planned_route:raise ValueError('ROUTE_CHANGED_DURING_CALCULATION')
@@ -460,9 +428,7 @@ class LatticeRoutePlanner(LatticeInspector):
                     if execution['speed_mps']<=1e-6:raise ValueError('FINITE_PATH_BRAKING_LIMIT')
                 profile=self.apply_tracking_speed_profile(execution)
                 if result is not None and profile is not None:result['tracking_speed_profile']=profile
-                polyline_local=self.cfg.polyline_local_paths and not p.get('global_follow',False)
-                if result is not None:result['local_collision_basis']='POLYLINE_OBSERVED_OUTLINE_CONTACT' if polyline_local else 'FULL_BODY_SWEEP'
-                if self.guard_preview_enabled and not polyline_local and (not self.guard_preview_maneuvers_only or execution['state'] in ('FOLLOW_LOCAL','RETURN_GLOBAL')):
+                if self.guard_preview_enabled and (not self.guard_preview_maneuvers_only or execution['state'] in ('FOLLOW_LOCAL','RETURN_GLOBAL')):
                     preview_now=self.get_clock().now().nanoseconds/1e9
                     preview_state_stamp=stamp_seconds(self.state.header.stamp)
                     preview_obstacle_stamp=stamp_seconds(self.effective_obstacle_stamp)
@@ -515,13 +481,6 @@ class LatticeRoutePlanner(LatticeInspector):
             if result is not None:
                 result['execution_obstacle_source']=latest_source
                 result['execution_revalidated_latest_inputs']=True
-                alternate_obstacle_stamp=deepcopy(self.effective_obstacle_stamp)
-                alternatives=self.checked_alternatives(result,execution,latest_pose,checked)
-                if alternatives:
-                    occupancy,latest_source=self.revalidate_after_preview(execution,planned_route,'POST_HANDOFF_RECHECK')
-                    self.apply_tracking_speed_profile(execution)
-                    msg.obstacle_stamp=self.effective_obstacle_stamp
-                    result['execution_obstacle_source']=latest_source
             done=self.get_clock().now().to_msg()
             if stamp_seconds(done)-stamp_seconds(self.state.header.stamp)>self.state_timeout or stamp_seconds(done)-stamp_seconds(self.effective_obstacle_stamp)>self.obstacle_timeout:
                 raise ValueError('INPUT_AGED_DURING_EXECUTION_CHECK')
@@ -537,18 +496,6 @@ class LatticeRoutePlanner(LatticeInspector):
             if self.effective_obstacle_stamp is not None:msg.obstacle_stamp=self.effective_obstacle_stamp
             execution.update(path=None,state='STOPPED',reason=str(failure),speed_mps=0.);msg.valid=False;msg.blocked=True
         msg.status='FINISHED' if finished else ('BLOCKED: '+execution['reason'] if msg.blocked else path_status(execution['state'],execution['path']))
-        bundle=LocalPlanCandidates();bundle.header=msg.header
-        if self.candidate_handoff_enabled:bundle.plans=[msg];bundle.indices=[-1]
-        if self.candidate_handoff_enabled and msg.valid and not msg.blocked:
-            bundle.plans=[msg];bundle.indices=[result.get('selected_index') if result.get('selected_index') is not None else -1]
-            audit=result.get('distance_candidate_selection') or {}
-            if audit.get('active'):bundle.preferred_band=audit['preferred_indices'][0]
-            for index,proposal in alternatives:
-                alternate=deepcopy(msg);alternate.terminal=False;alternate.status='FOLLOW_LOCAL'
-                alternate.obstacle_stamp=alternate_obstacle_stamp
-                alternate.poses=self.path_message(proposal['path']['xy'],proposal['path']['yaw'],msg.header.stamp).poses
-                alternate.target_speed_mps=float(proposal['speed_mps'])
-                bundle.plans.append(alternate);bundle.indices.append(index)
         if not occupancy.valid:occupancy.status=execution['reason']
         self.control_occupancy.publish(occupancy)
         moving_profile=None
@@ -569,7 +516,6 @@ class LatticeRoutePlanner(LatticeInspector):
         # Deliver the freshly checked path before JSON diagnostics, stdout and
         # RViz work. The executor accepts profile/candidate in either order;
         # a late optional speed hint never grants execution authority.
-        if self.candidate_handoff_enabled:self.candidates_pub.publish(bundle)
         self.output.publish(msg);self.active_pub.publish(active)
         tracking={'FOLLOW_GLOBAL':'GLOBAL','FOLLOW_LOCAL':'LOCAL','RETURN_GLOBAL':'RETURN'}.get(execution['state'],'NONE')
         previous=self.selection_previous_path
@@ -588,15 +534,11 @@ class LatticeRoutePlanner(LatticeInspector):
             state_stamp_s=stamp_seconds(self.state.header.stamp) if self.state is not None else None,
             obstacle_stamp_s=stamp_seconds(msg.obstacle_stamp),published_at_s=stamp_seconds(msg.header.stamp),
             global_geometry_cache_status=self.global_seed_status,
+            turn_worker=result.get('turn_worker') if result is not None else None,
             guard_speed_preview=preview,guard_speed_profile=moving_profile,
             collision_prefix=execution.get('collision_prefix'),
             forward_remainder=execution.get('forward_remainder'),
             obstacle_interaction=result.get('obstacle_interaction') if result is not None else None,
-            distance_candidate_selection=result.get('distance_candidate_selection') if result is not None else None,
-            return_full_body_checks=self.cfg.return_full_body_checks,
-            return_body_check=result.get('return_body_check') if result is not None else None,
-            return_clearance=result.get('return_clearance') if result is not None else None,
-            execution_candidate_indices=list(bundle.indices),
             lane_change_profile=result.get('lane_change_profile') if result is not None else None,
             decision_timing=dict(classification_ms=result.get('processing_ms'),
                 geometry_selection_ms=result.get('geometry_selection_ms'),
