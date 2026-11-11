@@ -8,3 +8,4 @@
 *.csv text eol=lf
 
 verification/** -whitespace
+experiments/**/verification/** -whitespace
