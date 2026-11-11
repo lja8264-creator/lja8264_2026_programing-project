@@ -16,6 +16,7 @@ from std_msgs.msg import String
 from vehicle_state_interface_msgs.msg import LocalPlan,TrackedObstacles,CmdAndPoseVel
 from tf2_ros import TransformException
 from morai_common.occupancy import decode_occupancy,stamp_seconds
+from morai_common.obstacle_age import age_limit, age_stop_enabled, receive_expired
 from morai_common.safety import VehicleEnvelope
 from .common import parameter,fresh_state,run
 from .lattice_inspector import LatticeInspector
@@ -304,8 +305,8 @@ class LatticeRoutePlanner(LatticeInspector):
             if self.fast_return_state is None or self.fast_return_objects is None:raise ValueError('Missing inputs')
             state,received=self.fast_return_state;occupancy,seen=self.fast_return_objects
             pose=np.asarray(fresh_state(self,state,received,self.frame))
-            if time.monotonic()-seen>.5:raise ValueError('Stale occupancy')
-            objects,key=decode_occupancy(occupancy,now,self.frame,state.map_id,.5)
+            if receive_expired(self,seen):raise ValueError('Stale occupancy')
+            objects,key=decode_occupancy(occupancy,now,self.frame,state.map_id,age_limit(self))
             owner=self.return_monitor.owner
             if owner is not self.selector or self.route is None or state.map_id!=self.route.map_id:
                 raise ValueError('Return route changed')
@@ -421,7 +422,7 @@ class LatticeRoutePlanner(LatticeInspector):
         z=self.state.pose.position.z
         objects=[o for o in objects if o['center'][2]-o['size'][2]/2<=z+self.max_height and o['center'][2]+o['size'][2]/2>=z+self.min_height]
         occupancy=occupancy_message(objects,self.effective_obstacle_stamp,self.frame,self.state.map_id,now)
-        checked,_=decode_occupancy(occupancy,now,self.frame,self.state.map_id,self.obstacle_timeout)
+        checked,_=decode_occupancy(occupancy,now,self.frame,self.state.map_id,age_limit(self,self.obstacle_timeout))
         path=execution['path'];i=int(np.argmin(np.linalg.norm(path['xy']-pose[:2],axis=1)))
         path=dict(path,xy=path['xy'][max(0,i-1):],yaw=path['yaw'][max(0,i-1):])
         valid,why=self.selector.validate(path,pose,checked)
@@ -466,7 +467,7 @@ class LatticeRoutePlanner(LatticeInspector):
             z=self.state.pose.position.z
             selection_objects=[o for o in selection_objects if o['center'][2]-o['size'][2]/2<=z+self.max_height and o['center'][2]+o['size'][2]/2>=z+self.min_height]
             occupancy=occupancy_message(selection_objects,self.effective_obstacle_stamp,self.frame,self.state.map_id,now)
-            checked,key=decode_occupancy(occupancy,now,self.frame,self.state.map_id,self.obstacle_timeout)
+            checked,key=decode_occupancy(occupancy,now,self.frame,self.state.map_id,age_limit(self,self.obstacle_timeout))
             # Keep original sensor IDs in planning/debug, even though transport
             # IDs are unique indices for the guardian's serialization contract.
             for decoded,original in zip(checked,selection_objects):decoded['id']=original.get('id',decoded['id'])
@@ -494,7 +495,7 @@ class LatticeRoutePlanner(LatticeInspector):
             z=self.state.pose.position.z
             latest_objects=[o for o in latest_objects if o['center'][2]-o['size'][2]/2<=z+self.max_height and o['center'][2]+o['size'][2]/2>=z+self.min_height]
             occupancy=occupancy_message(latest_objects,self.effective_obstacle_stamp,self.frame,self.state.map_id,now)
-            checked,_=decode_occupancy(occupancy,now,self.frame,self.state.map_id,self.obstacle_timeout)
+            checked,_=decode_occupancy(occupancy,now,self.frame,self.state.map_id,age_limit(self,self.obstacle_timeout))
             if execution['path'] is not None:
                 p=execution['path'];i=int(np.argmin(np.linalg.norm(p['xy']-latest_pose[:2],axis=1)))
                 p=dict(p,xy=p['xy'][max(0,i-1):],yaw=p['yaw'][max(0,i-1):])
@@ -564,7 +565,7 @@ class LatticeRoutePlanner(LatticeInspector):
                 result['execution_obstacle_source']=latest_source
                 result['execution_revalidated_latest_inputs']=True
             done=self.get_clock().now().to_msg()
-            if stamp_seconds(done)-stamp_seconds(self.state.header.stamp)>self.state_timeout or stamp_seconds(done)-stamp_seconds(self.effective_obstacle_stamp)>self.obstacle_timeout:
+            if stamp_seconds(done)-stamp_seconds(self.state.header.stamp)>self.state_timeout or (age_stop_enabled(self) and stamp_seconds(done)-stamp_seconds(self.effective_obstacle_stamp)>self.obstacle_timeout):
                 raise ValueError('INPUT_AGED_DURING_EXECUTION_CHECK')
             stamp=done;msg.header.stamp=done;active.header=msg.header
             msg.valid=True;msg.blocked=execution['path'] is None;msg.terminal=bool(execution['terminal']);msg.target_speed_mps=float(execution['speed_mps'])

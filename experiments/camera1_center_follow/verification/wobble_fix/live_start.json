@@ -1,0 +1,78 @@
+{
+  "start_response": {
+    "success": true,
+    "message": "Camera-1 center following started"
+  },
+  "last_status": {
+    "controller": {
+      "stamp_s": 1794415445.8116248,
+      "lane_stamp_s": 1794415445.5197997,
+      "map_id": 1,
+      "active": false,
+      "stop": true,
+      "target_mps": 0.0,
+      "angle_rad": 0.0,
+      "mode": "DRIVE",
+      "reason": "DISARMED",
+      "lane_ready": true,
+      "ready_frames": 194,
+      "actual_kmh": 8.596149200457148e-06,
+      "requested_kmh": 60.0,
+      "preview": {
+        "angle": 0.020957726440331045,
+        "target_mps": 9.210679525954665,
+        "target_xy": [
+          6.086682857684702,
+          0.1438858120160573
+        ],
+        "curvature": 0.007763257546065898,
+        "lateral_m": 0.1438858120160573,
+        "lookahead_m": 6.088383310611474,
+        "width_m": 1.8533750835473644,
+        "observed_far_m": 9.210679525954665,
+        "pair_support_trimmed": true
+      },
+      "distance_m": 0.0,
+      "settings": {
+        "speed_kmh": 60.0,
+        "wheelbase_m": 2.7,
+        "lookahead_min_m": 5.0,
+        "lookahead_max_m": 16.0,
+        "lookahead_time_s": 0.5,
+        "lateral_accel_mps2": 1.8,
+        "max_steer_deg": 25.0,
+        "steer_rate_deg_s": 45.0,
+        "high_speed_steer_rate_deg_s": 25.0,
+        "steer_filter_tau_s": 0.12,
+        "steer_deadband_deg": 0.1,
+        "target_rise_mps2": 1.5,
+        "lane_timeout_s": 0.5
+      },
+      "global_route_used": false,
+      "motion_alignment": {
+        "capture_age_s": 0.28943729400634766,
+        "compensated_translation_m": 1.8216701420687813e-07,
+        "compensated_yaw_rad": 0.0,
+        "filter": {
+          "mode": "MOTION_ONLY",
+          "source_stamp_s": 1794415445.5197997
+        },
+        "observed_far_m": 9.210679525954665
+      }
+    },
+    "actuator": {
+      "ready": true,
+      "reason": "DISARMED",
+      "drive_enabled": true,
+      "sending_motion": false,
+      "latched": false,
+      "pid": {
+        "state": "RESET",
+        "p": 0.0,
+        "i": 0.0,
+        "d": 0.0,
+        "acceleration_mps2": 0.0
+      }
+    }
+  }
+}

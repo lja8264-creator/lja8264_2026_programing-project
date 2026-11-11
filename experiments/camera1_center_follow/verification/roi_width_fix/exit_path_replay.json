@@ -1,0 +1,43 @@
+[
+  {
+    "search_width_m": 5.6,
+    "assessment": "LANE_PAIR_NOT_DETECTED",
+    "preview": null
+  },
+  {
+    "search_width_m": 8.0,
+    "assessment": "PATH_VALID",
+    "preview": {
+      "angle": -0.007385028109907814,
+      "target_mps": 9.646303410330711,
+      "target_xy": [
+        9.646303410330711,
+        -0.1272810441393235
+      ],
+      "curvature": -0.002735245321963095,
+      "lateral_m": -0.13250980649517374,
+      "lookahead_m": 9.64714309774428,
+      "width_m": 2.0359503646333517,
+      "observed_far_m": 9.646303410330711,
+      "pair_support_trimmed": true
+    }
+  },
+  {
+    "search_width_m": 10.0,
+    "assessment": "PATH_VALID",
+    "preview": {
+      "angle": -0.00531395515095717,
+      "target_mps": 9.98930501753851,
+      "target_xy": [
+        9.98930501753851,
+        -0.09820661335924119
+      ],
+      "curvature": -0.0019681500630452102,
+      "lateral_m": -0.11560119831911675,
+      "lookahead_m": 9.989787749112967,
+      "width_m": 2.0054808762204224,
+      "observed_far_m": 9.98930501753851,
+      "pair_support_trimmed": true
+    }
+  }
+]

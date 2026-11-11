@@ -1,0 +1,41 @@
+{
+  "cause": "The old 640x480 BEV used different lateral and forward metres per pixel for a 5.6m x14.2m ground region.",
+  "old_metres_per_pixel": {
+    "lateral_m_per_pixel": 0.008763693270735524,
+    "forward_m_per_pixel": 0.02964509394572025
+  },
+  "near_view": {
+    "range_m": [
+      0.8,
+      5.0
+    ],
+    "pixels_per_m": 90
+  },
+  "far_view": {
+    "range_m": [
+      0.8,
+      15.0
+    ],
+    "pixels_per_m": 40
+  },
+  "tests": "48 passed; formatting warning corrected and 9 display tests passed without warnings",
+  "live_metric_frames": 70,
+  "live_metric_shape": {
+    "metric": [
+      766,
+      674
+    ],
+    "masks": [
+      766,
+      674
+    ]
+  },
+  "live_lane_statuses": {
+    "not found": 170
+  },
+  "detection_and_calibration_unchanged_by_display_fix": true,
+  "source_image_direct_warp": true,
+  "metric_gui_max_hz": 10,
+  "limitation": "Live Bird Eye View rendering verified. Current edited ROI reports no lane pair; this display-only fix does not claim improved detection or driving validation.",
+  "actual_driving_test": false
+}

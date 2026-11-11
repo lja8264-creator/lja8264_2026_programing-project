@@ -1,0 +1,52 @@
+{
+  "log_dir": "/home/a/morai_ws/experiments/camera1_center_follow/logs/20261112_032206",
+  "active_seconds": 8.300158739089966,
+  "active_records": 166,
+  "distance_m": 70.21859616305115,
+  "max_trial_kmh": 46.74076461791992,
+  "max_active_kmh": 46.74076461791992,
+  "active_stop_transitions": [
+    {
+      "stamp_s": 1794421353.319939,
+      "reason": "TEST_FINISHED",
+      "actual_kmh": 45.58298873901367,
+      "distance_m": 70.21859616305115,
+      "actuator": {
+        "ready": true,
+        "reason": "TRACK",
+        "drive_enabled": true,
+        "sending_motion": true,
+        "latched": false,
+        "pid": {
+          "state": "TRACK",
+          "p": -0.8169316741928234,
+          "i": -0.02389034760121134,
+          "d": -0.0337436093682849,
+          "feedforward": 0.0,
+          "acceleration_feedforward": 0.0,
+          "acceleration_mps2": -0.8745656311623197,
+          "target_mps": 11.987262079028223,
+          "measured_mps": 12.66803847418891,
+          "source_stamp_s": 1794421353.269942,
+          "dt_s": 0.029431819915771484,
+          "saturated": false
+        },
+        "stamp_s": 1794421353.3088264,
+        "accepted_camera_stamp_s": 1794421353.04869,
+        "command_camera_superseded": false,
+        "command_lane_stamp_s": 1794421353.04869,
+        "command_receipt_age_s": 0.034754985999825294
+      }
+    }
+  ],
+  "actuator_reasons_while_active": {
+    "TRACK": 164
+  },
+  "active_camera_age_max_s": 0.43070077896118164,
+  "validation_scope": "One tunnel run, GUI enabled, bounded to 12 seconds or 70 metres. No validation of all routes or 60 km/h attainment.",
+  "post_test_reasons": {
+    "TEST_FINISHED": 15,
+    "CAMERA_STALE": 17,
+    "LANE_PAIR_NOT_DETECTED": 541
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "status": "COMPLETED_REPLAY_WITH_TRANSIENT_CONTROLLER_HOLD_NOT_FINAL_PASS",
+  "route": [
+    1794330402,
+    71192044,
+    1
+  ],
+  "launch_owner": 191192,
+  "motion_start_s": 1794330420.5903068,
+  "finish_s": 1794330466.060221,
+  "drive_duration_s": 45.46991419792175,
+  "unexpected_blocked_samples": 0,
+  "controller_hold_samples": 3,
+  "unexpected_standstill_samples": 0,
+  "stop_command_samples_before_goal": 3,
+  "maximum_speed_kmh": 77.50360870361328,
+  "phases": {
+    "LATTICE": 332,
+    "WAIT_GAP_ROLLING": 1,
+    "MERGING": 100,
+    "RETURNED_GLOBAL": 2
+  },
+  "global_return_observed": true,
+  "goal_xy": [
+    202.61320577314592,
+    1415.9091419410936
+  ],
+  "arrival_xy": [
+    202.54754638671875,
+    1416.435791015625
+  ],
+  "arrival_error_m": 0.5307262973800893,
+  "highway_confirmed": true,
+  "sign_confidence_threshold": 0.5,
+  "highway_cruise_kmh": 110.0,
+  "post_merge_gap_target_m": 23.0,
+  "actual_23m_lead_following_verified": false,
+  "limitations": [
+    "This run completed but included one brief controller hold; follow-up verification required",
+    "110km/h mode confirmed; observed peak speed below110",
+    "No lead vehicle selected after merge, so actual23m following remains unverified"
+  ],
+  "tests": {
+    "merge_and_input_suite": "208 passed",
+    "prior_original_executor_subset": "125 passed",
+    "extra_input_retry_regression": "40 passed",
+    "build": "morai_navigation and morai_merge passed"
+  },
+  "preserved": [
+    "PID gains",
+    "Pure Pursuit control",
+    "Emergency braking OFF",
+    "Original lattice path-search algorithm"
+  ],
+  "passed_without_unexpected_braking": false
+}

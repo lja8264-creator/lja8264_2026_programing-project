@@ -1,0 +1,13 @@
+{
+  "frames_received": 5,
+  "active": false,
+  "reason": "DISARMED",
+  "acceleration_mps2": 2.5,
+  "shape": [
+    660,
+    1166,
+    3
+  ],
+  "search_outline_pixels": 7048,
+  "frame_id": "Camera-5"
+}

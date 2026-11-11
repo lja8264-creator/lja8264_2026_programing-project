@@ -10,7 +10,9 @@ def decode_occupancy(message,now,frame,map_id,max_age=.5):
     stamp=stamp_seconds(message.header.stamp)
     if not message.valid:raise ValueError('Canonical obstacle input invalid: '+message.status)
     if message.header.frame_id!=frame or message.map_id!=map_id:raise ValueError('Canonical obstacle frame/map mismatch')
-    if not 0<=now-stamp<=max_age:raise ValueError('Canonical obstacle input stale')
+    if not math.isfinite(stamp) or stamp<=0 or not math.isfinite(now) or now<stamp:
+        raise ValueError('Canonical obstacle input stale')
+    if max_age is not None and now-stamp>max_age:raise ValueError('Canonical obstacle input stale')
     if len(message.objects)>200:raise ValueError('Canonical obstacle overload')
     objects=[];identifiers=set()
     for item in message.objects:

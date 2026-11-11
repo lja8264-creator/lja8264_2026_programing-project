@@ -1,0 +1,79 @@
+{
+  "navigation_camera_true_executables": [
+    "vehicle_state_publisher",
+    "vehicle_state_subscriber",
+    "map_publisher",
+    "global_planner",
+    "vehicle_command_bridge",
+    "path_tracker",
+    "route_rviz",
+    "camera_receiver"
+  ],
+  "removed_entrypoint_checks": [
+    {
+      "command": [
+        "./run_camera1_center_test.sh"
+      ],
+      "returncode": 1,
+      "output": "1\ubc88 \uce74\uba54\ub77c \ucc28\uc120 \uc778\uc2dd\uc740 \uc81c\uac70\ub410\uc2b5\ub2c8\ub2e4. ./run_camera5_center_test.sh \ub610\ub294 ./run_lane_roi_far.sh\ub97c \uc0ac\uc6a9\ud558\uc138\uc694."
+    },
+    {
+      "command": [
+        "./run_lane_camera1.sh"
+      ],
+      "returncode": 1,
+      "output": "1\ubc88 \uce74\uba54\ub77c \ucc28\uc120 \uc778\uc2dd\uc740 \uc81c\uac70\ub410\uc2b5\ub2c8\ub2e4. ./run_camera5_center_test.sh \ub610\ub294 ./run_lane_roi_far.sh\ub97c \uc0ac\uc6a9\ud558\uc138\uc694."
+    },
+    {
+      "command": [
+        "./run_lane_roi.sh"
+      ],
+      "returncode": 1,
+      "output": "1\ubc88 \uce74\uba54\ub77c \ucc28\uc120 \uc778\uc2dd\uc740 \uc81c\uac70\ub410\uc2b5\ub2c8\ub2e4. ./run_camera5_center_test.sh \ub610\ub294 ./run_lane_roi_far.sh\ub97c \uc0ac\uc6a9\ud558\uc138\uc694."
+    },
+    {
+      "command": [
+        "./run_tunnel_test.sh"
+      ],
+      "returncode": 1,
+      "output": "1\ubc88 \uce74\uba54\ub77c \ucc28\uc120 \uc778\uc2dd\uc740 \uc81c\uac70\ub410\uc2b5\ub2c8\ub2e4. ./run_camera5_center_test.sh \ub610\ub294 ./run_lane_roi_far.sh\ub97c \uc0ac\uc6a9\ud558\uc138\uc694."
+    },
+    {
+      "command": [
+        "./run_lane_roi_far.sh",
+        "camera_id:=1"
+      ],
+      "returncode": 1,
+      "output": "1\ubc88 \uce74\uba54\ub77c \ucc28\uc120 \uc778\uc2dd\uc740 \uc81c\uac70\ub410\uc2b5\ub2c8\ub2e4. camera_id:=5\ub97c \uc0ac\uc6a9\ud558\uc138\uc694."
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "experiments/camera1_center_follow/runner.py",
+        "--camera-id",
+        "1"
+      ],
+      "returncode": 2,
+      "output": "usage: runner.py [-h] [--drive] [--camera-id {5}] [--no-window] [--reuse-only]\n                 [--speed-kmh SPEED_KMH] [--duration-s DURATION_S]\n                 [--distance-m DISTANCE_M]\nrunner.py: error: argument --camera-id: invalid choice: 1 (choose from 5)"
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-c",
+        "from morai_camera.lane_detector import main; main()"
+      ],
+      "returncode": 1,
+      "output": "1\ubc88 \uce74\uba54\ub77c \ucc28\uc120 \uc778\uc2dd\uc740 \uc81c\uac70\ub410\uc2b5\ub2c8\ub2e4. ./run_camera5_center_test.sh\ub97c \uc0ac\uc6a9\ud558\uc138\uc694."
+    },
+    {
+      "command": [
+        "./run_camera5_center_test.sh",
+        "--help"
+      ],
+      "returncode": 0,
+      "output": "usage: runner.py [-h] [--drive] [--camera-id {5}] [--no-window] [--reuse-only]\n                 [--speed-kmh SPEED_KMH] [--duration-s DURATION_S]\n                 [--distance-m DISTANCE_M]\n\nIndependent MORAI Camera-5 center following test\n\noptions:\n  -h, --help            show this help message and exit\n  --drive               Allow simulator output; S or start service still\n                        required\n  --camera-id {5}\n  --no-window\n  --reuse-only          Only subscribe to existing inputs\n  --speed-kmh SPEED_KMH\n  --duration-s DURATION_S\n  --distance-m DISTANCE_M"
+    }
+  ],
+  "old_launches_rejected": true,
+  "camera5_help_ok": true
+}

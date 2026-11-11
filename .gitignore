@@ -47,3 +47,10 @@ verification/**/live/
 verification/**/final_live/
 verification/**/live_inputs/
 verification/**/scene_*/
+
+# Camera experiments: source and fixed regression fixtures are versioned.
+experiments/**/logs/
+experiments/**/verification/**/*.jsonl
+experiments/**/verification/**/*.cdr
+*.core
+core.[0-9]*

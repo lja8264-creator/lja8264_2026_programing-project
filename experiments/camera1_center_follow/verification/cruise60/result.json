@@ -1,0 +1,12 @@
+{
+  "default_speed_kmh": 60,
+  "maximum_speed_kmh": 60,
+  "maximum_lookahead_m": 16,
+  "desired_lookahead_at_60_kmh_m": 13.333333333333334,
+  "observed_support_limits_preserved": true,
+  "curve_speed_limits_preserved": true,
+  "normal_lattice_code_changed": false,
+  "tests": "34 passed (camera-center test + metrics)",
+  "actual_60kmh_driving_verified": false,
+  "scope": "Independent Camera-1 center-follow test only"
+}

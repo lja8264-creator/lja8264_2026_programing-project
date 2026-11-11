@@ -18,8 +18,9 @@ from .execution_context import decode_execution
 
 def execution_occupancy(original,truth,truth_gap,now,*,prediction_horizon_s=0.,static_simulator=False,lidar_max_age=.5,motion_tracks=None):
     stamp=stamp_seconds(original.header.stamp);age=now-stamp
-    if not 0<lidar_max_age<=.5:raise ValueError('INVALID_FUSION_LIDAR_DEADLINE')
-    if not original.valid or not 0<=age<=lidar_max_age:raise ValueError('FUSION_LIDAR_INPUT_STALE')
+    if lidar_max_age is not None and not 0<lidar_max_age<=.5:raise ValueError('INVALID_FUSION_LIDAR_DEADLINE')
+    if (not original.valid or stamp<=0 or age<0
+            or (lidar_max_age is not None and age>lidar_max_age)):raise ValueError('FUSION_LIDAR_INPUT_STALE')
     if any(not 0<=now-o['last_observed']<=.3 for o in truth):raise ValueError('FUSION_SIMULATOR_INPUT_STALE')
     if len(truth)!=len(truth_gap)or any(o['id']!=g['id']for o,g in zip(truth,truth_gap)):
         raise ValueError('FUSION_SIMULATOR_TRACK_MISMATCH')

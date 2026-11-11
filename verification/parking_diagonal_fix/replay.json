@@ -1,0 +1,66 @@
+{
+  "parking_initial": {
+    "front_original": {
+      "total": 0,
+      "complete": 0,
+      "partial": 0,
+      "processing_ms": 8.52
+    },
+    "front": {
+      "total": 0,
+      "complete": 0,
+      "partial": 0,
+      "processing_ms": 10.49
+    },
+    "right": {
+      "total": 3,
+      "complete": 3,
+      "partial": 0,
+      "processing_ms": 13.9
+    },
+    "left": {
+      "total": 0,
+      "complete": 0,
+      "partial": 0,
+      "processing_ms": 4.5
+    },
+    "rear_mount": {
+      "total": 0,
+      "complete": 0,
+      "partial": 0,
+      "processing_ms": 9.14
+    }
+  },
+  "parking_diagonal_before": {
+    "front_original": {
+      "total": 1,
+      "complete": 1,
+      "partial": 0,
+      "processing_ms": 32.23
+    },
+    "front": {
+      "total": 2,
+      "complete": 1,
+      "partial": 1,
+      "processing_ms": 22.77
+    },
+    "right": {
+      "total": 0,
+      "complete": 0,
+      "partial": 0,
+      "processing_ms": 3.07
+    },
+    "left": {
+      "total": 0,
+      "complete": 0,
+      "partial": 0,
+      "processing_ms": 3.01
+    },
+    "rear_mount": {
+      "total": 1,
+      "complete": 1,
+      "partial": 0,
+      "processing_ms": 18.94
+    }
+  }
+}

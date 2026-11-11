@@ -1,0 +1,65 @@
+{
+  "requested_behavior": "Disable obstacle age alone as a stop reason in MORAI lattice driving",
+  "regression": "563 passed in 143.01s",
+  "build": "morai_common/morai_navigation/morai_merge/morai_bringup succeeded",
+  "applied_to_running_stack": true,
+  "live_parameters": {
+    "execution_obstacle_bridge": [
+      {
+        "type": 1,
+        "bool_value": false
+      }
+    ],
+    "path_tracker": [
+      {
+        "type": 1,
+        "bool_value": false
+      }
+    ],
+    "merge_advisor": [
+      {
+        "type": 1,
+        "bool_value": false
+      }
+    ],
+    "local_path_executor": [
+      {
+        "type": 1,
+        "bool_value": false
+      }
+    ]
+  },
+  "planner_runtime_parameter_files": [
+    {
+      "file": "/tmp/launch_params_qcufkr_m",
+      "value": false
+    }
+  ],
+  "automatic_start_called": false,
+  "new_tests": 18,
+  "changed_files": {
+    "run_lattice_follow.sh": "4a2bb0e3da3e9ab965e00ee3796cdcc920d22357cca0f5d567fed02e05b8901b",
+    "src/morai_common/morai_common/occupancy.py": "adda502b2ace5727449bfdb8725f1fdcfdaf1abc830aa21191019ebe23010cfa",
+    "src/morai_navigation/morai_navigation/local_path_executor.py": "fc58c7b4f95cd8643ddf9432ec281f7827a50a391159b766474737bce2849f4d",
+    "src/morai_navigation/morai_navigation/lattice_inspector.py": "585f67c55ff81933040791a52de602e401498c21415a4cc36f47a46983958521",
+    "src/morai_navigation/morai_navigation/lattice_route_planner.py": "67cbd85d9d83c795c0b80f965cf452d6a9785a8b70f2dfea163c23e8ab11e5e2",
+    "src/morai_navigation/morai_navigation/execution_obstacle_bridge.py": "f3bb440d169d1ecefd128737ac2f5fb221f4d22a2d173095fb3b061b87bb73a1",
+    "src/morai_navigation/morai_navigation/path_tracker.py": "0a90341ab52cecfdf68e27abef922e979b52bea95d8ca0d0db2ab09aac5324e0",
+    "src/morai_merge/morai_merge/coordinator.py": "af4647e299d2a0bddfc559c160744381fa1b4556fa02214183ca57458066a0ba",
+    "src/morai_merge/morai_merge/node.py": "2c0360c2f68bc9713f503533e83172bad8dae91dd9e0e0c60d6854d9bbe5dfd6",
+    "src/morai_merge/morai_merge/execution_fusion.py": "07532576618a611528bd64f158ac9bd24e33b8a02e0272c0e018744228ca387f",
+    "src/morai_merge/morai_merge/execution_context.py": "f09a3fa87aa6c37bebfd851cdcd61ec7e453abf683066addc668e2b4f0c1d6cc",
+    "src/morai_merge/morai_merge/live_sources.py": "b2eaa16bbd5cefae183a03fdfebd21dbdcd2d62cd00dbd996ebd3b1ae12c82a4",
+    "src/morai_merge/morai_merge/executor.py": "53a25e2f030348f208f8b23ddc177176601733e8366eb6f33c18a5d1e9673e7e",
+    "src/morai_bringup/launch/map_obstacles.launch.py": "079f85867fcc877664e12f52484f6b38c68d36501b0992d90f913c4bd61b4bcb",
+    "src/morai_bringup/launch/navigation.launch.py": "6d512c2d90069260b9e263c76e81d2a0f62f8af20d3b3ce5bace3f51a2ca48c2",
+    "src/morai_common/morai_common/obstacle_age.py": "77684df23cbb5b27faca56b07026d5f4ab29ac0385e11fece5ca489c95e3d58e",
+    "tests/test_obstacle_age_stop_off.py": "9d52c45b962aefc9266363385afc6540fd9c5721e84d4c20da9571b9dd087161",
+    "src/morai_merge/test/test_merge_obstacle_age_stop_off.py": "4d963db29742bd214b7593f4c01d5df169a7dc194d68bd9657a8b92053f2f355",
+    "docs/OBSTACLE_AGE_POLICY.md": "7ba3401adb571fcbe7e94cd5548114817752a7f38780112c4842a459501106e4"
+  },
+  "live_validation_limit": "After reload the vehicle was observed moving, but later execution was blocked by VALID_GLOBAL_REFERENCE_REQUIRED. Smooth driving and absence of every stop have not been verified. No obstacle-expiry failure was observed in the post-reload log.",
+  "last_observation_stamps_preserved": true,
+  "actual_collision_and_vehicle_route_checks_preserved": true,
+  "details": "docs/OBSTACLE_AGE_POLICY.md"
+}

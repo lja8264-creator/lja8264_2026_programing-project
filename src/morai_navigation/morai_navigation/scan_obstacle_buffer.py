@@ -38,7 +38,7 @@ class ScanObstacleBuffer:
         t=stamp_seconds(msg.header.stamp)
         if not msg.valid:raise ValueError('Raw obstacle input invalid: '+msg.status)
         if msg.header.frame_id!=self.base:raise ValueError('Raw obstacle frame mismatch')
-        if not 0<=now-t<=max_age:raise ValueError('Raw obstacle input stale')
+        if t<=0 or now<t or (max_age is not None and now-t>max_age):raise ValueError('Raw obstacle input stale')
         if len(msg.objects)>100:raise ValueError('Raw obstacle overload')
         if any(a<t<b for a,b in self.gaps):raise ValueError('Pose telemetry gap at scan time')
         tf=self.buffer.lookup_transform(self.frame,self.base,Time.from_msg(msg.header.stamp));q=tf.transform.rotation;p=tf.transform.translation

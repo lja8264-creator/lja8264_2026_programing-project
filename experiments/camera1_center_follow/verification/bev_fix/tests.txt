@@ -1,0 +1,7 @@
+................................................                         [100%]
+=============================== warnings summary ===============================
+experiments/camera1_center_follow/test_bev_display.py:59
+  Warning: invalid decimal literal
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+48 passed, 1 warning in 5.08s

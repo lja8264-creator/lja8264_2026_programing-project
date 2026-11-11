@@ -1,0 +1,135 @@
+{
+  "controller": {
+    "stamp_s": 1794414590.4391606,
+    "lane_stamp_s": 1794414590.1891708,
+    "map_id": 1,
+    "active": false,
+    "stop": true,
+    "target_mps": 0.0,
+    "angle_rad": 0.0,
+    "mode": "DRIVE",
+    "reason": "ACTUATOR_STOP",
+    "lane_ready": true,
+    "ready_frames": 5,
+    "actual_kmh": 0.0,
+    "requested_kmh": 60.0,
+    "preview": {
+      "angle": 0.07073477210580495,
+      "target_mps": 8.168220779220778,
+      "target_xy": [
+        5.589,
+        0.4120853333337874
+      ],
+      "curvature": 0.026241844566747982,
+      "lateral_m": 0.4120853333337874,
+      "lookahead_m": 5.604171243096416,
+      "width_m": 2.0084267051331635
+    },
+    "distance_m": 141.03368928063134,
+    "settings": {
+      "speed_kmh": 60.0,
+      "wheelbase_m": 2.7,
+      "lookahead_min_m": 5.0,
+      "lookahead_max_m": 16.0,
+      "lookahead_time_s": 0.5,
+      "lateral_accel_mps2": 1.8,
+      "max_steer_deg": 25.0,
+      "steer_rate_deg_s": 45.0,
+      "target_rise_mps2": 1.5,
+      "lane_timeout_s": 0.3
+    },
+    "global_route_used": false
+  },
+  "actuator": {
+    "ready": false,
+    "reason": "CAMERA_STALE",
+    "drive_enabled": true,
+    "sending_motion": false,
+    "latched": false,
+    "pid": {
+      "state": "RESET",
+      "p": 0.0,
+      "i": 0.0,
+      "d": 0.0,
+      "acceleration_mps2": 0.0
+    }
+  },
+  "lane": {
+    "stamp": {
+      "sec": 1794414590,
+      "nanosec": 189170850
+    },
+    "frame_id": "Camera-1",
+    "coordinate_system": "bev_pixels",
+    "image_width": 960,
+    "image_height": 540,
+    "source_image_width": 1920,
+    "source_image_height": 1080,
+    "processing_ms": 49.40186900057597,
+    "smooth_bev_masks": true,
+    "bev": {
+      "camera_id": 1,
+      "sensor_file": "/home/a/morai_ws/src/morai_camera/config/camera1_sensor_1080p.json",
+      "ground_z": 0.0,
+      "ground_reference": "saved_sensor_origin_horizontal_plane",
+      "near_m": 0.8,
+      "far_m": 5.0,
+      "width_m": 5.6,
+      "lateral_m_per_pixel": 0.00583941605839416,
+      "forward_m_per_pixel": 0.007792207792207792,
+      "origin": "camera_ground_projection",
+      "axes": "u right, v backward; top far, bottom near",
+      "curve_equation": "u=a*(v/(height-1))^2+b*(v/(height-1))+c"
+    },
+    "roi": {
+      "mode": "trapezoid",
+      "config_file": "/home/a/morai_ws/config/camera1_lane_roi.json",
+      "polygon_pixels": [
+        [
+          191.8000030517578,
+          312.6199951171875
+        ],
+        [
+          767.2000122070312,
+          312.6199951171875
+        ],
+        [
+          949.4099731445312,
+          533.6099853515625
+        ],
+        [
+          9.59000015258789,
+          533.6099853515625
+        ]
+      ]
+    },
+    "status": "detected",
+    "left": {
+      "coefficients": [
+        1.704487046634867,
+        11.576649047654456,
+        224.99058335656935
+      ],
+      "y_min": 4,
+      "y_max": 385
+    },
+    "right": {
+      "coefficients": [
+        6.816384166269494,
+        31.06179428086889,
+        560.1507727874193
+      ],
+      "y_min": 54,
+      "y_max": 538
+    },
+    "center": {
+      "coefficients": [
+        4.1475260214926655,
+        21.404201745491477,
+        392.55308642925183
+      ],
+      "y_min": 54,
+      "y_max": 385
+    }
+  }
+}

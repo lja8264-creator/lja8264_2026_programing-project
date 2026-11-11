@@ -16,7 +16,7 @@ def mark_scope(message,route_key,following,gap_m,rear_yield=False,rear_wait=Fals
     return message
 
 
-def read_scope(message,now,route_key,frame,map_id):
+def read_scope(message,now,route_key,frame,map_id,max_age=.5):
     tokens=[s.split('=',1)[1]for s in message.status.split()if s.startswith('merge_scope=')]
     if not tokens:return None
     if len(tokens)!=1:raise ValueError('INVALID_MERGE_EXECUTION_SCOPE')
@@ -26,7 +26,8 @@ def read_scope(message,now,route_key,frame,map_id):
     except (ValueError,TypeError):raise ValueError('INVALID_MERGE_EXECUTION_SCOPE')from None
     stamp=message.header.stamp.sec+message.header.stamp.nanosec/1e9
     if (not message.valid or message.header.frame_id!=frame or message.map_id!=map_id
-            or key!=list(route_key)or not math.isfinite(stamp)or not 0<=now-stamp<=.5):return None
+            or key!=list(route_key)or not math.isfinite(stamp)or stamp<=0 or now<stamp
+            or (max_age is not None and now-stamp>max_age)):return None
     result=dict(following=follow=='1',gap_m=gap)
     modes=[s.split('=',1)[1]for s in message.status.split()if s.startswith('merge_rear_yield=')]
     if modes:

@@ -1,0 +1,113 @@
+{
+  "records": 4040,
+  "active_records": 410,
+  "max_actual_kmh": 31.409038543701175,
+  "reasons": {
+    "WAIT_VEHICLE_STATE": 1,
+    "WAIT_CAMERA_1_CENTER": 67,
+    "DISARMED": 10,
+    "TRACK": 410,
+    "ACTUATOR_STOP": 2894,
+    "INVALID_LANE_PAIR": 9,
+    "CAMERA_STALE": 649
+  },
+  "distinct_lane_reports": 2291,
+  "active_first": {
+    "stamp_s": 1794414385.7393014,
+    "lane_stamp_s": 1794414385.5991378,
+    "map_id": 1,
+    "active": true,
+    "stop": false,
+    "target_mps": 0.07515187050194072,
+    "angle_rad": -0.00923390043690936,
+    "mode": "DRIVE",
+    "reason": "TRACK",
+    "lane_ready": true,
+    "ready_frames": 7,
+    "actual_kmh": -2.388244695339381e-07,
+    "requested_kmh": 60.0,
+    "preview": {
+      "angle": -0.00923390043690936,
+      "target_mps": 8.589,
+      "target_xy": [
+        5.0,
+        -0.04275387986747101
+      ],
+      "curvature": -0.0034200603290541346,
+      "lateral_m": -0.03889641989007076,
+      "lookahead_m": 5.000182786083297,
+      "width_m": 1.9115010864706445
+    },
+    "distance_m": 0.0,
+    "settings": {
+      "speed_kmh": 60.0,
+      "wheelbase_m": 2.7,
+      "lookahead_min_m": 5.0,
+      "lookahead_max_m": 16.0,
+      "lookahead_time_s": 0.5,
+      "lateral_accel_mps2": 1.8,
+      "max_steer_deg": 25.0,
+      "steer_rate_deg_s": 45.0,
+      "target_rise_mps2": 1.5,
+      "lane_timeout_s": 0.3
+    },
+    "global_route_used": false
+  },
+  "active_last": {
+    "stamp_s": 1794414406.1898074,
+    "lane_stamp_s": 1794414406.0213852,
+    "map_id": 1,
+    "active": true,
+    "stop": false,
+    "target_mps": 8.565623376623376,
+    "angle_rad": 0.013224396559229563,
+    "mode": "DRIVE",
+    "reason": "TRACK",
+    "lane_ready": true,
+    "ready_frames": 271,
+    "actual_kmh": 31.017936706542965,
+    "requested_kmh": 60.0,
+    "preview": {
+      "angle": 0.013224396559229563,
+      "target_mps": 8.565623376623376,
+      "target_xy": [
+        8.565623376623376,
+        0.17976975362414438
+      ],
+      "curvature": 0.004898210195511,
+      "lateral_m": 0.0849338107144193,
+      "lookahead_m": 8.567509614495624,
+      "width_m": 1.9975798698062224
+    },
+    "distance_m": 141.03368928063134,
+    "settings": {
+      "speed_kmh": 60.0,
+      "wheelbase_m": 2.7,
+      "lookahead_min_m": 5.0,
+      "lookahead_max_m": 16.0,
+      "lookahead_time_s": 0.5,
+      "lateral_accel_mps2": 1.8,
+      "max_steer_deg": 25.0,
+      "steer_rate_deg_s": 45.0,
+      "target_rise_mps2": 1.5,
+      "lane_timeout_s": 0.3
+    },
+    "global_route_used": false
+  },
+  "active_command_angle_deg_range": [
+    -2.109611443633916,
+    1.3589199326697883
+  ],
+  "lane_age_s_range": [
+    0.05806398391723633,
+    0.3026163578033447
+  ],
+  "preview_angle_deg_range": [
+    -2.109611443633916,
+    4.146003018872918
+  ],
+  "observed_target_x_range": [
+    5.0,
+    8.589
+  ]
+}

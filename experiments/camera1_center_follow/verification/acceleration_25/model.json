@@ -1,0 +1,11 @@
+{
+  "kind": "longitudinal numerical model, not MORAI drive verification",
+  "before": {
+    "time_to_59_s": 11.05,
+    "peak_acceleration_mps2": 1.5
+  },
+  "after": {
+    "time_to_59_s": 6.7,
+    "peak_acceleration_mps2": 2.5
+  }
+}

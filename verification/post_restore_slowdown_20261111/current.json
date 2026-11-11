@@ -1,0 +1,704 @@
+{
+  "state": {
+    "x": 202.20611572265625,
+    "y": 1551.7769775390625,
+    "speed": -1.4509737411572132e-07,
+    "stamp": 1794342335.7168088
+  },
+  "control": "vehicle_state_interface_msgs.msg.VehicleControl(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794342335, nanosec=740641290), frame_id='mgeo_local'), map_id=1, target_speed_mps=0.0, steering_tire_angle=0.23714358745347805, stop=True, active=False)",
+  "controller": {
+    "source_node": "path_tracker",
+    "message": "FINISHED",
+    "active": false,
+    "started": true,
+    "last_stop_reason": "FINISHED",
+    "data_hold": false,
+    "obstacle_wait": false,
+    "active_target_speed_mps": 0.0,
+    "speed_limit_sources": {},
+    "controller_inhibited": true,
+    "fsm_stop_input": "CRUISE",
+    "traffic_light_constraint": {
+      "stamp": 1794342335.677957,
+      "frame_id": "mgeo_local",
+      "map_id": 1,
+      "route_stamp": [
+        1794342218,
+        680804483
+      ],
+      "state_stamp": 1794342335.623463,
+      "input_valid": true,
+      "state": "CRUISE",
+      "speed_limit_mps": 30.555555555555554,
+      "stop": false,
+      "signal_source": "simulator_udp"
+    },
+    "safety_recovery_state": "DISABLED",
+    "safety_recovery_count": 0,
+    "safety_recovery_last_response": null,
+    "restart_speed_ceiling_kmh": null,
+    "corner_speed_hold": null,
+    "corner_hold_context": null,
+    "speed_hold_requested_mps": 0.9629908972097895,
+    "speed_hold_ceiling_mps": 0.9629908972097895,
+    "fixed_speed": true,
+    "max_speed_kmh": 110.0,
+    "drive_enabled": true,
+    "auto_start": false,
+    "lattice_enabled": true,
+    "hold_steering_on_stop": true,
+    "last_emitted_steer": 0.37482280550829883,
+    "steering_rate_per_second": 2.0,
+    "safety": {
+      "input_valid": true,
+      "reason": "DISABLED",
+      "emergency": false,
+      "emergency_latched": false,
+      "safe_speed_limit_mps": 30.555555555555554,
+      "speed_cap_mps": 0.0,
+      "source_node": "vehicle_command_bridge",
+      "stamp_s": 1794342335.6822424,
+      "state_stamp_s": 1794342335.623463,
+      "obstacle_stamp_s": 1794342335.499957,
+      "map_id": 1,
+      "measured_curvature": 0.0,
+      "sent_curvature": 0.0895153099366523,
+      "sent_stamp_s": 1794342269.2324603,
+      "sent_map_id": 1,
+      "sent_target_speed_mps": 0.0,
+      "sent_stop": true,
+      "longitudinal_mode": "acceleration",
+      "speed_pid": {
+        "state": "RESET",
+        "p": 0.0,
+        "i": 0.0,
+        "d": 0.0,
+        "acceleration_mps2": 0.0
+      },
+      "sent_acceleration_mps2": null,
+      "commanded_curvature": 0.0895153099366523
+    },
+    "route_stamp": [
+      1794342218,
+      680804483
+    ]
+  },
+  "safety": {
+    "input_valid": true,
+    "reason": "DISABLED",
+    "emergency": false,
+    "emergency_latched": false,
+    "safe_speed_limit_mps": 30.555555555555554,
+    "speed_cap_mps": 0.0,
+    "source_node": "vehicle_command_bridge",
+    "stamp_s": 1794342335.7324471,
+    "state_stamp_s": 1794342335.7168088,
+    "obstacle_stamp_s": 1794342335.5857677,
+    "map_id": 1,
+    "measured_curvature": 0.0,
+    "sent_curvature": 0.0895153099366523,
+    "sent_stamp_s": 1794342269.2324603,
+    "sent_map_id": 1,
+    "sent_target_speed_mps": 0.0,
+    "sent_stop": true,
+    "longitudinal_mode": "acceleration",
+    "speed_pid": {
+      "state": "RESET",
+      "p": 0.0,
+      "i": 0.0,
+      "d": 0.0,
+      "acceleration_mps2": 0.0
+    },
+    "sent_acceleration_mps2": null,
+    "commanded_curvature": 0.0895153099366523
+  },
+  "executor": {
+    "active_path_valid": false,
+    "search_status": "FINISHED",
+    "retained_while_replanning": false,
+    "validation_attempts": 1,
+    "reason": "FINISHED",
+    "moving_guard_profile_reason": "DISABLED",
+    "nominal_guard_reason": "NOT_EVALUATED",
+    "nominal_guard_feedback": null,
+    "offroad_comfort_filter": null,
+    "road_geometry_cache": {
+      "enabled": true,
+      "hits": 159656,
+      "misses": 32151,
+      "entries": 16384,
+      "capacity": 16384
+    },
+    "merge_motion_enabled": false,
+    "committed_curve_tracking": false,
+    "rear_yield_admission": true,
+    "merge_candidate_tag": null,
+    "merge_scene_scope": {
+      "following": true,
+      "gap_m": 23.0,
+      "rear_yield": true
+    },
+    "merge_bundle_generation": [
+      1794342335,
+      224164877
+    ],
+    "merge_bundle_error": null,
+    "live_scene_active": true,
+    "live_source_error": null,
+    "live_truth_stamp_s": 1794342335.5532699,
+    "merge_obstacle_stamp_s": 1794342335.346918,
+    "merge_state_stamp_s": 1794342335.623463,
+    "result_stamp_s": 1794342335.6959426,
+    "processing_ms": 0.2660650061443448
+  },
+  "objects": {
+    "enabled": true,
+    "source": "SIMULATOR_NEAREST20_ENUMERATION",
+    "valid": true,
+    "received": 3895,
+    "invalid": 0,
+    "duplicates": 208,
+    "kernel_drops": 0,
+    "object_count": 15,
+    "saturated": false,
+    "stamp_s": 1794342335.5532699,
+    "source_stamp_s": 1794342335.5500002,
+    "bound_pose": [
+      202.20611572265625,
+      1551.7769775390625,
+      -1.4880521780422435,
+      -0.055867716670036316
+    ],
+    "pose_binding": "CURRENT_VALIDATED_MAP_STATE",
+    "state_stamp_s": 1794342335.5464122,
+    "coordinate_transform": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "reason": "COMPLETE_SIMULATOR_ENUMERATION",
+    "verified_motion_count": 14,
+    "lidar_gap_tracks": 21,
+    "matched_lidar_tracks": 3,
+    "gap_source": "SIMULATOR_NEAREST20_ENUMERATION",
+    "lidar_role": "UNCHANGED_COLLISION_OCCUPANCY",
+    "prediction_horizon_s": 3.5,
+    "predicted_corridor_count": 0,
+    "velocity_conventions": [
+      "ENU_VERIFIED",
+      "ENU_VERIFIED",
+      "ENU_VERIFIED",
+      "ENU_VERIFIED",
+      "ENU_VERIFIED",
+      "ENU_VERIFIED",
+      "ENU_VERIFIED",
+      "ENU_VERIFIED",
+      "ENU_VERIFIED",
+      "ENU_VERIFIED",
+      "MOTION_DISAGREEMENT",
+      "BODY_ROTATED_VERIFIED",
+      "BODY_ROTATED_VERIFIED",
+      "BODY_ROTATED_VERIFIED",
+      "ENU_VERIFIED"
+    ],
+    "objects": [
+      {
+        "id": 7,
+        "kind": 1,
+        "link": "A219BS010314",
+        "position": [
+          202.27789306640625,
+          1558.4385986328125,
+          -0.09551027417182922
+        ],
+        "velocity_mps": [
+          -7.728179380390227e-08,
+          1.2291441148843458e-07,
+          -3.4203354617703655e-07
+        ],
+        "heading_deg": -88.16889953613281,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          -2.5176306735374965e-05,
+          3.511362956487574e-05,
+          -3.3746284316293895e-05
+        ]
+      },
+      {
+        "id": 5,
+        "kind": 1,
+        "link": "A219BS010314",
+        "position": [
+          202.217041015625,
+          1565.2816162109375,
+          -0.10398520529270172
+        ],
+        "velocity_mps": [
+          1.0909887906665163e-07,
+          1.4113139614993188e-06,
+          -3.700227403492641e-07
+        ],
+        "heading_deg": -88.33338928222656,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          -1.1963887118326966e-05,
+          -9.748662705533206e-06,
+          0.00013546468107961118
+        ]
+      },
+      {
+        "id": 1,
+        "kind": 1,
+        "link": "A219BS010314",
+        "position": [
+          202.15968322753906,
+          1572.1329345703125,
+          -0.1154361218214035
+        ],
+        "velocity_mps": [
+          2.4084951317288667e-08,
+          -7.388479161818395e-07,
+          1.3846560401968115e-06
+        ],
+        "heading_deg": -88.51591491699219,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          4.251375503372401e-05,
+          2.3818613044568338e-05,
+          0.0001134814738179557
+        ]
+      },
+      {
+        "id": 9,
+        "kind": 1,
+        "link": "A219BS010314",
+        "position": [
+          202.1502685546875,
+          1578.968994140625,
+          -0.1206829845905304
+        ],
+        "velocity_mps": [
+          -3.4685702606414753e-07,
+          5.333123453965527e-07,
+          5.47414944978502e-07
+        ],
+        "heading_deg": -88.28718566894531,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          -1.1828157767013181e-05,
+          -2.9534487111959606e-05,
+          4.0952712879516184e-05
+        ]
+      },
+      {
+        "id": 11,
+        "kind": 1,
+        "link": "A219BS010314",
+        "position": [
+          202.11590576171875,
+          1585.805419921875,
+          -0.1215910091996193
+        ],
+        "velocity_mps": [
+          -1.9254727195377402e-08,
+          -9.764784339141544e-08,
+          8.909902741531066e-08
+        ],
+        "heading_deg": -88.05760192871094,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          -4.143180831306381e-06,
+          -7.228096819744678e-06,
+          -9.700675036583561e-06
+        ]
+      },
+      {
+        "id": 14,
+        "kind": 1,
+        "link": "A219BS010314",
+        "position": [
+          201.99464416503906,
+          1592.6473388671875,
+          -0.12433843314647675
+        ],
+        "velocity_mps": [
+          -3.137928830357042e-07,
+          -3.136458164792404e-07,
+          -7.635127809003784e-07
+        ],
+        "heading_deg": -87.29768371582031,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          5.774580131401308e-06,
+          -4.45616569777485e-05,
+          1.5717567293904722e-05
+        ]
+      },
+      {
+        "id": 16,
+        "kind": 1,
+        "link": "A219BS010314",
+        "position": [
+          201.95513916015625,
+          1599.486083984375,
+          -0.12204168736934662
+        ],
+        "velocity_mps": [
+          1.2967099394245452e-07,
+          4.822546391854606e-07,
+          1.5664995266383307e-06
+        ],
+        "heading_deg": -87.35173034667969,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          -1.465189598093275e-05,
+          3.0337050702655688e-05,
+          -0.00014917926455382258
+        ]
+      },
+      {
+        "id": 18,
+        "kind": 1,
+        "link": "A219BS010310",
+        "position": [
+          201.70095825195312,
+          1605.9696044921875,
+          -0.12281084805727005
+        ],
+        "velocity_mps": [
+          -1.395970627982024e-07,
+          -3.214549416775804e-08,
+          -1.2138467613769737e-07
+        ],
+        "heading_deg": -88.54643249511719,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          7.116179403965361e-06,
+          -1.7496551663498394e-05,
+          1.645064912736416e-05
+        ]
+      },
+      {
+        "id": 20,
+        "kind": 1,
+        "link": "A219BS010310",
+        "position": [
+          201.7882080078125,
+          1612.85595703125,
+          -0.12719686329364777
+        ],
+        "velocity_mps": [
+          -1.972722271956526e-07,
+          3.452630734399362e-07,
+          -1.800226338370218e-07
+        ],
+        "heading_deg": -88.29853820800781,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          -3.315197773190448e-06,
+          7.567176453449065e-06,
+          -1.1992689906037413e-05
+        ]
+      },
+      {
+        "id": 22,
+        "kind": 1,
+        "link": "A219BS010310",
+        "position": [
+          201.72653198242188,
+          1619.64794921875,
+          -0.1355346292257309
+        ],
+        "velocity_mps": [
+          0.0024201074201199743,
+          -9.0458807891183e-06,
+          9.425118656104637e-05
+        ],
+        "heading_deg": -88.26237487792969,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          -0.037478819489479065,
+          -0.00013803489855490625,
+          -0.00036315456964075565
+        ]
+      },
+      {
+        "id": 24,
+        "kind": 1,
+        "link": "A219BS010310",
+        "position": [
+          201.61444091796875,
+          1626.637451171875,
+          -0.1398254632949829
+        ],
+        "velocity_mps": [
+          0.10368569857544369,
+          4.560796595695946e-05,
+          0.0008580870538329084
+        ],
+        "heading_deg": -88.31416320800781,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          -0.05016658082604408,
+          2.216189750470221e-05,
+          -0.0007605688879266381
+        ]
+      },
+      {
+        "id": 26,
+        "kind": 1,
+        "link": "A219BS010310",
+        "position": [
+          201.5817413330078,
+          1641.4781494140625,
+          -0.15095004439353943
+        ],
+        "velocity_mps": [
+          4.1313460138109,
+          -0.0009058208929167853,
+          0.03700218266910977
+        ],
+        "heading_deg": -88.37419128417969,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          -1.6142499446868896,
+          -0.004188520833849907,
+          -0.013569402508437634
+        ]
+      },
+      {
+        "id": 28,
+        "kind": 1,
+        "link": "A219BS010310",
+        "position": [
+          201.40908813476562,
+          1670.3712158203125,
+          -0.14344348013401031
+        ],
+        "velocity_mps": [
+          9.694777594672308,
+          -0.0005242725213368734,
+          0.10309570365481906
+        ],
+        "heading_deg": -88.33332824707031,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          -2.757568836212158,
+          -0.0014559179544448853,
+          -0.010855251923203468
+        ]
+      },
+      {
+        "id": 30,
+        "kind": 1,
+        "link": "A219BS010310",
+        "position": [
+          200.9322052001953,
+          1763.7144775390625,
+          -0.22835342586040497
+        ],
+        "velocity_mps": [
+          21.68336232503255,
+          0.013363103692730267,
+          0.208558804459042
+        ],
+        "heading_deg": -88.61558532714844,
+        "size": [
+          4.84499979019165,
+          2.0899999141693115,
+          1.4769999980926514
+        ],
+        "overhang": [
+          0.9649999737739563,
+          2.7950000762939453,
+          1.0850000381469727
+        ],
+        "acceleration": [
+          -1.826210379600525,
+          -0.29352444410324097,
+          -0.10763965547084808
+        ]
+      },
+      {
+        "id": 12,
+        "kind": 2,
+        "link": "",
+        "position": [
+          188.42100524902344,
+          1806.97900390625,
+          -0.6897193789482117
+        ],
+        "velocity_mps": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "heading_deg": 111.95030212402344,
+        "size": [
+          0.3149999976158142,
+          0.699999988079071,
+          3.009999990463257
+        ],
+        "overhang": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "acceleration": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "merge": {
+    "stamp_s": 1794342335.440589,
+    "phase": "LATTICE",
+    "reason": null,
+    "committed": false,
+    "route_stamp": [
+      1794342218,
+      680804483
+    ],
+    "target_speed_mps": 0.0,
+    "valid": false,
+    "final_validator": "local_path_executor",
+    "prefix": null,
+    "merge_only_motion_policy": true,
+    "following": {
+      "active": true,
+      "target_gap_m": 23.0,
+      "lead_id": null,
+      "target_speed_mps": 30.555555555555554
+    },
+    "recovery": null,
+    "tracking": null,
+    "acceleration_admission": null,
+    "merge_candidate_available": false,
+    "merge_candidate_error": null,
+    "rear_corridor_policy": null,
+    "road_mode": "HIGHWAY",
+    "cruise_mps": 30.555555555555554,
+    "canonical_input_age_s": 0.09367084503173828,
+    "processing_ms": 246.3619740010472
+  }
+}

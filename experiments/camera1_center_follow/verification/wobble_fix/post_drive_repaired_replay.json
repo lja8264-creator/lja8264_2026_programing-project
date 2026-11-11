@@ -1,0 +1,62 @@
+{
+  "payload": {
+    "stamp": {
+      "sec": 100,
+      "nanosec": 0
+    },
+    "status": "detected",
+    "frame_id": "Camera-1",
+    "coordinate_system": "bev_pixels",
+    "image_height": 1080,
+    "image_width": 1920,
+    "bev": {
+      "camera_id": 1,
+      "origin": "camera_ground_projection",
+      "ground_reference": "saved_sensor_origin_horizontal_plane",
+      "near_m": 0.8,
+      "far_m": 15.0,
+      "width_m": 5.6
+    },
+    "left": {
+      "coefficients": [
+        -36.69500315849033,
+        30.965671892059973,
+        766.499485380819
+      ],
+      "y_min": 122,
+      "y_max": 1026
+    },
+    "right": {
+      "coefficients": [
+        27.950261417565518,
+        -404.1591785468232,
+        1824.5093393070927
+      ],
+      "y_min": 122,
+      "y_max": 1026
+    },
+    "center": {
+      "coefficients": [
+        -4.17200723311068,
+        -186.78159257011532,
+        1295.5388677626142
+      ],
+      "y_min": 122,
+      "y_max": 1026
+    }
+  },
+  "result": {
+    "angle": -0.05167320364802599,
+    "target_mps": 9.693755252138839,
+    "target_xy": [
+      7.5,
+      -0.5415510312660011
+    ],
+    "curvature": -0.019155275570276936,
+    "lateral_m": -0.44532581357356343,
+    "lookahead_m": 7.51952641590315,
+    "width_m": 2.465374229901005,
+    "observed_far_m": 16.983439295644114,
+    "pair_support_trimmed": false
+  }
+}

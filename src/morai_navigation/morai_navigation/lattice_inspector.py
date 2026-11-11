@@ -1,4 +1,6 @@
 """Manual-driving lattice inspection adapter. Publishes visualization only."""
+from morai_common.obstacle_age import age_limit, age_stop_enabled, receive_expired, retain_observation
+
 import json
 import math
 import time
@@ -32,6 +34,7 @@ class LatticeInspector(Node):
         self.input_mailbox=input_mailbox
         self.input_group=ReentrantCallbackGroup() if input_mailbox is not None else None
         self.frame=parameter(self,'frame_id','mgeo_local')
+        self.obstacle_age_stop_enabled=parameter(self,'obstacle_age_stop_enabled',True)
         self.state_timeout=parameter(self,'state_timeout',.3);self.obstacle_timeout=parameter(self,'obstacle_timeout',.5)
         self.period=parameter(self,'update_period_s',.1)
         self.show_occupancy_outline=parameter(self,'show_occupancy_outline',False)
@@ -84,24 +87,29 @@ class LatticeInspector(Node):
 
     def on_obstacles(self,msg):
         if self.objects is not None and stamp_seconds(msg.header.stamp)<stamp_seconds(self.objects.header.stamp):return
+        retained=retain_observation(self,self.objects,msg)
+        if retained is not msg:return
         self.objects=msg;self.objects_rx=time.monotonic()
 
-    def on_raw(self,msg):self.raw=msg;self.raw_rx=time.monotonic()
+    def on_raw(self,msg):
+        retained=retain_observation(self,self.raw,msg)
+        if retained is not msg:return
+        self.raw=msg;self.raw_rx=time.monotonic()
 
     def obstacle_snapshot(self,now):
         canonical_error=None;canonical=None
-        if (self.raw is not None and time.monotonic()-self.raw_rx<=self.obstacle_timeout and not self.raw.valid
+        if (self.raw is not None and not receive_expired(self,self.raw_rx,self.obstacle_timeout) and not self.raw.valid
                 and (self.objects is None or stamp_seconds(self.raw.header.stamp)>=stamp_seconds(self.objects.header.stamp))):
             raise ValueError('Raw obstacle input invalid: '+self.raw.status)
-        if self.raw is not None and time.monotonic()-self.raw_rx<=self.obstacle_timeout:
+        if self.raw is not None and not receive_expired(self,self.raw_rx,self.obstacle_timeout):
             try:
-                objects=self.scan_buffer.decode(self.raw,now,self.obstacle_timeout)
+                objects=self.scan_buffer.decode(self.raw,now,age_limit(self,self.obstacle_timeout))
                 self.effective_obstacle_stamp=self.raw.header.stamp
                 return objects,'FRESH_SCAN_OCCUPANCY',None
             except (ValueError,TransformException) as error:canonical_error=str(error)
         try:
-            if self.objects is None or time.monotonic()-self.objects_rx>self.obstacle_timeout:raise ValueError('Tracked obstacle input missing/stale')
-            canonical,_=decode_occupancy(self.objects,now,self.frame,self.state.map_id,self.obstacle_timeout)
+            if self.objects is None or receive_expired(self,self.objects_rx,self.obstacle_timeout):raise ValueError('Tracked obstacle input missing/stale')
+            canonical,_=decode_occupancy(self.objects,now,self.frame,self.state.map_id,age_limit(self,self.obstacle_timeout))
         except ValueError as error:canonical_error=str(error)
         if canonical is not None:
             self.effective_obstacle_stamp=self.objects.header.stamp

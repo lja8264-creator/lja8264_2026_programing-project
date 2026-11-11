@@ -1,0 +1,24 @@
+{
+  "configured_camera_forward_m": 15.0,
+  "configured_vehicle_forward_m": 18.589,
+  "observed_camera_forward_m": 14.229227557411274,
+  "live_samples": 88,
+  "live_detected_samples": 86,
+  "tests": "39 passed in 4.50s",
+  "existing_project_files_compared": 650,
+  "existing_project_files_changed": [
+    "src/morai_merge/morai_merge/map_sections.py"
+  ],
+  "original_roi_preserved": true,
+  "new_roi_file": "config/camera1_lane_far_roi.json",
+  "actual_driving_test": false,
+  "limitation": "Flat-ground calibration and one current scene; no ground-truth position accuracy or full-road detection-rate claim.",
+  "source_hashes": {
+    "run_lane_roi_far.sh": "6a84399e5d45ef0922d974a8b68459a73dfbce28dba708e60562d707c09b98cf",
+    "experiments/camera1_center_follow/far_detector.py": "c6463f4b9b076f089a2e85e7125c7a6faaa286a095203b027a8a6f7d23673247",
+    "experiments/camera1_center_follow/far_node.py": "aeb73e52e804706278e6912690f32f393499fdf42579745127149257c1ee4228",
+    "experiments/camera1_center_follow/far_camera.launch.py": "72f744d29a414e2898e47f0ed8a200d95d59b90a7ef61f23c42534f038de6a24",
+    "experiments/camera1_center_follow/test_far_detector.py": "58b733829f141a5e53154ab398d30ea8c859f2829f4420bbfceb04415432e08d"
+  },
+  "unrelated_concurrent_change_note": "src/morai_merge/morai_merge/map_sections.py changed after earlier hash checks during this task; the far-camera work did not edit or restore it."
+}

@@ -1,0 +1,22 @@
+{
+  "tests": "25 passed in 2.19s",
+  "existing_project_files_compared": 650,
+  "existing_project_files_changed": [],
+  "new_entrypoints": [
+    "run_camera1_center_test.sh",
+    "stop_camera1_center_test.sh"
+  ],
+  "default_mode": "PREVIEW with no UDP command socket",
+  "preview_runtime_status_rows": 1168,
+  "last_preview_reason": "LANE_PAIR_NOT_DETECTED",
+  "last_preview_active": false,
+  "recorded_real_camera_replay": {
+    "source": "logs/lane_camera1/trapezoid_20261111/live_status.json",
+    "path_points": 80,
+    "target_mps": 5.555555555555555,
+    "steering_rad": 0.02806037204236632
+  },
+  "actual_morai_driving_verified": false,
+  "live_limitation": "Current Camera-1 lane status was not found. No actual driving was started. Geometry was also verified against recorded detected Camera-1 input.",
+  "test_preview_stopped": true
+}

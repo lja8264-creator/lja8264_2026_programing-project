@@ -44,15 +44,15 @@ def source_matches(source,now,route,frame):
         and 0<=now-source['frames'][-1].receipt_ns/1e9<=.3)
 
 
-def fuse_sources(canonical,source,now,route,frame,scope):
+def fuse_sources(canonical,source,now,route,frame,scope,*,lidar_max_age=.5):
     if not source_matches(source,now,route,frame):raise ValueError('LIVE_MERGE_TRUTH_STALE_OR_ROUTE_MISMATCH')
-    decoded,_=decode_occupancy(canonical,now,frame,route.map_id,.5)
+    decoded,_=decode_occupancy(canonical,now,frame,route.map_id,lidar_max_age)
     latest=source['frames'][-1]
     previous=[f for f in source['frames'][:-1]if .015<=(latest.source_ns-f.source_ns)/1e9<=.3]
     if not previous:raise ValueError('LIVE_MERGE_MOTION_HISTORY_MISSING')
     truth,tracks=simulator_scene(latest,now,source['transform'],previous)
     lidar=MergeAdvisorNode._gap_objects(SimpleNamespace(objects=canonical),decoded,now)
-    msg,_=execution_occupancy(canonical,truth,tracks,now,motion_tracks=lidar)
+    msg,_=execution_occupancy(canonical,truth,tracks,now,motion_tracks=lidar,lidar_max_age=lidar_max_age)
     mark_scope(msg,source['route'],scope['following'],scope['gap_m'],rear_yield=scope.get('rear_yield',False),
         rear_wait=scope.get('rear_wait',False))
     return msg

@@ -1,0 +1,22 @@
+[
+  {
+    "range": 15.0,
+    "status": "detected",
+    "observed_far": 9.985912882298425
+  },
+  {
+    "range": 20.0,
+    "status": "detected",
+    "observed_far": 17.86468952734013
+  },
+  {
+    "range": 22.0,
+    "status": "detected",
+    "observed_far": 17.893605189990733
+  },
+  {
+    "range": 25.0,
+    "status": "not found",
+    "observed_far": null
+  }
+]

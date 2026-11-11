@@ -1,0 +1,26 @@
+{
+  "log_dir": "/home/a/morai_ws/experiments/camera1_center_follow/logs/20261112_035402",
+  "max_kmh": 60.55184555053711,
+  "active_records": 236,
+  "stop_transitions": [
+    {
+      "stamp_s": 1794423299.0592334,
+      "reason": "CAMERA_STALE",
+      "actual_kmh": 4.7627763748168945,
+      "distance_m": 0.2084347511494808
+    },
+    {
+      "stamp_s": 1794423305.264373,
+      "reason": "ACTUATOR_STOP",
+      "actual_kmh": 0.18292871117591858,
+      "distance_m": 0.0009462830880645458
+    },
+    {
+      "stamp_s": 1794423316.558544,
+      "reason": "CAMERA_STALE",
+      "actual_kmh": 55.2203254699707,
+      "distance_m": 112.77118843427715
+    }
+  ],
+  "description": "User started this GUI run; first-stage changes active, final reacquisition change not yet running. Probe did not start vehicle because services were unavailable during a restart."
+}

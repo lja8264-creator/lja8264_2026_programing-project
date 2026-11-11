@@ -1,0 +1,12 @@
+{
+  "log_dir": "/home/a/morai_ws/experiments/camera1_center_follow/logs/20261112_041630",
+  "max_kmh": 60.73949432373047,
+  "stop_events": [
+    {
+      "stamp_s": 1794424635.5861607,
+      "reason": "CAMERA_STALE",
+      "actual_kmh": 59.36674499511718,
+      "distance_m": 114.71665878000715
+    }
+  ]
+}

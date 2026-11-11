@@ -1,0 +1,52 @@
+{
+  "samples": 107,
+  "reasons": {
+    "WAIT_VEHICLE_STATE": 107
+  },
+  "ready_samples": 0,
+  "modes": [
+    "PREVIEW"
+  ],
+  "active_samples": 0,
+  "actuator_samples": 108,
+  "actual_motion_output_samples": 0,
+  "all_actuator_output_disabled": true,
+  "path": {
+    "frame": "base_link",
+    "points": 0,
+    "xy": []
+  },
+  "latest_status": {
+    "stamp_s": 1794410876.0687733,
+    "lane_stamp_s": null,
+    "map_id": -1,
+    "active": false,
+    "stop": true,
+    "target_mps": 0.0,
+    "angle_rad": 0.0,
+    "mode": "PREVIEW",
+    "reason": "WAIT_VEHICLE_STATE",
+    "lane_ready": false,
+    "ready_frames": 0,
+    "actual_kmh": 0.0,
+    "requested_kmh": 20.0,
+    "preview": null,
+    "distance_m": 0.0,
+    "settings": {
+      "speed_kmh": 20.0,
+      "wheelbase_m": 2.7,
+      "lookahead_min_m": 5.0,
+      "lookahead_max_m": 8.0,
+      "lookahead_time_s": 0.5,
+      "lateral_accel_mps2": 1.8,
+      "max_steer_deg": 25.0,
+      "steer_rate_deg_s": 45.0,
+      "target_rise_mps2": 1.5,
+      "lane_timeout_s": 0.3
+    },
+    "global_route_used": false
+  },
+  "latest_lane_status": "not found",
+  "normal_command_publishers": [],
+  "normal_path_publishers": []
+}

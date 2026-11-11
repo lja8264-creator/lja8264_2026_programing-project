@@ -3,6 +3,8 @@
 Sensor timestamps are preserved. No path selection or vehicle command publisher.
 The planner and this bridge use the same decoder and occupancy serialization.
 """
+from morai_common.obstacle_age import age_stop_enabled
+
 import time,json
 from rclpy.node import Node
 from rclpy.qos import QoSProfile,ReliabilityPolicy
@@ -22,6 +24,7 @@ class ExecutionObstacleBridge(Node):
 
     def __init__(self):
         super().__init__('execution_obstacle_bridge')
+        self.obstacle_age_stop_enabled=parameter(self,'obstacle_age_stop_enabled',True)
         self.frame=parameter(self,'frame_id','mgeo_local');self.obstacle_timeout=parameter(self,'obstacle_timeout',.5)
         self.immediate_updates=parameter(self,'immediate_scan_updates',False)
         self.raw_pending=False;self.raw_arrived=None
@@ -40,7 +43,9 @@ class ExecutionObstacleBridge(Node):
     def on_raw(self,msg):
         source_stamp=stamp_seconds(msg.header.stamp)
         if self.raw is not None and source_stamp>0 and source_stamp<stamp_seconds(self.raw.header.stamp):return
-        LatticeInspector.on_raw(self,msg);self.raw_arrived=time.monotonic()
+        LatticeInspector.on_raw(self,msg)
+        if self.raw is not msg:return
+        self.raw_arrived=time.monotonic()
         self.raw_pending=bool(msg.valid and msg.header.frame_id==self.scan_buffer.base and source_stamp>0)
         if self.immediate_updates:self.tick()
 
@@ -61,9 +66,9 @@ class ExecutionObstacleBridge(Node):
     def unchanged_fresh_input(self,now):
         """Skip repeat hull construction, never the input-validity watchdog.
 
-        Messages are callback-owned immutable snapshots. The sensor's original
-        time and local receive time must both remain fresh; no heartbeat or
-        timestamp is manufactured for a cached scan.
+        Messages are callback-owned immutable snapshots. With expiry enabled,
+        source and receive times must both remain fresh. The MORAI opt-out may
+        retain the same observation; its timestamp is never renewed.
         """
         if (self.last_key is None or self.cached_input is None or self.cached_map!=self.state.map_id
                 or self.cached_at is None or now<self.cached_at):return False
@@ -72,7 +77,7 @@ class ExecutionObstacleBridge(Node):
             msg=self.raw
             if msg is not self.cached_input or not msg.valid or msg.header.frame_id!=self.scan_buffer.base:return False
             stamp=stamp_seconds(msg.header.stamp)
-            return (0<=received-self.raw_rx<=self.obstacle_timeout and 0<=now-stamp<=self.obstacle_timeout
+            return ((not age_stop_enabled(self) or (0<=received-self.raw_rx<=self.obstacle_timeout and 0<=now-stamp<=self.obstacle_timeout))
                     and self.scan_buffer.last is not None and self.scan_buffer.last>=stamp)
         if self.cached_source=='TRACKED_OCCUPANCY':
             msg=self.objects
@@ -85,8 +90,8 @@ class ExecutionObstacleBridge(Node):
                     and 0<=now-stamp_seconds(raw.header.stamp)<=self.obstacle_timeout):return False
             if (raw is not None and not raw.valid and 0<=received-self.raw_rx<=self.obstacle_timeout
                     and stamp_seconds(raw.header.stamp)>=stamp_seconds(msg.header.stamp)):return False
-            return (0<=received-self.objects_rx<=self.obstacle_timeout
-                    and 0<=now-stamp_seconds(msg.header.stamp)<=self.obstacle_timeout)
+            return (not age_stop_enabled(self) or (0<=received-self.objects_rx<=self.obstacle_timeout
+                    and 0<=now-stamp_seconds(msg.header.stamp)<=self.obstacle_timeout))
         return False
 
     def tick(self):

@@ -2,6 +2,8 @@
 
 It never publishes vehicle commands, existing planner paths or safety overrides.
 """
+from morai_common.obstacle_age import age_limit, age_stop_enabled, receive_expired, retain_observation
+
 import json,math,time
 from dataclasses import asdict
 from pathlib import Path
@@ -25,6 +27,7 @@ class MergeAdvisorNode(Node):
         super().__init__('merge_advisor')
         def param(k,v):return self.declare_parameter(k,v,ParameterDescriptor(read_only=True)).value
         self.frame=param('frame_id','mgeo_local')
+        self.obstacle_age_stop_enabled=param('obstacle_age_stop_enabled',True)
         self.policy=Policy(**{k:param(k,v)for k,v in asdict(Policy()).items()});self.policy.validate()
         self.state_timeout=float(param('state_timeout_s',.3));self.object_timeout=float(param('object_timeout_s',.5))
         self.coverage_timeout=float(param('coverage_timeout_s',.3));self.proposal_lifetime=float(param('proposal_lifetime_s',.25))
@@ -50,7 +53,10 @@ class MergeAdvisorNode(Node):
         self.get_logger().info('Merge advisor only: no vehicle/planner/safety command publishers')
 
     def on_state(self,m):self.state=m;self.state_rx=time.monotonic()
-    def on_objects(self,m):self.objects=m;self.objects_rx=time.monotonic()
+    def on_objects(self,m):
+        retained=retain_observation(self,self.objects,m)
+        if retained is not m:return
+        self.objects=m;self.objects_rx=time.monotonic()
 
     def on_coverage(self,m):
         try:
@@ -148,9 +154,9 @@ class MergeAdvisorNode(Node):
             if not .99<=q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w<=1.01:raise ValueError('Invalid orientation')
             yaw=math.atan2(2*(q.w*q.z+q.x*q.y),q.w*q.w+q.x*q.x-q.y*q.y-q.z*q.z)
             pose=np.array([p.x,p.y,yaw,m.twist.linear.x])
-            if self.objects is None or time.monotonic()-self.objects_rx>self.object_timeout:
+            if self.objects is None or receive_expired(self,self.objects_rx,self.object_timeout):
                 raise ValueError('WAIT_FRESH_OCCUPANCY')
-            decoded,scan=decode_occupancy(self.objects,now,self.frame,m.map_id,self.object_timeout)
+            decoded,scan=decode_occupancy(self.objects,now,self.frame,m.map_id,age_limit(self,self.object_timeout))
             objects=self._gap_objects(decoded,now)
             # Keep route-progress continuity. Teleports require a new route;
             # never jump to another visit of a looping route to obtain a gap.

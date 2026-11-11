@@ -1,0 +1,41 @@
+{
+  "log_dir": "/home/a/morai_ws/experiments/camera1_center_follow/logs/20261112_033912",
+  "last_30s_reasons": {
+    "DISARMED": 600
+  },
+  "lane_ready_records": 600,
+  "records": 600,
+  "active_records": 0,
+  "last": {
+    "reason": "DISARMED",
+    "lane_ready": true,
+    "ready_frames": 563,
+    "preview": {
+      "angle": -0.054292765631407766,
+      "target_mps": 9.456570037272826,
+      "target_xy": [
+        5.550235375705993,
+        -0.31099934066175117
+      ],
+      "curvature": -0.020128212943563206,
+      "lateral_m": -0.31099934066175117,
+      "lookahead_m": 5.558941744219874,
+      "width_m": 2.928854815567546,
+      "observed_far_m": 11.446064847439079,
+      "pair_support_trimmed": false
+    },
+    "motion_alignment": {
+      "capture_age_s": 0.1934967041015625,
+      "compensated_translation_m": 2.7445073963719933e-08,
+      "compensated_yaw_rad": 0.0,
+      "filter": {
+        "mode": "ALIGNED_FILTER",
+        "alpha": 0.7605178104395476,
+        "source_stamp_s": 1794422484.1833532
+      },
+      "observed_far_m": 11.446064847439079,
+      "current_detection": "detected",
+      "previous_pair_used": false
+    }
+  }
+}

@@ -1,0 +1,32 @@
+         26227 function calls (26224 primitive calls) in 0.424 seconds
+
+   Ordered by: cumulative time
+   List reduced from 236 to 24 due to restriction <24>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        3    0.002    0.001    0.424    0.141 /home/a/morai_ws/experiments/camera1_center_follow/far_detector.py:77(process)
+        3    0.038    0.013    0.420    0.140 /home/a/morai_ws/build/morai_camera/morai_camera/lane_core.py:536(process)
+        3    0.001    0.000    0.104    0.035 /home/a/morai_ws/experiments/camera1_center_follow/far_detector.py:87(color_masks)
+       60    0.010    0.000    0.103    0.002 /home/a/morai_ws/build/morai_camera/morai_camera/lane_core.py:124(color_masks)
+        3    0.021    0.007    0.103    0.034 /home/a/morai_ws/build/morai_camera/morai_camera/lane_core.py:292(search)
+       12    0.080    0.007    0.080    0.007 {warpPerspective}
+        3    0.020    0.007    0.033    0.011 /home/a/morai_ws/build/morai_camera/morai_camera/lane_core.py:155(filter_lane_components)
+      192    0.001    0.000    0.032    0.000 /usr/lib/python3/dist-packages/numpy/lib/function_base.py:3763(_ureduce)
+       75    0.001    0.000    0.028    0.000 /usr/lib/python3/dist-packages/numpy/lib/function_base.py:3992(percentile)
+       75    0.000    0.000    0.025    0.000 /usr/lib/python3/dist-packages/numpy/lib/function_base.py:4547(_quantile_unchecked)
+       75    0.000    0.000    0.025    0.000 /usr/lib/python3/dist-packages/numpy/lib/function_base.py:4697(_quantile_ureduce_func)
+      234    0.025    0.000    0.025    0.000 {method 'nonzero' of 'numpy.ndarray' objects}
+      180    0.025    0.000    0.025    0.000 {morphologyEx}
+       75    0.002    0.000    0.025    0.000 /usr/lib/python3/dist-packages/numpy/lib/function_base.py:4765(_quantile)
+      192    0.018    0.000    0.018    0.000 {method 'partition' of 'numpy.ndarray' objects}
+       63    0.018    0.000    0.018    0.000 {cvtColor}
+       84    0.017    0.000    0.017    0.000 {polylines}
+      306    0.015    0.000    0.015    0.000 {built-in method numpy.array}
+        6    0.007    0.001    0.015    0.002 /home/a/morai_ws/experiments/camera1_center_follow/far_detector.py:58(fit_curve)
+        6    0.012    0.002    0.012    0.002 {addWeighted}
+      120    0.011    0.000    0.011    0.000 {inRange}
+      792    0.010    0.000    0.010    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+        3    0.009    0.003    0.009    0.003 {connectedComponentsWithStats}
+      246    0.001    0.000    0.009    0.000 /usr/lib/python3/dist-packages/numpy/core/fromnumeric.py:71(_wrapreduction)
+
+

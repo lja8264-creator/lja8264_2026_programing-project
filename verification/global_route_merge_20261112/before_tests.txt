@@ -1,0 +1,136 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+___ test_global_route_on_continuing_lane_does_not_yield_to_joining_neighbour ___
+
+    def test_global_route_on_continuing_lane_does_not_yield_to_joining_neighbour():
+        model, _, _ = scene()
+        rows = list(model.rows.values())
+        route = joined([rows[1], rows[2]])
+>       assert model.sections(route, ['main', 'out']) == []
+E       AssertionError: assert [Section(key=...stance_m=3.5)] == []
+E         Left contains one more item: Section(key='main->out@340.00', start_s=160.0, end_s=340.0, ramp_link='main', target_link='ramp', downstream_route_lane='out', target=<morai_merge.geometry.Line object at 0x75cdee6c0a10>, width=3.5, adjacent_distance_m=3.5)
+E         Use -v to get more diff
+
+src/morai_merge/test/test_global_route_merge_selection.py:23: AssertionError
+_____________ test_global_geometry_overrules_stale_source_link_ids _____________
+
+    def test_global_geometry_overrules_stale_source_link_ids():
+        model, _, _ = scene()
+        rows = list(model.rows.values())
+        route = joined([rows[1], rows[2]])
+>       assert model.sections(route, ['ramp', 'out']) == []
+E       AssertionError: assert [Section(key=...stance_m=3.5)] == []
+E         Left contains one more item: Section(key='ramp->out@340.00', start_s=160.0, end_s=340.0, ramp_link='ramp', target_link='main', downstream_route_lane='out', target=<morai_merge.geometry.Line object at 0x75cdedf35ac0>, width=3.5, adjacent_distance_m=3.5)
+E         Use -v to get more diff
+
+src/morai_merge/test/test_global_route_merge_selection.py:31: AssertionError
+_ test_required_global_route_merge_survives_rotation_translation_and_mirroring[0.0-1.0] _
+
+angle = 0.0, side = 1.0
+
+    @pytest.mark.parametrize('angle,side', [(0., 1.), (1.2, 1.), (-2.4, -1.)])
+    def test_required_global_route_merge_survives_rotation_translation_and_mirroring(angle, side):
+        original, _, _ = scene(y=3.5 * side)
+        rows = copy.deepcopy(list(original.rows.values()))
+        rotation = np.array([[math.cos(angle), -math.sin(angle)], [math.sin(angle), math.cos(angle)]])
+        for row in rows:
+            points = np.array(row['points'])
+            points[:, :2] = points[:, :2] @ rotation.T + [500., -300.]
+            row['points'] = points.tolist()
+        model = MergeMap(rows)
+        sections = model.sections(joined([rows[0], rows[2]]), ['ramp', 'out'])
+        assert len(sections) == 1 and sections[0].target_link == 'main'
+>       assert sections[0].report()['global_route_evidence']['requires_lateral_merge']
+E       KeyError: 'global_route_evidence'
+
+src/morai_merge/test/test_global_route_merge_selection.py:46: KeyError
+_ test_required_global_route_merge_survives_rotation_translation_and_mirroring[1.2-1.0] _
+
+angle = 1.2, side = 1.0
+
+    @pytest.mark.parametrize('angle,side', [(0., 1.), (1.2, 1.), (-2.4, -1.)])
+    def test_required_global_route_merge_survives_rotation_translation_and_mirroring(angle, side):
+        original, _, _ = scene(y=3.5 * side)
+        rows = copy.deepcopy(list(original.rows.values()))
+        rotation = np.array([[math.cos(angle), -math.sin(angle)], [math.sin(angle), math.cos(angle)]])
+        for row in rows:
+            points = np.array(row['points'])
+            points[:, :2] = points[:, :2] @ rotation.T + [500., -300.]
+            row['points'] = points.tolist()
+        model = MergeMap(rows)
+        sections = model.sections(joined([rows[0], rows[2]]), ['ramp', 'out'])
+        assert len(sections) == 1 and sections[0].target_link == 'main'
+>       assert sections[0].report()['global_route_evidence']['requires_lateral_merge']
+E       KeyError: 'global_route_evidence'
+
+src/morai_merge/test/test_global_route_merge_selection.py:46: KeyError
+_ test_required_global_route_merge_survives_rotation_translation_and_mirroring[-2.4--1.0] _
+
+angle = -2.4, side = -1.0
+
+    @pytest.mark.parametrize('angle,side', [(0., 1.), (1.2, 1.), (-2.4, -1.)])
+    def test_required_global_route_merge_survives_rotation_translation_and_mirroring(angle, side):
+        original, _, _ = scene(y=3.5 * side)
+        rows = copy.deepcopy(list(original.rows.values()))
+        rotation = np.array([[math.cos(angle), -math.sin(angle)], [math.sin(angle), math.cos(angle)]])
+        for row in rows:
+            points = np.array(row['points'])
+            points[:, :2] = points[:, :2] @ rotation.T + [500., -300.]
+            row['points'] = points.tolist()
+        model = MergeMap(rows)
+        sections = model.sections(joined([rows[0], rows[2]]), ['ramp', 'out'])
+        assert len(sections) == 1 and sections[0].target_link == 'main'
+>       assert sections[0].report()['global_route_evidence']['requires_lateral_merge']
+E       KeyError: 'global_route_evidence'
+
+src/morai_merge/test/test_global_route_merge_selection.py:46: KeyError
+___________ test_recorded_straight_route_shared_node_is_not_a_merge ____________
+
+    def test_recorded_straight_route_shared_node_is_not_a_merge():
+        root = Path(__file__).resolve().parents[3]
+        rows = json.loads((root / 'src/morai_navigation/maps/katri/link_set.json').read_text())
+        recorded = json.loads((Path(__file__).parent / 'fixtures/katri_straight_shared_node_route.json').read_text())
+        model = MergeMap(rows)
+>       assert model.sections(Line(recorded['points']), recorded['links']) == []
+E       AssertionError: assert [Section(key=...913875745926)] == []
+E         Left contains one more item: Section(key='A219BS010428->A219BS010429@88.86', start_s=31.03055978973947, end_s=88.85788564088553, ramp_link='A219BS0...010610', target=<morai_merge.geometry.Line object at 0x75cded55f3b0>, width=3.5, adjacent_distance_m=3.473913875745926)
+E         Use -v to get more diff
+
+src/morai_merge/test/test_global_route_merge_selection.py:54: AssertionError
+___________ test_continuing_global_route_bypasses_merge_coordinator ____________
+
+coordinator = <morai_merge.coordinator.MergeCoordinator object at 0x75cdee6ebef0>
+
+    def test_continuing_global_route_bypasses_merge_coordinator(coordinator):
+        node = coordinator
+        rows = list(node.map.rows.values())
+        line = joined([rows[1], rows[2]])
+        route = RoutePlan()
+        route.header.frame_id = node.frame
+        route.header.stamp = stamp(1000.)
+        route.map_id = 1
+        route.link_ids = ['main', 'out']
+        for point in line.slice(0., line.length, step=.5):
+            pose = PoseStamped()
+            pose.pose.position.x, pose.pose.position.y = map(float, point[:2])
+            pose.pose.orientation.w = 1.
+            route.poses.append(pose)
+        node.on_route(route)
+>       assert node.advisor.sections == []
+E       AssertionError: assert [Section(key=...stance_m=3.5)] == []
+E         Left contains one more item: Section(key='main->out@340.00', start_s=160.0, end_s=340.0, ramp_link='main', target_link='ramp', downstream_route_lane='out', target=<morai_merge.geometry.Line object at 0x75ce1042c710>, width=3.5, adjacent_distance_m=3.5)
+E         Use -v to get more diff
+
+src/morai_merge/test/test_global_route_merge_selection.py:75: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794412229.352146439] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+[INFO] [1794412229.368969713] [merge_advisor]: Merge candidate mux enabled; final authority remains local_path_executor
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_global_route_merge_selection.py::test_global_route_on_continuing_lane_does_not_yield_to_joining_neighbour
+FAILED src/morai_merge/test/test_global_route_merge_selection.py::test_global_geometry_overrules_stale_source_link_ids
+FAILED src/morai_merge/test/test_global_route_merge_selection.py::test_required_global_route_merge_survives_rotation_translation_and_mirroring[0.0-1.0]
+FAILED src/morai_merge/test/test_global_route_merge_selection.py::test_required_global_route_merge_survives_rotation_translation_and_mirroring[1.2-1.0]
+FAILED src/morai_merge/test/test_global_route_merge_selection.py::test_required_global_route_merge_survives_rotation_translation_and_mirroring[-2.4--1.0]
+FAILED src/morai_merge/test/test_global_route_merge_selection.py::test_recorded_straight_route_shared_node_is_not_a_merge
+FAILED src/morai_merge/test/test_global_route_merge_selection.py::test_continuing_global_route_bypasses_merge_coordinator
+7 failed in 1.85s

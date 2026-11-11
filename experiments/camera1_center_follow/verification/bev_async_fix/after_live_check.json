@@ -1,0 +1,16 @@
+{
+  "images": {
+    "bev": [
+      660,
+      1166,
+      3
+    ],
+    "windows": [
+      660,
+      1166,
+      3
+    ]
+  },
+  "controller_active_records": 0,
+  "last_reason": "LANE_PAIR_NOT_DETECTED"
+}

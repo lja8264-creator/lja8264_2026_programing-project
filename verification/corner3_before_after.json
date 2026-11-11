@@ -1,0 +1,42 @@
+{
+  "read_only_offline": true,
+  "production_modified": false,
+  "source_capture": "/home/a/morai_ws/verification/current_candidate3_red.json",
+  "source_evidence": "/home/a/morai_ws/verification/current_candidate3_evidence.json",
+  "same_geometry": true,
+  "xy_max_difference_m": 0.0,
+  "before": {
+    "candidate3": "RED",
+    "blocker_ids": [
+      3
+    ],
+    "execution": "NO_EXECUTABLE_PATH: STEERING_LIMIT",
+    "sampled_full_body_collision": true
+  },
+  "after": {
+    "candidate3": "YELLOW",
+    "selected_index": 3,
+    "execution_state": "FOLLOW_GLOBAL",
+    "execution_reason": "Follow global-based central local path",
+    "full_validation": [
+      true,
+      "VALIDATED"
+    ],
+    "target_speed_mps": 4.881959761772512
+  },
+  "retained_policy": {
+    "vehicle_margin_m": 0.25,
+    "object_extra_padding_m": 0.35,
+    "minimum_thickness_padding_m": 0.1405505559731085,
+    "sampling_step_m": 0.25,
+    "max_steering_deg": 36.25,
+    "physical_global_curvature_limit": 0.27156679120808414
+  },
+  "clearance": {
+    "recorded_sampled_physical_gap_m": 0.89086431740411,
+    "minimum_continuous_net_clearance_m": 0.12814088050405165,
+    "closest_segment_index": 52,
+    "rotation_and_axle_arc_bound_m": 0.0008074851447696455
+  },
+  "note": "Static polygon intervals use the hull of both endpoint margin-padded bodies, plus conservative body-rotation and axle-arc bounds. Dynamic prediction and all policy padding remain enabled."
+}

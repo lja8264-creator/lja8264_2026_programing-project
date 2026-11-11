@@ -1,0 +1,34 @@
+Camera-1 양쪽 차선+중앙선 검출률: 0.00% (0/390 프레임)
+{
+  "metric": "Camera-1 node-reported detection availability, not accuracy",
+  "measurement_seconds": 20.032,
+  "counts": {
+    "messages": 390,
+    "processed_frames": 390,
+    "left_present_frames": 0,
+    "right_present_frames": 0,
+    "both_lanes_and_center_detected_frames": 0,
+    "estimated_center_frames": 0,
+    "held_center_frames": 0,
+    "center_absent_frames": 390,
+    "fresh_both_lanes_and_center_frames": 0,
+    "delayed_or_future_frame_reports": 0
+  },
+  "statuses": {
+    "not found": 390
+  },
+  "both_lanes_and_center_detection_percent": 0.0,
+  "left_present_percent": 0.0,
+  "right_present_percent": 0.0,
+  "estimated_center_percent": 0.0,
+  "held_center_percent": 0.0,
+  "fresh_both_lanes_and_center_percent": 0.0,
+  "processed_output_fps": 19.47,
+  "longest_pair_detection_miss_frames": 390,
+  "mean_processing_ms": 22.06,
+  "precision": null,
+  "recall": null,
+  "f1": null,
+  "ground_truth_available": false,
+  "limitation": "Processed output frames only. STALE/WAITING reports are not image frames; frame loss is not included in this denominator."
+}

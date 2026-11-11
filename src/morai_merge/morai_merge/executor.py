@@ -3,6 +3,8 @@
 Ordinary candidates keep original validation. Merge-tagged candidates retain
 body/road/geometry/freshness checks and use time-aligned moving-actor checks.
 """
+from morai_common.obstacle_age import age_limit, receive_expired, retain_observation
+
 import copy,time,threading,json
 import numpy as np
 from rclpy.qos import QoSProfile,ReliabilityPolicy,DurabilityPolicy
@@ -175,7 +177,7 @@ class MergePathExecutor(LocalPathExecutor):
         scope=None
         if self.objects is not None and self.route is not None:
             scope=read_scope(self.objects,now,[self.route.header.stamp.sec,self.route.header.stamp.nanosec],
-                self.frame,self.route.map_id)
+                self.frame,self.route.map_id,age_limit(self))
         self.merge_scene_scope=scope
         if isinstance(self.validator,MergeMotionValidator):
             self.validator.enabled=bool(self.merge_candidate_tag or scope is not None)
@@ -192,12 +194,14 @@ class MergePathExecutor(LocalPathExecutor):
         self._sync_execution_context(now)
         if self.live_scene_active and not source_matches(self.live_truth,now,self.route,self.frame):
             raise ValueError('LIVE_MERGE_TRUTH_STALE_OR_ROUTE_MISMATCH')
-        return decode_execution(self.objects,now,self.frame,self.route.map_id,.5)
+        return decode_execution(self.objects,now,self.frame,self.route.map_id,age_limit(self))
 
     def drain_live_sources(self):
         for _,key,msg,received in self.live_inputs.take():
             if key=='canonical':
                 if self.live_canonical is None or stamp_seconds(msg.header.stamp)>=stamp_seconds(self.live_canonical.header.stamp):
+                    retained=retain_observation(self,self.live_canonical,msg)
+                    if retained is not msg:continue
                     self.live_canonical=msg;self.live_canonical_rx=received
             else:
                 try:
@@ -219,19 +223,19 @@ class MergePathExecutor(LocalPathExecutor):
         needs_truth=bool(scope is not None or self.merge_candidate_tag)
         signature=(id(canonical),id(self.live_truth)if needs_truth else None,tuple(self.bundle_generation or ()))
         if signature==self.live_scene_signature:return False
-        if time.monotonic()-self.live_canonical_rx>.5:return False
+        if receive_expired(self,self.live_canonical_rx):return False
         if not canonical.valid:
             self.on_objects(canonical);self.objects_rx=self.live_canonical_rx
             self.live_scene_active=False
             self.live_scene_signature=signature;self.live_source_error='LIVE_CANONICAL_INVALID'
             return True
         try:
-            decode_occupancy(canonical,now,self.frame,self.route.map_id,.5)
+            decode_occupancy(canonical,now,self.frame,self.route.map_id,age_limit(self))
             if needs_truth:
                 if not source_matches(self.live_truth,now,self.route,self.frame):return False
                 if scope is None:scope=dict(following=self.merge_candidate_following,
                     gap_m=23. if self.road_speed.highway else 3.)
-                scene=fuse_sources(canonical,self.live_truth,now,self.route,self.frame,scope)
+                scene=fuse_sources(canonical,self.live_truth,now,self.route,self.frame,scope,lidar_max_age=age_limit(self))
             else:scene=canonical
         except ValueError as error:
             self.live_source_error=str(error)
@@ -361,7 +365,7 @@ class MergePathExecutor(LocalPathExecutor):
         now=self.get_clock().now().nanoseconds/1e9
         fresh_state(self,self.state,self.state_rx,self.frame)
         if self.route is None or self.state.map_id!=self.route.map_id:raise ValueError('VEHICLE_MAP_CHANGED')
-        if self.objects is None or time.monotonic()-self.objects_rx>.5:raise ValueError('EXECUTION_OBSTACLES_STALE')
+        if self.objects is None or receive_expired(self,self.objects_rx):raise ValueError('EXECUTION_OBSTACLES_STALE')
         self.decode_execution_objects(now)
         return (not state_aged or stamp_seconds(self.state.header.stamp)>state_stamp)and(
             not obstacles_aged or stamp_seconds(self.objects.header.stamp)>obstacle_stamp)

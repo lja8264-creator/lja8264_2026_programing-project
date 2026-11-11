@@ -1,0 +1,20 @@
+{
+  "1.5": {
+    "speed_cap_mps": 0.0,
+    "safe_speed_limit_mps": 0.0,
+    "clearance_m": 1.5,
+    "required_stopping_m": 1.5000000043567965,
+    "emergency": true,
+    "sensor_age_s": 0.25,
+    "reason": "EMERGENCY_BRAKE"
+  },
+  "1.0": {
+    "speed_cap_mps": 0.6547236990991407,
+    "safe_speed_limit_mps": 0.6547236990991407,
+    "clearance_m": 1.5,
+    "required_stopping_m": 1.0000000043567965,
+    "emergency": false,
+    "sensor_age_s": 0.25,
+    "reason": "FOLLOWING_DISTANCE_LIMIT"
+  }
+}

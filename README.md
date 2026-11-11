@@ -1,102 +1,71 @@
 # MORAI ROS 2 자율주행 프로젝트
 
-**최신 저장: 2026-11-11.** 전체 프로젝트의 현재 코드·실행 방법·실제 검증 범위와 남은 문제는 [최신 체크포인트](docs/CHECKPOINT_20261111.md)를 먼저 확인하세요. 복귀 후보 대기에 따른 정지 처리를 수정했고, 센서 입력 만료에 따른 짧은 제동은 남아 있습니다.
+**전체 저장본: 2026-11-12.** Ubuntu 24.04 · ROS 2 Jazzy · Python 3.12 · MORAI SIM.
+Lattice 장애물 회피·합류·차량 제어, 카메라 신호/표지판 인식, 주차와
+독립 Camera-5 차선 주행 실험을 함께 보관합니다.
 
-판단 작업용 명령은 [DECISION_WORK_COMMANDS.md](docs/DECISION_WORK_COMMANDS.md)에 정리했습니다. `./decision.sh`는 기본 미리보기이고, 실제 자동 추종은 `./decision.sh drive`로 실행합니다. 사용자 요청에 따라 MORAI 판단 시험의 `drive`에서는 독립 긴급제동·수동 리셋 잠금을 끄고, 경로 검증과 신호·입력 정지는 유지합니다.
+[최신 상태와 검증 한계](docs/CHECKPOINT_20261112.md) ·
+[문서 목차](docs/README.md) · [설치](docs/SETUP.md) · [저장 범위](docs/REPOSITORY_SNAPSHOT.md)
 
-기본 실행은 **1단계 수동 주행 검사 모드**이며, 별도 실행 스크립트로 실험 중인 2단계 추종 코드를 보존했습니다. MORAI 차량 상태와 LiDAR 장애물을 MGeo 지도에 표시하고, 전방 Lattice 후보의 장애물 충돌과 선택 결과를 RViz에서 확인합니다. Ubuntu 24.04·ROS 2 Jazzy·Python 3.12 환경입니다.
-
-## 카메라 신호등 검출
-
-사용자 라벨 데이터로 6종 신호등 모델을 학습하고 OpenCV 화면에 검출 결과를 표시하는 별도 기능을 추가했습니다. [학습·실행·검증 범위](docs/TRAFFIC_6CLASS_CAMERA.md)를 확인하세요.
-
-
-신호등 제어는 [정지선 FSM](docs/TRAFFIC_LIGHT_FSM.md)에 정리했습니다. 실제 MORAI 제동 시험은 아직 남아 있습니다.
-
-현재 코드와 롤백·검증 범위는 [2026-11-03 체크포인트](docs/CURRENT_CHECKPOINT_20261103.md)에 정리했습니다.
-
-## 저장 범위
-
-- 7개 후보, 최종 간격 **1.3m**, 전방 길이 **35m**.
-- 목적지를 찍지 않아도 현재 MGeo 차로 곡률을 따라 후보 생성. 지도 기준선이 없을 때만 현재 헤딩을 표시용 기준으로 사용.
-- 현재 검출 장애물과 차량 점유 영역이 겹치는 후보만 **빨강**.
-- 겹치지 않는 후보는 **노랑**. 중앙이 막히면 선택한 안전 후보 하나만 **파랑**.
-- 지도 폭·글로벌 경로 이탈·미래 예측 위치로 빈 후보를 빨강으로 바꾸지 않음.
-- 원시 스캔 시각의 차량 자세로 장애물을 지도 좌표에 변환. 늦은 표시 추적 대신 신선한 원시 관측 우선 사용.
-- LiDAR 지면 제거·거리 적응 군집화·지도 좌표 장애물 추적·벽/낮은 표면 표시와 기존 차량 상태·사용자 정의 메시지 포함.
-
-**기본 1단계 실행은 차량을 제어하지 않습니다.** 2단계는 명시적으로 `./run_lattice_follow.sh`를 실행할 때만 연결합니다.
-
-## 2026-11-02 저장 상태
-
-현재 2단계 수정과 검증 기록을 보존했습니다. 단위 검사 1559개와 기록 기반 모의 주행 2회가 통과했으며, **최종 수정 후 실제 MORAI 전체 경로 검증은 미완료**입니다. [현재 수정·검증·남은 문제](docs/STAGE2_CHECKPOINT_20261102.md)를 먼저 확인하세요.
-
-## 2026-10-29 저장 상태
-
-- Global 우선 선택, 장애물 회피·복귀, 최신 입력 재검사, 독립 안전 브리지와 진단 코드를 저장했습니다.
-- 작업 폴더에서 단위·모의 입력·회귀 테스트 **971개 통과**. 큰 로컬 재생 입력을 사용하는 일부 테스트는 저장소만 받을 경우 건너뜁니다.
-- 실제 MORAI의 앞차 장면 약 163m에서는 회피·복귀·목적지 도착을 확인했습니다.
-- **최신 전체 경로 시험은 약 385m 주행 후 복귀 중 다시 정지했습니다. 복귀 정지·짧은 정차는 미해결이며 완성본이 아닙니다.**
-- [현재 설정·실행](docs/LATTICE_FOLLOW.md), [수정·검증·남은 문제](docs/STAGE2_CHECKPOINT_20261029.md), [검증 요약](verification/stage2_checkpoint_20261029.json).
+## 설치와 실행
 
 ```bash
-# 기존 1단계 수동 검사
-./run_lattice_stage1.sh
-# 2단계 MORAI 시뮬레이션 자동 추종 시험: 제어가 활성화됩니다
-./run_lattice_follow.sh
-# 종료
-./stop_map_obstacles.sh
-```
-
-
-## 실행
-
-```bash
-cd ~/morai_ws
+cd ~/morai_ws  # 이 저장소를 받은 경로
 source /opt/ros/jazzy/setup.bash
-colcon build --packages-up-to morai_bringup morai_lidar_perception
+colcon build --symlink-install
 source install/setup.bash
-export ROS_DOMAIN_ID=13
-./run_lattice_stage1.sh
 ```
 
-실제 작업 폴더 `~/morai_ws`에서도 같은 스크립트를 실행할 수 있습니다. MORAI 실행 파일은 워크스페이스 밖에 있어도 됩니다. 센서 설정·의존성·지도 프레임은 [설치 안내](docs/SETUP.md)를 확인하세요. Velodyne 바이너리는 저장소에 포함하지 않으며 기존 복원 도구를 사용합니다.
+Simulator와 필요한 센서 송신을 먼저 준비합니다. 일반 실행기의 기본 ROS 도메인은
+13이며, 실행 중인 터미널에서 `ROS_DOMAIN_ID`를 지정하면 그 값을 사용합니다.
+별도 `decision.sh` 작업 환경은 도메인 23을 사용합니다.
 
-```bash
-./stop_map_obstacles.sh
-```
+| 기능 | 실행 | 종료 / 조작 |
+|---|---|---|
+| 지도·LiDAR·Lattice 미리보기 | `./run_lattice_stage1.sh` | `./stop_map_obstacles.sh` |
+| Lattice 자동 주행 시험 | `./run_lattice_follow.sh` | `./stop_map_obstacles.sh` |
+| Camera-5 차선 미리보기 | `./run_camera5_center_test.sh` | `./stop_camera5_center_test.sh` |
+| Camera-5 차선 주행, 목표 60km/h | `./run_camera5_center_test.sh --drive --speed-kmh 60` | S 출발, SPACE 정지, Q 종료 |
+| Camera-5 차선 ROI 편집 | `./run_lane_roi_far.sh camera_id:=5` | 화면에서 S 저장, Q 종료 |
+| 신호등·표지판 인식 | `./run_labeling_final.sh` | 화면에서 Q 종료 |
+| 주차 인지 | `./run_parking_recognition.sh` | 상세 [주차 인지 안내](docs/PARKING_CAMERA_RECOGNITION.md) |
+| 자동 주차 시험 | `./run_auto_parking.sh` | `./stop_auto_parking.sh` |
 
-`run_lattice_stage1.sh`는 검사 모드와 제어 비활성을 강제합니다. 간격·길이 설정은 `src/morai_bringup/config/lattice_stage1.yaml`입니다. RViz는 원시 점군을 기본 숨기고 지도·차량·장애물·후보선을 표시합니다.
+Lattice 자동 주행과 차선 주행 시험은 동시에 실행하지 않습니다. Camera-5 실험은
+검출한 차선 중앙선을 사용합니다. 카메라 1번 전용 차선 실행기는 제거 안내 후 종료하며,
+실험 폴더의 옛 이름은 호환성을 위해 유지했습니다.
 
-## 구조
+Camera-5는 UDP 9202, 실제 확인한 입력은 1920×1080, FOV 90°입니다.
+신호 인식과 함께 쓸 때는 영상 공유 연결을 사용합니다.
+[카메라 보정·공유·토픽·출발 방법](experiments/camera1_center_follow/CAMERA5.md)을 확인하세요.
+창 없는 진단 실행에는 `--no-window`를 추가할 수 있습니다.
 
-```mermaid
-flowchart LR
-  S[MORAI 차량 상태 UDP 9094] --> V[vehicle_state_publisher]
-  V --> O[차량 상태와 스캔 시각 Odometry]
-  L[LiDAR UDP 2368] --> P[기존 LiDAR 인지와 지도 추적]
-  M[MGeo 지도] --> I[lattice_inspector]
-  O --> I
-  P --> I
-  I --> R[노랑 빨강 선택 파랑 후보와 판단 상태]
-  M --> RV[RViz]
-  R --> RV
-  P --> RV
-```
+## 프로젝트 구성
 
-현재 주요 출력은 `/planning/lattice_candidates`, `/planning/lattice_reference`, `/planning/lattice_selected`, `/planning/decision_status`입니다. 기준 프레임은 `mgeo_local`, 원시 장애물은 `base_link`, 단위는 m·rad·m/s입니다. 유효한 빈 관측과 센서 누락을 구분하며, 입력이 오래되거나 무효이면 후보를 지웁니다.
+| 경로 | 내용 |
+|---|---|
+| `src/` | ROS 2 인지, 계획, 합류, 제어, 차량 인터페이스 패키지 |
+| `config/`, `src/morai_bringup/` | 센서·ROI·DDS·launch 및 주행 설정 |
+| `experiments/camera1_center_follow/` | Camera-5 차선 검출·BEV·Pure Pursuit/PID 독립 시험 |
+| `external/MORAI_LABELING_FINAL/` | 신호등·표지판 모델과 겹친 박스 선택 처리 |
+| `external/MORAI_ParkingSign_Linux_26.R1.H3/` | 사용자 주차장 표지판 소스·설치 패키지 |
+| `models/`, `rear_parking/deployments/` | 배포 인식 모델·주차 정책 |
+| `rear_parking/` | 주차 학습·계획·시험 소스와 설정 |
+| `tests/`, `tools/` | 회귀 검사, 재생·분석·운영 도구 |
+| `docs/`, `verification/` | 기능 안내, 날짜별 체크포인트, 선별한 검증 근거 |
+| `legacy/` | 이전 프로젝트; 현재 colcon/pytest 탐색에서 제외 |
 
-## 검증과 문서
+## 현재 검증 상태
 
-- [1단계 색상 규칙·설정·실행·검증](docs/LATTICE_STAGE1.md)
-- [토픽·메시지·서비스](docs/TOPICS.md)
-- [현재 구성](docs/ARCHITECTURE.md)
-- [LiDAR 알고리즘·박스·추적](docs/LIDAR.md)
-- [검증 결과와 재현](docs/VALIDATION.md)
-- [ROS 2 학습 기록](docs/ROS2_NOTES.md)
-- [기존 지도 경로 실험](docs/NAVIGATION.md)
-- [과거 Runtime Manager 자료](legacy/README.md)
+Camera-5 실제 시험에서 약 **60.74km/h**에 도달했지만, 약 **114.72m** 지점의
+영상 만료 정지는 남아 있습니다. 이후 차량 상태 예측 시각 처리를 보완했으며,
+그 최종 수정의 전체 구간 무정지 주행은 아직 확인하지 못했습니다.
+MORAI의 Unity/Vulkan 종료 문제도 원인을 분리하는 중입니다.
+이 저장은 현재 작업 상태의 보존이며, 남은 문제가 해결됐다는 의미가 아닙니다.
 
-`tools/verify_lattice_stage1.py`는 분리 도메인의 실제 ROS 노드와 가상 입력으로 후보 색상·삭제·좌표 변환·제어 발행자/UDP 패킷 0개를 검사합니다. `verification/lattice_stage1_baseline.json`에는 보존한 핵심 파일 14개의 SHA256이 있습니다. 색상 검사 통과를 자동 추종이나 충돌 회피 주행 성공으로 설명하지 않습니다.
+단위 검사·기록 기반 검사와 실제 주행 결과는 [최신 체크포인트](docs/CHECKPOINT_20261112.md)에
+구분해 기록합니다. 검사 시에는 실차량 명령을 보내지 않습니다.
 
-MGeo와 외부 소프트웨어의 라이선스는 원본을 유지합니다. 이 프로젝트는 사용자가 지정한 비공개 저장소이며, 시뮬레이터·컨테이너·빌드/실행 산출물·인증정보는 올리지 않습니다. [권리와 자료 범위](NOTICE.md)를 참고하세요.
+빌드·가상환경·실행 로그·원시 녹화·학습 중간 산출물·인증정보와 Simulator 본체는
+저장소에 포함하지 않습니다. 필요한 배포 모델, 시험용 고정 영상과 사용자 표지판 자산은
+포함합니다. 원본 지도·외부 소프트웨어의 권리는 [NOTICE.md](NOTICE.md)를 따릅니다.

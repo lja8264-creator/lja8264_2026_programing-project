@@ -1,0 +1,55 @@
+{
+  "start": {
+    "success": true,
+    "message": "Camera-1 center following started"
+  },
+  "active_samples": 261,
+  "max_kmh": 46.76814651489258,
+  "distance_m": 85.2449280524692,
+  "stop_reason": "CAMERA_STALE",
+  "last_status": {
+    "stamp_s": 1794416466.6749318,
+    "lane_stamp_s": null,
+    "map_id": 1,
+    "active": false,
+    "stop": true,
+    "target_mps": 0.0,
+    "angle_rad": 0.0,
+    "mode": "DRIVE",
+    "reason": "CAMERA_STALE",
+    "lane_ready": false,
+    "ready_frames": 0,
+    "actual_kmh": 46.797149658203125,
+    "requested_kmh": 60.0,
+    "preview": null,
+    "distance_m": 85.2449280524692,
+    "settings": {
+      "speed_kmh": 60.0,
+      "wheelbase_m": 2.7,
+      "lookahead_min_m": 5.0,
+      "lookahead_max_m": 16.0,
+      "lookahead_time_s": 0.5,
+      "lateral_accel_mps2": 1.8,
+      "max_steer_deg": 25.0,
+      "steer_rate_deg_s": 45.0,
+      "high_speed_steer_rate_deg_s": 25.0,
+      "steer_filter_tau_s": 0.12,
+      "steer_deadband_deg": 0.1,
+      "target_rise_mps2": 1.5,
+      "lane_timeout_s": 0.5
+    },
+    "global_route_used": false,
+    "motion_alignment": {
+      "capture_age_s": 0.4521486759185791,
+      "compensated_translation_m": 5.361249382349493,
+      "compensated_yaw_rad": -0.00568878155638286,
+      "filter": {
+        "mode": "MOTION_ONLY",
+        "source_stamp_s": 1794416466.172689
+      },
+      "observed_far_m": 12.940323709935939,
+      "current_detection": "estimated",
+      "previous_pair_used": true
+    }
+  }
+}

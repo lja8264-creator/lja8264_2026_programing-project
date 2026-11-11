@@ -1,0 +1,42 @@
+{
+  "lane_status": "detected",
+  "bev": {
+    "camera_id": 1,
+    "sensor_file": "/home/a/morai_ws/src/morai_camera/config/camera1_sensor_1080p.json",
+    "ground_z": 0.0,
+    "ground_reference": "saved_sensor_origin_horizontal_plane",
+    "near_m": 0.8,
+    "far_m": 15.0,
+    "width_m": 8.0,
+    "lateral_m_per_pixel": 0.004168837936425221,
+    "forward_m_per_pixel": 0.013160333642261353,
+    "origin": "camera_ground_projection",
+    "axes": "u right, v backward; top far, bottom near",
+    "curve_equation": "u=a*(v/(height-1))^2+b*(v/(height-1))+c"
+  },
+  "roi": {
+    "mode": "calibrated_bev",
+    "config_file": "/home/a/morai_ws/config/camera1_lane_far_roi.json",
+    "polygon_pixels": [
+      [
+        704.0,
+        568.416015625
+      ],
+      [
+        1216.0,
+        568.416015625
+      ],
+      [
+        5760.0,
+        1072.800048828125
+      ],
+      [
+        -3840.0,
+        1072.800048828125
+      ]
+    ]
+  },
+  "active": false,
+  "reason": "DISARMED",
+  "requested_kmh": 60.0
+}

@@ -1,0 +1,106 @@
+{
+  "fresh_status": "not found",
+  "fresh_raw": [
+    [
+      [
+        505.6714959037775,
+        -962.2781787560843,
+        1101.4264613723624
+      ],
+      523,
+      1069
+    ],
+    null
+  ],
+  "warm_status": "not found",
+  "warm_raw": [
+    [
+      [
+        438.4581208668027,
+        -853.119706377689,
+        1057.898242619166
+      ],
+      558,
+      1069
+    ],
+    null
+  ],
+  "prior_pair": {
+    "stamp": {
+      "sec": 1794416466,
+      "nanosec": 172688932
+    },
+    "frame_id": "Camera-1",
+    "coordinate_system": "bev_pixels",
+    "image_width": 1920,
+    "image_height": 1080,
+    "source_image_width": 1920,
+    "source_image_height": 1080,
+    "processing_ms": 106.79764300039096,
+    "smooth_bev_masks": true,
+    "bev": {
+      "camera_id": 1,
+      "sensor_file": "/home/a/morai_ws/src/morai_camera/config/camera1_sensor_1080p.json",
+      "ground_z": 0.0,
+      "ground_reference": "saved_sensor_origin_horizontal_plane",
+      "near_m": 0.8,
+      "far_m": 15.0,
+      "width_m": 5.6,
+      "lateral_m_per_pixel": 0.002918186555497655,
+      "forward_m_per_pixel": 0.013160333642261353,
+      "origin": "camera_ground_projection",
+      "axes": "u right, v backward; top far, bottom near",
+      "curve_equation": "u=a*(v/(height-1))^2+b*(v/(height-1))+c"
+    },
+    "roi": {
+      "mode": "calibrated_bev",
+      "config_file": "/home/a/morai_ws/config/camera1_lane_far_roi.json",
+      "polygon_pixels": [
+        [
+          780.7999877929688,
+          568.416015625
+        ],
+        [
+          1139.199951171875,
+          568.416015625
+        ],
+        [
+          4320.0,
+          1072.800048828125
+        ],
+        [
+          -2400.0,
+          1072.800048828125
+        ]
+      ]
+    },
+    "status": "detected",
+    "left": {
+      "coefficients": [
+        64.33473268558858,
+        -12.830198486010763,
+        575.771247204967
+      ],
+      "y_min": 22,
+      "y_max": 1053
+    },
+    "right": {
+      "coefficients": [
+        -100.1896538289645,
+        -111.53802061761706,
+        1553.3960400305407
+      ],
+      "y_min": 22,
+      "y_max": 1053
+    },
+    "center": {
+      "coefficients": [
+        -17.92746057168796,
+        -62.18410955181391,
+        1064.5836436177538
+      ],
+      "y_min": 22,
+      "y_max": 1053
+    }
+  }
+}

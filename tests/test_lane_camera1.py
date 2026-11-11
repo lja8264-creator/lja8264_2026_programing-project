@@ -68,8 +68,58 @@ def test_initial_search_prefers_near_lane_over_bright_adjacent_curb():
     assert abs(fits[1][0][2] - 360) < 2
 
 
-def test_ros_bev_dimensions_metadata_and_stale_reset():
-    rclpy.init(args=['--ros-args', '-p', f'sensor_file:={SENSOR}'])
+def test_1080p_calibration_keeps_fov_instead_of_stretching_4_by_3_image():
+    hd = LaneProjection(SENSOR.with_name('camera1_sensor_1080p.json'))
+    sd = LaneProjection(SENSOR)
+    hd.prepare(1080, 1920);sd.prepare(480, 640)
+    assert np.allclose(hd.camera.intrinsic, [[960,0,960],[0,960,540],[0,0,1]])
+    assert np.allclose(hd.source, sd.source*3-[0,180], atol=.002)
+    full = hd.source.copy()
+    hd.prepare(540, 960)
+    assert np.allclose(hd.source, full*.5, atol=.002)
+
+
+def test_hd_input_uses_aspect_preserving_processing_dimensions():
+    sensor=SENSOR.with_name('camera1_sensor_1080p.json')
+    rclpy.init(args=['--ros-args','-p',f'sensor_file:={sensor}','-p','processing_width:=960'])
+    node=LaneDetectorNode()
+    try:
+        msg=node.bridge.cv2_to_imgmsg(np.full((1080,1920,3),70,np.uint8),encoding='bgr8')
+        msg.header.stamp=node.get_clock().now().to_msg();msg.header.frame_id='Camera-1'
+        node.on_image(msg)
+        assert node.projection._shape==(540,960)
+        assert node.detector.last_bev.shape==(540,960,3)
+        assert node.last_rx is not None
+    finally:
+        node.destroy_node();rclpy.shutdown()
+
+
+def test_camera1_profile_switch_preserves_roi_ground_rays():
+    sensor=SENSOR.with_name('camera1_sensor_1080p.json')
+    rclpy.init(args=['--ros-args','-p',f'sensor_file:={sensor}','-p','processing_width:=960',
+        '-p','auto_camera1_resolution:=true','-p','roi_enabled:=true',
+        '-p','roi_top_ratio:=0.58','-p','roi_bottom_ratio:=0.99'])
+    node=LaneDetectorNode()
+    try:
+        for h,w in [(1080,1920),(480,640),(1080,1920)]:
+            msg=node.bridge.cv2_to_imgmsg(np.full((h,w,3),70,np.uint8),encoding='bgr8')
+            msg.header.stamp=node.get_clock().now().to_msg();msg.header.frame_id='Camera-1'
+            node.on_image(msg)
+            assert node.last_rx is not None
+            assert node.projection.camera.width==(1920 if w==1920 else 640)
+            top,bottom=node.roi_trapezoid[:2]
+            camera=node.projection.camera
+            rays=(np.array([top,bottom])*(camera.height-1)-camera.intrinsic[1,2])/camera.intrinsic[1,1]
+            assert np.allclose(rays,(np.array([.58,.99])*1079-540)/960)
+    finally:
+        node.destroy_node();rclpy.shutdown()
+
+
+@pytest.mark.parametrize('roi_enabled', [False, True])
+def test_ros_bev_dimensions_metadata_and_stale_reset(roi_enabled):
+    rclpy.init(args=['--ros-args', '-p', f'sensor_file:={SENSOR}',
+                    '-p', f'roi_enabled:={str(roi_enabled).lower()}',
+                    '-p','smooth_bev_masks:=true'])
     node = LaneDetectorNode()
     observer = rclpy.create_node('camera1_test_observer')
     received = {}; subscriptions = []
@@ -93,13 +143,19 @@ def test_ros_bev_dimensions_metadata_and_stale_reset():
         assert received['/camera/lane_debug'].width == 1280
         payload = json.loads(received['/perception/lane_detection'].data)
         assert payload['bev']['camera_id'] == 1
+        assert payload['smooth_bev_masks'] is True
+        assert payload['roi']['mode'] == ('trapezoid' if roi_enabled else 'calibrated_bev')
+        assert len(payload['roi']['polygon_pixels']) == 4
         assert payload['frame_id'] == 'Camera-1'
         assert node.count_publishers('/vehicle/control_cmd') == 0
         projection = node.projection
+        roi = node.detector.roi_trapezoid
         node.last_rx = time.monotonic()-1
         node.check_stale()
         assert node.stale_reported
         assert node.detector.projection is projection
+        assert node.detector.roi_trapezoid == roi
+        assert node.detector.smooth_masks is True
         assert node.detector.previous == [None, None]
     finally:
         observer.destroy_node(); node.destroy_node(); rclpy.shutdown()

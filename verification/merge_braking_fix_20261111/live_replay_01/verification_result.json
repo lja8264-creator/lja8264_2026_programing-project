@@ -1,0 +1,17 @@
+{
+  "status": "COMPLETED_WITH_THREE_STALE_INPUT_BRAKING_EPISODES_NOT_PASS",
+  "route": [
+    1794336533,
+    451582289
+  ],
+  "motion_start_s": 1794336563.5587933,
+  "finish_s": 1794336606.2616334,
+  "duration_s": 42.702840089797974,
+  "blocked_samples": 0,
+  "controller_hold_or_blocked_events": 21,
+  "stop_command_events_before_goal": 25,
+  "max_actual_speed_kmh": 75.32047271728516,
+  "global_return_observed": true,
+  "actual_traffic_vehicle_samples": 0,
+  "note": "No NPC observed; later user repositioning excluded after first FINISHED. Delivery retry fixed after this run; traffic retest pending."
+}

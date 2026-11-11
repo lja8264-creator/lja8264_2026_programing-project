@@ -1,0 +1,77 @@
+{
+  "start_response": {
+    "success": true,
+    "message": "Camera-1 center following started"
+  },
+  "active_samples": 134,
+  "maximum_actual_kmh": 18.242267608642578,
+  "latest_reason": "LANE_PAIR_NOT_DETECTED",
+  "actuator": {
+    "ready": false,
+    "reason": "LANE_PAIR_NOT_DETECTED",
+    "drive_enabled": true,
+    "sending_motion": false,
+    "latched": true,
+    "pid": {
+      "state": "RESET",
+      "p": 0.0,
+      "i": 0.0,
+      "d": 0.0,
+      "acceleration_mps2": 0.0
+    }
+  },
+  "latest_controller": {
+    "stamp_s": 1794415453.2588806,
+    "lane_stamp_s": null,
+    "map_id": 1,
+    "active": false,
+    "stop": true,
+    "target_mps": 0.0,
+    "angle_rad": 0.0,
+    "mode": "DRIVE",
+    "reason": "LANE_PAIR_NOT_DETECTED",
+    "lane_ready": false,
+    "ready_frames": 0,
+    "actual_kmh": -0.06400405615568161,
+    "requested_kmh": 60.0,
+    "preview": null,
+    "distance_m": 18.96956026445074,
+    "settings": {
+      "speed_kmh": 60.0,
+      "wheelbase_m": 2.7,
+      "lookahead_min_m": 5.0,
+      "lookahead_max_m": 16.0,
+      "lookahead_time_s": 0.5,
+      "lateral_accel_mps2": 1.8,
+      "max_steer_deg": 25.0,
+      "steer_rate_deg_s": 45.0,
+      "high_speed_steer_rate_deg_s": 25.0,
+      "steer_filter_tau_s": 0.12,
+      "steer_deadband_deg": 0.1,
+      "target_rise_mps2": 1.5,
+      "lane_timeout_s": 0.5
+    },
+    "global_route_used": false,
+    "motion_alignment": {
+      "capture_age_s": 0.32822251319885254,
+      "compensated_translation_m": 1.0807899403517516,
+      "compensated_yaw_rad": -0.018178705187278155,
+      "filter": {
+        "mode": "MOTION_ONLY",
+        "source_stamp_s": 1794415452.1822894
+      },
+      "observed_far_m": 16.503971074378565
+    }
+  },
+  "first_active_stamp": 1794415445.861844,
+  "last_active_stamp": 1794415452.5136576,
+  "distance_m": 18.96956026445074,
+  "steering_deg_range": [
+    -2.9020428527140716,
+    1.4178918787742998
+  ],
+  "source_age_range_s": [
+    0.13615942001342773,
+    0.39332103729248047
+  ]
+}

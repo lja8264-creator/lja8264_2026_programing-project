@@ -4,6 +4,8 @@ Slow planner data errors do not invalidate a still-safe trajectory. This node
 never reuses stale sensor data: each outgoing plan gets full geometry, road and
 motion collision checks on fresh state/occupancy. No vehicle command publisher.
 """
+from morai_common.obstacle_age import age_limit, age_stop_enabled, receive_expired, retain_observation
+
 import json,math,time,hashlib
 from pathlib import Path
 import numpy as np
@@ -73,6 +75,7 @@ class LocalPathExecutor(Node):
     def __init__(self):
         super().__init__('local_path_executor')
         self.frame=parameter(self,'frame_id','mgeo_local')
+        self.obstacle_age_stop_enabled=parameter(self,'obstacle_age_stop_enabled',True)
         self.period=parameter(self,'update_period_s',.05)
         self.candidate_timeout=parameter(self,'candidate_timeout_s',.8)
         self.retain_validated_geometry=parameter(self,'retain_validated_geometry',False)
@@ -147,7 +150,10 @@ class LocalPathExecutor(Node):
     def on_state(self,msg):
         if self.state is not None and msg.map_id!=self.state.map_id:self.clear_candidate('VEHICLE_MAP_CHANGED')
         self.state=msg;self.state_rx=time.monotonic()
-    def on_objects(self,msg):self.objects=msg;self.objects_rx=time.monotonic()
+    def on_objects(self,msg):
+        retained=retain_observation(self,self.objects,msg)
+        if retained is not msg:return
+        self.objects=msg;self.objects_rx=time.monotonic()
 
     def on_guard_feedback(self,msg):
         try:
@@ -289,7 +295,9 @@ class LocalPathExecutor(Node):
         entries=self.input_mailbox.take()
         for _,key,message,received in entries:
             if key=='state':self.on_state(message);self.state_rx=received
-            elif key=='objects':self.on_objects(message);self.objects_rx=received
+            elif key=='objects':
+                self.on_objects(message)
+                if self.objects is message:self.objects_rx=received
         return bool(entries)
 
     def refresh_aged_inputs(self,state_stamp,obstacle_stamp,state_aged,obstacles_aged):
@@ -299,8 +307,8 @@ class LocalPathExecutor(Node):
         now=self.get_clock().now().nanoseconds/1e9
         fresh_state(self,self.state,self.state_rx,self.frame)
         if self.route is None or self.state.map_id!=self.route.map_id:raise ValueError('VEHICLE_MAP_CHANGED')
-        if self.objects is None or time.monotonic()-self.objects_rx>.5:raise ValueError('EXECUTION_OBSTACLES_STALE')
-        decode_occupancy(self.objects,now,self.frame,self.route.map_id,.5)
+        if self.objects is None or receive_expired(self,self.objects_rx):raise ValueError('EXECUTION_OBSTACLES_STALE')
+        decode_occupancy(self.objects,now,self.frame,self.route.map_id,age_limit(self))
         return (not state_aged or stamp_seconds(self.state.header.stamp)>state_stamp) and (
             not obstacles_aged or stamp_seconds(self.objects.header.stamp)>obstacle_stamp)
 
@@ -403,7 +411,7 @@ class LocalPathExecutor(Node):
         if self.validator is not None:self.validator.cfg.cruise_mps=self.cfg.cruise_mps
 
     def decode_execution_objects(self,now):
-        return decode_occupancy(self.objects,now,self.frame,self.route.map_id,.5)
+        return decode_occupancy(self.objects,now,self.frame,self.route.map_id,age_limit(self))
 
     def prepare_execution_path(self,path,pose,objects,source):
         pass
@@ -475,7 +483,7 @@ class LocalPathExecutor(Node):
             pose=np.array(fresh_state(self,self.state,self.state_rx,self.frame))
             if self.state.map_id!=self.route.map_id:
                 self.clear_candidate('VEHICLE_MAP_CHANGED');raise ValueError('VEHICLE_MAP_CHANGED')
-            if self.objects is None or started-self.objects_rx>.5:raise ValueError('EXECUTION_OBSTACLES_STALE')
+            if self.objects is None or receive_expired(self,self.objects_rx):raise ValueError('EXECUTION_OBSTACLES_STALE')
             objects,_=self.decode_execution_objects(now)
             initial_inputs_validated=True
             if self.rejected_obstacle_stamp is not None:
@@ -572,7 +580,7 @@ class LocalPathExecutor(Node):
             state_age=end-state_stamp;obstacle_age=end-obstacle_stamp
             status.update(checked_state_stamp_s=state_stamp,checked_obstacle_stamp_s=obstacle_stamp,
                           checked_state_age_s=state_age,checked_sensor_age_s=obstacle_age)
-            if state_age>.3 or obstacle_age>.5:
+            if state_age>.3 or (age_stop_enabled(self) and obstacle_age>.5):
                 if retry_allowed and self.refresh_aged_inputs(state_stamp,obstacle_stamp,state_age>.3,obstacle_age>.5):
                     evidence=dict(previous_state_stamp_s=state_stamp,previous_obstacle_stamp_s=obstacle_stamp,
                         previous_state_age_s=state_age,previous_sensor_age_s=obstacle_age)
@@ -659,6 +667,7 @@ class LocalPathExecutor(Node):
         status.update(self.execution_diagnostics())
         status['result_stamp_s']=stamp_seconds(msg.header.stamp)
         status['processing_ms']=(time.monotonic()-cycle_started)*1000.
+        status['obstacle_age_stop_enabled']=self.obstacle_age_stop_enabled
         self.status_pub.publish(String(data=json.dumps(status,allow_nan=False)))
 
 

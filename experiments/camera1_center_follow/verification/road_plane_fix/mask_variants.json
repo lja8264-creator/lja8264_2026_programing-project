@@ -1,0 +1,29 @@
+[
+  {
+    "name": "mask_full",
+    "status": "not found",
+    "invalid_pair": false,
+    "fits": [
+      null,
+      null
+    ]
+  },
+  {
+    "name": "mask_level_full",
+    "status": "not found",
+    "invalid_pair": false,
+    "fits": [
+      null,
+      null
+    ]
+  },
+  {
+    "name": "mask_manual",
+    "status": "not found",
+    "invalid_pair": false,
+    "fits": [
+      null,
+      null
+    ]
+  }
+]

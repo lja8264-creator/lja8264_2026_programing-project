@@ -1,0 +1,97 @@
+{
+  "status": "PASSED_ONE_COMPLETE_LIVE_REPLAY",
+  "route": [
+    1794334093,
+    12413355,
+    1
+  ],
+  "motion_start_s": 1794334108.250478,
+  "motion_start_definition": "First recorded started sample with actual speed >1m/s on this route",
+  "finish_s": 1794334156.9286928,
+  "finish_definition": "First FINISHED controller event on this route; goal stop is expected",
+  "drive_duration_s": 48.67821478843689,
+  "drive_samples_approx_10hz": 463,
+  "unexpected_blocked_samples": 0,
+  "controller_hold_or_blocked_events": 0,
+  "stop_command_events_before_goal": 0,
+  "unexpected_standstill_samples": 0,
+  "maximum_actual_speed_kmh": 76.74398803710938,
+  "phases": {
+    "LATTICE": 362,
+    "WAIT_GAP_ROLLING": 2,
+    "MERGING": 97,
+    "RETURNED_GLOBAL": 2
+  },
+  "global_return_observed": true,
+  "merge": {
+    "first_selected_executor_sample_s": 1794334123.566789,
+    "first_selected_actual_speed_kmh": 62.50021743774413,
+    "first_selected_target_speed_kmh": 59.67429703944286,
+    "first_selected_acceleration_mps2": -1.689757567043129,
+    "first_positive_acceleration_sample_s": 1794334124.4104373,
+    "delay_to_first_positive_acceleration_s": 0.8436484336853027,
+    "first_positive_acceleration_mps2": 0.4404287293963385,
+    "maximum_commanded_acceleration_mps2": 2.0,
+    "maximum_actual_speed_kmh": 76.15139770507812,
+    "selected_samples": 97,
+    "positive_acceleration_samples": 28,
+    "simulator_actor_counts": {
+      "2": 97
+    },
+    "continuous_positive_acceleration_claimed": false
+  },
+  "canonical_source_age_s": {
+    "median": 0.10341954231262207,
+    "p95": 0.1826648712158203,
+    "max": 0.22227120399475098
+  },
+  "goal_xy": [
+    207.16095875384053,
+    1318.4989978009835
+  ],
+  "arrival_xy": [
+    207.0361328125,
+    1319.03076171875
+  ],
+  "arrival_error_m": 0.5462182529629883,
+  "highway_confirmed": true,
+  "sign_confidence_threshold": 0.5,
+  "highway_cruise_kmh": 110.0,
+  "post_merge_gap_target_m": 23.0,
+  "actual_23m_lead_following_verified": false,
+  "two_path_diagnosis": "KEEP_LANE and MERGE visualization candidates; final local plan and control each have one publisher",
+  "publisher_audit": "path_writer_audit.json",
+  "previous_stop_causes": [
+    {
+      "run": "replay_09",
+      "cause": "Rear-collision forecast held current low bend speed through future straight; receding acceleration envelope now used"
+    },
+    {
+      "run": "replay_10",
+      "cause": "Canonical obstacle input stale during heavy geometry calculation",
+      "first_stop_s": 1794333379.1478195,
+      "obstacle_stamp_s": 1794333378.6272194,
+      "age_s": 0.5206000804901123,
+      "expiry_s": 0.5
+    }
+  ],
+  "fix": "Relay original route-bound sensor packets independently of slow geometry; revalidate frozen path against fresh canonical and simulator scenes without renewing source timestamps or expiry limits",
+  "preserved": [
+    "PID gains",
+    "Pure Pursuit",
+    "Emergency braking OFF",
+    "Original lattice search"
+  ],
+  "limitations": [
+    "One recorded successful traffic scenario; not proof for every traffic arrangement",
+    "Initial merge selection still decelerated for approximately0.84s before positive acceleration",
+    "110km/h mode active; actual peak was below110",
+    "No postmerge lead selected, so actual23m following not verified",
+    "Startup route-wait blocks before motion are excluded from driving statistics"
+  ],
+  "tests": {
+    "full_suite": "239 passed in 39.19s",
+    "live_source_targeted": "13 passed in2.68s",
+    "build": "morai_merge build passed; see build_live_source.txt"
+  }
+}

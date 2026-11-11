@@ -1,0 +1,21 @@
+{
+  "behavior": "Global RoutePlan geometry determines whether the ego approach needs a lateral merge. Continuing lanes retain ordinary global path following when an adjacent lane converges into them.",
+  "regression": "315 passed in 69.55s (0:01:09)",
+  "build": "morai_merge colcon build succeeded",
+  "recorded_stop_route_merge_sections_before": 1,
+  "recorded_stop_route_merge_sections_after": 0,
+  "required_merge_routes_preserved": {
+    "known_required_merge": 1,
+    "curved_required_merge": 1
+  },
+  "coordinator_snapshot_geometry_preserved": true,
+  "coordinator_snapshot_output_status": "FOLLOW_GLOBAL",
+  "live_drive_after_change": false,
+  "activation": "Used when the driving stack next starts; no driving stack was started by this change.",
+  "files": {
+    "src/morai_merge/morai_merge/map_sections.py": "9599b6be40c082ee4398c5ad513d80acbb7524a412cb7b6f23eb8e8de9ead5d2",
+    "src/morai_merge/test/test_global_route_merge_selection.py": "ea5c4b5e3d91c64ad92f5f3350935e1c549b5745e3db57367912e1fd24d59699",
+    "src/morai_merge/test/fixtures/katri_straight_shared_node_route.json": "9175d120d4baf1a3ffa0b4c8bcedc9bac1814e345be526575b10d7b16ab6b6f0",
+    "docs/MERGE_ADVISOR.md": "22e9c86b4ac513323faed05c534091c843b99ef5dad05c164cf05f509af7fb84"
+  }
+}

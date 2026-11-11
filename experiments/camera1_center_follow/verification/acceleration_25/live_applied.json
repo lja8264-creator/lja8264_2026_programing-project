@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "speed_kmh": 60.0,
+    "wheelbase_m": 2.7,
+    "lookahead_min_m": 5.0,
+    "lookahead_max_m": 16.0,
+    "lookahead_time_s": 0.5,
+    "lateral_accel_mps2": 1.8,
+    "max_steer_deg": 25.0,
+    "steer_rate_deg_s": 45.0,
+    "high_speed_steer_rate_deg_s": 25.0,
+    "steer_filter_tau_s": 0.12,
+    "steer_deadband_deg": 0.1,
+    "target_rise_mps2": 2.5,
+    "lane_timeout_s": 0.5,
+    "camera_id": 5
+  },
+  "active": false,
+  "reason": "DISARMED",
+  "actual_kmh": -4.2145625229750294e-06,
+  "actuator": {
+    "ready": true,
+    "reason": "DISARMED",
+    "drive_enabled": true,
+    "sending_motion": false,
+    "latched": false,
+    "pid": {
+      "state": "RESET",
+      "p": 0.0,
+      "i": 0.0,
+      "d": 0.0,
+      "acceleration_mps2": 0.0
+    }
+  },
+  "observed_peak_acceleration_mps2": 0.0
+}

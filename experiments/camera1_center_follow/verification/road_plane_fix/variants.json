@@ -1,0 +1,34 @@
+[
+  {
+    "name": "old_manual",
+    "status": "not found",
+    "fits": [
+      null,
+      null
+    ]
+  },
+  {
+    "name": "static_full",
+    "status": "not found",
+    "fits": [
+      null,
+      null
+    ]
+  },
+  {
+    "name": "level_full",
+    "status": "not found",
+    "fits": [
+      null,
+      null
+    ]
+  },
+  {
+    "name": "level_manual",
+    "status": "not found",
+    "fits": [
+      null,
+      null
+    ]
+  }
+]

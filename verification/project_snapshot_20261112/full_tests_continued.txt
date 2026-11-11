@@ -1,0 +1,2259 @@
+.....................F.................................................. [  2%]
+........................................................................ [  5%]
+............FF.......................................................... [  8%]
+.......................................................F................ [ 11%]
+.........FFFFFFFFFFFFFFFFFFFFFFFF.F..................................... [ 13%]
+s.........s.......................................................F.F... [ 16%]
+........................................................................ [ 19%]
+......................................................FF................ [ 22%]
+.................F........FFFFFFFFFFFFF.FFF............................. [ 25%]
+........................................................................ [ 27%]
+..................................FFFFFF.F.F............................ [ 30%]
+..............F......................................................... [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+...............F.......................................FF............... [ 44%]
+........................................................................ [ 47%]
+..............FF........................................................ [ 50%]
+.............................................................FF........F [ 53%]
+F.FFF.FFFFF.FFFFF..FFFFFFFFF............................................ [ 55%]
+.............................s.......................................... [ 58%]
+................s....................................................... [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+......FFFF.......................F...................................... [ 69%]
+........................................................................ [ 72%]
+.........s...................F......................s................... [ 75%]
+........................................................................ [ 78%]
+................F....................................................... [ 80%]
+.....................................FFF................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+......F...................FFF..FFFF..................................... [ 92%]
+..............................................................sss....... [ 94%]
+........................................................................ [ 97%]
+......................................................sss....            [100%]
+==================================== ERRORS ====================================
+__________ ERROR collecting tests/test_distance_steering_recovery.py ___________
+ImportError while importing test module '/home/a/project_exports/project_snapshot_20261112/tests/test_distance_steering_recovery.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_distance_steering_recovery.py:10: in <module>
+    from morai_navigation.plan_contract import path_status,body_checked_local
+E   ImportError: cannot import name 'body_checked_local' from 'morai_navigation.plan_contract' (/home/a/project_exports/project_snapshot_20261112/src/morai_navigation/morai_navigation/plan_contract.py)
+____________ ERROR collecting tests/test_global_corner_reacquire.py ____________
+ImportError while importing test module '/home/a/project_exports/project_snapshot_20261112/tests/test_global_corner_reacquire.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_global_corner_reacquire.py:14: in <module>
+    from test_return_body_only import side_object
+tests/test_return_body_only.py:10: in <module>
+    from morai_navigation.plan_contract import returning_path,GLOBAL_RETURN_STATUS
+E   ImportError: cannot import name 'returning_path' from 'morai_navigation.plan_contract' (/home/a/project_exports/project_snapshot_20261112/src/morai_navigation/morai_navigation/plan_contract.py)
+_______________ ERROR collecting tests/test_return_body_only.py ________________
+ImportError while importing test module '/home/a/project_exports/project_snapshot_20261112/tests/test_return_body_only.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_return_body_only.py:10: in <module>
+    from morai_navigation.plan_contract import returning_path,GLOBAL_RETURN_STATUS
+E   ImportError: cannot import name 'returning_path' from 'morai_navigation.plan_contract' (/home/a/project_exports/project_snapshot_20261112/src/morai_navigation/morai_navigation/plan_contract.py)
+___________ ERROR collecting tests/test_signal_cruise_continuity.py ____________
+ImportError while importing test module '/home/a/project_exports/project_snapshot_20261112/tests/test_signal_cruise_continuity.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_signal_cruise_continuity.py:13: in <module>
+    from test_return_body_only import side_object
+tests/test_return_body_only.py:10: in <module>
+    from morai_navigation.plan_contract import returning_path,GLOBAL_RETURN_STATUS
+E   ImportError: cannot import name 'returning_path' from 'morai_navigation.plan_contract' (/home/a/project_exports/project_snapshot_20261112/src/morai_navigation/morai_navigation/plan_contract.py)
+=================================== FAILURES ===================================
+_____ test_acceleration_policy_limit_only_applies_when_selected[velocity] ______
+
+mode = 'velocity'
+
+    @pytest.mark.parametrize('mode',['velocity','acceleration'])
+    def test_acceleration_policy_limit_only_applies_when_selected(mode):
+        rclpy.init(args=['--ros-args','-p','drive_enabled:=false','-p',
+            'safety_deceleration_mps2:=0.5','-p','longitudinal_control_mode:='+mode])
+        node=None
+        try:
+            if mode=='acceleration':
+                with pytest.raises(ValueError,match='Nominal acceleration exceeds'):
+                    VehicleCommandBridge()
+            else:
+>               node=VehicleCommandBridge()
+
+tests/test_acceleration_configuration.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <morai_vehicle_interface.vehicle_command_bridge.VehicleCommandBridge object at 0x756994b79340>
+
+    def __init__(self):
+        super().__init__('vehicle_command_bridge')
+        defaults = {'drive_enabled': False, 'sim_ip': '127.0.0.1', 'command_port': 9093,
+                    'max_speed_kmh': 30.0, 'max_steer_deg': 36.25, 'steer_sign': -1,
+                    'stale_timeout': .3, 'frame_id': 'mgeo_local',
+                    'hold_steering_on_stop':False,'traffic_light_fsm_enabled':False,
+                    'longitudinal_control_mode':'velocity','longitudinal_speed_gain':1.,
+                    'anticipatory_braking_enabled':False,'anticipatory_braking_deceleration_mps2':1.2,
+                    'anticipatory_braking_preview_s':.25,'anticipatory_braking_speed_reserve_mps':.5,
+                    'longitudinal_pid_enabled':False,'speed_pid_deceleration_feedforward':False,'speed_pid_kp':1.2,'speed_pid_ki':.25,'speed_pid_kd':.08,
+                    'speed_pid_integral_limit':.35,'speed_pid_derivative_tau':.15,
+                    'speed_pid_highway_response_enabled':False,'speed_pid_highway_kp':1.8,
+                    'longitudinal_max_accel_mps2':1.,'longitudinal_max_decel_mps2':1.,
+                    'safety_enabled':False,'safety_latch_enabled':True,'auto_safety_recovery':False,'recover_clearance_near_miss':False,'safety_latch_restore_path':'',
+                    'continuous_polygon_sweep':False,'wheelbase':2.7,'front':3.5,'rear':1.2,'half_width':1.05,
+                    'steering_command_limit':1.,'safety_reaction_s':.35,'safety_deceleration_mps2':2.,'safety_clearance_m':1.5}
+        self.cfg = {key: self.declare_parameter(key, value, ParameterDescriptor(read_only=True)).value
+                    for key, value in defaults.items()}
+        self.road_speed=RoadSpeedClient(self,self.cfg['max_speed_kmh'])
+        if not math.isfinite(self.cfg['speed_pid_highway_kp']) or not 0<self.cfg['speed_pid_highway_kp']<=3.:
+            raise ValueError('Invalid highway speed PID gain')
+        if not 1 <= self.cfg['command_port'] <= 65535:
+            raise ValueError('Invalid command port')
+        for key in ('max_speed_kmh', 'max_steer_deg', 'stale_timeout','front','rear','half_width','safety_reaction_s','safety_deceleration_mps2','safety_clearance_m'):
+            if not math.isfinite(self.cfg[key]) or self.cfg[key] <= 0:
+                raise ValueError('Invalid ' + key)
+        if self.cfg['max_speed_kmh'] > 60 or self.cfg['steer_sign'] not in (-1, 1):
+            raise ValueError('MORAI simulation speed limit must be <=60km/h; steering sign must be -1 or 1')
+        if self.cfg['longitudinal_control_mode'] not in ('velocity','acceleration'):
+            raise ValueError('Unknown longitudinal control mode')
+        acceleration_command(0.,0.,gain=self.cfg['longitudinal_speed_gain'],
+            max_accel=self.cfg['longitudinal_max_accel_mps2'],max_decel=self.cfg['longitudinal_max_decel_mps2'])
+        if (self.cfg['longitudinal_control_mode']=='acceleration' and (self.cfg['longitudinal_max_accel_mps2']>2.
+                or self.cfg['longitudinal_max_decel_mps2']>self.cfg['safety_deceleration_mps2'])):
+            raise ValueError('Nominal acceleration exceeds configured driving/braking policy')
+        self.speed_pid=(SpeedPID(self.cfg['speed_pid_kp'],self.cfg['speed_pid_ki'],self.cfg['speed_pid_kd'],
+            self.cfg['speed_pid_integral_limit'],self.cfg['speed_pid_derivative_tau'],
+            self.cfg['longitudinal_max_accel_mps2'],self.cfg['longitudinal_max_decel_mps2'],
+            deceleration_feedforward=self.cfg['speed_pid_deceleration_feedforward'])
+            if self.cfg['longitudinal_pid_enabled'] else None)
+        if self.speed_pid is not None and self.cfg['longitudinal_control_mode']!='acceleration':
+            raise ValueError('Speed PID requires MORAI acceleration mode')
+        if not (0<self.cfg['anticipatory_braking_deceleration_mps2']<=self.cfg['safety_deceleration_mps2']
+                and 0<=self.cfg['anticipatory_braking_preview_s']<=.5
+>               and 0<=self.cfg['anticipatory_braking_speed_reserve_mps']<=1.):raise ValueError('Invalid anticipatory braking settings')
+E               ValueError: Invalid anticipatory braking settings
+
+src/morai_vehicle_interface/morai_vehicle_interface/vehicle_command_bridge.py:174: ValueError
+_ test_nonzero_offset_label_on_straight_braking_prefix_cannot_suppress_avoidance _
+
+    def test_nonzero_offset_label_on_straight_braking_prefix_cannot_suppress_avoidance():
+        e,pose,objects=scene()
+        # A truncated old lateral proposal can still carry its original target
+        # offset while its surviving prefix is practically straight.
+        e.active=dict(xy=np.c_[np.arange(9.75,30.01,.25),np.zeros(82)],
+            yaw=np.zeros(82),offset=2.6,end_station=30.,global_follow=False,
+            window_limited=True,braking_prefix=True)
+        report=inspect_candidates(pose,objects,e.cfg,e.reference,reference_source='GLOBAL_PATH')
+        output=e.update(report,pose,objects,1.,1)
+        assert output['path'] is not None
+>       assert not output['path'].get('braking_prefix')
+E       AssertionError: assert not True
+E        +  where True = <built-in method get of dict object at 0x75698d769a40>('braking_prefix')
+E        +    where <built-in method get of dict object at 0x75698d769a40> = {'braking_prefix': True, 'end_station': 30.0, 'global_follow': False, 'offset': 2.6, ...}.get
+
+tests/test_blocked_global_avoidance_priority.py:122: AssertionError
+_____ test_replacement_avoidance_is_followed_with_runtime_pursuit_settings _____
+
+    def test_replacement_avoidance_is_followed_with_runtime_pursuit_settings():
+        from morai_navigation.follower_core import Follower
+        from morai_common.collision import collides
+        e,pose,objects=scene()
+        e.active=dict(xy=np.c_[np.arange(9.75,30.01,.25),np.zeros(82)],
+            yaw=np.zeros(82),offset=2.6,end_station=30.,global_follow=False,
+            window_limited=True,braking_prefix=True)
+        report=inspect_candidates(pose,objects,e.cfg,e.reference,reference_source='GLOBAL_PATH')
+        output=e.update(report,pose,objects,1.,1);path=output['path']
+        route=np.c_[path['xy'],np.zeros(len(path['xy'])),np.ones(len(path['xy']))]
+        follower=Follower(route,30.,sign=1.,terminal=False,curvature_lookahead=True,
+            steering_rate_per_second=2.,lookahead_base_m=2.,lookahead_time_s=.55,
+            minimum_lookahead_time_s=1.2,maximum_lookahead_m=12.,
+            turn_preview_angle=.35,minimum_lookahead=1.5)
+        for tick in range(180):
+            _,steer,stop=follower.command(pose,1,.05,1.+tick*.05)
+>           assert not stop,follower.reason
+E           AssertionError: STOP: PATH_EXHAUSTED
+E           assert not True
+
+tests/test_blocked_global_avoidance_priority.py:143: AssertionError
+__________ test_only_entry_mismatch_can_select_backup[stale_proposal] __________
+
+accepted = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698e5c0170>
+fault = 'stale_proposal'
+
+    @pytest.mark.parametrize('fault',['zero_speed','nan_speed','future_proposal','stale_proposal','curvature'])
+    def test_only_entry_mismatch_can_select_backup(accepted,fault):
+        node=accepted;pending=proposal(node,dx=0. if fault=='curvature' else 1.)
+        if fault=='zero_speed':pending.target_speed_mps=0.
+        if fault=='nan_speed':pending.target_speed_mps=float('nan')
+        if fault=='future_proposal':pending.header.stamp=Time(nanoseconds=node.get_clock().now().nanoseconds+100_000_000).to_msg()
+        if fault=='stale_proposal':
+            node.on_candidate(pending);old_generation(node)
+        elif fault=='curvature':
+            # Connected samples with excessive heading curvature cannot fall back.
+            for i,point in enumerate(pending.poses):
+                angle=.2 if i%2 else 0.
+                point.pose.orientation.z=math.sin(angle/2);point.pose.orientation.w=math.cos(angle/2)
+            node.on_candidate(pending)
+        else:node.on_candidate(pending)
+>       node.tick();assert node.output.msg.blocked and not node.output.msg.valid
+E       AssertionError: assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425313...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL').blocked
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425313...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL') = <test_local_path_executor.Capture object at 0x7569920e09e0>.msg
+E        +      where <test_local_path_executor.Capture object at 0x7569920e09e0> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698e5c0170>.output
+
+tests/test_candidate_acceptance.py:112: AssertionError
+_ test_rviz_adapter_publishes_yellow_for_near_miss_and_retains_body_diagnostics _
+
+    def test_rviz_adapter_publishes_yellow_for_near_miss_and_retains_body_diagnostics():
+        import rclpy
+        from vehicle_state_interface_msgs.msg import CmdAndPoseVel
+        from morai_navigation.lattice_inspector import LatticeInspector, COLORS
+        class Capture:
+            def publish(self, message):
+                self.message=message
+        rclpy.init()
+        node=LatticeInspector()
+        try:
+            node.markers=Capture();node.reference_pub=Capture();node.selected_pub=Capture();node.status_pub=Capture()
+            state=CmdAndPoseVel();state.header.frame_id='mgeo_local'
+            state.header.stamp=node.get_clock().now().to_msg();state.map_id=1
+            state.status=CmdAndPoseVel.VALID;state.pose.orientation.w=1.;node.on_state(state)
+            ob=box(y=1.1)
+            result=inspect_candidates(np.zeros(4),[ob],node.cfg)
+            assert result['paths'][3]['state']=='RED'
+            node.publish(result,state.header.stamp,[ob],'TEST')
+            marker=next(m for m in node.markers.message.markers if m.ns=='lattice_candidates' and m.id==3)
+>           assert (marker.color.r,marker.color.g,marker.color.b)==pytest.approx(COLORS['YELLOW'])
+E           assert (0.95, 0.08, 0.08) == approx((1.0 ±....0 ± 1.0e-12))
+E             comparison failed. Mismatched elements: 3 / 3:
+E             Max absolute difference: 0.8200000000000001
+E             Max relative difference: 10.25
+E             Index | Obtained | Expected     
+E             0     | 0.95     | 1.0 ± 1.0e-06
+E             1     | 0.08     | 0.9 ± 9.0e-07
+E             2     | 0.08     | 0.0 ± 1.0e-12
+
+tests/test_candidate_display.py:88: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1794425314.516035869] [lattice_inspector]: Lattice stage 1: MANUAL DRIVING, visualization/advisory only; no control publishers
+[INFO] [1794425314.526259363] [lattice_inspector]: AVOIDANCE_SELECTED TEMPORARY_HEADING: Y=0 R=6 B=1 selected=0 / TEST
+__________ test_new_occupancy_switches_in_same_tick_without_stop[1-4] __________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698e54c6b0>
+blocked = 1, expected = 4
+
+    @pytest.mark.parametrize('blocked,expected',[(1,4),(2,1)])
+    def test_new_occupancy_switches_in_same_tick_without_stop(executor,blocked,expected):
+        n=executor;sent=[]
+        def capture(msg):n.output.msg=msg;sent.append(msg)
+        n.output.publish=capture
+>       bundle=bundle_for(n);n.on_candidates(bundle);n.tick()
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:48: AttributeError
+__________ test_new_occupancy_switches_in_same_tick_without_stop[2-1] __________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569920e1ee0>
+blocked = 2, expected = 1
+
+    @pytest.mark.parametrize('blocked,expected',[(1,4),(2,1)])
+    def test_new_occupancy_switches_in_same_tick_without_stop(executor,blocked,expected):
+        n=executor;sent=[]
+        def capture(msg):n.output.msg=msg;sent.append(msg)
+        n.output.publish=capture
+>       bundle=bundle_for(n);n.on_candidates(bundle);n.tick()
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:48: AttributeError
+________________ test_all_candidates_blocked_stops_in_same_tick ________________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698db56750>
+
+    def test_all_candidates_blocked_stops_in_same_tick(executor):
+>       n=executor;bundle=bundle_for(n);n.on_candidates(bundle)
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:63: AttributeError
+________ test_alternatives_never_bypass_invalid_inputs_or_path[sensor] _________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698db54b90>
+fault = 'sensor'
+
+    @pytest.mark.parametrize('fault',['sensor','state','road','entry','stale_offer'])
+    def test_alternatives_never_bypass_invalid_inputs_or_path(executor,fault):
+>       n=executor;bundle=bundle_for(n);n.on_candidates(bundle);n.tick();block(n,bundle.plans[0]);fresh(n)
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:73: AttributeError
+_________ test_alternatives_never_bypass_invalid_inputs_or_path[state] _________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698c9ef740>
+fault = 'state'
+
+    @pytest.mark.parametrize('fault',['sensor','state','road','entry','stale_offer'])
+    def test_alternatives_never_bypass_invalid_inputs_or_path(executor,fault):
+>       n=executor;bundle=bundle_for(n);n.on_candidates(bundle);n.tick();block(n,bundle.plans[0]);fresh(n)
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:73: AttributeError
+_________ test_alternatives_never_bypass_invalid_inputs_or_path[road] __________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698e591910>
+fault = 'road'
+
+    @pytest.mark.parametrize('fault',['sensor','state','road','entry','stale_offer'])
+    def test_alternatives_never_bypass_invalid_inputs_or_path(executor,fault):
+>       n=executor;bundle=bundle_for(n);n.on_candidates(bundle);n.tick();block(n,bundle.plans[0]);fresh(n)
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:73: AttributeError
+_________ test_alternatives_never_bypass_invalid_inputs_or_path[entry] _________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698e5c12b0>
+fault = 'entry'
+
+    @pytest.mark.parametrize('fault',['sensor','state','road','entry','stale_offer'])
+    def test_alternatives_never_bypass_invalid_inputs_or_path(executor,fault):
+>       n=executor;bundle=bundle_for(n);n.on_candidates(bundle);n.tick();block(n,bundle.plans[0]);fresh(n)
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:73: AttributeError
+______ test_alternatives_never_bypass_invalid_inputs_or_path[stale_offer] ______
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569920c8830>
+fault = 'stale_offer'
+
+    @pytest.mark.parametrize('fault',['sensor','state','road','entry','stale_offer'])
+    def test_alternatives_never_bypass_invalid_inputs_or_path(executor,fault):
+>       n=executor;bundle=bundle_for(n);n.on_candidates(bundle);n.tick();block(n,bundle.plans[0]);fresh(n)
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:73: AttributeError
+___ test_two_topics_and_new_proposals_keep_valid_current_curve[bundle_first] ___
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75699207a270>
+arrival = 'bundle_first'
+
+    @pytest.mark.parametrize('arrival',['bundle_first','primary_first'])
+    def test_two_topics_and_new_proposals_keep_valid_current_curve(executor,arrival):
+>       n=executor;bundle=bundle_for(n);n.on_candidates(bundle);n.tick()
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:85: AttributeError
+__ test_two_topics_and_new_proposals_keep_valid_current_curve[primary_first] ___
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698db79880>
+arrival = 'primary_first'
+
+    @pytest.mark.parametrize('arrival',['bundle_first','primary_first'])
+    def test_two_topics_and_new_proposals_keep_valid_current_curve(executor,arrival):
+>       n=executor;bundle=bundle_for(n);n.on_candidates(bundle);n.tick()
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:85: AttributeError
+_ test_band_change_replaces_valid_old_curve_and_delayed_bundle_cannot_undo_stop _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698db78bc0>
+
+    def test_band_change_replaces_valid_old_curve_and_delayed_bundle_cannot_undo_stop(executor):
+>       n=executor;bundle=bundle_for(n);n.on_candidates(bundle);n.tick();old=n.candidate
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:97: AttributeError
+________ test_retention_switches_to_a_longer_window_before_end_braking _________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698da923c0>
+
+    def test_retention_switches_to_a_longer_window_before_end_braking(executor):
+>       n=executor;bundle=bundle_for(n,indices=(2,));n.on_candidates(bundle);n.tick();old=n.candidate
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:107: AttributeError
+_____ test_failed_entry_in_new_band_does_not_permanently_hold_the_old_band _____
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75699207a780>
+
+    def test_failed_entry_in_new_band_does_not_permanently_hold_the_old_band(executor):
+>       n=executor;bundle=bundle_for(n,indices=(2,));n.on_candidates(bundle);n.tick();old=n.candidate
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:121: AttributeError
+_______ test_wrong_route_bundle_and_route_change_cannot_keep_alternates ________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698da91490>
+
+    def test_wrong_route_bundle_and_route_change_cannot_keep_alternates(executor):
+        n=executor;bundle=bundle_for(n);bad=copy.deepcopy(bundle);bad.plans[-1].map_id+=1
+>       n.on_candidates(bad);assert not n.alternatives
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:136: AttributeError
+__________ test_committed_executor_keeps_curve_across_distance_bands ___________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569920e1400>
+
+    def test_committed_executor_keeps_curve_across_distance_bands(executor):
+        n=executor;n.retain_avoidance_until_blocked=True
+>       bundle=bundle_for(n);n.on_candidates(bundle);n.tick();old=n.candidate
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:144: AttributeError
+_________ test_committed_avoidance_yields_to_a_checked_return_proposal _________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75699203af00>
+
+    def test_committed_avoidance_yields_to_a_checked_return_proposal(executor):
+        n=executor;n.retain_avoidance_until_blocked=True
+>       bundle=bundle_for(n);n.on_candidates(bundle);n.tick();old=n.candidate
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:154: AttributeError
+_ test_all_lateral_offers_allow_two_blocked_inner_paths_to_switch_directly_outward _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x756992038e30>
+
+    def test_all_lateral_offers_allow_two_blocked_inner_paths_to_switch_directly_outward(executor):
+        n=executor;n.retain_avoidance_until_blocked=True
+>       bundle=bundle_for(n,indices=(2,4,1,5,0,6));n.on_candidates(bundle);n.tick()
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:166: AttributeError
+_ test_narrowing_line_switches_before_contact_only_if_a_wider_entry_is_valid[False] _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698d95af30>
+wide_available = False
+
+    @pytest.mark.parametrize('wide_available',[False,True])
+    def test_narrowing_line_switches_before_contact_only_if_a_wider_entry_is_valid(executor,wide_available):
+        n=executor;n.retain_avoidance_until_blocked=True;n.switch_clearance=.15;n.replacement_clearance=.30
+>       bundle=bundle_for(n,indices=(2,4,1,0) if wide_available else (2,));n.on_candidates(bundle);n.tick();old=n.candidate
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:175: AttributeError
+_ test_narrowing_line_switches_before_contact_only_if_a_wider_entry_is_valid[True] _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698e5e7770>
+wide_available = True
+
+    @pytest.mark.parametrize('wide_available',[False,True])
+    def test_narrowing_line_switches_before_contact_only_if_a_wider_entry_is_valid(executor,wide_available):
+        n=executor;n.retain_avoidance_until_blocked=True;n.switch_clearance=.15;n.replacement_clearance=.30
+>       bundle=bundle_for(n,indices=(2,4,1,0) if wide_available else (2,));n.on_candidates(bundle);n.tick();old=n.candidate
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:175: AttributeError
+____________ test_planner_can_prepare_every_other_lateral_candidate ____________
+
+    def test_planner_can_prepare_every_other_lateral_candidate():
+        from morai_navigation.lattice_route_planner import LatticeRoutePlanner
+        from types import SimpleNamespace
+>       core=scene();result,out=update(core,3.)
+
+tests/test_candidate_handoff.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+___ test_stop_bundle_is_effective_without_the_compatibility_topic[USER_STOP] ___
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698db78740>
+reason = 'USER_STOP'
+
+    @pytest.mark.parametrize('reason',['USER_STOP','FINISHED'])
+    def test_stop_bundle_is_effective_without_the_compatibility_topic(executor,reason):
+>       n=executor;bundle=bundle_for(n);n.on_candidates(bundle);n.tick()
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:204: AttributeError
+___ test_stop_bundle_is_effective_without_the_compatibility_topic[FINISHED] ____
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698c8a0920>
+reason = 'FINISHED'
+
+    @pytest.mark.parametrize('reason',['USER_STOP','FINISHED'])
+    def test_stop_bundle_is_effective_without_the_compatibility_topic(executor,reason):
+>       n=executor;bundle=bundle_for(n);n.on_candidates(bundle);n.tick()
+E       AttributeError: 'LocalPathExecutor' object has no attribute 'on_candidates'. Did you mean: 'on_candidate'?
+
+tests/test_candidate_handoff.py:204: AttributeError
+___ test_planner_generates_two_independently_checked_displayed_alternatives ____
+
+    def test_planner_generates_two_independently_checked_displayed_alternatives():
+        from morai_navigation.lattice_route_planner import LatticeRoutePlanner
+        from types import SimpleNamespace
+>       core=scene();result,out=update(core,3.)
+
+tests/test_candidate_handoff.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+_ test_full_planner_bundle_serializes_and_executor_switches_before_next_search _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698c8a1160>
+
+    def test_full_planner_bundle_serializes_and_executor_switches_before_next_search(executor):
+        from rclpy.serialization import serialize_message,deserialize_message
+        from morai_navigation.lattice_route_planner import LatticeRoutePlanner
+        from test_local_path_executor import Capture
+        n=executor;planner=LatticeRoutePlanner()
+        try:
+            planner.output=Capture();planner.candidates_pub=Capture();planner.control_occupancy=Capture()
+            planner.candidate_handoff_enabled=True;planner.guard_preview_enabled=False
+            planner.cfg.polyline_local_paths=True;planner.cfg.distance_candidate_selection_enabled=True
+            planner.cfg.distance_candidate_hysteresis_m=.2;planner.cfg.candidate_preferred_clearance_m=.15
+            planner.map_rows=[dict(idx='a',points=[[-20.,0.,0.],[200.,0.,0.]],width_start=3.5,width_end=3.5,
+                can_move_left_lane=True,left_lane_change_dst_link_idx='b',can_move_right_lane=True,right_lane_change_dst_link_idx='c'),
+                *[dict(idx=ident,points=[[-20.,y,0.],[200.,y,0.]],width_start=3.5,width_end=3.5)
+                    for ident,y in [('b',3.5),('c',-3.5)]]]
+            planner.on_route(copy.deepcopy(n.route));fresh(n);planner.on_state(copy.deepcopy(n.state))
+            objects=copy.deepcopy(n.objects)
+            obj=TrackedObstacle();obj.id=50;obj.pose.position=Point(x=8.5,z=1.);obj.pose.orientation.w=1.
+            obj.size=Vector3(x=2.,y=.15,z=1.5);obj.last_observed_stamp=objects.header.stamp
+            obj.occupied_footprint=[Point(x=x,y=y)for x,y in [(7.5,-.075),(9.5,-.075),(9.5,.075),(7.5,.075)]]
+            objects.objects=[obj];planner.on_obstacles(objects);planner.tick()
+>           bundle=deserialize_message(serialize_message(planner.candidates_pub.msg),LocalPlanCandidates)
+E           AttributeError: 'Capture' object has no attribute 'msg'
+
+tests/test_candidate_handoff.py:257: AttributeError
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1794425316.708909492] [lattice_inspector]: Lattice stage 1: MANUAL DRIVING, visualization/advisory only; no control publishers
+[INFO] [1794425316.716694031] [lattice_inspector]: Executable global/local route planning: command output is ONLY path_tracker -> command bridge
+[INFO] [1794425316.787172332] [lattice_inspector]: NOT_USED_FOR_COLOR: detected obstacle occupancy only
+[INFO] [1794425317.083543441] [lattice_inspector]: STAGE2_SELECTION {"tracking_path": "NONE", "execution_state": "STOPPED", "selection_reason": "ALL_CANDIDATES_OBSTRUCTED", "advisory_red_count": 7, "selected_index": null, "planner_stop_requested": true, "target_speed_mps": 0.0, "active_path_valid": false}
+[INFO] [1794425317.092770038] [lattice_inspector]: NO_SAFE_PATH GLOBAL_PATH: Y=0 R=7 B=0 selected=None / NOT_USED_FOR_COLOR: detected obstacle occupancy only
+____ test_gentle_bends_keep_cruise_and_tight_turns_slow[90-100.0-57.0-60.0] ____
+
+angle = 90, radius = 100.0, lower = 57.0, upper = 60.0
+
+    @pytest.mark.parametrize('angle,radius,lower,upper',[(90,100.,57.,60.),(20,18.,56.,60.),(45,18.,48.,52.),(90,18.,29.,31.)])
+    def test_gentle_bends_keep_cruise_and_tight_turns_slow(angle,radius,lower,upper):
+        r=curve_speed_preview(bend(angle,radius),[0.,0.,0.,60/3.6],60/3.6,settings())
+>       assert lower<=r['limit_mps']*3.6<=upper
+E       assert (16.666666666666668 * 3.6) <= 60.0
+
+tests/test_corner_control_60.py:44: AssertionError
+____ test_gentle_bends_keep_cruise_and_tight_turns_slow[45-18.0-48.0-52.0] _____
+
+angle = 45, radius = 18.0, lower = 48.0, upper = 52.0
+
+    @pytest.mark.parametrize('angle,radius,lower,upper',[(90,100.,57.,60.),(20,18.,56.,60.),(45,18.,48.,52.),(90,18.,29.,31.)])
+    def test_gentle_bends_keep_cruise_and_tight_turns_slow(angle,radius,lower,upper):
+        r=curve_speed_preview(bend(angle,radius),[0.,0.,0.,60/3.6],60/3.6,settings())
+>       assert lower<=r['limit_mps']*3.6<=upper
+E       assert (14.585345719778292 * 3.6) <= 52.0
+
+tests/test_corner_control_60.py:44: AssertionError
+__________ test_real_node_speed_boundary_in_preview[50.1-PathTracker] __________
+
+cls = <class 'morai_navigation.path_tracker.PathTracker'>, speed = 50.1
+
+    @pytest.mark.parametrize('cls', [PathTracker,VehicleCommandBridge])
+    @pytest.mark.parametrize('speed', [50.,50.1])
+    def test_real_node_speed_boundary_in_preview(cls,speed):
+        rclpy.init(args=['--ros-args','-p',f'max_speed_kmh:={speed}',
+                        '-p','drive_enabled:=false','-p','command_port:=49031'])
+        instance=None
+        try:
+            if speed>50.:
+>               with pytest.raises(ValueError,match='50km/h'):cls()
+E               Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_cruise50_continuity.py:42: Failed
+_____ test_real_node_speed_boundary_in_preview[50.1-VehicleCommandBridge] ______
+
+cls = <class 'morai_vehicle_interface.vehicle_command_bridge.VehicleCommandBridge'>
+speed = 50.1
+
+    @pytest.mark.parametrize('cls', [PathTracker,VehicleCommandBridge])
+    @pytest.mark.parametrize('speed', [50.,50.1])
+    def test_real_node_speed_boundary_in_preview(cls,speed):
+        rclpy.init(args=['--ros-args','-p',f'max_speed_kmh:={speed}',
+                        '-p','drive_enabled:=false','-p','command_port:=49031'])
+        instance=None
+        try:
+            if speed>50.:
+>               with pytest.raises(ValueError,match='50km/h'):cls()
+E               Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_cruise50_continuity.py:42: Failed
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1794425323.741452448] [vehicle_command_bridge]: UDP command bridge: drive_enabled=False
+_____________ test_executor_applies_bend_cap_before_tracker_steers _____________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698d959c40>
+
+    def test_executor_applies_bend_cap_before_tracker_steers(executor):
+        import copy,math,json
+        from geometry_msgs.msg import PoseStamped
+        n=executor;n.curve_preview_enabled=True;n.speed=50.;n.cfg.cruise_mps=50/3.6
+        straight_reference=n.validator.reference.copy()
+        class Road:
+            def contains(self,*args):return True
+        n.validator.road=Road()
+        source=copy.deepcopy(n.candidate);source.target_speed_mps=50/3.6
+        xy=path();yaw=np.arctan2(np.gradient(xy[:,1]),np.gradient(xy[:,0]));source.poses=[]
+        for p,a in zip(xy,yaw):
+            m=PoseStamped();m.header=copy.deepcopy(source.header);m.pose.position.x=float(p[0]);m.pose.position.y=float(p[1]);m.pose.orientation.z=math.sin(a/2);m.pose.orientation.w=math.cos(a/2);source.poses.append(m)
+        route=copy.deepcopy(n.route);route.poses=copy.deepcopy(source.poses)
+        n.on_route(route);n.validator.road=Road()
+        n.state.twist.linear.x=10.;n.on_candidate(source);n.tick()
+>       assert n.output.msg.valid and not n.output.msg.blocked
+E       AssertionError: assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425325..., poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: INVALID_EXECUTION_SPEED').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425325..., poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: INVALID_EXECUTION_SPEED') = <test_local_path_executor.Capture object at 0x75698c8a0440>.msg
+E        +      where <test_local_path_executor.Capture object at 0x75698c8a0440> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698d959c40>.output
+
+tests/test_curve_speed_preview.py:61: AssertionError
+_ test_hysteresis_suppresses_noise_but_changes_band_beyond_twenty_centimetres __
+
+    def test_hysteresis_suppresses_noise_but_changes_band_beyond_twenty_centimetres():
+>       core=scene();core.cfg.distance_candidate_hysteresis_m=.2
+
+tests/test_distance_candidate_selection.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+_ test_selector_uses_requested_pair_and_reports_front_bumper_distance[3.0-allowed0] _
+
+gap = 3.0, allowed = (2, 4)
+
+    @pytest.mark.parametrize('gap,allowed',[(3.,(2,4)),(2.,(1,5)),(1.9,(0,6))])
+    def test_selector_uses_requested_pair_and_reports_front_bumper_distance(gap,allowed):
+>       core=scene();result,out=update(core,gap)
+
+tests/test_distance_candidate_selection.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+_ test_selector_uses_requested_pair_and_reports_front_bumper_distance[2.0-allowed1] _
+
+gap = 2.0, allowed = (1, 5)
+
+    @pytest.mark.parametrize('gap,allowed',[(3.,(2,4)),(2.,(1,5)),(1.9,(0,6))])
+    def test_selector_uses_requested_pair_and_reports_front_bumper_distance(gap,allowed):
+>       core=scene();result,out=update(core,gap)
+
+tests/test_distance_candidate_selection.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+_ test_selector_uses_requested_pair_and_reports_front_bumper_distance[1.9-allowed2] _
+
+gap = 1.9, allowed = (0, 6)
+
+    @pytest.mark.parametrize('gap,allowed',[(3.,(2,4)),(2.,(1,5)),(1.9,(0,6))])
+    def test_selector_uses_requested_pair_and_reports_front_bumper_distance(gap,allowed):
+>       core=scene();result,out=update(core,gap)
+
+tests/test_distance_candidate_selection.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+_____ test_band_change_replaces_a_still_valid_old_target[gaps0-expected0] ______
+
+gaps = (3.5, 2.5, 1.5), expected = [2, 1, 0]
+
+    @pytest.mark.parametrize('gaps,expected',[((3.5,2.5,1.5),[2,1,0]),((1.5,2.5,3.5),[0,1,2])])
+    def test_band_change_replaces_a_still_valid_old_target(gaps,expected):
+>       core=scene();selected=[]
+
+tests/test_distance_candidate_selection.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+_____ test_band_change_replaces_a_still_valid_old_target[gaps1-expected1] ______
+
+gaps = (1.5, 2.5, 3.5), expected = [0, 1, 2]
+
+    @pytest.mark.parametrize('gaps,expected',[((3.5,2.5,1.5),[2,1,0]),((1.5,2.5,3.5),[0,1,2])])
+    def test_band_change_replaces_a_still_valid_old_target(gaps,expected):
+>       core=scene();selected=[]
+
+tests/test_distance_candidate_selection.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+_ test_committed_avoidance_ignores_distance_band_changes_until_actual_contact __
+
+    def test_committed_avoidance_ignores_distance_band_changes_until_actual_contact():
+>       core=scene();core.cfg.retain_avoidance_until_blocked=True
+
+tests/test_distance_candidate_selection.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+____ test_committed_policy_still_returns_to_global_after_obstacle_is_passed ____
+
+    def test_committed_policy_still_returns_to_global_after_obstacle_is_passed():
+>       core=scene();core.cfg.retain_avoidance_until_blocked=True
+
+tests/test_distance_candidate_selection.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+_ test_initial_committed_choice_uses_a_wider_pass_instead_of_sequential_inner_targets _
+
+    def test_initial_committed_choice_uses_a_wider_pass_instead_of_sequential_inner_targets():
+>       core=scene();core.cfg.retain_avoidance_until_blocked=True;core.cfg.candidate_preferred_clearance_m=.3
+
+tests/test_distance_candidate_selection.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+________ test_far_band_takes_precedence_over_old_straight_approach_rule ________
+
+    def test_far_band_takes_precedence_over_old_straight_approach_rule():
+>       core=scene();core.avoidance_distance_enabled=True
+
+tests/test_distance_candidate_selection.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+____________ test_blocked_member_uses_the_other_member_of_the_pair _____________
+
+    def test_blocked_member_uses_the_other_member_of_the_pair():
+>       core=scene();base=inspect_candidates(np.zeros(4),[],core.cfg,core.reference,reference_source='GLOBAL_PATH')
+
+tests/test_distance_candidate_selection.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+_ test_two_blocked_preferred_members_use_the_next_pair_with_explicit_evidence __
+
+    def test_two_blocked_preferred_members_use_the_next_pair_with_explicit_evidence():
+>       core=scene();base=inspect_candidates(np.zeros(4),[],core.cfg,core.reference,reference_source='GLOBAL_PATH')
+
+tests/test_distance_candidate_selection.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+___________ test_unblocked_global_path_keeps_normal_center_following ___________
+
+    def test_unblocked_global_path_keeps_normal_center_following():
+>       core=scene();pose=np.zeros(4)
+
+tests/test_distance_candidate_selection.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+________ test_policy_rejects_different_slot_count_and_invalid_distance _________
+
+    def test_policy_rejects_different_slot_count_and_invalid_distance():
+>       with pytest.raises(ValueError):InspectionConfig(candidate_count=9,distance_candidate_selection_enabled=True).validate()
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'distance_candidate_selection_enabled'
+
+tests/test_distance_candidate_selection.py:152: TypeError
+_________ test_all_lateral_lines_blocked_still_has_no_executable_path __________
+
+    def test_all_lateral_lines_blocked_still_has_no_executable_path():
+>       core=scene();objects=[obstacle(3.)];objects[0]['size'][1]=40.
+
+tests/test_distance_candidate_selection.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+__ test_fresh_execution_pose_checks_the_displayed_curve_without_rebuilding_it __
+
+    def test_fresh_execution_pose_checks_the_displayed_curve_without_rebuilding_it():
+>       core=scene();objects=[obstacle(3.)]
+
+tests/test_distance_candidate_selection.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def scene():
+        ref=np.c_[np.arange(0.,150.,.25),np.zeros(600)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=True,distance_candidate_selection_enabled=True)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_distance_candidate_selection.py:16: TypeError
+__ test_expired_new_proposal_with_no_successful_fallback_remains_unvalidated ___
+
+accepted = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569920caab0>
+
+    def test_expired_new_proposal_with_no_successful_fallback_remains_unvalidated(accepted):
+        node=accepted;pending=proposal(node);node.on_candidate(pending)
+        old_generation(node,1.2);fresh_inputs(node);node.tick()
+>       assert node.candidate is pending and node.validated_candidate is None
+E       AssertionError: assert (vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425336...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL') is vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425335...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL'))
+E        +  where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425336...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL') = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569920caab0>.candidate
+
+tests/test_expired_entry_proposal.py:68: AssertionError
+_ test_checked_return_preempts_distance_avoidance_on_the_first_scan_and_stays_fixed _
+
+    def test_checked_return_preempts_distance_avoidance_on_the_first_scan_and_stays_fixed():
+        core,pose,objects=follow_scene()
+        result,out=update(core,pose,objects,0.,1)
+>       assert result['distance_candidate_selection']['active']
+E       KeyError: 'distance_candidate_selection'
+
+tests/test_fast_global_return.py:23: KeyError
+_____________ test_disabled_policy_preserves_the_distance_priority _____________
+
+    def test_disabled_policy_preserves_the_distance_priority():
+        core,pose,objects=follow_scene(False)
+        result,out=update(core,pose,objects,0.,1)
+>       assert result['distance_candidate_selection']['active']
+E       KeyError: 'distance_candidate_selection'
+
+tests/test_fast_global_return.py:37: KeyError
+___ test_fast_search_completes_a_valid_merge_sooner_than_the_old_transition ____
+
+    def test_fast_search_completes_a_valid_merge_sooner_than_the_old_transition():
+        ends=[]
+        for fast in (False,True):
+            core,pose,objects=past_blocker(fast)
+            result,out=update(core,pose,objects,0.,1)
+            assert out['state']=='RETURN_GLOBAL'
+            assert core.validate(out['path'],pose,core.rejoin_objects(objects))[0]
+            ends.append(out['path']['rejoin_end_station'])
+>       assert ends[1]<ends[0]
+E       assert 46.0 < 46.0
+
+tests/test_fast_global_return.py:58: AssertionError
+_ test_shorter_join_does_not_force_unnecessary_braking_when_a_longer_join_fits_speed _
+
+    def test_shorter_join_does_not_force_unnecessary_braking_when_a_longer_join_fits_speed():
+        core,pose,objects=past_blocker(True,6.)
+        result,out=update(core,pose,objects,0.,1)
+        assert out['state']=='RETURN_GLOBAL'
+>       assert result['swept_global_rejoin']['entry_speed_cap_mps']>=pose[3]-.5
+E       KeyError: 'entry_speed_cap_mps'
+
+tests/test_fast_global_return.py:65: KeyError
+____ test_fresh_plain_central_join_after_passing_does_not_wait_three_scans _____
+
+    def test_fresh_plain_central_join_after_passing_does_not_wait_three_scans():
+        core,pose,objects=past_blocker(True,swept=False)
+        result,out=update(core,pose,objects,0.,1)
+>       assert out['state']=='RETURN_GLOBAL' and out['path']['priority_return']
+E       AssertionError: assert ('FOLLOW_LOCAL' == 'RETURN_GLOBAL'
+E         - RETURN_GLOBAL
+E         + FOLLOW_LOCAL)
+
+tests/test_fast_global_return.py:72: AssertionError
+____________ test_fast_return_never_overrides_an_invalid_join[road] ____________
+
+fault = 'road'
+
+    @pytest.mark.parametrize('fault',['object','road','input','remembered'])
+    def test_fast_return_never_overrides_an_invalid_join(fault):
+        core,pose,objects=follow_scene()
+        wall=dict(id=8,center=np.array([25.,0.,1.]),size=np.array([2.,40.,2.]),yaw=0.)
+        if fault=='object':objects.append(wall)
+        if fault=='remembered':core.avoidance_blockers[('track',8)]=copy.deepcopy(wall)
+        if fault=='road':core.road=None
+        result=inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH')
+        if fault=='input':result['input_valid']=False
+>       out=core.update(result,pose,objects,0.,1)
+
+tests/test_fast_global_return.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/morai_navigation/morai_navigation/local_route_core.py:870: in update
+    trial=plan(self.reference,pose,objects,self.road,cfg,station,road_clearance=0.)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reference = array([[  0.  ,   0.  ],
+       [  0.25,   0.  ],
+       [  0.5 ,   0.  ],
+       ...,
+       [159.25,   0.  ],
+       [159.5 ,   0.  ],
+       [159.75,   0.  ]])
+pose = array([18. ,  3.8,  0. ,  0. ])
+obstacles = [{'center': array([18.,  0.,  1.]), 'id': 1, 'size': array([4.8, 2.1, 2. ]), 'yaw': 0.0}]
+road = None
+cfg = InspectionConfig(front=3.5, rear=1.2, half_width=1.05, margin=0.25, step=0.25, wheelbase=2.7, max_steer_deg=36.25, ste...al_acceleration_mps2=1.5, return_curvature_ratio=0.98, avoidance_continuity_enabled=False, avoidance_road_margin_m=0.0)
+progress = 18.0, previous_offset = 0.0, previous_path = None
+road_clearance = 0.0
+
+    def plan(reference,pose,obstacles,road,cfg=None,progress=None,previous_offset=0.,previous_path=None,road_clearance=None):
+        cfg=cfg or LatticeConfig();reference=np.asarray(reference,float);pose=np.asarray(pose,float)
+        # Obstacle padding and road clearance are independent constraints. A caller
+        # that already uses physical-body road checks must use the same policy for
+        # its fallback search, without reducing collision margins.
+        road_clearance=cfg.margin if road_clearance is None else float(road_clearance)
+        if not math.isfinite(road_clearance) or road_clearance<0:raise ValueError('Invalid road clearance')
+        if not np.isfinite(reference).all() or not np.isfinite(pose).all():raise ValueError('Nonfinite input')
+        station,d0,heading,arc=projection(reference,pose,progress)
+        remaining=arc[-1]-station
+        if remaining<.65:
+            reached=bool(np.linalg.norm(reference[-1]-pose[:2])<.8)
+            return {'blocked':not reached,'finished':reached,'paths':[],'selected':None,'station':station,'terminal':True,'block_reason':'Goal position not reached'}
+        horizon=min(cfg.horizon,remaining);terminal=remaining<=cfg.horizon
+>       outside_road=not road.contains(vehicle_samples(pose[None,:2],pose[None,2],cfg,0.),pose[None,2])
+E       AttributeError: 'NoneType' object has no attribute 'contains'
+
+src/morai_navigation/morai_navigation/lattice_core.py:100: AttributeError
+_________ test_fast_return_never_overrides_an_invalid_join[remembered] _________
+
+fault = 'remembered'
+
+    @pytest.mark.parametrize('fault',['object','road','input','remembered'])
+    def test_fast_return_never_overrides_an_invalid_join(fault):
+        core,pose,objects=follow_scene()
+        wall=dict(id=8,center=np.array([25.,0.,1.]),size=np.array([2.,40.,2.]),yaw=0.)
+        if fault=='object':objects.append(wall)
+        if fault=='remembered':core.avoidance_blockers[('track',8)]=copy.deepcopy(wall)
+        if fault=='road':core.road=None
+        result=inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH')
+        if fault=='input':result['input_valid']=False
+        out=core.update(result,pose,objects,0.,1)
+>       assert out['state']!='RETURN_GLOBAL'
+E       AssertionError: assert 'RETURN_GLOBAL' != 'RETURN_GLOBAL'
+
+tests/test_fast_global_return.py:88: AssertionError
+___ test_braking_switch_reaches_bridge_tracker_and_obstacle_governors[True] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75697f306de0>
+enabled = True
+
+    @pytest.mark.parametrize('enabled',[False,True])
+    def test_braking_switch_reaches_bridge_tracker_and_obstacle_governors(monkeypatch,enabled):
+        spec=importlib.util.spec_from_file_location('braking_switch_launch',ROOT/'src/morai_bringup/launch/navigation.launch.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        defaults={a.name:''.join(part.text for part in a.default_value)
+                  for a in module.generate_launch_description().entities if hasattr(a,'default_value')}
+        defaults.update(follow_lattice_route='true',inspection_only='false',camera='false',rviz='false',
+                        lattice_enabled='true',emergency_braking_enabled=str(enabled).lower())
+        monkeypatch.setattr(module,'Node',lambda **kwargs:kwargs)
+        monkeypatch.setattr(module,'get_package_share_directory',lambda name:str(ROOT/'src'/name))
+        actions=module.start(SimpleNamespace(launch_configurations=defaults));merged={}
+        for action in actions:
+            if not isinstance(action,dict):continue
+            name=action['executable'];node='lattice_inspector' if name=='lattice_route_planner' else name
+            values={}
+            for parameters in action.get('parameters',[]):
+                if isinstance(parameters,dict):values.update(parameters)
+                else:values.update(yaml.safe_load(Path(parameters).read_text()).get(node,{}).get('ros__parameters',{}))
+            merged[name]=values
+        assert merged['vehicle_command_bridge']['safety_enabled'] is enabled
+        assert merged['path_tracker']['safety_enabled'] is enabled
+>       assert merged['local_path_executor']['nominal_guard_enabled'] is enabled
+E       assert False is True
+
+tests/test_follow_guard_configuration.py:62: AssertionError
+_ test_driving_launcher_starts_new_goals_and_allows_preview_override[arguments0-True] _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-53/test_driving_launcher_starts_n0')
+arguments = [], expected = True
+
+    @pytest.mark.parametrize('arguments,expected',[([],True),(['auto_start:=false'],False)])
+    def test_driving_launcher_starts_new_goals_and_allows_preview_override(tmp_path,arguments,expected):
+        root=Path(__file__).resolve().parents[1]
+        launcher=tmp_path/'run_lattice_follow.sh'
+        shutil.copyfile(root/'run_lattice_follow.sh',launcher)
+        (tmp_path/'tools').mkdir()
+        (tmp_path/'tools/morai_sensor_cpu.py').write_text('pass\n')
+        target=tmp_path/'run_map_obstacles.sh'
+        target.write_text('#!'+sys.executable+'\nimport json,sys\nprint(json.dumps(sys.argv[1:]))\n')
+        target.chmod(0o755)
+        result=subprocess.run(['bash',str(launcher),*arguments],check=True,capture_output=True,text=True)
+        effective=dict(token.split(':=',1)for token in json.loads(result.stdout)if ':='in token)
+>       assert effective['auto_start']==str(expected).lower()
+E       AssertionError: assert 'false' == 'true'
+E         - true
+E         + false
+
+tests/test_lattice_launcher_start.py:22: AssertionError
+_ test_stage1_launch_refuses_control_flags_before_creating_nodes[drive_enabled] _
+
+flag = 'drive_enabled'
+
+    @pytest.mark.parametrize('flag',['drive_enabled','auto_start'])
+    def test_stage1_launch_refuses_control_flags_before_creating_nodes(flag):
+        import importlib.util
+        from pathlib import Path
+        path=Path(__file__).resolve().parents[1]/'src/morai_bringup/launch/navigation.launch.py'
+        spec=importlib.util.spec_from_file_location('stage1_launch_test',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        values=dict(map_path='',fixed_speed='false',max_speed_kmh='30.0',drive_enabled='false',auto_start='false',inspection_only='true')
+        values[flag]='true'
+        with pytest.raises(ValueError,match='manual inspection only'):
+>           module.start(SimpleNamespace(launch_configurations=values))
+
+tests/test_lattice_stage1.py:227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/morai_bringup/launch/navigation.launch.py:42: in start
+    merge_enabled=boolean('merge_enabled') and follow_local
+src/morai_bringup/launch/navigation.launch.py:14: in boolean
+    def boolean(name):return value(name).lower() in ('true','1','yes')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'merge_enabled'
+
+>   def value(name):return context.launch_configurations[name]
+E   KeyError: 'merge_enabled'
+
+src/morai_bringup/launch/navigation.launch.py:13: KeyError
+__ test_stage1_launch_refuses_control_flags_before_creating_nodes[auto_start] __
+
+flag = 'auto_start'
+
+    @pytest.mark.parametrize('flag',['drive_enabled','auto_start'])
+    def test_stage1_launch_refuses_control_flags_before_creating_nodes(flag):
+        import importlib.util
+        from pathlib import Path
+        path=Path(__file__).resolve().parents[1]/'src/morai_bringup/launch/navigation.launch.py'
+        spec=importlib.util.spec_from_file_location('stage1_launch_test',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        values=dict(map_path='',fixed_speed='false',max_speed_kmh='30.0',drive_enabled='false',auto_start='false',inspection_only='true')
+        values[flag]='true'
+        with pytest.raises(ValueError,match='manual inspection only'):
+>           module.start(SimpleNamespace(launch_configurations=values))
+
+tests/test_lattice_stage1.py:227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/morai_bringup/launch/navigation.launch.py:42: in start
+    merge_enabled=boolean('merge_enabled') and follow_local
+src/morai_bringup/launch/navigation.launch.py:14: in boolean
+    def boolean(name):return value(name).lower() in ('true','1','yes')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'merge_enabled'
+
+>   def value(name):return context.launch_configurations[name]
+E   KeyError: 'merge_enabled'
+
+src/morai_bringup/launch/navigation.launch.py:13: KeyError
+_ test_configured_floor_stays_inside_entry_limits_with_delayed_response[0.25-0.2] _
+
+delay = 0.25, tau = 0.2
+
+    @pytest.mark.parametrize('delay,tau',[(0.,0.),(.15,.15),(.25,.2),(.35,.25)])
+    def test_configured_floor_stays_inside_entry_limits_with_delayed_response(delay,tau):
+        import yaml
+        config=yaml.safe_load((Path(__file__).parents[1]/'src/morai_bringup/config/lattice_follow.yaml').read_text())
+        floor=config['path_tracker']['ros__parameters']['minimum_lookahead_time_s']
+        lateral,heading=delayed_replay(floor,delay,tau)
+>       assert lateral<.5
+E       assert 0.7675345807369658 < 0.5
+
+tests/test_lookahead_time_floor.py:86: AssertionError
+_ test_configured_floor_stays_inside_entry_limits_with_delayed_response[0.35-0.25] _
+
+delay = 0.35, tau = 0.25
+
+    @pytest.mark.parametrize('delay,tau',[(0.,0.),(.15,.15),(.25,.2),(.35,.25)])
+    def test_configured_floor_stays_inside_entry_limits_with_delayed_response(delay,tau):
+        import yaml
+        config=yaml.safe_load((Path(__file__).parents[1]/'src/morai_bringup/config/lattice_follow.yaml').read_text())
+        floor=config['path_tracker']['ros__parameters']['minimum_lookahead_time_s']
+        lateral,heading=delayed_replay(floor,delay,tau)
+>       assert lateral<.5
+E       assert 0.7677725151158478 < 0.5
+
+tests/test_lookahead_time_floor.py:86: AssertionError
+_ test_recorded_global_line_can_crawl_with_reduced_margin_and_checked_entry[None] _
+
+initial = None
+
+    @pytest.mark.parametrize('initial',[None,.0354678])
+    def test_recorded_global_line_can_crawl_with_reduced_margin_and_checked_entry(initial):
+        core,pose,objects=scene();station=projection(core.reference,pose)[0];path=core.global_window(station,50.);before=path['xy'].copy()
+        if initial is not None:core.narrow_initial_curvature=initial
+        core.cfg.narrow_global_enabled=False
+        assert core.validate(path,pose,objects)==(False,'CURRENT_BODY_OCCUPIED')
+        core.cfg.narrow_global_enabled=True
+>       assert core.validate(path,pose,objects)==(True,'VALIDATED')
+E       AssertionError: assert (False, 'CURR...ODY_OCCUPIED') == (True, 'VALIDATED')
+E         At index 0 diff: False != True
+E         Use -v to get more diff
+
+tests/test_narrow_global.py:39: AssertionError
+_ test_recorded_global_line_can_crawl_with_reduced_margin_and_checked_entry[0.0354678] _
+
+initial = 0.0354678
+
+    @pytest.mark.parametrize('initial',[None,.0354678])
+    def test_recorded_global_line_can_crawl_with_reduced_margin_and_checked_entry(initial):
+        core,pose,objects=scene();station=projection(core.reference,pose)[0];path=core.global_window(station,50.);before=path['xy'].copy()
+        if initial is not None:core.narrow_initial_curvature=initial
+        core.cfg.narrow_global_enabled=False
+        assert core.validate(path,pose,objects)==(False,'CURRENT_BODY_OCCUPIED')
+        core.cfg.narrow_global_enabled=True
+>       assert core.validate(path,pose,objects)==(True,'VALIDATED')
+E       AssertionError: assert (False, 'CURR...ODY_OCCUPIED') == (True, 'VALIDATED')
+E         At index 0 diff: False != True
+E         Use -v to get more diff
+
+tests/test_narrow_global.py:39: AssertionError
+_____ test_new_obstacle_is_rechecked_and_normal_clearance_restores_cruise ______
+
+    def test_new_obstacle_is_rechecked_and_normal_clearance_restores_cruise():
+        core,pose,objects=scene();path=core.global_window(projection(core.reference,pose)[0],50.)
+>       assert core.validate(path,pose,objects)[0]and path.get('narrow_global')
+E       assert (False)
+
+tests/test_narrow_global.py:63: AssertionError
+____________ test_executor_rechecks_and_caps_a_high_speed_proposal _____________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75697f306ba0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7569923c9070>
+
+    def test_executor_rechecks_and_caps_a_high_speed_proposal(executor,monkeypatch):
+        from geometry_msgs.msg import Point,PoseStamped
+        from vehicle_state_interface_msgs.msg import TrackedObstacle
+        n=executor;n.cfg.narrow_global_enabled=True;n.cfg.narrow_global_speed_mps=2.5;n.state.pose.position.y=.1
+        import morai_navigation.narrow_global as policy
+        monkeypatch.setattr(policy,'_entry_rejection',lambda *a: 'ENTRY_ROLLOUT_COLLISION' if a[-2]>1.0 else None)
+        ob=TrackedObstacle();ob.id=5;ob.pose.position=Point(x=3.,y=1.77,z=1.);ob.pose.orientation.w=1.;ob.size.x=2.;ob.size.y=1.;ob.size.z=2.
+        ob.occupied_footprint=[Point(x=x,y=y)for x,y in [(2.,1.27),(4.,1.27),(4.,2.27),(2.,2.27)]]
+        n.objects.objects.append(ob);fresh(n);now=n.get_clock().now().nanoseconds/1e9
+        n.guard_feedback=dict(input_valid=True,map_id=1,sent_map_id=1,stamp_s=now,state_stamp_s=now,sent_stamp_s=now,sent_curvature=0.)
+        n.guard_feedback_rx=time.monotonic();n.tick()
+>       assert n.output.msg.valid and n.output.msg.target_speed_mps<=1.
+E       AssertionError: assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425382...=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: EXECUTION_RECHECK: CURRENT_BODY_OCCUPIED').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425382...=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: EXECUTION_RECHECK: CURRENT_BODY_OCCUPIED') = <test_local_path_executor.Capture object at 0x75698e650bc0>.msg
+E        +      where <test_local_path_executor.Capture object at 0x75698e650bc0> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75697f306ba0>.output
+
+tests/test_narrow_global.py:80: AssertionError
+__________ test_feedback_is_received_while_execution_callback_is_busy __________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569923cb4a0>
+
+    def test_feedback_is_received_while_execution_callback_is_busy(executor):
+        import threading,rclpy
+        from rclpy.executors import MultiThreadedExecutor
+        from std_msgs.msg import String
+        n=executor;peer=rclpy.create_node('isolated_narrow_feedback_source');pub=peer.create_publisher(String,'/safety/status',1)
+        pool=MultiThreadedExecutor(num_threads=2);pool.add_node(n);thread=threading.Thread(target=pool.spin,daemon=True)
+        entered=threading.Event();release=threading.Event();thread.start();timer=None
+        try:
+            deadline=time.monotonic()+2.
+            while not pub.get_subscription_count()and time.monotonic()<deadline:time.sleep(.01)
+            assert pub.get_subscription_count()
+            def busy():
+                timer.cancel();entered.set();release.wait(1.)
+            timer=n.create_timer(.01,busy)
+            assert entered.wait(1.)
+            pub.publish(String(data=json.dumps(dict(input_valid=True,narrow_feedback_test=123))))
+            deadline=time.monotonic()+.4
+            while (n.guard_feedback or {}).get('narrow_feedback_test')!=123 and time.monotonic()<deadline:time.sleep(.005)
+>           assert (n.guard_feedback or {}).get('narrow_feedback_test')==123
+E           AssertionError: assert None == 123
+E            +  where None = <built-in method get of dict object at 0x75698d428600>('narrow_feedback_test')
+E            +    where <built-in method get of dict object at 0x75698d428600> = (None or {}).get
+E            +      where None = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569923cb4a0>.guard_feedback
+
+tests/test_narrow_global.py:112: AssertionError
+__ test_recorded_midpass_uses_small_checked_entry_instead_of_snapping_to_line __
+
+    def test_recorded_midpass_uses_small_checked_entry_instead_of_snapping_to_line():
+        core,pose,objects=scene('narrow_global_entry.json')
+        station=projection(core.reference,pose)[0];raw=core.global_window(station,50.)
+        assert not core.validate(raw,pose,objects)[0]
+        out=core.update(inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH'),pose,objects,0.,0)
+>       assert out['path']is not None and out['state']=='FOLLOW_GLOBAL' and out['speed_mps']<=core.cfg.narrow_global_speed_mps
+E       assert (None is not None)
+
+tests/test_narrow_global.py:123: AssertionError
+_ test_distant_obstruction_keeps_checked_low_speed_prefix_instead_of_stopping_now _
+
+    def test_distant_obstruction_keeps_checked_low_speed_prefix_instead_of_stopping_now():
+        core,pose,objects=scene('narrow_global_distant_block.json')
+        result=inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH')
+        out=core.update(result,pose,objects,0.,0)
+>       assert out['path']is not None and out['state']=='FOLLOW_GLOBAL' and 0<out['speed_mps']<=core.cfg.narrow_global_speed_mps
+E       assert (None is not None)
+
+tests/test_narrow_global.py:133: AssertionError
+________ test_safe_moving_pass_does_not_hit_the_old_1p2_mps_gate[1.25] _________
+
+speed = 1.25
+
+    @pytest.mark.parametrize('speed',[1.25,2.])
+    def test_safe_moving_pass_does_not_hit_the_old_1p2_mps_gate(speed):
+        core,pose,objects=scene();pose[3]=speed
+        path=core.global_window(projection(core.reference,pose)[0],50.)
+>       assert core.validate(path,pose,objects)[0]
+E       assert False
+
+tests/test_narrow_global.py:151: AssertionError
+_________ test_safe_moving_pass_does_not_hit_the_old_1p2_mps_gate[2.0] _________
+
+speed = 2.0
+
+    @pytest.mark.parametrize('speed',[1.25,2.])
+    def test_safe_moving_pass_does_not_hit_the_old_1p2_mps_gate(speed):
+        core,pose,objects=scene();pose[3]=speed
+        path=core.global_window(projection(core.reference,pose)[0],50.)
+>       assert core.validate(path,pose,objects)[0]
+E       assert False
+
+tests/test_narrow_global.py:151: AssertionError
+______ test_lower_validated_speed_is_selected_instead_of_discarding_path _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7569920e8470>
+
+    def test_lower_validated_speed_is_selected_instead_of_discarding_path(monkeypatch):
+        import morai_navigation.narrow_global as policy
+        core,pose,objects=scene()
+        monkeypatch.setattr(policy,'_entry_rejection',lambda *a:'ENTRY_ROLLOUT_COLLISION'if a[-2]>1.5 else None)
+        result=inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH')
+        out=core.update(result,pose,objects,0.,0)
+>       assert out['path']is not None and out['speed_mps']==1.5
+E       assert (None is not None)
+
+tests/test_narrow_global.py:161: AssertionError
+__ test_checked_gentle_global_bend_is_not_rejected_by_old_straight_only_gate ___
+
+    def test_checked_gentle_global_bend_is_not_rejected_by_old_straight_only_gate():
+        theta=np.arange(0.,.8,.005);reference=np.c_[50*np.sin(theta),50*(1-np.cos(theta))]
+        ob=dict(id=1,center=np.array([.4,1.3,1.]),size=np.array([.5,.2,2.]),yaw=0.,
+            polygon=np.array([[.15,1.2],[.65,1.2],[.65,1.4],[.15,1.4]]))
+>       core,objects=narrow_synthetic(reference,ob,.02);pose=np.zeros(4);path=core.global_window(0.,30.)
+
+tests/test_narrow_global.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reference = array([[0.00000000e+00, 0.00000000e+00],
+       [2.49998958e-01, 6.24998698e-04],
+       [4.99991667e-01, 2.49997917e-...   [3.53412591e+01, 1.46305865e+01],
+       [3.55176636e+01, 1.48077342e+01],
+       [3.56931802e+01, 1.49857617e+01]])
+obstacle = {'center': array([0.4, 1.3, 1. ]), 'id': 1, 'polygon': array([[0.15, 1.2 ],
+       [0.65, 1.2 ],
+       [0.65, 1.4 ],
+       [0.15, 1.4 ]]), 'size': array([0.5, 0.2, 2. ]), ...}
+initial_curvature = 0.02
+
+    def narrow_synthetic(reference,obstacle,initial_curvature=0.):
+>       cfg=InspectionConfig(narrow_global_enabled=True,narrow_global_speed_mps=2.5,
+            global_entry_distance_m=1.,global_entry_heading_rad=.4)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'narrow_global_enabled'
+
+tests/test_narrow_global.py:168: TypeError
+__ test_small_heading_corrections_do_not_toggle_the_old_seven_hundredths_gate __
+
+    def test_small_heading_corrections_do_not_toggle_the_old_seven_hundredths_gate():
+        reference=np.c_[np.arange(0.,50.,.25),np.zeros(200)]
+        ob=dict(id=1,center=np.array([-.8,1.31,1.]),size=np.array([.3,.2,2.]),yaw=0.,
+            polygon=np.array([[-.95,1.21],[-.65,1.21],[-.65,1.41],[-.95,1.41]]))
+>       core,objects=narrow_synthetic(reference,ob)
+
+tests/test_narrow_global.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reference = array([[ 0.  ,  0.  ],
+       [ 0.25,  0.  ],
+       [ 0.5 ,  0.  ],
+       [ 0.75,  0.  ],
+       [ 1.  ,  0.  ],
+   ... ],
+       [48.75,  0.  ],
+       [49.  ,  0.  ],
+       [49.25,  0.  ],
+       [49.5 ,  0.  ],
+       [49.75,  0.  ]])
+obstacle = {'center': array([-0.8 ,  1.31,  1.  ]), 'id': 1, 'polygon': array([[-0.95,  1.21],
+       [-0.65,  1.21],
+       [-0.65,  1.41],
+       [-0.95,  1.41]]), 'size': array([0.3, 0.2, 2. ]), ...}
+initial_curvature = 0.0
+
+    def narrow_synthetic(reference,obstacle,initial_curvature=0.):
+>       cfg=InspectionConfig(narrow_global_enabled=True,narrow_global_speed_mps=2.5,
+            global_entry_distance_m=1.,global_entry_heading_rad=.4)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'narrow_global_enabled'
+
+tests/test_narrow_global.py:168: TypeError
+_ test_real_revocation_has_a_fully_checked_nonzero_prefix[replay_incident-00] __
+
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-00.json')
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    def test_real_revocation_has_a_fully_checked_nonzero_prefix(path):
+        d,core,pose,objects,source,_=event(path);original=source['xy'].copy()
+        assert not core.validate(source,pose,objects)[0]
+>       prefix,cap,audit=checked_narrow_prefix(core,source,pose,objects,core.cfg.cruise_mps)
+
+tests/test_narrow_stop_replays.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/morai_navigation/morai_navigation/narrow_global.py:112: in checked_narrow_prefix
+    if not narrow_entry_allowed(selector,pose,distance,heading):return None,0.,audit
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+selector = <morai_navigation.local_route_core.LocalRouteSelector object at 0x756993994710>
+pose = array([ 209.46070862, 1165.72131348,   -1.54692615,    5.79755624])
+distance = 0.13067515470374536, heading_error = 0.02216986021058931
+
+    def narrow_entry_allowed(selector,pose,distance,heading_error):
+        cfg=selector.cfg;k=getattr(selector,'narrow_initial_curvature',None)
+>       return (cfg.narrow_global_enabled and selector.pass_station is None and selector.mode!='RETURN_GLOBAL'
+            and isinstance(k,(int,float))and math.isfinite(k)and abs(k)<=cfg.route_curvature_limit
+            and abs(pose[3])<=max(8.,cfg.narrow_global_speed_mps+.5)
+            and distance<=.3 and heading_error<=min(.25,cfg.global_entry_heading_rad))
+E       AttributeError: 'InspectionConfig' object has no attribute 'narrow_global_enabled'
+
+src/morai_navigation/morai_navigation/narrow_global.py:23: AttributeError
+_ test_real_revocation_has_a_fully_checked_nonzero_prefix[replay_incident-01] __
+
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-01.json')
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    def test_real_revocation_has_a_fully_checked_nonzero_prefix(path):
+        d,core,pose,objects,source,_=event(path);original=source['xy'].copy()
+        assert not core.validate(source,pose,objects)[0]
+>       prefix,cap,audit=checked_narrow_prefix(core,source,pose,objects,core.cfg.cruise_mps)
+
+tests/test_narrow_stop_replays.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/morai_navigation/morai_navigation/narrow_global.py:112: in checked_narrow_prefix
+    if not narrow_entry_allowed(selector,pose,distance,heading):return None,0.,audit
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+selector = <morai_navigation.local_route_core.LocalRouteSelector object at 0x7569923c8a40>
+pose = array([ 209.48286438, 1160.96118164,   -1.52714845,    2.13951508])
+distance = 0.11728455846743724, heading_error = 0.03986579365109133
+
+    def narrow_entry_allowed(selector,pose,distance,heading_error):
+        cfg=selector.cfg;k=getattr(selector,'narrow_initial_curvature',None)
+>       return (cfg.narrow_global_enabled and selector.pass_station is None and selector.mode!='RETURN_GLOBAL'
+            and isinstance(k,(int,float))and math.isfinite(k)and abs(k)<=cfg.route_curvature_limit
+            and abs(pose[3])<=max(8.,cfg.narrow_global_speed_mps+.5)
+            and distance<=.3 and heading_error<=min(.25,cfg.global_entry_heading_rad))
+E       AttributeError: 'InspectionConfig' object has no attribute 'narrow_global_enabled'
+
+src/morai_navigation/morai_navigation/narrow_global.py:23: AttributeError
+_ test_real_revocation_has_a_fully_checked_nonzero_prefix[replay_incident-02] __
+
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-02.json')
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    def test_real_revocation_has_a_fully_checked_nonzero_prefix(path):
+        d,core,pose,objects,source,_=event(path);original=source['xy'].copy()
+        assert not core.validate(source,pose,objects)[0]
+>       prefix,cap,audit=checked_narrow_prefix(core,source,pose,objects,core.cfg.cruise_mps)
+
+tests/test_narrow_stop_replays.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/morai_navigation/morai_navigation/narrow_global.py:112: in checked_narrow_prefix
+    if not narrow_entry_allowed(selector,pose,distance,heading):return None,0.,audit
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+selector = <morai_navigation.local_route_core.LocalRouteSelector object at 0x75697f2a8b90>
+pose = array([ 209.51048279, 1159.43237305,   -1.53027926,    1.75826006])
+distance = 0.06874378343531268, heading_error = 0.001471773258197473
+
+    def narrow_entry_allowed(selector,pose,distance,heading_error):
+        cfg=selector.cfg;k=getattr(selector,'narrow_initial_curvature',None)
+>       return (cfg.narrow_global_enabled and selector.pass_station is None and selector.mode!='RETURN_GLOBAL'
+            and isinstance(k,(int,float))and math.isfinite(k)and abs(k)<=cfg.route_curvature_limit
+            and abs(pose[3])<=max(8.,cfg.narrow_global_speed_mps+.5)
+            and distance<=.3 and heading_error<=min(.25,cfg.global_entry_heading_rad))
+E       AttributeError: 'InspectionConfig' object has no attribute 'narrow_global_enabled'
+
+src/morai_navigation/morai_navigation/narrow_global.py:23: AttributeError
+_ test_real_revocation_has_a_fully_checked_nonzero_prefix[replay_incident-03] __
+
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-03.json')
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    def test_real_revocation_has_a_fully_checked_nonzero_prefix(path):
+        d,core,pose,objects,source,_=event(path);original=source['xy'].copy()
+        assert not core.validate(source,pose,objects)[0]
+>       prefix,cap,audit=checked_narrow_prefix(core,source,pose,objects,core.cfg.cruise_mps)
+
+tests/test_narrow_stop_replays.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/morai_navigation/morai_navigation/narrow_global.py:112: in checked_narrow_prefix
+    if not narrow_entry_allowed(selector,pose,distance,heading):return None,0.,audit
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+selector = <morai_navigation.local_route_core.LocalRouteSelector object at 0x75697f9de450>
+pose = array([ 209.54605103, 1156.68286133,   -1.54191514,    2.15486884])
+distance = 0.08014426438433701, heading_error = 0.024405356627471342
+
+    def narrow_entry_allowed(selector,pose,distance,heading_error):
+        cfg=selector.cfg;k=getattr(selector,'narrow_initial_curvature',None)
+>       return (cfg.narrow_global_enabled and selector.pass_station is None and selector.mode!='RETURN_GLOBAL'
+            and isinstance(k,(int,float))and math.isfinite(k)and abs(k)<=cfg.route_curvature_limit
+            and abs(pose[3])<=max(8.,cfg.narrow_global_speed_mps+.5)
+            and distance<=.3 and heading_error<=min(.25,cfg.global_entry_heading_rad))
+E       AttributeError: 'InspectionConfig' object has no attribute 'narrow_global_enabled'
+
+src/morai_navigation/morai_navigation/narrow_global.py:23: AttributeError
+_ test_planner_uses_same_prefix_contract_for_real_revocation[replay_incident-00] _
+
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-00.json')
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    def test_planner_uses_same_prefix_contract_for_real_revocation(path):
+        _,core,pose,objects,_,_=event(path)
+        result=inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH')
+        out=core.update(result,pose,objects,0.,0)
+>       assert out['path']is not None and out['speed_mps']>0.,out['reason']
+E       AssertionError: ALL_CANDIDATES_OBSTRUCTED
+E       assert (None is not None)
+
+tests/test_narrow_stop_replays.py:55: AssertionError
+_ test_planner_uses_same_prefix_contract_for_real_revocation[replay_incident-03] _
+
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-03.json')
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    def test_planner_uses_same_prefix_contract_for_real_revocation(path):
+        _,core,pose,objects,_,_=event(path)
+        result=inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH')
+        out=core.update(result,pose,objects,0.,0)
+>       assert out['path']is not None and out['speed_mps']>0.,out['reason']
+E       AssertionError: ALL_CANDIDATES_OBSTRUCTED
+E       assert (None is not None)
+
+tests/test_narrow_stop_replays.py:55: AssertionError
+_ test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[real-replay_incident-00] _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698d35df40>
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-00.json')
+preview = 'real'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75698d35ff20>
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    @pytest.mark.parametrize('preview',['real','above_prefix'])
+    def test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals(executor,path,preview,monkeypatch):
+        d,core,pose,objects,source,rows=event(path);n=executor
+        if preview=='above_prefix':
+            import morai_navigation.local_path_executor as adapter
+            monkeypatch.setattr(adapter,'curve_speed_preview',lambda *a:dict(limit_mps=5.,bend_detected=True))
+        n.cfg=core.cfg;n.speed=60.;n.rows=rows;n.prefix_braking=(.85,1.8);n.obstacle_follow_gap_m=2.
+        n.collision_prefix_enabled=True;n.retain_validated_geometry=True;n.road_geometry_cache_enabled=True
+        params=yaml.safe_load((ROOT/'src/morai_bringup/config/lattice_follow.yaml').read_text())['local_path_executor']['ros__parameters']
+        n.curve_preview_enabled=True;n.curve_reference_only=True
+        n.curve_settings=CurveSpeedSettings(**{f.name:params['curve_'+f.name]for f in fields(CurveSpeedSettings)if 'curve_'+f.name in params})
+        ns=n.get_clock().now().nanoseconds;clock=type('FrozenClock',(),{'now':lambda self:Time(nanoseconds=ns)})();n.get_clock=lambda:clock
+        state=CmdAndPoseVel();set_message_fields(state,d['messages']['vehicle']);state.header.stamp=clock.now().to_msg();n.on_state(state)
+        route=RoutePlan();route.header=copy.deepcopy(state.header);route.map_id=state.map_id;route.link_ids=d['route']['link_ids']
+        for xy in d['route']['xy']:
+            p=PoseStamped();p.header=copy.deepcopy(route.header);p.pose.position.x=float(xy[0]);p.pose.position.y=float(xy[1]);p.pose.orientation.w=1.;route.poses.append(p)
+        n.on_route(route)
+        occupancy=TrackedObstacles();set_message_fields(occupancy,d['messages']['safety']);occupancy.header.stamp=clock.now().to_msg()
+        for ob in occupancy.objects:ob.last_observed_stamp=occupancy.header.stamp
+        n.on_objects(occupancy)
+        plan=LocalPlan();set_message_fields(plan,d['messages']['candidate_plan']);plan.header.stamp=clock.now().to_msg();plan.route_header=copy.deepcopy(route.header);plan.obstacle_stamp=occupancy.header.stamp
+        n.on_candidate(plan);n.guard_feedback=dict(d['feedback'],stamp_s=ns/1e9,state_stamp_s=ns/1e9,sent_stamp_s=ns/1e9,sent_map_id=state.map_id)
+        n.state_rx=n.objects_rx=n.guard_feedback_rx=time.monotonic();n.tick()
+>       assert n.output.msg.valid and not n.output.msg.blocked,n.output.msg.status
+E       AssertionError: BLOCKED: INVALID_EXECUTION_SPEED
+E       assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425388..., poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: INVALID_EXECUTION_SPEED').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425388..., poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: INVALID_EXECUTION_SPEED') = <test_local_path_executor.Capture object at 0x75699203a210>.msg
+E        +      where <test_local_path_executor.Capture object at 0x75699203a210> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698d35df40>.output
+
+tests/test_narrow_stop_replays.py:83: AssertionError
+_ test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[real-replay_incident-01] _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698d35eea0>
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-01.json')
+preview = 'real'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75698d375d90>
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    @pytest.mark.parametrize('preview',['real','above_prefix'])
+    def test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals(executor,path,preview,monkeypatch):
+        d,core,pose,objects,source,rows=event(path);n=executor
+        if preview=='above_prefix':
+            import morai_navigation.local_path_executor as adapter
+            monkeypatch.setattr(adapter,'curve_speed_preview',lambda *a:dict(limit_mps=5.,bend_detected=True))
+        n.cfg=core.cfg;n.speed=60.;n.rows=rows;n.prefix_braking=(.85,1.8);n.obstacle_follow_gap_m=2.
+        n.collision_prefix_enabled=True;n.retain_validated_geometry=True;n.road_geometry_cache_enabled=True
+        params=yaml.safe_load((ROOT/'src/morai_bringup/config/lattice_follow.yaml').read_text())['local_path_executor']['ros__parameters']
+        n.curve_preview_enabled=True;n.curve_reference_only=True
+        n.curve_settings=CurveSpeedSettings(**{f.name:params['curve_'+f.name]for f in fields(CurveSpeedSettings)if 'curve_'+f.name in params})
+        ns=n.get_clock().now().nanoseconds;clock=type('FrozenClock',(),{'now':lambda self:Time(nanoseconds=ns)})();n.get_clock=lambda:clock
+        state=CmdAndPoseVel();set_message_fields(state,d['messages']['vehicle']);state.header.stamp=clock.now().to_msg();n.on_state(state)
+        route=RoutePlan();route.header=copy.deepcopy(state.header);route.map_id=state.map_id;route.link_ids=d['route']['link_ids']
+        for xy in d['route']['xy']:
+            p=PoseStamped();p.header=copy.deepcopy(route.header);p.pose.position.x=float(xy[0]);p.pose.position.y=float(xy[1]);p.pose.orientation.w=1.;route.poses.append(p)
+        n.on_route(route)
+        occupancy=TrackedObstacles();set_message_fields(occupancy,d['messages']['safety']);occupancy.header.stamp=clock.now().to_msg()
+        for ob in occupancy.objects:ob.last_observed_stamp=occupancy.header.stamp
+        n.on_objects(occupancy)
+        plan=LocalPlan();set_message_fields(plan,d['messages']['candidate_plan']);plan.header.stamp=clock.now().to_msg();plan.route_header=copy.deepcopy(route.header);plan.obstacle_stamp=occupancy.header.stamp
+        n.on_candidate(plan);n.guard_feedback=dict(d['feedback'],stamp_s=ns/1e9,state_stamp_s=ns/1e9,sent_stamp_s=ns/1e9,sent_map_id=state.map_id)
+        n.state_rx=n.objects_rx=n.guard_feedback_rx=time.monotonic();n.tick()
+>       assert n.output.msg.valid and not n.output.msg.blocked,n.output.msg.status
+E       AssertionError: BLOCKED: INVALID_EXECUTION_SPEED
+E       assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425388..., poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: INVALID_EXECUTION_SPEED').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425388..., poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: INVALID_EXECUTION_SPEED') = <test_local_path_executor.Capture object at 0x75698d377bc0>.msg
+E        +      where <test_local_path_executor.Capture object at 0x75698d377bc0> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75698d35eea0>.output
+
+tests/test_narrow_stop_replays.py:83: AssertionError
+_ test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[real-replay_incident-02] _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569939d7f20>
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-02.json')
+preview = 'real'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75698d376060>
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    @pytest.mark.parametrize('preview',['real','above_prefix'])
+    def test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals(executor,path,preview,monkeypatch):
+        d,core,pose,objects,source,rows=event(path);n=executor
+        if preview=='above_prefix':
+            import morai_navigation.local_path_executor as adapter
+            monkeypatch.setattr(adapter,'curve_speed_preview',lambda *a:dict(limit_mps=5.,bend_detected=True))
+        n.cfg=core.cfg;n.speed=60.;n.rows=rows;n.prefix_braking=(.85,1.8);n.obstacle_follow_gap_m=2.
+        n.collision_prefix_enabled=True;n.retain_validated_geometry=True;n.road_geometry_cache_enabled=True
+        params=yaml.safe_load((ROOT/'src/morai_bringup/config/lattice_follow.yaml').read_text())['local_path_executor']['ros__parameters']
+        n.curve_preview_enabled=True;n.curve_reference_only=True
+        n.curve_settings=CurveSpeedSettings(**{f.name:params['curve_'+f.name]for f in fields(CurveSpeedSettings)if 'curve_'+f.name in params})
+        ns=n.get_clock().now().nanoseconds;clock=type('FrozenClock',(),{'now':lambda self:Time(nanoseconds=ns)})();n.get_clock=lambda:clock
+        state=CmdAndPoseVel();set_message_fields(state,d['messages']['vehicle']);state.header.stamp=clock.now().to_msg();n.on_state(state)
+        route=RoutePlan();route.header=copy.deepcopy(state.header);route.map_id=state.map_id;route.link_ids=d['route']['link_ids']
+        for xy in d['route']['xy']:
+            p=PoseStamped();p.header=copy.deepcopy(route.header);p.pose.position.x=float(xy[0]);p.pose.position.y=float(xy[1]);p.pose.orientation.w=1.;route.poses.append(p)
+        n.on_route(route)
+        occupancy=TrackedObstacles();set_message_fields(occupancy,d['messages']['safety']);occupancy.header.stamp=clock.now().to_msg()
+        for ob in occupancy.objects:ob.last_observed_stamp=occupancy.header.stamp
+        n.on_objects(occupancy)
+        plan=LocalPlan();set_message_fields(plan,d['messages']['candidate_plan']);plan.header.stamp=clock.now().to_msg();plan.route_header=copy.deepcopy(route.header);plan.obstacle_stamp=occupancy.header.stamp
+        n.on_candidate(plan);n.guard_feedback=dict(d['feedback'],stamp_s=ns/1e9,state_stamp_s=ns/1e9,sent_stamp_s=ns/1e9,sent_map_id=state.map_id)
+        n.state_rx=n.objects_rx=n.guard_feedback_rx=time.monotonic();n.tick()
+>       assert n.output.msg.valid and not n.output.msg.blocked,n.output.msg.status
+E       AssertionError: BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION
+E       assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425389...id=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425389...id=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION') = <test_local_path_executor.Capture object at 0x75698d4ab5f0>.msg
+E        +      where <test_local_path_executor.Capture object at 0x75698d4ab5f0> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569939d7f20>.output
+
+tests/test_narrow_stop_replays.py:83: AssertionError
+_ test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[real-replay_incident-03] _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569939d7b60>
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-03.json')
+preview = 'real'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75697f204320>
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    @pytest.mark.parametrize('preview',['real','above_prefix'])
+    def test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals(executor,path,preview,monkeypatch):
+        d,core,pose,objects,source,rows=event(path);n=executor
+        if preview=='above_prefix':
+            import morai_navigation.local_path_executor as adapter
+            monkeypatch.setattr(adapter,'curve_speed_preview',lambda *a:dict(limit_mps=5.,bend_detected=True))
+        n.cfg=core.cfg;n.speed=60.;n.rows=rows;n.prefix_braking=(.85,1.8);n.obstacle_follow_gap_m=2.
+        n.collision_prefix_enabled=True;n.retain_validated_geometry=True;n.road_geometry_cache_enabled=True
+        params=yaml.safe_load((ROOT/'src/morai_bringup/config/lattice_follow.yaml').read_text())['local_path_executor']['ros__parameters']
+        n.curve_preview_enabled=True;n.curve_reference_only=True
+        n.curve_settings=CurveSpeedSettings(**{f.name:params['curve_'+f.name]for f in fields(CurveSpeedSettings)if 'curve_'+f.name in params})
+        ns=n.get_clock().now().nanoseconds;clock=type('FrozenClock',(),{'now':lambda self:Time(nanoseconds=ns)})();n.get_clock=lambda:clock
+        state=CmdAndPoseVel();set_message_fields(state,d['messages']['vehicle']);state.header.stamp=clock.now().to_msg();n.on_state(state)
+        route=RoutePlan();route.header=copy.deepcopy(state.header);route.map_id=state.map_id;route.link_ids=d['route']['link_ids']
+        for xy in d['route']['xy']:
+            p=PoseStamped();p.header=copy.deepcopy(route.header);p.pose.position.x=float(xy[0]);p.pose.position.y=float(xy[1]);p.pose.orientation.w=1.;route.poses.append(p)
+        n.on_route(route)
+        occupancy=TrackedObstacles();set_message_fields(occupancy,d['messages']['safety']);occupancy.header.stamp=clock.now().to_msg()
+        for ob in occupancy.objects:ob.last_observed_stamp=occupancy.header.stamp
+        n.on_objects(occupancy)
+        plan=LocalPlan();set_message_fields(plan,d['messages']['candidate_plan']);plan.header.stamp=clock.now().to_msg();plan.route_header=copy.deepcopy(route.header);plan.obstacle_stamp=occupancy.header.stamp
+        n.on_candidate(plan);n.guard_feedback=dict(d['feedback'],stamp_s=ns/1e9,state_stamp_s=ns/1e9,sent_stamp_s=ns/1e9,sent_map_id=state.map_id)
+        n.state_rx=n.objects_rx=n.guard_feedback_rx=time.monotonic();n.tick()
+>       assert n.output.msg.valid and not n.output.msg.blocked,n.output.msg.status
+E       AssertionError: BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION
+E       assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425389...id=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425389...id=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION') = <test_local_path_executor.Capture object at 0x7569937036b0>.msg
+E        +      where <test_local_path_executor.Capture object at 0x7569937036b0> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569939d7b60>.output
+
+tests/test_narrow_stop_replays.py:83: AssertionError
+_ test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[above_prefix-replay_incident-00] _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x756992079e20>
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-00.json')
+preview = 'above_prefix'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75697ff53f50>
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    @pytest.mark.parametrize('preview',['real','above_prefix'])
+    def test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals(executor,path,preview,monkeypatch):
+        d,core,pose,objects,source,rows=event(path);n=executor
+        if preview=='above_prefix':
+            import morai_navigation.local_path_executor as adapter
+            monkeypatch.setattr(adapter,'curve_speed_preview',lambda *a:dict(limit_mps=5.,bend_detected=True))
+        n.cfg=core.cfg;n.speed=60.;n.rows=rows;n.prefix_braking=(.85,1.8);n.obstacle_follow_gap_m=2.
+        n.collision_prefix_enabled=True;n.retain_validated_geometry=True;n.road_geometry_cache_enabled=True
+        params=yaml.safe_load((ROOT/'src/morai_bringup/config/lattice_follow.yaml').read_text())['local_path_executor']['ros__parameters']
+        n.curve_preview_enabled=True;n.curve_reference_only=True
+        n.curve_settings=CurveSpeedSettings(**{f.name:params['curve_'+f.name]for f in fields(CurveSpeedSettings)if 'curve_'+f.name in params})
+        ns=n.get_clock().now().nanoseconds;clock=type('FrozenClock',(),{'now':lambda self:Time(nanoseconds=ns)})();n.get_clock=lambda:clock
+        state=CmdAndPoseVel();set_message_fields(state,d['messages']['vehicle']);state.header.stamp=clock.now().to_msg();n.on_state(state)
+        route=RoutePlan();route.header=copy.deepcopy(state.header);route.map_id=state.map_id;route.link_ids=d['route']['link_ids']
+        for xy in d['route']['xy']:
+            p=PoseStamped();p.header=copy.deepcopy(route.header);p.pose.position.x=float(xy[0]);p.pose.position.y=float(xy[1]);p.pose.orientation.w=1.;route.poses.append(p)
+        n.on_route(route)
+        occupancy=TrackedObstacles();set_message_fields(occupancy,d['messages']['safety']);occupancy.header.stamp=clock.now().to_msg()
+        for ob in occupancy.objects:ob.last_observed_stamp=occupancy.header.stamp
+        n.on_objects(occupancy)
+        plan=LocalPlan();set_message_fields(plan,d['messages']['candidate_plan']);plan.header.stamp=clock.now().to_msg();plan.route_header=copy.deepcopy(route.header);plan.obstacle_stamp=occupancy.header.stamp
+        n.on_candidate(plan);n.guard_feedback=dict(d['feedback'],stamp_s=ns/1e9,state_stamp_s=ns/1e9,sent_stamp_s=ns/1e9,sent_map_id=state.map_id)
+        n.state_rx=n.objects_rx=n.guard_feedback_rx=time.monotonic();n.tick()
+>       assert n.output.msg.valid and not n.output.msg.blocked,n.output.msg.status
+E       AssertionError: BLOCKED: INVALID_EXECUTION_SPEED
+E       assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425389..., poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: INVALID_EXECUTION_SPEED').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425389..., poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: INVALID_EXECUTION_SPEED') = <test_local_path_executor.Capture object at 0x75698d9935f0>.msg
+E        +      where <test_local_path_executor.Capture object at 0x75698d9935f0> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x756992079e20>.output
+
+tests/test_narrow_stop_replays.py:83: AssertionError
+_ test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[above_prefix-replay_incident-01] _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75699207a750>
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-01.json')
+preview = 'above_prefix'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7569923cbbf0>
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    @pytest.mark.parametrize('preview',['real','above_prefix'])
+    def test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals(executor,path,preview,monkeypatch):
+        d,core,pose,objects,source,rows=event(path);n=executor
+        if preview=='above_prefix':
+            import morai_navigation.local_path_executor as adapter
+            monkeypatch.setattr(adapter,'curve_speed_preview',lambda *a:dict(limit_mps=5.,bend_detected=True))
+        n.cfg=core.cfg;n.speed=60.;n.rows=rows;n.prefix_braking=(.85,1.8);n.obstacle_follow_gap_m=2.
+        n.collision_prefix_enabled=True;n.retain_validated_geometry=True;n.road_geometry_cache_enabled=True
+        params=yaml.safe_load((ROOT/'src/morai_bringup/config/lattice_follow.yaml').read_text())['local_path_executor']['ros__parameters']
+        n.curve_preview_enabled=True;n.curve_reference_only=True
+        n.curve_settings=CurveSpeedSettings(**{f.name:params['curve_'+f.name]for f in fields(CurveSpeedSettings)if 'curve_'+f.name in params})
+        ns=n.get_clock().now().nanoseconds;clock=type('FrozenClock',(),{'now':lambda self:Time(nanoseconds=ns)})();n.get_clock=lambda:clock
+        state=CmdAndPoseVel();set_message_fields(state,d['messages']['vehicle']);state.header.stamp=clock.now().to_msg();n.on_state(state)
+        route=RoutePlan();route.header=copy.deepcopy(state.header);route.map_id=state.map_id;route.link_ids=d['route']['link_ids']
+        for xy in d['route']['xy']:
+            p=PoseStamped();p.header=copy.deepcopy(route.header);p.pose.position.x=float(xy[0]);p.pose.position.y=float(xy[1]);p.pose.orientation.w=1.;route.poses.append(p)
+        n.on_route(route)
+        occupancy=TrackedObstacles();set_message_fields(occupancy,d['messages']['safety']);occupancy.header.stamp=clock.now().to_msg()
+        for ob in occupancy.objects:ob.last_observed_stamp=occupancy.header.stamp
+        n.on_objects(occupancy)
+        plan=LocalPlan();set_message_fields(plan,d['messages']['candidate_plan']);plan.header.stamp=clock.now().to_msg();plan.route_header=copy.deepcopy(route.header);plan.obstacle_stamp=occupancy.header.stamp
+        n.on_candidate(plan);n.guard_feedback=dict(d['feedback'],stamp_s=ns/1e9,state_stamp_s=ns/1e9,sent_stamp_s=ns/1e9,sent_map_id=state.map_id)
+        n.state_rx=n.objects_rx=n.guard_feedback_rx=time.monotonic();n.tick()
+>       assert n.output.msg.valid and not n.output.msg.blocked,n.output.msg.status
+E       AssertionError: BLOCKED: INVALID_EXECUTION_SPEED
+E       assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425390..., poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: INVALID_EXECUTION_SPEED').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425390..., poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: INVALID_EXECUTION_SPEED') = <test_local_path_executor.Capture object at 0x75697f304ec0>.msg
+E        +      where <test_local_path_executor.Capture object at 0x75697f304ec0> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75699207a750>.output
+
+tests/test_narrow_stop_replays.py:83: AssertionError
+_ test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[above_prefix-replay_incident-02] _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569920798b0>
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-02.json')
+preview = 'above_prefix'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75698d35f950>
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    @pytest.mark.parametrize('preview',['real','above_prefix'])
+    def test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals(executor,path,preview,monkeypatch):
+        d,core,pose,objects,source,rows=event(path);n=executor
+        if preview=='above_prefix':
+            import morai_navigation.local_path_executor as adapter
+            monkeypatch.setattr(adapter,'curve_speed_preview',lambda *a:dict(limit_mps=5.,bend_detected=True))
+        n.cfg=core.cfg;n.speed=60.;n.rows=rows;n.prefix_braking=(.85,1.8);n.obstacle_follow_gap_m=2.
+        n.collision_prefix_enabled=True;n.retain_validated_geometry=True;n.road_geometry_cache_enabled=True
+        params=yaml.safe_load((ROOT/'src/morai_bringup/config/lattice_follow.yaml').read_text())['local_path_executor']['ros__parameters']
+        n.curve_preview_enabled=True;n.curve_reference_only=True
+        n.curve_settings=CurveSpeedSettings(**{f.name:params['curve_'+f.name]for f in fields(CurveSpeedSettings)if 'curve_'+f.name in params})
+        ns=n.get_clock().now().nanoseconds;clock=type('FrozenClock',(),{'now':lambda self:Time(nanoseconds=ns)})();n.get_clock=lambda:clock
+        state=CmdAndPoseVel();set_message_fields(state,d['messages']['vehicle']);state.header.stamp=clock.now().to_msg();n.on_state(state)
+        route=RoutePlan();route.header=copy.deepcopy(state.header);route.map_id=state.map_id;route.link_ids=d['route']['link_ids']
+        for xy in d['route']['xy']:
+            p=PoseStamped();p.header=copy.deepcopy(route.header);p.pose.position.x=float(xy[0]);p.pose.position.y=float(xy[1]);p.pose.orientation.w=1.;route.poses.append(p)
+        n.on_route(route)
+        occupancy=TrackedObstacles();set_message_fields(occupancy,d['messages']['safety']);occupancy.header.stamp=clock.now().to_msg()
+        for ob in occupancy.objects:ob.last_observed_stamp=occupancy.header.stamp
+        n.on_objects(occupancy)
+        plan=LocalPlan();set_message_fields(plan,d['messages']['candidate_plan']);plan.header.stamp=clock.now().to_msg();plan.route_header=copy.deepcopy(route.header);plan.obstacle_stamp=occupancy.header.stamp
+        n.on_candidate(plan);n.guard_feedback=dict(d['feedback'],stamp_s=ns/1e9,state_stamp_s=ns/1e9,sent_stamp_s=ns/1e9,sent_map_id=state.map_id)
+        n.state_rx=n.objects_rx=n.guard_feedback_rx=time.monotonic();n.tick()
+>       assert n.output.msg.valid and not n.output.msg.blocked,n.output.msg.status
+E       AssertionError: BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION
+E       assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425390...id=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425390...id=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION') = <test_local_path_executor.Capture object at 0x7569923cb6b0>.msg
+E        +      where <test_local_path_executor.Capture object at 0x7569923cb6b0> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569920798b0>.output
+
+tests/test_narrow_stop_replays.py:83: AssertionError
+_ test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[above_prefix-replay_incident-03] _
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75697f4df500>
+path = PosixPath('/home/a/project_exports/project_snapshot_20261112/tests/fixtures/narrow_stop_events/replay_incident-03.json')
+preview = 'above_prefix'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75699248ff20>
+
+    @pytest.mark.parametrize('path',EVENTS,ids=lambda p:p.stem)
+    @pytest.mark.parametrize('preview',['real','above_prefix'])
+    def test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals(executor,path,preview,monkeypatch):
+        d,core,pose,objects,source,rows=event(path);n=executor
+        if preview=='above_prefix':
+            import morai_navigation.local_path_executor as adapter
+            monkeypatch.setattr(adapter,'curve_speed_preview',lambda *a:dict(limit_mps=5.,bend_detected=True))
+        n.cfg=core.cfg;n.speed=60.;n.rows=rows;n.prefix_braking=(.85,1.8);n.obstacle_follow_gap_m=2.
+        n.collision_prefix_enabled=True;n.retain_validated_geometry=True;n.road_geometry_cache_enabled=True
+        params=yaml.safe_load((ROOT/'src/morai_bringup/config/lattice_follow.yaml').read_text())['local_path_executor']['ros__parameters']
+        n.curve_preview_enabled=True;n.curve_reference_only=True
+        n.curve_settings=CurveSpeedSettings(**{f.name:params['curve_'+f.name]for f in fields(CurveSpeedSettings)if 'curve_'+f.name in params})
+        ns=n.get_clock().now().nanoseconds;clock=type('FrozenClock',(),{'now':lambda self:Time(nanoseconds=ns)})();n.get_clock=lambda:clock
+        state=CmdAndPoseVel();set_message_fields(state,d['messages']['vehicle']);state.header.stamp=clock.now().to_msg();n.on_state(state)
+        route=RoutePlan();route.header=copy.deepcopy(state.header);route.map_id=state.map_id;route.link_ids=d['route']['link_ids']
+        for xy in d['route']['xy']:
+            p=PoseStamped();p.header=copy.deepcopy(route.header);p.pose.position.x=float(xy[0]);p.pose.position.y=float(xy[1]);p.pose.orientation.w=1.;route.poses.append(p)
+        n.on_route(route)
+        occupancy=TrackedObstacles();set_message_fields(occupancy,d['messages']['safety']);occupancy.header.stamp=clock.now().to_msg()
+        for ob in occupancy.objects:ob.last_observed_stamp=occupancy.header.stamp
+        n.on_objects(occupancy)
+        plan=LocalPlan();set_message_fields(plan,d['messages']['candidate_plan']);plan.header.stamp=clock.now().to_msg();plan.route_header=copy.deepcopy(route.header);plan.obstacle_stamp=occupancy.header.stamp
+        n.on_candidate(plan);n.guard_feedback=dict(d['feedback'],stamp_s=ns/1e9,state_stamp_s=ns/1e9,sent_stamp_s=ns/1e9,sent_map_id=state.map_id)
+        n.state_rx=n.objects_rx=n.guard_feedback_rx=time.monotonic();n.tick()
+>       assert n.output.msg.valid and not n.output.msg.blocked,n.output.msg.status
+E       AssertionError: BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION
+E       assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425390...id=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425390...id=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION') = <test_local_path_executor.Capture object at 0x75699248fe00>.msg
+E        +      where <test_local_path_executor.Capture object at 0x75699248fe00> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x75697f4df500>.output
+
+tests/test_narrow_stop_replays.py:83: AssertionError
+__ test_display_clear_candidate_becomes_the_exact_local_curve_in_opt_in_mode ___
+
+    def test_display_clear_candidate_becomes_the_exact_local_curve_in_opt_in_mode():
+>       core,result,pose,objects=scene()
+
+tests/test_polyline_local_paths.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line_mode = True, width = 1.8
+
+    def scene(line_mode=True,width=1.8):
+        reference=np.c_[np.arange(0.,120.,.25),np.zeros(480)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=line_mode)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_polyline_local_paths.py:16: TypeError
+____________ test_full_width_line_obstruction_is_never_a_local_path ____________
+
+    def test_full_width_line_obstruction_is_never_a_local_path():
+>       core,result,pose,objects=scene(width=40.)
+
+tests/test_polyline_local_paths.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line_mode = True, width = 40.0
+
+    def scene(line_mode=True,width=1.8):
+        reference=np.c_[np.arange(0.,120.,.25),np.zeros(480)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=line_mode)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_polyline_local_paths.py:16: TypeError
+______ test_global_road_and_curvature_checks_keep_their_existing_policies ______
+
+    def test_global_road_and_curvature_checks_keep_their_existing_policies():
+>       core,result,pose,objects=scene()
+
+tests/test_polyline_local_paths.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line_mode = True, width = 1.8
+
+    def scene(line_mode=True,width=1.8):
+        reference=np.c_[np.arange(0.,120.,.25),np.zeros(480)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=line_mode)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_polyline_local_paths.py:16: TypeError
+________________ test_line_and_body_diagnostics_remain_distinct ________________
+
+    def test_line_and_body_diagnostics_remain_distinct():
+>       core,result,pose,objects=scene()
+
+tests/test_polyline_local_paths.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+line_mode = True, width = 1.8
+
+    def scene(line_mode=True,width=1.8):
+        reference=np.c_[np.arange(0.,120.,.25),np.zeros(480)]
+>       cfg=InspectionConfig(transition=13.,polyline_local_paths=line_mode)
+E       TypeError: InspectionConfig.__init__() got an unexpected keyword argument 'polyline_local_paths'
+
+tests/test_polyline_local_paths.py:16: TypeError
+____ test_slow_alternative_preparation_drains_new_inputs_before_authorizing ____
+
+node = (<morai_navigation.lattice_route_planner.LatticeRoutePlanner object at 0x75698d4a93a0>, vehicle_state_interface_msgs.m...oint(x=149.75, y=0.0, z=0.0), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0)))], link_ids=['a']))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75697cb97c80>
+
+    def test_slow_alternative_preparation_drains_new_inputs_before_authorizing(node,monkeypatch):
+        n,state,objects,route=node
+        n.candidate_handoff_enabled=True;n.guard_preview_enabled=False
+        n.cfg.polyline_local_paths=True;n.cfg.distance_candidate_selection_enabled=True
+        n.on_route(copy.deepcopy(route))
+        state.header.stamp=n.get_clock().now().to_msg();objects.header=copy.deepcopy(state.header)
+        item=TrackedObstacle();item.id=11;item.pose.position=Point(x=8.5,z=1.);item.pose.orientation.w=1.
+        item.size=Vector3(x=2.,y=.15,z=1.5);item.last_observed_stamp=objects.header.stamp
+        item.occupied_footprint=[Point(x=x,y=y)for x,y in [(7.5,-.075),(9.5,-.075),(9.5,.075),(7.5,.075)]]
+        objects.objects=[item];n.on_state(state);n.on_obstacles(objects)
+>       original=n.checked_alternatives;newest={};bundles=[]
+E       AttributeError: 'LatticeRoutePlanner' object has no attribute 'checked_alternatives'
+
+tests/test_preview_latest_inputs.py:58: AttributeError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794425419.083939995] [lattice_inspector]: Lattice stage 1: MANUAL DRIVING, visualization/advisory only; no control publishers
+[INFO] [1794425419.089845004] [lattice_inspector]: Executable global/local route planning: command output is ONLY path_tracker -> command bridge
+____ test_executor_caps_selected_curve_when_immutable_reference_is_straight ____
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x756994ef3e60>
+
+    def test_executor_caps_selected_curve_when_immutable_reference_is_straight(executor):
+        n=executor;n.speed=60.;n.cfg.cruise_mps=60/3.6;n.cfg.fixed_cruise_speed=True
+        n.curve_preview_enabled=True;n.curve_reference_only=True;n.curve_settings=settings()
+        class Road:
+            def contains(self,*a):return True
+        n.validator.road=Road();xy=bend(90,radius=6.5);xy=xy[xy[:,0]>=-10.].copy();xy[:,0]+=10.
+        yaw=np.unwrap(np.arctan2(np.gradient(xy[:,1]),np.gradient(xy[:,0])));source=copy.deepcopy(n.candidate);source.poses=[];source.target_speed_mps=60/3.6
+        for p,a in zip(xy,yaw):
+            m=PoseStamped();m.header=copy.deepcopy(source.header);m.pose.position.x=float(p[0]);m.pose.position.y=float(p[1]);m.pose.orientation.z=math.sin(a/2);m.pose.orientation.w=math.cos(a/2);source.poses.append(m)
+        n.state.twist.linear.x=5.;n.on_candidate(source);fresh(n);n.tick()
+>       assert n.output.msg.valid and not n.output.msg.blocked
+E       AssertionError: assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425454..., poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: INVALID_EXECUTION_SPEED').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425454..., poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: INVALID_EXECUTION_SPEED') = <test_local_path_executor.Capture object at 0x75697ff52240>.msg
+E        +      where <test_local_path_executor.Capture object at 0x75697ff52240> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x756994ef3e60>.output
+
+tests/test_selected_tight_curve.py:47: AssertionError
+__ test_advisory_counts_precede_execution_overlay_and_do_not_stop_safe_global __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x756994ef0470>
+node = (<morai_navigation.lattice_route_planner.LatticeRoutePlanner object at 0x7569920e8fb0>, vehicle_state_interface_msgs.m...oint(x=149.75, y=0.0, z=0.0), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0)))], link_ids=['a']))
+
+    def test_advisory_counts_precede_execution_overlay_and_do_not_stop_safe_global(monkeypatch,node):
+        n,*_=node;original=inspection.inspect_candidates
+        def stale_flags(*args,**kwargs):
+            result=original(*args,**kwargs)
+            for index in (0,1,3):
+                result['paths'][index].update(state='RED',obstacle_blocked=True,blocking_obstacle_ids=[999],
+                    body_sweep_blocked=True,body_sweep_blocking_ids=[999])
+            return result
+        monkeypatch.setattr(inspection,'inspect_candidates',stale_flags)
+        n.tick()
+        assert n.output.message.valid and not n.output.message.blocked
+        trace=n.last_report['stage2_selection']
+>       assert trace['advisory_red_count']==3 and n.last_report['red_count']==0
+E       assert (3 == 3 and 2 == 0)
+
+tests/test_stage2_producer_debug.py:33: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794425460.925761617] [lattice_inspector]: Lattice stage 1: MANUAL DRIVING, visualization/advisory only; no control publishers
+[INFO] [1794425460.932550881] [lattice_inspector]: Executable global/local route planning: command output is ONLY path_tracker -> command bridge
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1794425460.951563972] [lattice_inspector]: NOT_USED_FOR_COLOR: detected obstacle occupancy only
+[INFO] [1794425460.969926783] [lattice_inspector]: STAGE2_SELECTION {"tracking_path": "GLOBAL", "execution_state": "FOLLOW_GLOBAL", "selection_reason": "Follow safe immutable global path", "advisory_red_count": 3, "selected_index": 3, "planner_stop_requested": false, "target_speed_mps": 8.333333333333334, "active_path_valid": true}
+[INFO] [1794425460.979262425] [lattice_inspector]: NORMAL GLOBAL_PATH: Y=4 R=2 B=1 selected=3 / NOT_USED_FOR_COLOR: detected obstacle occupancy only
+_ test_recorded_blocked_scene_finds_checked_steering_recovery_and_keeps_speed_cap _
+
+    def test_recorded_blocked_scene_finds_checked_steering_recovery_and_keeps_speed_cap():
+        baseline,pose,objects=scene()
+        baseline.stopped_avoidance=lambda *args:None
+        report=inspect_candidates(pose,objects,baseline.cfg,baseline.reference,reference_source='GLOBAL_PATH')
+        assert baseline.update(report,pose,objects,1.,1)['path'] is None
+        core,pose,objects=scene()
+        for tick in range(20):
+            report=inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH')
+            output=core.update(report,pose,objects,1.+tick*.2,tick+1)
+            if output['path'] is not None:break
+>       assert output['path'] is not None
+E       assert None is not None
+
+tests/test_stopped_avoidance_recovery.py:37: AssertionError
+___ test_recovery_rechecks_changed_obstacles_and_road_and_rejects_high_speed ___
+
+    def test_recovery_rechecks_changed_obstacles_and_road_and_rejects_high_speed():
+        core,pose,objects=scene()
+        report=inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH')
+        ref=report['reference'];args=(ref['station'],ref['horizon_m'],ref['lateral'],ref['heading'])
+        fast=pose.copy();fast[3]=2.
+>       assert core.stopped_avoidance(fast,objects,*args) is None
+E       AttributeError: 'LocalRouteSelector' object has no attribute 'stopped_avoidance'
+
+tests/test_stopped_avoidance_recovery.py:53: AttributeError
+_ test_recorded_recovery_tracks_without_collision_with_runtime_pursuit_settings _
+
+    def test_recorded_recovery_tracks_without_collision_with_runtime_pursuit_settings():
+        import math
+        from morai_navigation.follower_core import Follower
+        from morai_common.collision import collides
+        from morai_navigation.lattice_core import vehicle_samples
+        core,pose,objects=scene()
+        for tick in range(20):
+            report=inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH')
+            output=core.update(report,pose,objects,1.+tick*.2,tick+1)
+            if output['path'] is not None:break
+>       path=output['path'];assert path is not None
+E       assert None is not None
+
+tests/test_stopped_avoidance_recovery.py:72: AssertionError
+______ test_fresh_replacement_must_earn_its_own_validation_before_holding ______
+
+holding = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569924b4740>
+
+    def test_fresh_replacement_must_earn_its_own_validation_before_holding(holding):
+        node=holding;validate_then_age(node);proposal=copy.deepcopy(node.candidate)
+        proposal.header.stamp=node.get_clock().now().to_msg();node.on_candidate(proposal)
+        assert node.validated_candidate is None and node.candidate is proposal
+        old_generation(node);fresh_inputs(node);node.tick()
+>       assert node.output.msg.blocked and 'PLANNING_CANDIDATE_STALE' in node.output.msg.status
+E       AssertionError: assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425489...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL').blocked
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794425489...=0.0, y=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='FOLLOW_GLOBAL') = <test_local_path_executor.Capture object at 0x756992039ee0>.msg
+E        +      where <test_local_path_executor.Capture object at 0x756992039ee0> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7569924b4740>.output
+
+tests/test_validated_geometry_hold.py:88: AssertionError
+__ test_kink_has_a_checked_return_instead_of_exhausting_the_old_window[False] __
+
+restarted = False
+
+    @pytest.mark.parametrize('restarted',[False,True])
+    def test_kink_has_a_checked_return_instead_of_exhausting_the_old_window(restarted):
+        core,result,pose,objects,data=scene();center=result['paths'][3]
+        assert core.validate(dict(xy=center['xy'],yaw=center['yaw'],global_follow=False),pose,objects)==(False,'STEERING_LIMIT')
+        if not restarted:
+            core.pass_station=data['pass_station']
+            # The old finite offset geometry has already reached its braking end.
+            core.active=dict(xy=center['xy'][:4],yaw=center['yaw'][:4],offset=-2.6,
+                end_station=result['reference']['station']+.5,global_follow=False,window_limited=True)
+        output=core.update(result,pose,objects,0.,1)
+>       assert output['state']=='RETURN_GLOBAL' and output['speed_mps']>1.
+E       AssertionError: assert ('STOPPED' == 'RETURN_GLOBAL'
+E         - RETURN_GLOBAL
+E         + STOPPED)
+
+tests/test_world_rejoin.py:42: AssertionError
+__ test_kink_has_a_checked_return_instead_of_exhausting_the_old_window[True] ___
+
+restarted = True
+
+    @pytest.mark.parametrize('restarted',[False,True])
+    def test_kink_has_a_checked_return_instead_of_exhausting_the_old_window(restarted):
+        core,result,pose,objects,data=scene();center=result['paths'][3]
+        assert core.validate(dict(xy=center['xy'],yaw=center['yaw'],global_follow=False),pose,objects)==(False,'STEERING_LIMIT')
+        if not restarted:
+            core.pass_station=data['pass_station']
+            # The old finite offset geometry has already reached its braking end.
+            core.active=dict(xy=center['xy'][:4],yaw=center['yaw'][:4],offset=-2.6,
+                end_station=result['reference']['station']+.5,global_follow=False,window_limited=True)
+        output=core.update(result,pose,objects,0.,1)
+>       assert output['state']=='RETURN_GLOBAL' and output['speed_mps']>1.
+E       AssertionError: assert ('STOPPED' == 'RETURN_GLOBAL'
+E         - RETURN_GLOBAL
+E         + STOPPED)
+
+tests/test_world_rejoin.py:42: AssertionError
+__________ test_new_or_remembered_obstacle_still_blocks_a_world_join ___________
+
+    def test_new_or_remembered_obstacle_still_blocks_a_world_join():
+        core,result,pose,objects,data=scene()
+        path=core.update(result,pose,objects,0.,1)['path']
+>       point=path['xy'][25]
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/test_world_rejoin.py:57: TypeError
+_ test_recorded_return_can_be_followed_without_a_window_end_stop_or_road_exit[False-False] _
+
+fast = False, return_only = False
+
+    @pytest.mark.parametrize('fast',[False,True])
+    @pytest.mark.parametrize('return_only',[False,True])
+    def test_recorded_return_can_be_followed_without_a_window_end_stop_or_road_exit(fast,return_only):
+        from morai_common.collision import collides
+        from morai_navigation.follower_core import Follower
+        from morai_navigation.lattice_core import vehicle_samples
+        from morai_navigation.speed_profile import local_speed_limit
+        core,result,pose,objects,data=scene()
+        core.cfg.fast_global_return_enabled=fast
+        core.cfg.polyline_local_paths=return_only
+        core.cfg.return_full_body_checks=return_only
+        path=core.update(result,pose,objects,0.,1)['path']
+>       follower=Follower(np.c_[path['xy'],np.zeros((len(path['xy']),2))],50.,sign=1.,
+            curvature_lookahead=True,turn_preview_angle=.35,minimum_lookahead=1.5,
+            steering_rate_per_second=2.,lookahead_time_s=.55,maximum_lookahead_m=12.,
+            minimum_lookahead_time_s=1.2,terminal=False)
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/test_world_rejoin.py:92: TypeError
+_ test_recorded_return_can_be_followed_without_a_window_end_stop_or_road_exit[False-True] _
+
+fast = True, return_only = False
+
+    @pytest.mark.parametrize('fast',[False,True])
+    @pytest.mark.parametrize('return_only',[False,True])
+    def test_recorded_return_can_be_followed_without_a_window_end_stop_or_road_exit(fast,return_only):
+        from morai_common.collision import collides
+        from morai_navigation.follower_core import Follower
+        from morai_navigation.lattice_core import vehicle_samples
+        from morai_navigation.speed_profile import local_speed_limit
+        core,result,pose,objects,data=scene()
+        core.cfg.fast_global_return_enabled=fast
+        core.cfg.polyline_local_paths=return_only
+        core.cfg.return_full_body_checks=return_only
+        path=core.update(result,pose,objects,0.,1)['path']
+>       follower=Follower(np.c_[path['xy'],np.zeros((len(path['xy']),2))],50.,sign=1.,
+            curvature_lookahead=True,turn_preview_angle=.35,minimum_lookahead=1.5,
+            steering_rate_per_second=2.,lookahead_time_s=.55,maximum_lookahead_m=12.,
+            minimum_lookahead_time_s=1.2,terminal=False)
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/test_world_rejoin.py:92: TypeError
+_ test_recorded_return_can_be_followed_without_a_window_end_stop_or_road_exit[True-False] _
+
+fast = False, return_only = True
+
+    @pytest.mark.parametrize('fast',[False,True])
+    @pytest.mark.parametrize('return_only',[False,True])
+    def test_recorded_return_can_be_followed_without_a_window_end_stop_or_road_exit(fast,return_only):
+        from morai_common.collision import collides
+        from morai_navigation.follower_core import Follower
+        from morai_navigation.lattice_core import vehicle_samples
+        from morai_navigation.speed_profile import local_speed_limit
+        core,result,pose,objects,data=scene()
+        core.cfg.fast_global_return_enabled=fast
+        core.cfg.polyline_local_paths=return_only
+        core.cfg.return_full_body_checks=return_only
+        path=core.update(result,pose,objects,0.,1)['path']
+>       follower=Follower(np.c_[path['xy'],np.zeros((len(path['xy']),2))],50.,sign=1.,
+            curvature_lookahead=True,turn_preview_angle=.35,minimum_lookahead=1.5,
+            steering_rate_per_second=2.,lookahead_time_s=.55,maximum_lookahead_m=12.,
+            minimum_lookahead_time_s=1.2,terminal=False)
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/test_world_rejoin.py:92: TypeError
+_ test_recorded_return_can_be_followed_without_a_window_end_stop_or_road_exit[True-True] _
+
+fast = True, return_only = True
+
+    @pytest.mark.parametrize('fast',[False,True])
+    @pytest.mark.parametrize('return_only',[False,True])
+    def test_recorded_return_can_be_followed_without_a_window_end_stop_or_road_exit(fast,return_only):
+        from morai_common.collision import collides
+        from morai_navigation.follower_core import Follower
+        from morai_navigation.lattice_core import vehicle_samples
+        from morai_navigation.speed_profile import local_speed_limit
+        core,result,pose,objects,data=scene()
+        core.cfg.fast_global_return_enabled=fast
+        core.cfg.polyline_local_paths=return_only
+        core.cfg.return_full_body_checks=return_only
+        path=core.update(result,pose,objects,0.,1)['path']
+>       follower=Follower(np.c_[path['xy'],np.zeros((len(path['xy']),2))],50.,sign=1.,
+            curvature_lookahead=True,turn_preview_angle=.35,minimum_lookahead=1.5,
+            steering_rate_per_second=2.,lookahead_time_s=.55,maximum_lookahead_m=12.,
+            minimum_lookahead_time_s=1.2,terminal=False)
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/test_world_rejoin.py:92: TypeError
+=============================== warnings summary ===============================
+tests/test_endpoint_body_surface.py::test_actual_terminal_roundabout_gets_complete_validated_curve
+  /usr/lib/python3/dist-packages/scipy/optimize/_optimize.py:404: RuntimeWarning: Values in x were outside bounds during a minimize step, clipping to bounds
+    warnings.warn("Values in x were outside bounds during a "
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_acceleration_configuration.py::test_acceleration_policy_limit_only_applies_when_selected[velocity]
+FAILED tests/test_blocked_global_avoidance_priority.py::test_nonzero_offset_label_on_straight_braking_prefix_cannot_suppress_avoidance
+FAILED tests/test_blocked_global_avoidance_priority.py::test_replacement_avoidance_is_followed_with_runtime_pursuit_settings
+FAILED tests/test_candidate_acceptance.py::test_only_entry_mismatch_can_select_backup[stale_proposal]
+FAILED tests/test_candidate_display.py::test_rviz_adapter_publishes_yellow_for_near_miss_and_retains_body_diagnostics
+FAILED tests/test_candidate_handoff.py::test_new_occupancy_switches_in_same_tick_without_stop[1-4]
+FAILED tests/test_candidate_handoff.py::test_new_occupancy_switches_in_same_tick_without_stop[2-1]
+FAILED tests/test_candidate_handoff.py::test_all_candidates_blocked_stops_in_same_tick
+FAILED tests/test_candidate_handoff.py::test_alternatives_never_bypass_invalid_inputs_or_path[sensor]
+FAILED tests/test_candidate_handoff.py::test_alternatives_never_bypass_invalid_inputs_or_path[state]
+FAILED tests/test_candidate_handoff.py::test_alternatives_never_bypass_invalid_inputs_or_path[road]
+FAILED tests/test_candidate_handoff.py::test_alternatives_never_bypass_invalid_inputs_or_path[entry]
+FAILED tests/test_candidate_handoff.py::test_alternatives_never_bypass_invalid_inputs_or_path[stale_offer]
+FAILED tests/test_candidate_handoff.py::test_two_topics_and_new_proposals_keep_valid_current_curve[bundle_first]
+FAILED tests/test_candidate_handoff.py::test_two_topics_and_new_proposals_keep_valid_current_curve[primary_first]
+FAILED tests/test_candidate_handoff.py::test_band_change_replaces_valid_old_curve_and_delayed_bundle_cannot_undo_stop
+FAILED tests/test_candidate_handoff.py::test_retention_switches_to_a_longer_window_before_end_braking
+FAILED tests/test_candidate_handoff.py::test_failed_entry_in_new_band_does_not_permanently_hold_the_old_band
+FAILED tests/test_candidate_handoff.py::test_wrong_route_bundle_and_route_change_cannot_keep_alternates
+FAILED tests/test_candidate_handoff.py::test_committed_executor_keeps_curve_across_distance_bands
+FAILED tests/test_candidate_handoff.py::test_committed_avoidance_yields_to_a_checked_return_proposal
+FAILED tests/test_candidate_handoff.py::test_all_lateral_offers_allow_two_blocked_inner_paths_to_switch_directly_outward
+FAILED tests/test_candidate_handoff.py::test_narrowing_line_switches_before_contact_only_if_a_wider_entry_is_valid[False]
+FAILED tests/test_candidate_handoff.py::test_narrowing_line_switches_before_contact_only_if_a_wider_entry_is_valid[True]
+FAILED tests/test_candidate_handoff.py::test_planner_can_prepare_every_other_lateral_candidate
+FAILED tests/test_candidate_handoff.py::test_stop_bundle_is_effective_without_the_compatibility_topic[USER_STOP]
+FAILED tests/test_candidate_handoff.py::test_stop_bundle_is_effective_without_the_compatibility_topic[FINISHED]
+FAILED tests/test_candidate_handoff.py::test_planner_generates_two_independently_checked_displayed_alternatives
+FAILED tests/test_candidate_handoff.py::test_full_planner_bundle_serializes_and_executor_switches_before_next_search
+FAILED tests/test_corner_control_60.py::test_gentle_bends_keep_cruise_and_tight_turns_slow[90-100.0-57.0-60.0]
+FAILED tests/test_corner_control_60.py::test_gentle_bends_keep_cruise_and_tight_turns_slow[45-18.0-48.0-52.0]
+FAILED tests/test_cruise50_continuity.py::test_real_node_speed_boundary_in_preview[50.1-PathTracker]
+FAILED tests/test_cruise50_continuity.py::test_real_node_speed_boundary_in_preview[50.1-VehicleCommandBridge]
+FAILED tests/test_curve_speed_preview.py::test_executor_applies_bend_cap_before_tracker_steers
+FAILED tests/test_distance_candidate_selection.py::test_hysteresis_suppresses_noise_but_changes_band_beyond_twenty_centimetres
+FAILED tests/test_distance_candidate_selection.py::test_selector_uses_requested_pair_and_reports_front_bumper_distance[3.0-allowed0]
+FAILED tests/test_distance_candidate_selection.py::test_selector_uses_requested_pair_and_reports_front_bumper_distance[2.0-allowed1]
+FAILED tests/test_distance_candidate_selection.py::test_selector_uses_requested_pair_and_reports_front_bumper_distance[1.9-allowed2]
+FAILED tests/test_distance_candidate_selection.py::test_band_change_replaces_a_still_valid_old_target[gaps0-expected0]
+FAILED tests/test_distance_candidate_selection.py::test_band_change_replaces_a_still_valid_old_target[gaps1-expected1]
+FAILED tests/test_distance_candidate_selection.py::test_committed_avoidance_ignores_distance_band_changes_until_actual_contact
+FAILED tests/test_distance_candidate_selection.py::test_committed_policy_still_returns_to_global_after_obstacle_is_passed
+FAILED tests/test_distance_candidate_selection.py::test_initial_committed_choice_uses_a_wider_pass_instead_of_sequential_inner_targets
+FAILED tests/test_distance_candidate_selection.py::test_far_band_takes_precedence_over_old_straight_approach_rule
+FAILED tests/test_distance_candidate_selection.py::test_blocked_member_uses_the_other_member_of_the_pair
+FAILED tests/test_distance_candidate_selection.py::test_two_blocked_preferred_members_use_the_next_pair_with_explicit_evidence
+FAILED tests/test_distance_candidate_selection.py::test_unblocked_global_path_keeps_normal_center_following
+FAILED tests/test_distance_candidate_selection.py::test_policy_rejects_different_slot_count_and_invalid_distance
+FAILED tests/test_distance_candidate_selection.py::test_all_lateral_lines_blocked_still_has_no_executable_path
+FAILED tests/test_distance_candidate_selection.py::test_fresh_execution_pose_checks_the_displayed_curve_without_rebuilding_it
+FAILED tests/test_expired_entry_proposal.py::test_expired_new_proposal_with_no_successful_fallback_remains_unvalidated
+FAILED tests/test_fast_global_return.py::test_checked_return_preempts_distance_avoidance_on_the_first_scan_and_stays_fixed
+FAILED tests/test_fast_global_return.py::test_disabled_policy_preserves_the_distance_priority
+FAILED tests/test_fast_global_return.py::test_fast_search_completes_a_valid_merge_sooner_than_the_old_transition
+FAILED tests/test_fast_global_return.py::test_shorter_join_does_not_force_unnecessary_braking_when_a_longer_join_fits_speed
+FAILED tests/test_fast_global_return.py::test_fresh_plain_central_join_after_passing_does_not_wait_three_scans
+FAILED tests/test_fast_global_return.py::test_fast_return_never_overrides_an_invalid_join[road]
+FAILED tests/test_fast_global_return.py::test_fast_return_never_overrides_an_invalid_join[remembered]
+FAILED tests/test_follow_guard_configuration.py::test_braking_switch_reaches_bridge_tracker_and_obstacle_governors[True]
+FAILED tests/test_lattice_launcher_start.py::test_driving_launcher_starts_new_goals_and_allows_preview_override[arguments0-True]
+FAILED tests/test_lattice_stage1.py::test_stage1_launch_refuses_control_flags_before_creating_nodes[drive_enabled]
+FAILED tests/test_lattice_stage1.py::test_stage1_launch_refuses_control_flags_before_creating_nodes[auto_start]
+FAILED tests/test_lookahead_time_floor.py::test_configured_floor_stays_inside_entry_limits_with_delayed_response[0.25-0.2]
+FAILED tests/test_lookahead_time_floor.py::test_configured_floor_stays_inside_entry_limits_with_delayed_response[0.35-0.25]
+FAILED tests/test_narrow_global.py::test_recorded_global_line_can_crawl_with_reduced_margin_and_checked_entry[None]
+FAILED tests/test_narrow_global.py::test_recorded_global_line_can_crawl_with_reduced_margin_and_checked_entry[0.0354678]
+FAILED tests/test_narrow_global.py::test_new_obstacle_is_rechecked_and_normal_clearance_restores_cruise
+FAILED tests/test_narrow_global.py::test_executor_rechecks_and_caps_a_high_speed_proposal
+FAILED tests/test_narrow_global.py::test_feedback_is_received_while_execution_callback_is_busy
+FAILED tests/test_narrow_global.py::test_recorded_midpass_uses_small_checked_entry_instead_of_snapping_to_line
+FAILED tests/test_narrow_global.py::test_distant_obstruction_keeps_checked_low_speed_prefix_instead_of_stopping_now
+FAILED tests/test_narrow_global.py::test_safe_moving_pass_does_not_hit_the_old_1p2_mps_gate[1.25]
+FAILED tests/test_narrow_global.py::test_safe_moving_pass_does_not_hit_the_old_1p2_mps_gate[2.0]
+FAILED tests/test_narrow_global.py::test_lower_validated_speed_is_selected_instead_of_discarding_path
+FAILED tests/test_narrow_global.py::test_checked_gentle_global_bend_is_not_rejected_by_old_straight_only_gate
+FAILED tests/test_narrow_global.py::test_small_heading_corrections_do_not_toggle_the_old_seven_hundredths_gate
+FAILED tests/test_narrow_stop_replays.py::test_real_revocation_has_a_fully_checked_nonzero_prefix[replay_incident-00]
+FAILED tests/test_narrow_stop_replays.py::test_real_revocation_has_a_fully_checked_nonzero_prefix[replay_incident-01]
+FAILED tests/test_narrow_stop_replays.py::test_real_revocation_has_a_fully_checked_nonzero_prefix[replay_incident-02]
+FAILED tests/test_narrow_stop_replays.py::test_real_revocation_has_a_fully_checked_nonzero_prefix[replay_incident-03]
+FAILED tests/test_narrow_stop_replays.py::test_planner_uses_same_prefix_contract_for_real_revocation[replay_incident-00]
+FAILED tests/test_narrow_stop_replays.py::test_planner_uses_same_prefix_contract_for_real_revocation[replay_incident-03]
+FAILED tests/test_narrow_stop_replays.py::test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[real-replay_incident-00]
+FAILED tests/test_narrow_stop_replays.py::test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[real-replay_incident-01]
+FAILED tests/test_narrow_stop_replays.py::test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[real-replay_incident-02]
+FAILED tests/test_narrow_stop_replays.py::test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[real-replay_incident-03]
+FAILED tests/test_narrow_stop_replays.py::test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[above_prefix-replay_incident-00]
+FAILED tests/test_narrow_stop_replays.py::test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[above_prefix-replay_incident-01]
+FAILED tests/test_narrow_stop_replays.py::test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[above_prefix-replay_incident-02]
+FAILED tests/test_narrow_stop_replays.py::test_real_executor_publishes_prefix_and_retains_it_across_slow_proposals[above_prefix-replay_incident-03]
+FAILED tests/test_polyline_local_paths.py::test_display_clear_candidate_becomes_the_exact_local_curve_in_opt_in_mode
+FAILED tests/test_polyline_local_paths.py::test_full_width_line_obstruction_is_never_a_local_path
+FAILED tests/test_polyline_local_paths.py::test_global_road_and_curvature_checks_keep_their_existing_policies
+FAILED tests/test_polyline_local_paths.py::test_line_and_body_diagnostics_remain_distinct
+FAILED tests/test_preview_latest_inputs.py::test_slow_alternative_preparation_drains_new_inputs_before_authorizing
+FAILED tests/test_selected_tight_curve.py::test_executor_caps_selected_curve_when_immutable_reference_is_straight
+FAILED tests/test_stage2_producer_debug.py::test_advisory_counts_precede_execution_overlay_and_do_not_stop_safe_global
+FAILED tests/test_stopped_avoidance_recovery.py::test_recorded_blocked_scene_finds_checked_steering_recovery_and_keeps_speed_cap
+FAILED tests/test_stopped_avoidance_recovery.py::test_recovery_rechecks_changed_obstacles_and_road_and_rejects_high_speed
+FAILED tests/test_stopped_avoidance_recovery.py::test_recorded_recovery_tracks_without_collision_with_runtime_pursuit_settings
+FAILED tests/test_validated_geometry_hold.py::test_fresh_replacement_must_earn_its_own_validation_before_holding
+FAILED tests/test_world_rejoin.py::test_kink_has_a_checked_return_instead_of_exhausting_the_old_window[False]
+FAILED tests/test_world_rejoin.py::test_kink_has_a_checked_return_instead_of_exhausting_the_old_window[True]
+FAILED tests/test_world_rejoin.py::test_new_or_remembered_obstacle_still_blocks_a_world_join
+FAILED tests/test_world_rejoin.py::test_recorded_return_can_be_followed_without_a_window_end_stop_or_road_exit[False-False]
+FAILED tests/test_world_rejoin.py::test_recorded_return_can_be_followed_without_a_window_end_stop_or_road_exit[False-True]
+FAILED tests/test_world_rejoin.py::test_recorded_return_can_be_followed_without_a_window_end_stop_or_road_exit[True-False]
+FAILED tests/test_world_rejoin.py::test_recorded_return_can_be_followed_without_a_window_end_stop_or_road_exit[True-True]
+ERROR tests/test_distance_steering_recovery.py
+ERROR tests/test_global_corner_reacquire.py
+ERROR tests/test_return_body_only.py
+ERROR tests/test_signal_cruise_continuity.py
+108 failed, 2461 passed, 12 skipped, 1 warning, 4 errors in 216.60s (0:03:36)

@@ -1,4 +1,6 @@
 """Single candidate writer between lattice proposals and the unchanged executor."""
+from morai_common.obstacle_age import age_limit, receive_expired
+
 import copy,json,math,time,threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -263,7 +265,9 @@ class MergeCoordinator(MergeAdvisorNode):
     def _drain_merge_inputs(self):
         for _,key,msg,received in self.merge_inputs.take():
             if key=='state':self.on_state(msg);self.state_rx=received
-            elif key=='objects':self.on_objects(msg);self.objects_rx=received
+            elif key=='objects':
+                self.on_objects(msg)
+                if self.objects is msg:self.objects_rx=received
             elif key=='base':self.on_base(msg);self.base_rx=received
             elif key=='raw':self.on_raw(msg)
             elif self.support_buffer is not None:self.support_buffer.add_pose(msg)
@@ -317,7 +321,7 @@ class MergeCoordinator(MergeAdvisorNode):
             if not sections:raise ValueError('NO_TARGET_SECTION')
             section=sections[0];result['target_link']=section.target_link
             scan_pose=pose_at([(t,p)for t,p,mid in self.history if mid==s.map_id],gs)
-            objects,_=decode_occupancy(self.objects,now,self.frame,s.map_id,.5)
+            objects,_=decode_occupancy(self.objects,now,self.frame,s.map_id,age_limit(self))
             if abs(stamp_seconds(self.objects.header.stamp)-gs)>.2:raise ValueError('COVERAGE_SCAN_MISMATCH')
             if self.coverage_source=='morai_rays':
                 from .ray_coverage import MoraiRays,ray_visibility
@@ -416,7 +420,7 @@ class MergeCoordinator(MergeAdvisorNode):
             horizon=self.policy.change_time_s+self.policy.response_s
             physical_horizon=0. if self.dynamic_merge else horizon
             execution,collision_scene=execution_occupancy(self.objects,truth,truth_gap,now,
-                prediction_horizon_s=physical_horizon,lidar_max_age=self.object_timeout,
+                prediction_horizon_s=physical_horizon,lidar_max_age=age_limit(self,self.object_timeout),
                 motion_tracks=objects if self.dynamic_merge else None)
             if self.dynamic_merge:
                 self.ramp_execution_scene_message=execution;ramp_scene=collision_scene
@@ -424,7 +428,7 @@ class MergeCoordinator(MergeAdvisorNode):
                     self.validator.directional_ids=motion_proxy_ids(execution.status)
             else:
                 self.ramp_execution_scene_message,ramp_scene=execution_occupancy(self.objects,truth,truth_gap,now,
-                    prediction_horizon_s=horizon,static_simulator=True,lidar_max_age=self.object_timeout)
+                    prediction_horizon_s=horizon,static_simulator=True,lidar_max_age=age_limit(self,self.object_timeout))
             self.ramp_collision_scene=ramp_scene
             coverage=enumeration_coverage(chosen,section.target,pose,now)
             coverage.update(frame_id=self.frame,map_id=self.route.map_id,route_stamp=self.route_key,
@@ -504,8 +508,8 @@ class MergeCoordinator(MergeAdvisorNode):
                 or not math.isfinite(m.target_speed_mps) or not 0<m.target_speed_mps<=self.max_speed+.001):return False
         try:
             fresh_state(self,self.state,self.state_rx,self.frame,self.state_timeout)
-            if self.state.map_id!=self.route.map_id or time.monotonic()-self.objects_rx>self.object_timeout:return False
-            decode_occupancy(self.objects,now,self.frame,self.route.map_id,self.object_timeout)
+            if self.state.map_id!=self.route.map_id or receive_expired(self,self.objects_rx,self.object_timeout):return False
+            decode_occupancy(self.objects,now,self.frame,self.route.map_id,age_limit(self,self.object_timeout))
         except (ValueError,TypeError,AttributeError):return False
         return True
 
@@ -519,9 +523,9 @@ class MergeCoordinator(MergeAdvisorNode):
         # merge both sources remain mandatory; never retain an old fused scene.
         if self.committed is None and simulator_input_wait(report.get('reason')):
             try:
-                if self.route is None or time.monotonic()-self.objects_rx>self.object_timeout:
+                if self.route is None or receive_expired(self,self.objects_rx,self.object_timeout):
                     raise ValueError('WAIT_FRESH_OCCUPANCY')
-                decode_occupancy(self.objects,now,self.frame,self.route.map_id,self.object_timeout)
+                decode_occupancy(self.objects,now,self.frame,self.route.map_id,age_limit(self,self.object_timeout))
                 return self.objects
             except (ValueError,TypeError,AttributeError):pass
         invalid=TrackedObstacles();invalid.header.frame_id=self.frame
@@ -564,9 +568,9 @@ class MergeCoordinator(MergeAdvisorNode):
                         or self.state.header.frame_id!=self.frame or self.state.map_id!=self.route.map_id
                         or not 0<=now-stamp_seconds(self.state.header.stamp)<=self.state_timeout
                         or time.monotonic()-self.state_rx>self.state_timeout
-                        or time.monotonic()-self.objects_rx>self.object_timeout):
+                        or receive_expired(self,self.objects_rx,self.object_timeout)):
                     raise ValueError('MERGE_INPUT_UNAVAILABLE')
-                decode_occupancy(self.objects,now,self.frame,self.route.map_id,self.object_timeout)
+                decode_occupancy(self.objects,now,self.frame,self.route.map_id,age_limit(self,self.object_timeout))
                 p=self.state.pose.position;q=self.state.pose.orientation
                 yaw=math.atan2(2*(q.w*q.z+q.x*q.y),q.w*q.w+q.x*q.x-q.y*q.y-q.z*q.z)
                 pose=np.array([p.x,p.y,yaw,self.state.twist.linear.x])
@@ -632,7 +636,7 @@ class MergeCoordinator(MergeAdvisorNode):
             path=dict(xy=points[:,:2],yaw=np.unwrap(np.arctan2(directions[:,1],directions[:,0])),
                       global_follow=True,terminal=False)
             objects=(self.ramp_collision_scene if self.latest_scene is not None and self.ramp_collision_scene is not None
-                     else decode_occupancy(self.objects,now,self.frame,s.map_id,self.object_timeout)[0])
+                     else decode_occupancy(self.objects,now,self.frame,s.map_id,age_limit(self,self.object_timeout))[0])
             _,path=self._tracking_prefix(path,pose,objects,self.advisor.route,end-at.station,
                 minimum_length=3.,ramp_bound=True)
             wait_policy=(replace(self.policy,deceleration_mps2=2.,response_s=.35)
@@ -876,8 +880,8 @@ class MergeCoordinator(MergeAdvisorNode):
         try:
             pose=np.asarray(fresh_state(self,self.state,self.state_rx,self.frame))
             if self.state.map_id!=self.route.map_id:raise ValueError('VEHICLE_MAP_CHANGED')
-            if time.monotonic()-self.objects_rx>self.object_timeout:raise ValueError('WAIT_FRESH_OCCUPANCY')
-            decoded,_=decode_occupancy(self.objects,now,self.frame,self.route.map_id,self.object_timeout)
+            if receive_expired(self,self.objects_rx,self.object_timeout):raise ValueError('WAIT_FRESH_OCCUPANCY')
+            decoded,_=decode_occupancy(self.objects,now,self.frame,self.route.map_id,age_limit(self,self.object_timeout))
             section=self.latest_scene['section']or self.follow_section
             if section is None:return self.objects
             self._supplement_scene(pose,decoded,self._gap_objects(decoded,now),section,None,now)

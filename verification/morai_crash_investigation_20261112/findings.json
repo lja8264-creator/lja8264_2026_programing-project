@@ -1,0 +1,27 @@
+{
+  "observed_crashes": [
+    {
+      "file": "0251_Player.log",
+      "engine": "2020.3.6f1",
+      "graphics": "Vulkan",
+      "has_driver_crash": false,
+      "has_imagepool": true,
+      "graphics_jobs": true
+    },
+    {
+      "file": "0254_Player.log",
+      "engine": "2020.3.6f1",
+      "graphics": "Vulkan",
+      "has_driver_crash": true,
+      "has_imagepool": false,
+      "graphics_jobs": true
+    }
+  ],
+  "driver": "595.99.02",
+  "os": "Ubuntu 24.04.4",
+  "session": "Wayland",
+  "driver_kernel_userspace_match": true,
+  "likely_trigger": "window/swapchain recreation at GUI startup or resizing; not yet causally reproduced",
+  "related_issue": "https://issuetracker.unity.com/issues/2473",
+  "version_caveat": "Unity 2020.3.6f1 is not explicitly listed as affected by UUM-73447"
+}

@@ -1,0 +1,27 @@
+{
+  "duration_s": 10.024451334000332,
+  "counts": {
+    "controller": 197,
+    "actuator": 196
+  },
+  "image": {
+    "age_p50_p95_max_s": [],
+    "processing_p50_p95_max_ms": []
+  },
+  "lane": {
+    "age_p50_p95_max_s": [],
+    "processing_p50_p95_max_ms": []
+  },
+  "actuator": {
+    "reasons": {
+      "WAIT_VEHICLE_STATE": 196
+    }
+  },
+  "controller": {
+    "reasons": {
+      "WAIT_VEHICLE_STATE": 197
+    },
+    "active_records": 0,
+    "max_actual_kmh": 0
+  }
+}

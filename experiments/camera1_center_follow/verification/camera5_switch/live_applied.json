@@ -1,0 +1,99 @@
+{
+  "counts": {
+    "controller": 161,
+    "actuator": 160,
+    "lane": 22,
+    "receiver": 12
+  },
+  "image": {
+    "frame_id": "Camera-5",
+    "width": 1920,
+    "height": 1080
+  },
+  "receiver": {
+    "camera_id": 5,
+    "source_port": 9202,
+    "receive_port": 9213,
+    "shared_tap": true,
+    "frames": 135,
+    "age_seconds": 0.09370077600033255
+  },
+  "lane": {
+    "frame_id": "Camera-5",
+    "status": "not found",
+    "bev": {
+      "camera_id": 5,
+      "sensor_file": "/home/a/morai_ws/experiments/camera1_center_follow/config/camera5_sensor_1080p.json",
+      "ground_z": 0.0,
+      "ground_reference": "saved_sensor_origin_horizontal_plane",
+      "near_m": 0.8,
+      "far_m": 15.0,
+      "width_m": 8.0,
+      "lateral_m_per_pixel": 0.004168837936425221,
+      "forward_m_per_pixel": 0.013160333642261353,
+      "origin": "camera_ground_projection",
+      "axes": "u right, v backward; top far, bottom near",
+      "curve_equation": "u=a*(v/(height-1))^2+b*(v/(height-1))+c"
+    },
+    "roi": {
+      "mode": "calibrated_bev",
+      "config_file": "/home/a/morai_ws/config/camera5_lane_far_roi.json",
+      "polygon_pixels": [
+        [
+          704.0,
+          610.0159912109375
+        ],
+        [
+          1216.0,
+          610.0159912109375
+        ],
+        [
+          5760.0,
+          1852.800048828125
+        ],
+        [
+          -3840.0,
+          1852.800048828125
+        ]
+      ]
+    },
+    "source_image_width": 1920,
+    "source_image_height": 1080
+  },
+  "controller": {
+    "mode": "PREVIEW",
+    "active": false,
+    "reason": "LANE_PAIR_NOT_DETECTED",
+    "preview": null,
+    "settings": {
+      "speed_kmh": 60.0,
+      "wheelbase_m": 2.7,
+      "lookahead_min_m": 5.0,
+      "lookahead_max_m": 16.0,
+      "lookahead_time_s": 0.5,
+      "lateral_accel_mps2": 1.8,
+      "max_steer_deg": 25.0,
+      "steer_rate_deg_s": 45.0,
+      "high_speed_steer_rate_deg_s": 25.0,
+      "steer_filter_tau_s": 0.12,
+      "steer_deadband_deg": 0.1,
+      "target_rise_mps2": 1.5,
+      "lane_timeout_s": 0.5,
+      "camera_id": 5
+    }
+  },
+  "actuator": {
+    "ready": false,
+    "reason": "LANE_PAIR_NOT_DETECTED",
+    "drive_enabled": false,
+    "sending_motion": false,
+    "latched": false,
+    "pid": {
+      "state": "RESET",
+      "p": 0.0,
+      "i": 0.0,
+      "d": 0.0,
+      "acceleration_mps2": 0.0
+    }
+  }
+}

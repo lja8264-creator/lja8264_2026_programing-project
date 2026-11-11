@@ -1,0 +1,189 @@
+{
+  "pictures": [
+    "lane_bev_metric",
+    "lane_overlay",
+    "lane_windows_metric"
+  ],
+  "lane": {
+    "count": 121,
+    "status": {
+      "WAITING": 1,
+      "not found": 8,
+      "detected": 111,
+      "held": 1
+    },
+    "last": {
+      "stamp": {
+        "sec": 1794422374,
+        "nanosec": 870065664
+      },
+      "frame_id": "Camera-5",
+      "coordinate_system": "bev_pixels",
+      "image_width": 1920,
+      "image_height": 1080,
+      "source_image_width": 1920,
+      "source_image_height": 1080,
+      "processing_ms": 101.2470219975512,
+      "smooth_bev_masks": true,
+      "bev": {
+        "camera_id": 5,
+        "sensor_file": "/home/a/morai_ws/experiments/camera1_center_follow/config/camera5_sensor_1080p.json",
+        "ground_z": 0.0,
+        "ground_reference": "vehicle_attitude_level_plane",
+        "near_m": 0.8,
+        "far_m": 15.0,
+        "width_m": 8.0,
+        "lateral_m_per_pixel": 0.004168837936425221,
+        "forward_m_per_pixel": 0.013160333642261353,
+        "origin": "camera_ground_projection",
+        "axes": "u right, v backward; top far, bottom near",
+        "curve_equation": "u=a*(v/(height-1))^2+b*(v/(height-1))+c",
+        "ground_plane": [
+          -0.022372188769513177,
+          0.0503078591889836,
+          0.0
+        ],
+        "attitude_stamp_s": 1794422374.8155913
+      },
+      "roi": {
+        "mode": "calibrated_bev",
+        "config_file": "/home/a/morai_ws/config/camera5_lane_far_roi.json",
+        "polygon_pixels": [
+          [
+            704.0,
+            621.2379150390625
+          ],
+          [
+            1216.0,
+            646.9955444335938
+          ],
+          [
+            5760.0,
+            2164.94384765625
+          ],
+          [
+            -3840.0,
+            1681.9884033203125
+          ]
+        ]
+      },
+      "status": "detected",
+      "left": {
+        "coefficients": [
+          229.28790374789799,
+          -422.8614591292508,
+          862.3344388823517
+        ],
+        "y_min": 405,
+        "y_max": 853
+      },
+      "right": {
+        "coefficients": [
+          -825.5303789642251,
+          1079.2148232406328,
+          1047.7599738964127
+        ],
+        "y_min": 405,
+        "y_max": 853
+      },
+      "center": {
+        "coefficients": [
+          -298.12123760816354,
+          328.176682055691,
+          955.0472063893822
+        ],
+        "y_min": 405,
+        "y_max": 853
+      }
+    }
+  },
+  "controller": {
+    "count": 358,
+    "status": {
+      "WAIT_CAMERA_5_CENTER": 49,
+      "VEHICLE_RECEIPT_STALE": 1,
+      "DISARMED": 285,
+      "LANE_PAIR_NOT_DETECTED": 23
+    },
+    "last": {
+      "stamp_s": 1794422375.1306245,
+      "lane_stamp_s": 1794422374.8700657,
+      "map_id": 1,
+      "active": false,
+      "stop": true,
+      "target_mps": 0.0,
+      "angle_rad": 0.0,
+      "mode": "DRIVE",
+      "reason": "DISARMED",
+      "lane_ready": true,
+      "ready_frames": 98,
+      "actual_kmh": -1.3994356322655221e-06,
+      "requested_kmh": 60.0,
+      "preview": {
+        "angle": -0.05434707195551338,
+        "target_mps": 9.451834809640053,
+        "target_xy": [
+          5.550235421515439,
+          -0.3113130022988232
+        ],
+        "curvature": -0.020148385861712574,
+        "lateral_m": -0.3113130022988232,
+        "lookahead_m": 5.558959346824275,
+        "width_m": 2.9289972363604972,
+        "observed_far_m": 11.446064893248524,
+        "pair_support_trimmed": false
+      },
+      "distance_m": 0.0,
+      "settings": {
+        "speed_kmh": 60.0,
+        "wheelbase_m": 2.7,
+        "lookahead_min_m": 5.0,
+        "lookahead_max_m": 16.0,
+        "lookahead_time_s": 0.5,
+        "lateral_accel_mps2": 1.8,
+        "max_steer_deg": 25.0,
+        "steer_rate_deg_s": 45.0,
+        "high_speed_steer_rate_deg_s": 25.0,
+        "steer_filter_tau_s": 0.12,
+        "steer_deadband_deg": 0.1,
+        "target_rise_mps2": 2.5,
+        "lane_timeout_s": 0.5,
+        "camera_id": 5
+      },
+      "global_route_used": false,
+      "motion_alignment": {
+        "capture_age_s": 0.25687146186828613,
+        "compensated_translation_m": 1.8364372059096732e-08,
+        "compensated_yaw_rad": 0.0,
+        "filter": {
+          "mode": "ALIGNED_FILTER",
+          "alpha": 0.5169908105928191,
+          "source_stamp_s": 1794422374.8700657
+        },
+        "observed_far_m": 11.446064893248524,
+        "current_detection": "detected",
+        "previous_pair_used": false
+      },
+      "actuator": {
+        "ready": true,
+        "reason": "DISARMED",
+        "drive_enabled": true,
+        "sending_motion": false,
+        "latched": false,
+        "pid": {
+          "state": "RESET",
+          "p": 0.0,
+          "i": 0.0,
+          "d": 0.0,
+          "acceleration_mps2": 0.0
+        },
+        "stamp_s": 1794422375.087254,
+        "accepted_camera_stamp_s": null,
+        "command_camera_superseded": false,
+        "command_lane_stamp_s": 1794422374.7630303,
+        "command_receipt_age_s": 0.005081522998807486
+      },
+      "actuator_receipt_age_s": 0.03878384199924767
+    }
+  }
+}

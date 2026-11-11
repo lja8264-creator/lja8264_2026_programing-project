@@ -1,4 +1,6 @@
 """MGeo route -> Pure Pursuit command; activation requires an explicit service."""
+from morai_common.obstacle_age import age_stop_enabled
+
 import json
 import math
 import time
@@ -36,6 +38,7 @@ def recoverable_safety_event(event,near_miss=False):
 class PathTracker(Node):
     def __init__(self):
         super().__init__('path_tracker')
+        self.obstacle_age_stop_enabled=parameter(self,'obstacle_age_stop_enabled',True)
         self.frame=parameter(self,'frame_id','mgeo_local')
         self.drive_enabled=parameter(self,'drive_enabled',False)
         self.auto_start=parameter(self,'auto_start',False)
@@ -266,7 +269,7 @@ class PathTracker(Node):
                 return self.local_follower,0.
         if not msg.valid or msg.blocked:raise ValueError(msg.status or 'Lattice blocked')
         if (time.monotonic()-self.local_rx>.5 or not 0<=now-stamp<=.5
-                or not 0<=now-obstacle<=.6):raise ValueError('Lattice/obstacle input stale')
+                or not (0<obstacle<=now) or (age_stop_enabled(self) and now-obstacle>.6)):raise ValueError('Lattice/obstacle input stale')
         if not math.isfinite(msg.target_speed_mps) or not 0<msg.target_speed_mps<=self.road_speed.ceiling_kmh/3.6+.001:raise ValueError('Lattice speed invalid')
         key=(msg.header.stamp.sec,msg.header.stamp.nanosec)
         if self.local_key!=key:
@@ -707,7 +710,7 @@ class PathTracker(Node):
                     if self.speed_limit_hold is not None:self.speed_limit_hold.interrupted()
                 hold=self.obstacle_hold if self.obstacle_hold.deadline else self.data_hold
                 if not stop and hold.waiting(now):
-                    stamp=self.local.obstacle_stamp
+                    stamp=self.local.obstacle_stamp if age_stop_enabled(self) else self.local.header.stamp
                     if hold.ready(now,(stamp.sec,stamp.nanosec)):
                         self.activate()
                     else:

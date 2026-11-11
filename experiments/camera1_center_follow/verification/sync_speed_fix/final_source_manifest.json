@@ -1,0 +1,12 @@
+{
+  "time": "2026-11-12T04:05:05.391146",
+  "sha256": {
+    "app.py": "64671051a6d3204b41013c72f1674df38ac61297d8f9b06f447835814d63ed94",
+    "core.py": "8740e8a52a8c45c622546ebeed4ac46fd819686955263835ca4af6b6553b1c5a",
+    "stability.py": "09e951a90e3634fa8461ae1431f6e4548f9cd5f6481a1adcdcf9b5fa40878aa6",
+    "camera5_projection.py": "2fa5f702345a0506dce5942fb72c7c99357597f3454255a5ef135efe750adc5b",
+    "camera5_node.py": "14c3f6883a21ca48d1e1f1ea12e13107b47a8401c740f51d79dba1aea9c17855",
+    "camera5_detector.py": "4a7d716ebbed3c47e4f0629ca5ecbb97efca389022a81c2a9e5fc6e78b1a5879",
+    "far_camera.launch.py": "f5668e7eb08f7398afef49cc66f83e86c66ef1446cee72d1d1ed74158602fbe2"
+  }
+}

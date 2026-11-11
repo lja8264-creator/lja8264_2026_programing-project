@@ -1,0 +1,64 @@
+{
+  "conclusion": "MERGE_KEEP_LANE is generated with global_follow=True but mapped to FOLLOW_LOCAL at the executor, selecting a stricter curvature policy. Exact recorded candidate fails local curvature and passes the physical/global geometry gate.",
+  "failure_time_kst": "2026-11-12T00:37:36.901986+09:00",
+  "candidate_generation": [
+    1794411456,
+    537161068
+  ],
+  "generation_matches_executor_bundle": true,
+  "candidate_status": "MERGE_KEEP_LANE",
+  "executor_status": "FOLLOW_LOCAL",
+  "peak_curvature_per_m": 0.15904805809479175,
+  "local_limit_per_m": 0.13,
+  "physical_limit_per_m": 0.27156679120808414,
+  "peak_distance_ahead_m": 79.77704042831931,
+  "peak_xy": [
+    139.35073754294046,
+    1603.7334743746487
+  ],
+  "classification_replay": {
+    "as_received_local": [
+      false,
+      "STEERING_LIMIT"
+    ],
+    "original_global_classification": [
+      true,
+      "VALIDATED"
+    ],
+    "scope": "Exact saved candidate geometry; latest captured vehicle pose; empty occupancy and always-true road isolate curvature classification. This does not approve live collision/road execution.",
+    "candidate_source_stamp": [
+      1794411456,
+      537161068
+    ],
+    "candidate_status": "MERGE_KEEP_LANE",
+    "executor_internal_status": "FOLLOW_LOCAL",
+    "cropped_begin_index": 29,
+    "physical_curvature_limit": 0.27156679120808414,
+    "local_curvature_limit": 0.13,
+    "passes_physical_geometry": true
+  },
+  "events": [
+    {
+      "time_kst": "2026-11-12T00:36:22.461427+09:00",
+      "controller_message": "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)",
+      "last_stop_reason": "Vehicle state stale",
+      "speed_kmh": 9.08040433955648e-08
+    },
+    {
+      "time_kst": "2026-11-12T00:37:37.004524+09:00",
+      "controller_message": "BLOCKED: EXECUTION_RECHECK: STEERING_LIMIT",
+      "last_stop_reason": "BLOCKED: EXECUTION_RECHECK: STEERING_LIMIT",
+      "speed_kmh": 46.94086837768555
+    }
+  ],
+  "production_source_modified": false,
+  "evidence_files": [
+    "mission_stop_1.json",
+    "matched_failure_candidate.json",
+    "classification_replay.json",
+    "mission_paths.jsonl",
+    "executor_parameters.yaml",
+    "planner_parameters.yaml"
+  ],
+  "recording_notes": "Initial SQLite bag stopped on database lock during concurrent reading. Independent mission/path recorder continued and captured the exact candidate generation referenced by the executor failure. MCAP recorder was subsequently started and stopped after persistent failure. Geometry replay isolates classification with empty occupancy and permissive road; it is not an authorization of collision/road execution."
+}

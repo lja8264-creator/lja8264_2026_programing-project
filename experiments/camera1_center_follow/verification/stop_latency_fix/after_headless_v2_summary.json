@@ -1,0 +1,46 @@
+{
+  "duration_s": 20.020778222000445,
+  "counts": {
+    "controller": 371,
+    "image": 175,
+    "lane": 126,
+    "actuator": 322
+  },
+  "image": {
+    "age_p50_p95_max_s": [
+      0.03640437126159668,
+      0.04489707946777344,
+      0.05065345764160156
+    ],
+    "processing_p50_p95_max_ms": []
+  },
+  "lane": {
+    "age_p50_p95_max_s": [
+      0.20987915992736816,
+      0.26666688919067383,
+      0.39046573638916016
+    ],
+    "processing_p50_p95_max_ms": [
+      135.3664079997543,
+      146.608269200442,
+      189.81956700008595
+    ]
+  },
+  "actuator": {
+    "reasons": {
+      "VEHICLE_RECEIPT_STALE": 1,
+      "MOTION_HISTORY_UNAVAILABLE": 4,
+      "DISARMED": 317
+    }
+  },
+  "controller": {
+    "reasons": {
+      "WAIT_VEHICLE_STATE": 4,
+      "WAIT_CAMERA_5_CENTER": 30,
+      "LANE_PAIR_NOT_DETECTED": 6,
+      "DISARMED": 331
+    },
+    "active_records": 0,
+    "max_actual_kmh": 3.6587075555871706e-06
+  }
+}

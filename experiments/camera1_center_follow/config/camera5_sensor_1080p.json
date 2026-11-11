@@ -1,0 +1,126 @@
+{
+  "cameraList": [
+    {
+      "m_TargetUniqueID": 0,
+      "m_SensorUniqueID": 5,
+      "m_SensorType": 1,
+      "pos": {
+        "x": "1.776",
+        "y": "-0.025",
+        "z": "1.094"
+      },
+      "rot": {
+        "roll": "0.000",
+        "pitch": "0.000",
+        "yaw": "0.000"
+      },
+      "cc": {
+        "sensorName": "DefaultSensor",
+        "sensorType": 1,
+        "sensorPeriod": 0.10000000149011612,
+        "commType": 1,
+        "udpConfig": {
+          "hostIP": "127.0.0.1",
+          "hostPort": 9201,
+          "destinationIP": "127.0.0.1",
+          "destinationPort": 9202,
+          "receiveTimeout": 50,
+          "isBufferThreadActivated": false,
+          "receiveBufferSize": 0,
+          "sizeOfAuxHeader": 12
+        },
+        "rosConfig": {
+          "handlerType": 0,
+          "ConnectionTimeout": 1000,
+          "RosBridgeServerUrl": "ws://127.0.0.1:9090",
+          "RosBridgeIP": "127.0.0.1",
+          "RosBridgePort": 9090,
+          "Topic": "",
+          "RosMessageOnOff": true,
+          "frameID": "Camera-5",
+          "childFrameID": ""
+        },
+        "serialConfig": {
+          "portName": "COM3",
+          "baudRate": 19200,
+          "parity": 0,
+          "portDataBits": 8,
+          "stopBits": 1,
+          "handshake": 0,
+          "readCount": 0
+        },
+        "canConfig": {
+          "handle": 0,
+          "channel_number": 0,
+          "id": 0,
+          "dlc": 0,
+          "flags": 0,
+          "bit_rate": 500000,
+          "path": "",
+          "can_type": 1
+        },
+        "gnGenerator": {
+          "isActivated": false,
+          "gaussianMean": 0.0,
+          "gaussianStdev": 0.0
+        },
+        "ros2NativeConfig": {
+          "handlerType": 0,
+          "Topic": "",
+          "ROS2MessageOnOff": true,
+          "frameID": "Camera-5",
+          "childFrameID": ""
+        },
+        "paramType": 0,
+        "sensorSize": {
+          "x": 36.0,
+          "y": 24.0,
+          "_x": "36.000",
+          "_y": "24.000"
+        },
+        "focalLengthmm": 16.0,
+        "focalLengthpixel": 960.0000000000001,
+        "sensorShift": {
+          "x": 0.0,
+          "y": 0.0,
+          "_x": "",
+          "_y": ""
+        },
+        "principalPoint": {
+          "x": 960.0,
+          "y": 540.0,
+          "_x": "960.000",
+          "_y": "540.000"
+        },
+        "cameraResWidth": 1920,
+        "cameraResHeight": 1080,
+        "compressedRatio": 90,
+        "cameraFOV": 90.0,
+        "cameraType": 0,
+        "modelType": 0,
+        "bVizBoundingBox": false,
+        "vizBoundingBox2D": true,
+        "vizBoundingBox3D": true,
+        "bboxROSConfig": {
+          "handlerType": 0,
+          "ConnectionTimeout": 1000,
+          "RosBridgeServerUrl": "ws://127.0.0.1:9090",
+          "RosBridgeIP": "127.0.0.1",
+          "RosBridgePort": 9090,
+          "Topic": "/dafault_topic",
+          "RosMessageOnOff": true,
+          "frameID": "",
+          "childFrameID": ""
+        },
+        "minDepthRange": 0.009999999776482582,
+        "maxDepthRange": 100.0,
+        "depthbit": 0,
+        "lensDistortion": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ]
+}

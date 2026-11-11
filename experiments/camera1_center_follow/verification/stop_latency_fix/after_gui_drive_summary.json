@@ -1,0 +1,52 @@
+{
+  "duration_s": 40.043518901000425,
+  "counts": {
+    "actuator": 752,
+    "controller": 724,
+    "lane": 256,
+    "image": 362
+  },
+  "image": {
+    "age_p50_p95_max_s": [
+      0.03760504722595215,
+      0.04710673093795776,
+      0.07359552383422852
+    ],
+    "processing_p50_p95_max_ms": []
+  },
+  "lane": {
+    "age_p50_p95_max_s": [
+      0.20330774784088135,
+      0.26580315828323364,
+      0.40237903594970703
+    ],
+    "processing_p50_p95_max_ms": [
+      123.438297499888,
+      153.84280250009397,
+      232.0094839997182
+    ]
+  },
+  "actuator": {
+    "reasons": {
+      "WAIT_VEHICLE_STATE": 3,
+      "WAIT_CAMERA_5_CENTER": 65,
+      "VEHICLE_RECEIPT_STALE": 1,
+      "DISARMED": 253,
+      "TRACK": 166,
+      "CAMERA_STALE": 17,
+      "LANE_PAIR_NOT_DETECTED": 247
+    }
+  },
+  "controller": {
+    "reasons": {
+      "WAIT_CAMERA_5_CENTER": 39,
+      "DISARMED": 241,
+      "TRACK": 166,
+      "TEST_FINISHED": 15,
+      "CAMERA_STALE": 17,
+      "LANE_PAIR_NOT_DETECTED": 246
+    },
+    "active_records": 166,
+    "max_actual_kmh": 46.74076461791992
+  }
+}

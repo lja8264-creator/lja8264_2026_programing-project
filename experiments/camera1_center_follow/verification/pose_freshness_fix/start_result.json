@@ -1,0 +1,9 @@
+{
+  "stamp_s": 1794424896.0729313,
+  "active": true,
+  "reason": "TRACK",
+  "actual_kmh": 14.206214904785156,
+  "distance_m": 3.206667717543605,
+  "lane_ready": true,
+  "log_dir": "/home/a/morai_ws/experiments/camera1_center_follow/logs/20261112_042108"
+}

@@ -1,0 +1,19 @@
+{
+  "samples": 92,
+  "execution_reasons": {
+    "BLOCKED: VALID_GLOBAL_REFERENCE_REQUIRED": 83
+  },
+  "observed_sensor_age_over_0_5_s": 0,
+  "valid_with_sensor_age_over_0_5_s": 0,
+  "speed_range_kmh": [
+    37.0965461730957,
+    67.6966323852539
+  ],
+  "planner_runtime_parameter_files": [
+    {
+      "file": "/tmp/launch_params_qcufkr_m",
+      "value": false
+    }
+  ],
+  "planner_pid": 56826
+}

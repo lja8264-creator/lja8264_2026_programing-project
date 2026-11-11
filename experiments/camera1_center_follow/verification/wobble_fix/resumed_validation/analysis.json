@@ -1,0 +1,28 @@
+{
+  "all": {
+    "samples": 261,
+    "duration_s": 12.99961519241333,
+    "speed_max_kmh": 46.76814651489258,
+    "steering_min_deg": -0.370355707977443,
+    "steering_max_deg": 1.461856249328302,
+    "steering_abs_p95_deg": 1.4302680533288508,
+    "steering_max_rate_deg_s": 6.6952185242073385,
+    "vision_center_abs_p95_m": 0.12249153445796533,
+    "vision_center_abs_max_m": 0.12345168998634716
+  },
+  "above40": {
+    "samples": 39,
+    "duration_s": 1.8989574909210205,
+    "speed_max_kmh": 46.76814651489258,
+    "steering_min_deg": -0.3139772584375676,
+    "steering_max_deg": 0.1252800015963832,
+    "steering_abs_p95_deg": 0.3139772584375676,
+    "steering_max_rate_deg_s": 1.249725231969499,
+    "vision_center_abs_p95_m": 0.04657832388377285,
+    "vision_center_abs_max_m": 0.051499633189550656
+  },
+  "distance_m": 85.2449280524692,
+  "final_reason": "CAMERA_STALE",
+  "full_60kmh_validated": false,
+  "controller_log": "experiments/camera1_center_follow/logs/20261112_020046/controller.jsonl"
+}

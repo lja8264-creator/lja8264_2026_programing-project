@@ -17,6 +17,7 @@ import time
 import cv2
 import numpy as np
 from morai_common.udp_timing import sensor_timestamp_ns
+from .lane_roi import validate_polygon
 
 # 영상 아래쪽 40%만 색상 추출과 버드아이뷰 입력으로 사용한다.
 ROAD_HEIGHT_RATIO = 0.40
@@ -30,7 +31,7 @@ ROI_DEFAULTS = {
 # ROI와 별개인 카메라 원근 보정점. 직선 구간 실측 x / 영상 너비(639).
 # 순서: 위 왼쪽, 위 오른쪽, 아래 오른쪽, 아래 왼쪽. 화면 밖 좌표도 유효.
 BEV_CALIBRATION_X = np.array([265.2736, 480.8550, 942.4093, -35.1243]) / 639.0
-WHITE_MIN_VALUE = 95  # 야간 영상에서도 적용할 흰색 밝기 하한
+WHITE_MIN_VALUE = 95  # 일반 조명에서 적용하는 흰색 밝기 하한
 CENTER_HOLD_SECONDS = 0.30
 LANE_WIDTH_MAX_AGE_SECONDS = 1.0
 
@@ -86,9 +87,22 @@ class LaneDetector:
     색상과 좌우 위치는 별개: 노란색/흰색 모두 어느 쪽에서도 검출한다.
     """
 
-    def __init__(self, controls=False, projection=None):
+    def __init__(self, controls=False, projection=None, roi_trapezoid=None, smooth_masks=False,
+                 roi_polygon=None):
         self.controls = controls
         self.projection = projection
+        self.smooth_masks = smooth_masks
+        # Normalized input-image top/bottom y and top/bottom widths. This is
+        # a detection mask; it must not change the calibrated BEV homography.
+        self.roi_trapezoid = None
+        if roi_trapezoid is not None:
+            top, bottom, top_width, bottom_width = map(float, roi_trapezoid)
+            if (not np.isfinite([top, bottom, top_width, bottom_width]).all()
+                    or not (0 <= top < bottom <= 1 and 0 < top_width <= 1 and 0 < bottom_width <= 1)):
+                raise ValueError('Invalid lane ROI trapezoid ratios')
+            self.roi_trapezoid = (top, bottom, top_width, bottom_width)
+        self.last_roi_polygon = None
+        self.roi_polygon = None if roi_polygon is None else validate_polygon(roi_polygon)
         self.min_lane_width_ratio = .22 if projection is not None else .35
         self.last_bev = None
         self.previous = [None, None]
@@ -108,15 +122,27 @@ class LaneDetector:
             cv2.resizeWindow("Bird Eye + Sliding Windows", 1280, 560)
 
     @staticmethod
-    def color_masks(frame):
+    def color_masks(frame, roi=None):
         hsv = cv2.cvtColor(cv2.GaussianBlur(frame, (3, 3), 0), cv2.COLOR_BGR2HSV)
-        # 고정 하한만 쓰면 주간의 회색 아스팔트도 모두 흰색이 된다.
-        # ROI 도로의 보통 밝기보다 밝은 도색을 찾되 야간 하한은 유지한다.
-        road_pixels = hsv[:, :, 2][hsv[:, :, 1] <= 65]
-        road_value = float(np.percentile(road_pixels, 40)) if road_pixels.size else 0
-        white_value = int(np.clip(road_value + 30, WHITE_MIN_VALUE, 220))
-        white = cv2.inRange(hsv, (0, 0, white_value), (179, 65, 255))
-        yellow = cv2.inRange(hsv, (12, 65, 85), (42, 255, 255))
+        sample = np.ones(frame.shape[:2], dtype=bool) if roi is None else roi > 0
+        if not sample.any():
+            return np.zeros(frame.shape[:2], np.uint8), np.zeros(frame.shape[:2], np.uint8)
+        # 터널 노면은 푸른 조명 때문에 채도가 높다. 저채도 픽셀만으로
+        # 노면 밝기를 추정하면 밝은 차선/벽만 남아 임계값이 과도하게 높아진다.
+        # ROI 안의 전체 노면으로 저조도를 판단하고, 일반 조명 기준은 유지한다.
+        road_value = float(np.percentile(hsv[:, :, 2][sample], 40))
+        if road_value < 65:
+            contrast = max(12., min(30., road_value * .5))
+            white_value = int(np.clip(road_value + contrast, 25, WHITE_MIN_VALUE))
+            yellow_value = int(np.clip(road_value + 12, 20, 85))
+            white_saturation = 85
+        else:
+            neutral = hsv[:, :, 2][sample & (hsv[:, :, 1] <= 65)]
+            neutral_value = float(np.percentile(neutral, 40)) if neutral.size else road_value
+            white_value = int(np.clip(neutral_value + 30, WHITE_MIN_VALUE, 220))
+            yellow_value, white_saturation = 85, 65
+        white = cv2.inRange(hsv, (0, 0, white_value), (179, white_saturation, 255))
+        yellow = cv2.inRange(hsv, (12, 65, yellow_value), (42, 255, 255))
         # 보닛/넓은 밝은 노면은 차선이 아니다. 가로로 넓게 이어진 면을 제거한다.
         broad_kernel = np.ones((1, max(31, frame.shape[1] // 8)), np.uint8)
         broad = cv2.morphologyEx(white, cv2.MORPH_OPEN, broad_kernel)
@@ -136,6 +162,7 @@ class LaneDetector:
         h, w = binary.shape
         count, labels, stats, _ = cv2.connectedComponentsWithStats(binary, 8)
         keep = np.zeros(count, np.uint8)
+        candidates = []
         for label in range(1, count):
             x, y, width, height, area = stats[label]
             if area < max(15, h * w // 10000):
@@ -147,14 +174,61 @@ class LaneDetector:
                       - np.argmax(pixels, axis=1))
             typical = float(np.median(widths))
             # 가로 도색이나 매우 넓은 면은 세로 차선 후보에서 제외한다.
-            if typical > max(40, w * .10) or len(widths) < typical * 1.5:
+            if (typical > max(40, w * .10)
+                    or len(widths) < max(typical * 1.5, h * .08)):
                 continue
+            # A cropped arrow tip can look like a short vertical marking.
+            # Its paint width grows from a point; ordinary lane paint stays
+            # approximately constant in the calibrated ground view.
+            end = max(3, len(widths)//5)
+            ends = [float(np.median(widths[:end])), float(np.median(widths[-end:]))]
+            if len(widths) < h*.25 and min(ends) < .35*max(ends):
+                continue
+            if len(widths) < h*.25:
+                yy = np.flatnonzero(rows).astype(float)
+                left_edge = np.argmax(pixels, axis=1)
+                right_edge = width-1-np.argmax(pixels[:, ::-1], axis=1)
+                centers = (left_edge+right_edge)/2
+                fit = np.polyfit(yy/max(1, height-1), centers, 2)
+                residual = np.abs(centers-np.polyval(fit, yy/max(1, height-1)))
+                if np.percentile(residual, 90) > max(3., typical*.2):
+                    continue
             # 머리는 몸통에 비해 여러 행에서 넓다. 최대 폭 하나만 쓰면
             # 안티앨리어싱/작은 잡음에도 정상 차선이 제거되므로 비율을 센다.
             wide_rows = np.count_nonzero(widths > max(typical * 2.2, typical + 10))
             if wide_rows >= max(3, len(widths) * .07):
                 continue
             keep[label] = 255
+            candidates.append((label, x+width/2, y, y+height, typical, height))
+        # A crosswalk has several similarly sized, closely spaced bars that
+        # end in the same forward band. They are paint, but not lane borders.
+        # Long continuous borders and widely separated dashed lanes are kept.
+        for anchor in candidates:
+            if not h*.25 <= anchor[5] <= h*.85:
+                continue
+            group = [v for v in candidates if h*.25 <= v[5] <= h*.85
+                     and abs(v[2]-anchor[2]) <= h*.10 and abs(v[3]-anchor[3]) <= h*.06
+                     and .6*anchor[4] <= v[4] <= 1.6*anchor[4]]
+            if len(group) < 4:
+                continue
+            centers = np.sort([v[1] for v in group]); gaps = np.diff(centers)
+            spacing = float(np.median(np.sort(gaps)[:max(1, (len(gaps)+1)//2)]))
+            paint_width = float(np.median([v[4] for v in group]))
+            if (centers[-1]-centers[0] < w*.35 or not 1.5*paint_width <= spacing <= 8*paint_width
+                    or np.any(gaps/spacing > 3.25)
+                    or np.any(np.abs(gaps/spacing-np.rint(gaps/spacing)) > .25)):
+                continue
+            top = min(v[2] for v in group); bottom = max(v[3] for v in group)
+            height = float(np.median([v[5] for v in group]))
+            for item in candidates:
+                # Include bars clipped by the trapezoid's sides; never erase a
+                # continuous border extending beyond this crosswalk band.
+                offset = (item[1]-centers[0])/spacing
+                if (top-h*.10 <= item[2] and item[3] <= bottom+h*.06
+                        and .45*height <= item[5] <= h*.85
+                        and .5*paint_width <= item[4] <= 1.8*paint_width
+                        and abs(offset-round(offset)) <= .25):
+                    keep[item[0]] = 0
         return keep[labels]
 
     @staticmethod
@@ -467,7 +541,8 @@ class LaneDetector:
         top_width, bottom_width = settings["Top width"]/100, settings["Bottom width"]/100
         top_center = settings["Top center"]/100
         bottom_center = settings["Bottom center"]/100
-        geometry = (h, w, crop_top, *settings.values())
+        geometry = (h, w, crop_top, *settings.values(), self.roi_trapezoid,
+                    None if self.roi_polygon is None else tuple(self.roi_polygon.ravel()))
         if geometry != self.geometry:
             self.previous = [None, None]
             self.missed = [0, 0]
@@ -497,17 +572,38 @@ class LaneDetector:
             src = self.projection.source
             matrix, inverse = self.projection.matrix, self.projection.inverse
             crop_top = self.projection.crop_top
-        # 도로 ROI 상단에서 먼저 잘라 하늘/건물이 색상 밝기 기준에 섞이지 않게 한다.
-        cropped_masks = self.color_masks(frame[crop_top:, :])
-        white, yellow = [np.pad(mask, ((crop_top, 0), (0, 0)))
-                         for mask in cropped_masks]
         roi = np.zeros((h, w), np.uint8)
         # 기존 모드에서는 사용자 사다리꼴, 보정 모드에서는 투영된 지면 영역.
         cv2.fillPoly(roi, [src.astype(np.int32)], 255)
         if self.projection is not None:
             roi = self.projection.roi
+        if self.roi_trapezoid is not None:
+            top, bottom, top_width, bottom_width = self.roi_trapezoid
+            src = np.float32([[(.5-top_width/2)*(w-1), top*(h-1)],
+                              [(.5+top_width/2)*(w-1), top*(h-1)],
+                              [(.5+bottom_width/2)*(w-1), bottom*(h-1)],
+                              [(.5-bottom_width/2)*(w-1), bottom*(h-1)]])
+            roi = np.zeros((h, w), np.uint8)
+            cv2.fillPoly(roi, [np.rint(src).astype(np.int32)], 255)
+            crop_top = int(np.flatnonzero(roi.any(axis=1))[0])
+        if self.roi_polygon is not None:
+            src = (self.roi_polygon * [w-1, h-1]).astype(np.float32)
+            roi = np.zeros((h, w), np.uint8)
+            cv2.fillPoly(roi, [np.rint(src).astype(np.int32)], 255)
+            crop_top = int(np.flatnonzero(roi.any(axis=1))[0])
+        self.last_roi_polygon = src.copy()
+        # 상단뿐 아니라 사다리꼴 바깥의 밝은 터널 벽도 밝기 추정에서 제외한다.
+        cropped_masks = self.color_masks(frame[crop_top:, :], roi[crop_top:, :])
+        white, yellow = [np.pad(mask, ((crop_top, 0), (0, 0)))
+                         for mask in cropped_masks]
         warped = [cv2.warpPerspective(cv2.bitwise_and(mask, roi), matrix, (w, h),
-                                      flags=cv2.INTER_NEAREST) for mask in (white, yellow)]
+                    flags=cv2.INTER_LINEAR if self.smooth_masks else cv2.INTER_NEAREST)
+                  for mask in (white, yellow)]
+        if self.smooth_masks:
+            # Interpolate mask edges before binarization, rather than enlarging
+            # each source pixel into a jagged block in the ground view.
+            warped = [cv2.threshold(cv2.medianBlur(mask, 3), 127, 255, cv2.THRESH_BINARY)[1]
+                      for mask in warped]
         binary = cv2.bitwise_or(*warped)
         binary = self.filter_lane_components(binary)
         bird = np.zeros_like(frame)
@@ -539,10 +635,11 @@ class LaneDetector:
                                   (0, 255, 0), 3, cv2.LINE_AA)
         projected = cv2.warpPerspective(overlay, inverse, (w, h))
         self.last_bev = cv2.addWeighted(self.last_bev, 1., overlay, .85, 0)
-        projected[:crop_top] = 0
+        projected = cv2.bitwise_and(projected, projected, mask=roi)
         result = cv2.addWeighted(frame, 1, projected, 0.85, 0)
         cv2.polylines(result, [src.astype(np.int32)], True, (0, 180, 0), 1)
-        cv2.line(result, (0, crop_top), (w-1, crop_top), (0, 255, 255), 1)
+        if self.roi_trapezoid is None and self.roi_polygon is None:
+            cv2.line(result, (0, crop_top), (w-1, crop_top), (0, 255, 255), 1)
         roi_label = (f"Camera 1 BEV: {self.projection.near:g}-{self.projection.far:g}m"
                      if self.projection is not None else f"ROI: bottom {ROAD_HEIGHT_RATIO:.0%}")
         cv2.putText(result, roi_label,

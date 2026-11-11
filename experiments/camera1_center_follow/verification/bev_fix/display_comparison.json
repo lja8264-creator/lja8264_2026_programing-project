@@ -1,0 +1,14 @@
+{
+  "shape": [
+    674,
+    766,
+    3
+  ],
+  "render_two_views_ms": 12.437370000043302,
+  "lane_status": "detected",
+  "old_lateral_m_per_px": 0.008763693270735524,
+  "old_forward_m_per_px": 0.02964509394572025,
+  "near_view_px_per_m": 90,
+  "far_view_px_per_m": 40,
+  "detection_geometry_changed": false
+}

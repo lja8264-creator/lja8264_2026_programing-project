@@ -1,0 +1,17 @@
+{
+  "lateral_model_before": {
+    "rms": 0.0002771128513289668,
+    "maximum": 0.35,
+    "steering_variation": 0.6093441101166786
+  },
+  "lateral_model_after": {
+    "rms": 0.006058870652111476,
+    "maximum": 0.35,
+    "steering_variation": 0.06938379046346575
+  },
+  "row_fitting": {
+    "before_fit_ms": 33.033636998879956,
+    "after_fit_ms": 3.153986999677727
+  },
+  "actual_driving_validation": "MORAI final-code run: 85.2m, peak 46.8km/h; ended after repeated one-boundary dropout expired the previous detected pair. 60km/h remains unverified. See resumed_validation/analysis.json."
+}

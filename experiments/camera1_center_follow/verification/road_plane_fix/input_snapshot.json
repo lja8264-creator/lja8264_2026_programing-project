@@ -1,0 +1,76 @@
+{
+  "image": [
+    1920,
+    1080
+  ],
+  "lane": {
+    "stamp": {
+      "sec": 1794422021,
+      "nanosec": 167927296
+    },
+    "frame_id": "Camera-5",
+    "coordinate_system": "bev_pixels",
+    "image_width": 1920,
+    "image_height": 1080,
+    "source_image_width": 1920,
+    "source_image_height": 1080,
+    "processing_ms": 104.90615300113859,
+    "smooth_bev_masks": true,
+    "bev": {
+      "camera_id": 5,
+      "sensor_file": "/home/a/morai_ws/experiments/camera1_center_follow/config/camera5_sensor_1080p.json",
+      "ground_z": 0.0,
+      "ground_reference": "saved_sensor_origin_horizontal_plane",
+      "near_m": 0.8,
+      "far_m": 15.0,
+      "width_m": 8.0,
+      "lateral_m_per_pixel": 0.004168837936425221,
+      "forward_m_per_pixel": 0.013160333642261353,
+      "origin": "camera_ground_projection",
+      "axes": "u right, v backward; top far, bottom near",
+      "curve_equation": "u=a*(v/(height-1))^2+b*(v/(height-1))+c"
+    },
+    "roi": {
+      "mode": "polygon",
+      "config_file": "/home/a/morai_ws/config/camera5_lane_far_roi.json",
+      "polygon_pixels": [
+        [
+          782.0,
+          666.0
+        ],
+        [
+          1191.0,
+          660.0
+        ],
+        [
+          1919.0,
+          1079.0
+        ],
+        [
+          0.0,
+          1079.0
+        ]
+      ]
+    },
+    "status": "not found",
+    "left": null,
+    "right": null,
+    "center": null
+  },
+  "state": {
+    "position": [
+      74.05867004394531,
+      972.447021484375,
+      -0.1949760913848877
+    ],
+    "q": [
+      0.01746876798903317,
+      -0.02128466230009333,
+      0.9642491535258872,
+      -0.26356284871037206
+    ],
+    "roll_deg": -2.8813793659210214,
+    "pitch_deg": -1.2874755859375084,
+    "frame": "morai_local"
+  }
+}

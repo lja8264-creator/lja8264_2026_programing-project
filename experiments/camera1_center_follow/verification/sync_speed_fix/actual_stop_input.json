@@ -1,0 +1,86 @@
+{
+  "raw": [
+    1920,
+    1080
+  ],
+  "lane": {
+    "stamp": {
+      "sec": 1794424358,
+      "nanosec": 291786240
+    },
+    "frame_id": "Camera-5",
+    "coordinate_system": "bev_pixels",
+    "image_width": 1920,
+    "image_height": 1080,
+    "source_image_width": 1920,
+    "source_image_height": 1080,
+    "processing_ms": 106.4761620000354,
+    "smooth_bev_masks": true,
+    "synchronization": {
+      "wait_s": 0.05202281899983063,
+      "waited_frames": 1141,
+      "expired_frames": 1,
+      "latest_pose_stamp_s": 1794424358.3823156,
+      "pose_input": {
+        "accepted": 1450,
+        "rejected": 85,
+        "last_rejection": null,
+        "last_input_stamp_s": 1794424358.3823156
+      }
+    },
+    "bev": {
+      "camera_id": 5,
+      "sensor_file": "/home/a/morai_ws/experiments/camera1_center_follow/config/camera5_sensor_1080p.json",
+      "ground_z": 0.0,
+      "ground_reference": "vehicle_attitude_level_plane",
+      "near_m": 0.8,
+      "far_m": 20.0,
+      "width_m": 8.0,
+      "lateral_m_per_pixel": 0.004168837936425221,
+      "forward_m_per_pixel": 0.01779425393883225,
+      "origin": "camera_ground_projection",
+      "axes": "u right, v backward; top far, bottom near",
+      "curve_equation": "u=a*(v/(height-1))^2+b*(v/(height-1))+c",
+      "ground_plane": [
+        0.005934212250098049,
+        -0.0027925340621132774,
+        0.0
+      ],
+      "attitude_stamp_s": 1794424358.2917862
+    },
+    "roi": {
+      "mode": "calibrated_bev",
+      "config_file": "/home/a/morai_ws/config/camera5_lane_far_roi.json",
+      "polygon_pixels": [
+        [
+          768.0,
+          586.8421020507812
+        ],
+        [
+          1152.0,
+          585.769775390625
+        ],
+        [
+          5760.0,
+          1820.96826171875
+        ],
+        [
+          -3840.0,
+          1847.776611328125
+        ]
+      ]
+    },
+    "status": "not found",
+    "left": {
+      "coefficients": [
+        -4.9773419318924015,
+        -277.6770492081565,
+        898.5437149293772
+      ],
+      "y_min": 403,
+      "y_max": 856
+    },
+    "right": null,
+    "center": null
+  }
+}
