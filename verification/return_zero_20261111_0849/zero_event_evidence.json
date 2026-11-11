@@ -1,0 +1,234 @@
+[
+  {
+    "time": "08:49:10.798",
+    "at": 1794354550.7988787,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 70,
+    "text": "[INFO] [1794354550.798878651] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=143.08m Y=1393.37m Z=-0.22m | yaw=85.05deg | speed=5.91m/s (21.28km/h) | age=0.05s"
+  },
+  {
+    "time": "08:49:11.418",
+    "at": 1794354551.418831,
+    "role": "planner",
+    "source": "/home/a/.ros/log/python3_330165_1794354480893.log",
+    "line": 71,
+    "text": "[INFO] [1794354551.418831000] [lattice_inspector]: STAGE2_SELECTION {\"tracking_path\": \"LOCAL\", \"execution_state\": \"FOLLOW_LOCAL\", \"selection_reason\": \"Keep safe committed world curve\", \"advisory_red_count\": 3, \"selected_index\": 0, \"planner_stop_requested\": false, \"target_speed_mps\": 5.205704285855455, \"active_path_valid\": true}"
+  },
+  {
+    "time": "08:49:11.798",
+    "at": 1794354551.7987006,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 71,
+    "text": "[INFO] [1794354551.798700474] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=143.56m Y=1397.62m Z=-0.22m | yaw=84.73deg | speed=5.09m/s (18.32km/h) | age=0.06s"
+  },
+  {
+    "time": "08:49:12.798",
+    "at": 1794354552.7988877,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 72,
+    "text": "[INFO] [1794354552.798887620] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=143.99m Y=1401.47m Z=-0.20m | yaw=85.75deg | speed=4.45m/s (16.04km/h) | age=0.02s"
+  },
+  {
+    "time": "08:49:13.772",
+    "at": 1794354553.7722924,
+    "role": "planner",
+    "source": "/home/a/.ros/log/python3_330165_1794354480893.log",
+    "line": 73,
+    "text": "[INFO] [1794354553.772292354] [lattice_inspector]: STAGE2_SELECTION {\"tracking_path\": \"RETURN\", \"execution_state\": \"RETURN_GLOBAL\", \"selection_reason\": \"Follow fixed smooth world return with curvature speed envelope\", \"advisory_red_count\": 0, \"selected_index\": 3, \"planner_stop_requested\": false, \"target_speed_mps\": 3.9733848812609884, \"active_path_valid\": true}"
+  },
+  {
+    "time": "08:49:13.799",
+    "at": 1794354553.7990837,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 73,
+    "text": "[INFO] [1794354553.799083623] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=144.23m Y=1404.70m Z=-0.19m | yaw=89.59deg | speed=3.81m/s (13.73km/h) | age=0.07s"
+  },
+  {
+    "time": "08:49:14.798",
+    "at": 1794354554.798905,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 74,
+    "text": "[INFO] [1794354554.798904984] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=144.06m Y=1407.92m Z=-0.18m | yaw=101.19deg | speed=4.03m/s (14.49km/h) | age=0.01s"
+  },
+  {
+    "time": "08:49:14.877",
+    "at": 1794354554.8775785,
+    "role": "tracker",
+    "source": "/home/a/.ros/log/python3_330160_1794354479967.log",
+    "line": 1,
+    "text": "[WARN] [1794354554.877578432] [path_tracker]: Driving stopped: BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE"
+  },
+  {
+    "time": "08:49:15.800",
+    "at": 1794354555.8004982,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 75,
+    "text": "[INFO] [1794354555.800498349] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=143.79m Y=1409.27m Z=-0.17m | yaw=107.77deg | speed=0.01m/s (0.02km/h) | age=0.05s"
+  },
+  {
+    "time": "08:49:16.235",
+    "at": 1794354556.2351332,
+    "role": "planner",
+    "source": "/home/a/.ros/log/python3_330165_1794354480893.log",
+    "line": 75,
+    "text": "[INFO] [1794354556.235133181] [lattice_inspector]: STAGE2_SELECTION {\"tracking_path\": \"RETURN\", \"execution_state\": \"RETURN_GLOBAL\", \"selection_reason\": \"Follow fixed smooth world return with curvature speed envelope\", \"advisory_red_count\": 0, \"selected_index\": 3, \"planner_stop_requested\": false, \"target_speed_mps\": 4.606070027451709, \"active_path_valid\": true}"
+  },
+  {
+    "time": "08:49:16.798",
+    "at": 1794354556.7988768,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 76,
+    "text": "[INFO] [1794354556.798876656] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=143.69m Y=1409.61m Z=-0.18m | yaw=109.99deg | speed=1.35m/s (4.85km/h) | age=0.03s"
+  },
+  {
+    "time": "08:49:17.253",
+    "at": 1794354557.2538328,
+    "role": "tracker",
+    "source": "/home/a/.ros/log/python3_330160_1794354479967.log",
+    "line": 2,
+    "text": "[WARN] [1794354557.253832782] [path_tracker]: Driving stopped: BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE"
+  },
+  {
+    "time": "08:49:17.799",
+    "at": 1794354557.7990618,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 77,
+    "text": "[INFO] [1794354557.799061882] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=143.39m Y=1410.44m Z=-0.17m | yaw=113.19deg | speed=-0.03m/s (-0.11km/h) | age=0.01s"
+  },
+  {
+    "time": "08:49:18.665",
+    "at": 1794354558.66527,
+    "role": "planner",
+    "source": "/home/a/.ros/log/python3_330165_1794354480893.log",
+    "line": 77,
+    "text": "[INFO] [1794354558.665270176] [lattice_inspector]: STAGE2_SELECTION {\"tracking_path\": \"RETURN\", \"execution_state\": \"RETURN_GLOBAL\", \"selection_reason\": \"Follow fixed smooth world return with curvature speed envelope\", \"advisory_red_count\": 0, \"selected_index\": 3, \"planner_stop_requested\": false, \"target_speed_mps\": 4.902774430696384, \"active_path_valid\": true}"
+  },
+  {
+    "time": "08:49:18.798",
+    "at": 1794354558.7989316,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 78,
+    "text": "[INFO] [1794354558.798931691] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=143.31m Y=1410.63m Z=-0.17m | yaw=114.01deg | speed=0.90m/s (3.22km/h) | age=0.03s"
+  },
+  {
+    "time": "08:49:19.798",
+    "at": 1794354559.7989671,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 79,
+    "text": "[INFO] [1794354559.798967062] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=142.57m Y=1412.30m Z=-0.17m | yaw=115.86deg | speed=2.87m/s (10.34km/h) | age=0.00s"
+  },
+  {
+    "time": "08:49:20.798",
+    "at": 1794354560.7988663,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 80,
+    "text": "[INFO] [1794354560.798866374] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=141.39m Y=1415.17m Z=-0.16m | yaw=110.48deg | speed=3.74m/s (13.45km/h) | age=0.02s"
+  },
+  {
+    "time": "08:49:21.070",
+    "at": 1794354561.0707648,
+    "role": "planner",
+    "source": "/home/a/.ros/log/python3_330165_1794354480893.log",
+    "line": 79,
+    "text": "[INFO] [1794354561.070764854] [lattice_inspector]: STAGE2_SELECTION {\"tracking_path\": \"RETURN\", \"execution_state\": \"RETURN_GLOBAL\", \"selection_reason\": \"Follow fixed smooth world return with curvature speed envelope\", \"advisory_red_count\": 0, \"selected_index\": 3, \"planner_stop_requested\": false, \"target_speed_mps\": 3.3133224642900947, \"active_path_valid\": true}"
+  },
+  {
+    "time": "08:49:21.798",
+    "at": 1794354561.7988212,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 81,
+    "text": "[INFO] [1794354561.798821110] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=140.69m Y=1417.95m Z=-0.15m | yaw=97.18deg | speed=2.78m/s (9.99km/h) | age=0.03s"
+  },
+  {
+    "time": "08:49:22.798",
+    "at": 1794354562.7988555,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 82,
+    "text": "[INFO] [1794354562.798855631] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=140.63m Y=1419.89m Z=-0.15m | yaw=90.59deg | speed=2.52m/s (9.08km/h) | age=0.03s"
+  },
+  {
+    "time": "08:49:23.104",
+    "at": 1794354563.1046402,
+    "role": "tracker",
+    "source": "/home/a/.ros/log/python3_330160_1794354479967.log",
+    "line": 3,
+    "text": "[WARN] [1794354563.104640139] [path_tracker]: Driving stopped: BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE"
+  },
+  {
+    "time": "08:49:23.451",
+    "at": 1794354563.4513798,
+    "role": "planner",
+    "source": "/home/a/.ros/log/python3_330165_1794354480893.log",
+    "line": 81,
+    "text": "[INFO] [1794354563.451379849] [lattice_inspector]: STAGE2_SELECTION {\"tracking_path\": \"RETURN\", \"execution_state\": \"RETURN_GLOBAL\", \"selection_reason\": \"Follow fixed smooth world return with curvature speed envelope\", \"advisory_red_count\": 0, \"selected_index\": 3, \"planner_stop_requested\": false, \"target_speed_mps\": 2.374355054912226, \"active_path_valid\": true}"
+  },
+  {
+    "time": "08:49:23.798",
+    "at": 1794354563.7988448,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 83,
+    "text": "[INFO] [1794354563.798844738] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=140.64m Y=1421.12m Z=-0.15m | yaw=93.91deg | speed=-0.01m/s (-0.03km/h) | age=0.06s"
+  },
+  {
+    "time": "08:49:24.798",
+    "at": 1794354564.7988114,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 84,
+    "text": "[INFO] [1794354564.798811452] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=140.64m Y=1421.14m Z=-0.15m | yaw=94.12deg | speed=0.10m/s (0.36km/h) | age=0.03s"
+  },
+  {
+    "time": "08:49:25.668",
+    "at": 1794354565.668334,
+    "role": "planner",
+    "source": "/home/a/.ros/log/python3_330165_1794354480893.log",
+    "line": 83,
+    "text": "[INFO] [1794354565.668334091] [lattice_inspector]: STAGE2_SELECTION {\"tracking_path\": \"RETURN\", \"execution_state\": \"RETURN_GLOBAL\", \"selection_reason\": \"Follow fixed smooth world return with curvature speed envelope\", \"advisory_red_count\": 0, \"selected_index\": 3, \"planner_stop_requested\": false, \"target_speed_mps\": 2.374355054912226, \"active_path_valid\": true}"
+  },
+  {
+    "time": "08:49:25.799",
+    "at": 1794354565.799288,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 85,
+    "text": "[INFO] [1794354565.799288115] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=140.48m Y=1422.09m Z=-0.15m | yaw=105.57deg | speed=2.13m/s (7.66km/h) | age=0.04s"
+  },
+  {
+    "time": "08:49:26.798",
+    "at": 1794354566.7988665,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 86,
+    "text": "[INFO] [1794354566.798866491] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=139.72m Y=1423.92m Z=-0.14m | yaw=117.70deg | speed=2.51m/s (9.04km/h) | age=0.07s"
+  },
+  {
+    "time": "08:49:27.798",
+    "at": 1794354567.7985468,
+    "role": "vehicle",
+    "source": "/home/a/.ros/log/python3_330155_1794354479427.log",
+    "line": 87,
+    "text": "[INFO] [1794354567.798546675] [vehicle_state_subscriber]: OK | frame=mgeo_local | X=138.69m Y=1426.11m Z=-0.13m | yaw=114.79deg | speed=3.32m/s (11.95km/h) | age=0.04s"
+  },
+  {
+    "time": "08:49:27.937",
+    "at": 1794354567.937678,
+    "role": "planner",
+    "source": "/home/a/.ros/log/python3_330165_1794354480893.log",
+    "line": 85,
+    "text": "[INFO] [1794354567.937678084] [lattice_inspector]: STAGE2_SELECTION {\"tracking_path\": \"GLOBAL\", \"execution_state\": \"FOLLOW_GLOBAL\", \"selection_reason\": \"Follow safe immutable global path\", \"advisory_red_count\": 0, \"selected_index\": 3, \"planner_stop_requested\": false, \"target_speed_mps\": 8.306180410928995, \"active_path_valid\": true}"
+  }
+]
