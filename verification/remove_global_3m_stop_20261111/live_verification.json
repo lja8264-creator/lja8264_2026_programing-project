@@ -1,0 +1,15 @@
+{
+  "start_global_distance_m": 3.3962634592909993,
+  "moving_samples_beyond_3m": 102,
+  "max_global_distance_while_moving_m": 4.047058154093042,
+  "max_speed_kmh": 22.172115325927734,
+  "travelled_displacement_m": 27.8170600003245,
+  "merge_route_distance_rejection_samples": 0,
+  "route_key": [
+    1794350269,
+    414819410
+  ],
+  "observation_scope": "Original verification route only, before subsequent user route changes",
+  "other_stop_observed": true,
+  "other_stop": "EXECUTION_PATH_WINDOW_EXHAUSTED"
+}

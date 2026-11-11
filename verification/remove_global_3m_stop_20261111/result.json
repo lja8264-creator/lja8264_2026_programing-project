@@ -1,0 +1,13 @@
+{
+  "global_3m_stop_removed": true,
+  "committed_merge_7m_guard_unchanged": true,
+  "tests_passed": 360,
+  "build_passed": true,
+  "installed_source_verified": true,
+  "runtime_applied": true,
+  "live_driving_verified": true,
+  "live_verification": "live_verification.json",
+  "remaining_issue": "Existing execution path window exhaustion still observed; not modified by this task",
+  "production_source": "src/morai_merge/morai_merge/gap.py",
+  "source_sha256": "8b220e2d5198e36ed05add36161a58b2b653c17f8cf9d78aae647484ec405ff2"
+}

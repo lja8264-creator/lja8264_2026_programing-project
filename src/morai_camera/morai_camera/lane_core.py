@@ -81,14 +81,16 @@ class CameraReceiver:
 class LaneDetector:
     """색상 마스크 → 원근 변환 → 슬라이딩 윈도우 → 강건한 2차 피팅.
 
-    src는 평평한 도로 위 사다리꼴이다. 카메라 자세가 바뀌면 화면의
-    ROI는 사용자 지정값으로 고정하고 원근 보정은 BEV_CALIBRATION_X로 분리한다.
-    세로 범위는 영상 아래쪽 ROAD_HEIGHT_RATIO로 고정된다.
+    projection을 지정하면 센서 내부/외부 파라미터로 ROI와 BEV를 계산한다.
+    지정하지 않은 기존 호출은 ROAD_HEIGHT_RATIO와 BEV_CALIBRATION_X를 사용한다.
     색상과 좌우 위치는 별개: 노란색/흰색 모두 어느 쪽에서도 검출한다.
     """
 
-    def __init__(self, controls=False):
+    def __init__(self, controls=False, projection=None):
         self.controls = controls
+        self.projection = projection
+        self.min_lane_width_ratio = .22 if projection is not None else .35
+        self.last_bev = None
         self.previous = [None, None]
         self.missed = [0, 0]
         self.pending = [None, None]
@@ -226,6 +228,16 @@ class LaneDetector:
                 histogram[low:high] = full_histogram[low:high]
         starts = [int(np.argmax(histogram[:mid])),
                   int(np.argmax(histogram[mid:])) + mid]
+        if self.projection is not None:
+            # Wide bright curbs in adjacent lanes can dominate the histogram.
+            # Acquire the nearest supported marking on each side of the car.
+            for side, (low, high) in enumerate(((0, mid), (mid, w))):
+                supported = np.flatnonzero(histogram[low:high] >= max(5, histogram[low:high].max() * .25))
+                bands = np.split(supported, np.flatnonzero(np.diff(supported) > 1) + 1)
+                bands = [band for band in bands if len(band) >= 3]
+                if bands:
+                    band = bands[-1] if side == 0 else bands[0]
+                    starts[side] = low + int(band[np.argmax(histogram[low + band])])
         ys, xs = binary.nonzero()
         debug = cv2.cvtColor(binary, cv2.COLOR_GRAY2BGR)
         margin = max(25, int(w * 0.075))
@@ -296,7 +308,7 @@ class LaneDetector:
                 separation = np.polyval(fits[1][0], t) - np.polyval(fits[0][0], t)
                 measured_width = float(np.median(separation))
                 # BEV 보정의 기준 폭은 화면의 약 60%. 교차/급격한 벌어짐을 제외한다.
-                valid = (np.all((separation >= w * .35) & (separation <= w * .85))
+                valid = (np.all((separation >= w * self.min_lane_width_ratio) & (separation <= w * .85))
                          and np.ptp(separation) <= w * .16)
                 if self.lane_width is not None:
                     valid = valid and abs(measured_width - self.lane_width) <= w * .08
@@ -388,7 +400,7 @@ class LaneDetector:
                 width = right[0] - left[0]
                 t = np.linspace(lo, hi, 20) / (h - 1)
                 separation = np.polyval(width, t)
-                if (np.all((separation >= w * .35) & (separation <= w * .85))
+                if (np.all((separation >= w * self.min_lane_width_ratio) & (separation <= w * .85))
                         and np.ptp(separation) <= w * .16):
                     candidate = ((left[0] + right[0]) / 2, lo, hi)
                     status = 'detected'
@@ -480,13 +492,20 @@ class LaneDetector:
                                             [crop_top, crop_top, h-1, h-1])).astype(np.float32)
         matrix = cv2.getPerspectiveTransform(calibration_src, dst)
         inverse = cv2.getPerspectiveTransform(dst, calibration_src)
-        # 먼저 잘라서 처리하므로 위쪽 60% 픽셀은 블러에도 섞이지 않는다.
+        if self.projection is not None:
+            self.projection.prepare(h, w)
+            src = self.projection.source
+            matrix, inverse = self.projection.matrix, self.projection.inverse
+            crop_top = self.projection.crop_top
+        # 도로 ROI 상단에서 먼저 잘라 하늘/건물이 색상 밝기 기준에 섞이지 않게 한다.
         cropped_masks = self.color_masks(frame[crop_top:, :])
         white, yellow = [np.pad(mask, ((crop_top, 0), (0, 0)))
                          for mask in cropped_masks]
         roi = np.zeros((h, w), np.uint8)
-        # 사용자 지정 60/140/50/50 사다리꼴 내부만 검출에 사용.
+        # 기존 모드에서는 사용자 사다리꼴, 보정 모드에서는 투영된 지면 영역.
         cv2.fillPoly(roi, [src.astype(np.int32)], 255)
+        if self.projection is not None:
+            roi = self.projection.roi
         warped = [cv2.warpPerspective(cv2.bitwise_and(mask, roi), matrix, (w, h),
                                       flags=cv2.INTER_NEAREST) for mask in (white, yellow)]
         binary = cv2.bitwise_or(*warped)
@@ -494,6 +513,7 @@ class LaneDetector:
         bird = np.zeros_like(frame)
         bird[(warped[0] > 0) & (binary > 0)] = (255, 255, 255)
         bird[(warped[1] > 0) & (binary > 0)] = (0, 255, 255)
+        self.last_bev = cv2.warpPerspective(frame, matrix, (w, h))
         if detect:
             fits, debug = self.search(binary)
         else:
@@ -518,11 +538,14 @@ class LaneDetector:
                     cv2.polylines(target, [center_pts], False,
                                   (0, 255, 0), 3, cv2.LINE_AA)
         projected = cv2.warpPerspective(overlay, inverse, (w, h))
+        self.last_bev = cv2.addWeighted(self.last_bev, 1., overlay, .85, 0)
         projected[:crop_top] = 0
         result = cv2.addWeighted(frame, 1, projected, 0.85, 0)
         cv2.polylines(result, [src.astype(np.int32)], True, (0, 180, 0), 1)
         cv2.line(result, (0, crop_top), (w-1, crop_top), (0, 255, 255), 1)
-        cv2.putText(result, f"ROI: bottom {ROAD_HEIGHT_RATIO:.0%}",
+        roi_label = (f"Camera 1 BEV: {self.projection.near:g}-{self.projection.far:g}m"
+                     if self.projection is not None else f"ROI: bottom {ROAD_HEIGHT_RATIO:.0%}")
+        cv2.putText(result, roi_label,
                     (12, crop_top + 20), cv2.FONT_HERSHEY_SIMPLEX,
                     0.55, (0, 255, 255), 1)
         for side, fit in enumerate(fits):

@@ -71,23 +71,33 @@ Visualization Manager:
         Reliability Policy: Reliable
         Durability Policy: Transient Local
     - Class: rviz_default_plugins/Path
-      Name: Dijkstra planned route
+      Name: Original destination route (gray)
       Enabled: true
       Topic:
         Value: /mgeo/planned_path
         Reliability Policy: Reliable
         Durability Policy: Transient Local
+      Color: 90; 95; 100
+      Line Style: Billboards
+      Line Width: 0.1
+    - Class: rviz_default_plugins/Path
+      Name: Active global reference (green)
+      Enabled: true
+      Topic:
+        Value: /planning/active_global_reference
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
       Color: 0; 255; 0
       Line Style: Billboards
-      Line Width: 0.4
+      Line Width: 0.15
     - Class: rviz_default_plugins/Path
-      Name: Actual driving path (cyan)
+      Name: Executor validated path (blue)
       Enabled: true
       Topic:
         Value: /planning/local_path
         Reliability Policy: Reliable
         Durability Policy: Volatile
-      Color: 0; 200; 255
+      Color: 25; 140; 255
       Line Style: Billboards
       Line Width: 0.24
     - Class: rviz_default_plugins/Path
@@ -101,12 +111,19 @@ Visualization Manager:
       Line Style: Billboards
       Line Width: 0.22
     - Class: rviz_default_plugins/MarkerArray
-      Name: Stage 1 lattice (yellow clear, red detected obstacle, blue selected avoidance)
+      Name: Lattice proposals (yellow clear, red blocked)
       Enabled: true
       Topic:
         Value: /planning/lattice_candidates
         Reliability Policy: Reliable
         Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Merge proposals and executor path (only validated path blue)
+      Enabled: true
+      Topic:
+        Value: /merge_advisor/candidate_paths
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
     - Class: rviz_default_plugins/PoseArray
       Name: Selected waypoints (ordered)
       Enabled: true

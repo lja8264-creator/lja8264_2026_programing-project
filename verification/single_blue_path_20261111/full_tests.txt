@@ -1,0 +1,37 @@
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 65%]
+........................................................................ [ 87%]
+......................................F.                                 [100%]
+=================================== FAILURES ===================================
+__ test_advisory_counts_precede_execution_overlay_and_do_not_stop_safe_global __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a1fac0f6060>
+node = (<morai_navigation.lattice_route_planner.LatticeRoutePlanner object at 0x7a1fac1b0bf0>, vehicle_state_interface_msgs.m...oint(x=149.75, y=0.0, z=0.0), orientation=geometry_msgs.msg.Quaternion(x=0.0, y=0.0, z=0.0, w=1.0)))], link_ids=['a']))
+
+    def test_advisory_counts_precede_execution_overlay_and_do_not_stop_safe_global(monkeypatch,node):
+        n,*_=node;original=inspection.inspect_candidates
+        def stale_flags(*args,**kwargs):
+            result=original(*args,**kwargs)
+            for index in (0,1,3):
+                result['paths'][index].update(state='RED',obstacle_blocked=True,blocking_obstacle_ids=[999],
+                    body_sweep_blocked=True,body_sweep_blocking_ids=[999])
+            return result
+        monkeypatch.setattr(inspection,'inspect_candidates',stale_flags)
+        n.tick()
+        assert n.output.message.valid and not n.output.message.blocked
+        trace=n.last_report['stage2_selection']
+>       assert trace['advisory_red_count']==3 and n.last_report['red_count']==0
+E       assert (3 == 3 and 2 == 0)
+
+tests/test_stage2_producer_debug.py:33: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794339101.729301239] [lattice_inspector]: Lattice stage 1: MANUAL DRIVING, visualization/advisory only; no control publishers
+[INFO] [1794339101.734689167] [lattice_inspector]: Executable global/local route planning: command output is ONLY path_tracker -> command bridge
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1794339101.746762489] [lattice_inspector]: NOT_USED_FOR_COLOR: detected obstacle occupancy only
+[INFO] [1794339101.765033418] [lattice_inspector]: STAGE2_SELECTION {"tracking_path": "GLOBAL", "execution_state": "FOLLOW_GLOBAL", "selection_reason": "Follow safe immutable global path", "advisory_red_count": 3, "selected_index": 3, "planner_stop_requested": false, "target_speed_mps": 8.333333333333334, "active_path_valid": true}
+[INFO] [1794339101.774636067] [lattice_inspector]: NORMAL GLOBAL_PATH: Y=4 R=2 B=1 selected=3 / NOT_USED_FOR_COLOR: detected obstacle occupancy only
+=========================== short test summary info ============================
+FAILED tests/test_stage2_producer_debug.py::test_advisory_counts_precede_execution_overlay_and_do_not_stop_safe_global
+1 failed, 327 passed in 63.58s (0:01:03)

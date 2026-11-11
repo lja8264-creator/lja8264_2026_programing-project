@@ -1,0 +1,43 @@
+{
+  "restore": {
+    "run_lattice_follow.sh": {
+      "backup": "verification/body_collision_fix_20261108/before/run_lattice_follow.sh",
+      "sha256": "31c14db39d58024e9d9b22f3422487ef73a5a1c2b2b4e23fd9cc2718a3b1350f"
+    },
+    "src/morai_bringup/config/lattice_follow.yaml": {
+      "backup": "verification/body_collision_fix_20261108/before/lattice_follow.yaml",
+      "sha256": "771e2bd0f6df431b2d8d05f584b2fab931557c20d4f7a69e40ab32c91c229f7d"
+    },
+    "src/morai_navigation/morai_navigation/lattice_route_planner.py": {
+      "backup": "verification/body_collision_fix_20261108/before/lattice_route_planner.py",
+      "sha256": "40d70658b6c9fb464536ef76fa1f7085be9d2985dcd094ed219d5abee4d50147"
+    },
+    "src/morai_navigation/morai_navigation/local_path_executor.py": {
+      "backup": "verification/predictive_speed_20261108/before/local_path_executor.py",
+      "sha256": "d71b5b50fd32ec23cdedc1a9c2368b86277a7f4e36bc2f8d94e48b15235055ff"
+    },
+    "src/morai_navigation/morai_navigation/candidate_handoff.py": {
+      "backup": "verification/predictive_speed_20261108/before/candidate_handoff.py",
+      "sha256": "341384d01d969cd54956f651d7c36d1b9b57ede2125566bab57792faaa6fe246"
+    },
+    "src/morai_navigation/morai_navigation/local_route_core.py": {
+      "backup": "verification/predictive_speed_20261108/before/local_route_core.py",
+      "sha256": "9fd48ac1576028fcfc420718ec77782c40e76eb01d7084cd17161ece28b52ba2"
+    },
+    "src/morai_navigation/morai_navigation/lattice_inspection.py": {
+      "backup": "verification/predictive_speed_20261108/before/lattice_inspection.py",
+      "sha256": "6bac8fc4dea94e62ee35fb47bde93a234a708dcfe7e0b9a470f72fbb267a62f0"
+    },
+    "src/morai_navigation/morai_navigation/lattice_inspector.py": {
+      "backup": "verification/predictive_speed_20261108/before/lattice_inspector.py",
+      "sha256": "d30a0eaf7ab34b448105af40eeb85bd0b80e8eaee2bfadd2a46fd2a4bb32a5f3"
+    }
+  },
+  "archived_and_removed": [
+    "src/morai_navigation/morai_navigation/execution_speed_preview.py",
+    "tests/test_execution_speed_preview.py",
+    "tests/test_follow_collision_restore.py",
+    "tests/fixtures/execution_controller_forecast.json"
+  ],
+  "restored_at": 1794087930.9218698
+}

@@ -1,0 +1,2296 @@
+[
+  {
+    "case": "1794318937279402204",
+    "time": 1794318937.2852645,
+    "selection": {
+      "stamp_s": 1794318937.2250009,
+      "phase": "BRAKE_FOR_END",
+      "reason": null,
+      "committed": false,
+      "route_stamp": [
+        1794318795,
+        199969739
+      ],
+      "target_speed_mps": 0.0,
+      "valid": false,
+      "final_validator": "local_path_executor",
+      "prefix": {
+        "model": "CHECKED_COLLISION_PREFIX",
+        "accepted": false,
+        "terminal": false,
+        "source_geometry_digest": "aa192e6fe94c818fcd6a8f7f663b50b03541051d5cec2105ad6602e288f62b7e",
+        "source_point_count": 95,
+        "source_length_m": 23.464144531462143,
+        "source_target_speed_mps": 16.666666666666668,
+        "original_validation_reason": "FULL_BODY_COLLISION",
+        "prediction_approach_enabled": true,
+        "prediction_only_hit": false,
+        "first_collision_index": 0,
+        "first_collision_station_m": 0.0,
+        "collision_obstacle_ids": [
+          1610612741
+        ],
+        "collision_source_ids": [
+          5
+        ],
+        "reason": "INSUFFICIENT_CLEAR_PREFIX"
+      },
+      "processing_ms": 57.27756400301587
+    },
+    "pose": [
+      197.59603881835938,
+      1668.179443359375,
+      -1.532417778641874,
+      5.929822391933865
+    ],
+    "route_distance": 0.13885080314833645,
+    "route_heading": -1.5562212532354718,
+    "geometry": [
+      true,
+      "VALIDATED"
+    ],
+    "validation": [
+      false,
+      "FULL_BODY_COLLISION"
+    ],
+    "current_body_ids": [],
+    "prefix": {
+      "model": "CHECKED_COLLISION_PREFIX",
+      "accepted": false,
+      "terminal": false,
+      "source_geometry_digest": "c2c226c57ebe0556be439150e9562fc356665f3bd07b8325180d06e518ab2319",
+      "source_point_count": 93,
+      "source_length_m": 22.886381628755608,
+      "source_target_speed_mps": 16.666666666666668,
+      "original_validation_reason": "FULL_BODY_COLLISION",
+      "prediction_approach_enabled": true,
+      "prediction_only_hit": false,
+      "first_collision_index": 0,
+      "first_collision_station_m": 0.0,
+      "collision_obstacle_ids": [
+        1610612741
+      ],
+      "collision_source_ids": [
+        5
+      ],
+      "reason": "INSUFFICIENT_CLEAR_PREFIX"
+    },
+    "prefix_speed": 16.666666666666668,
+    "collision_objects": [
+      {
+        "id": 1610612741,
+        "source_id": 5,
+        "center": [
+          202.16856315831703,
+          1657.3000184057737,
+          -0.16296033561229706
+        ],
+        "size": [
+          7.458400776423787,
+          66.32390446510794,
+          1.4769999980926514
+        ],
+        "yaw": 0.0,
+        "polygon": [
+          [
+            205.89776354652892,
+            1624.5816592704746
+          ],
+          [
+            204.2289156345069,
+            1684.0816299644332
+          ],
+          [
+            204.0545300317677,
+            1690.261670031739
+          ],
+          [
+            204.01646434409275,
+            1690.3535687311849
+          ],
+          [
+            203.94612812462498,
+            1690.4239049506525
+          ],
+          [
+            203.854229425179,
+            1690.4619706383276
+          ],
+          [
+            203.75475898968168,
+            1690.4619706383276
+          ],
+          [
+            200.72883172684257,
+            1690.3770997999789
+          ],
+          [
+            198.63966337669385,
+            1690.318148583159
+          ],
+          [
+            198.54776467724787,
+            1690.280082895484
+          ],
+          [
+            198.4774284577801,
+            1690.2097466760163
+          ],
+          [
+            198.43936277010513,
+            1690.1178479765704
+          ],
+          [
+            198.43936277010513,
+            1690.0183775410728
+          ],
+          [
+            200.10821068212715,
+            1630.5184068471142
+          ],
+          [
+            200.28259628486632,
+            1624.3383667798082
+          ],
+          [
+            200.32066197254127,
+            1624.2464680803623
+          ],
+          [
+            200.39099819200905,
+            1624.1761318608947
+          ],
+          [
+            200.48289689145503,
+            1624.1380661732196
+          ],
+          [
+            200.58236732695235,
+            1624.1380661732196
+          ],
+          [
+            203.60829458979146,
+            1624.2229370115683
+          ],
+          [
+            205.6974629399402,
+            1624.2818882283884
+          ],
+          [
+            205.7893616393862,
+            1624.3199539160635
+          ],
+          [
+            205.85969785885396,
+            1624.3902901355311
+          ],
+          [
+            205.89776354652892,
+            1624.482188834977
+          ]
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "velocity_uncertainty": 0.0,
+        "turn_rate": 0.0,
+        "extra_padding": 0.0,
+        "partial": false,
+        "surface_only": false,
+        "last_observed": 1794318937.059559
+      }
+    ]
+  },
+  {
+    "case": "1794318938329741189",
+    "time": 1794318938.3376975,
+    "selection": {
+      "stamp_s": 1794318938.2220013,
+      "phase": "BRAKE_FOR_END",
+      "reason": null,
+      "committed": false,
+      "route_stamp": [
+        1794318795,
+        199969739
+      ],
+      "target_speed_mps": 0.0,
+      "valid": false,
+      "final_validator": "local_path_executor",
+      "prefix": null,
+      "processing_ms": 44.70951600524131
+    },
+    "pose": [
+      197.62942504882812,
+      1665.5994873046875,
+      -1.520825038416759,
+      0.004661261207527584
+    ],
+    "route_distance": 0.147891600240856,
+    "route_heading": -1.5523091276913303,
+    "geometry": [
+      true,
+      "VALIDATED"
+    ],
+    "validation": [
+      false,
+      "CURRENT_BODY_OCCUPIED"
+    ],
+    "current_body_ids": [
+      1610612741
+    ],
+    "prefix": {
+      "model": "CHECKED_COLLISION_PREFIX",
+      "accepted": false,
+      "terminal": false,
+      "source_geometry_digest": "c5d29802401753fd338842645e6af4049ef503cf5ad66a81aebe4b0158345d11",
+      "source_point_count": 83,
+      "source_length_m": 20.306785179192396,
+      "source_target_speed_mps": 16.666666666666668,
+      "original_validation_reason": "CURRENT_BODY_OCCUPIED",
+      "reason": "NOT_FULL_BODY_COLLISION"
+    },
+    "prefix_speed": 16.666666666666668,
+    "collision_objects": [
+      {
+        "id": 1610612741,
+        "source_id": 5,
+        "center": [
+          202.278999078038,
+          1640.5572439355815,
+          -0.14715760946273804
+        ],
+        "size": [
+          7.597757520394907,
+          66.6382520937384,
+          1.4769999980926514
+        ],
+        "yaw": 0.0,
+        "polygon": [
+          [
+            206.07787783823545,
+            1607.687976559258
+          ],
+          [
+            204.34948747513408,
+            1667.496186498159
+          ],
+          [
+            204.17051001556933,
+            1673.6760952872041
+          ],
+          [
+            204.13244925215827,
+            1673.7679820984254
+          ],
+          [
+            204.06212213154382,
+            1673.83830921904
+          ],
+          [
+            203.9702353203226,
+            1673.8763699824508
+          ],
+          [
+            203.870777752547,
+            1673.8763699824508
+          ],
+          [
+            200.76951898449664,
+            1673.7867470732608
+          ],
+          [
+            198.6803950130873,
+            1673.7262435749274
+          ],
+          [
+            198.58850820186606,
+            1673.6881828115165
+          ],
+          [
+            198.5181810812516,
+            1673.617855690902
+          ],
+          [
+            198.48012031784054,
+            1673.5259688796807
+          ],
+          [
+            198.48012031784054,
+            1673.4265113119052
+          ],
+          [
+            200.2085106809419,
+            1613.6183013730042
+          ],
+          [
+            200.38748814050666,
+            1607.438392583959
+          ],
+          [
+            200.42554890391773,
+            1607.3465057727378
+          ],
+          [
+            200.49587602453218,
+            1607.2761786521232
+          ],
+          [
+            200.5877628357534,
+            1607.2381178887124
+          ],
+          [
+            200.68722040352898,
+            1607.2381178887124
+          ],
+          [
+            203.78847917157935,
+            1607.3277407979024
+          ],
+          [
+            205.8776031429887,
+            1607.3882442962358
+          ],
+          [
+            205.96948995420993,
+            1607.4263050596467
+          ],
+          [
+            206.03981707482438,
+            1607.4966321802613
+          ],
+          [
+            206.07787783823545,
+            1607.5885189914825
+          ]
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "velocity_uncertainty": 0.0,
+        "turn_rate": 0.0,
+        "extra_padding": 0.0,
+        "partial": false,
+        "surface_only": false,
+        "last_observed": 1794318938.0717373
+      }
+    ]
+  },
+  {
+    "case": "1794318939379321481",
+    "time": 1794318939.3853831,
+    "selection": {
+      "stamp_s": 1794318939.3239136,
+      "phase": "BRAKE_FOR_END",
+      "reason": null,
+      "committed": false,
+      "route_stamp": [
+        1794318795,
+        199969739
+      ],
+      "target_speed_mps": 0.0,
+      "valid": false,
+      "final_validator": "local_path_executor",
+      "prefix": {
+        "model": "CHECKED_COLLISION_PREFIX",
+        "accepted": false,
+        "terminal": false,
+        "source_geometry_digest": "1c71b4c0180e80ccb9e8ab87f8e4b00babc2be3ff7d86a394bd61968b74a711d",
+        "source_point_count": 83,
+        "source_length_m": 20.306297263548625,
+        "source_target_speed_mps": 16.666666666666668,
+        "original_validation_reason": "FULL_BODY_COLLISION",
+        "prediction_approach_enabled": true,
+        "prediction_only_hit": false,
+        "first_collision_index": 14,
+        "first_collision_station_m": 3.4669287585078683,
+        "collision_obstacle_ids": [
+          1610612741
+        ],
+        "collision_source_ids": [
+          5
+        ],
+        "prefix_validation_reason": "VALIDATED",
+        "reason": "FINITE_PATH_BRAKING_LIMIT"
+      },
+      "processing_ms": 57.301935987197794
+    },
+    "pose": [
+      197.62940979003906,
+      1665.5989990234375,
+      -1.5208223752556684,
+      1.65721646933687e-05
+    ],
+    "route_distance": 0.14791588286094076,
+    "route_heading": -1.5523091276913303,
+    "geometry": [
+      true,
+      "VALIDATED"
+    ],
+    "validation": [
+      false,
+      "FULL_BODY_COLLISION"
+    ],
+    "current_body_ids": [],
+    "prefix": {
+      "model": "CHECKED_COLLISION_PREFIX",
+      "accepted": false,
+      "terminal": false,
+      "source_geometry_digest": "1c71b4c0180e80ccb9e8ab87f8e4b00babc2be3ff7d86a394bd61968b74a711d",
+      "source_point_count": 83,
+      "source_length_m": 20.306297263548625,
+      "source_target_speed_mps": 16.666666666666668,
+      "original_validation_reason": "FULL_BODY_COLLISION",
+      "prediction_approach_enabled": true,
+      "prediction_only_hit": false,
+      "first_collision_index": 14,
+      "first_collision_station_m": 3.4669287585078683,
+      "collision_obstacle_ids": [
+        1610612741
+      ],
+      "collision_source_ids": [
+        5
+      ],
+      "prefix_validation_reason": "VALIDATED",
+      "reason": "FINITE_PATH_BRAKING_LIMIT"
+    },
+    "prefix_speed": 16.666666666666668,
+    "collision_objects": [
+      {
+        "id": 1610612741,
+        "source_id": 5,
+        "center": [
+          202.36663256667924,
+          1622.7263974625446,
+          -0.14371523261070251
+        ],
+        "size": [
+          7.531626901854025,
+          72.03620884723341,
+          1.4769999980926514
+        ],
+        "yaw": 0.0,
+        "polygon": [
+          [
+            206.13244601760624,
+            1587.1509689482743
+          ],
+          [
+            204.26908378534242,
+            1652.3642647136908
+          ],
+          [
+            204.09154147626796,
+            1658.5442148996094
+          ],
+          [
+            204.0534783769829,
+            1658.6361073501294
+          ],
+          [
+            203.98314694023605,
+            1658.706438786876
+          ],
+          [
+            203.89125448971612,
+            1658.7445018861613
+          ],
+          [
+            203.79179081800754,
+            1658.7445018861613
+          ],
+          [
+            200.89024406796545,
+            1658.6615949794375
+          ],
+          [
+            198.80110610230406,
+            1658.6015766350756
+          ],
+          [
+            198.70921365178413,
+            1658.5635135357904
+          ],
+          [
+            198.63888221503728,
+            1658.4931820990437
+          ],
+          [
+            198.60081911575222,
+            1658.4012896485237
+          ],
+          [
+            198.60081911575222,
+            1658.301825976815
+          ],
+          [
+            200.46418134801604,
+            1593.0885302113986
+          ],
+          [
+            200.6417236570905,
+            1586.9085800254798
+          ],
+          [
+            200.67978675637556,
+            1586.8166875749598
+          ],
+          [
+            200.7501181931224,
+            1586.746356138213
+          ],
+          [
+            200.84201064364234,
+            1586.7082930389279
+          ],
+          [
+            200.94147431535092,
+            1586.7082930389279
+          ],
+          [
+            203.843021065393,
+            1586.7911999456517
+          ],
+          [
+            205.9321590310544,
+            1586.8512182900138
+          ],
+          [
+            206.02405148157433,
+            1586.889281389299
+          ],
+          [
+            206.09438291832117,
+            1586.9596128260457
+          ],
+          [
+            206.13244601760624,
+            1587.0515052765656
+          ]
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "velocity_uncertainty": 0.0,
+        "turn_rate": 0.0,
+        "extra_padding": 0.0,
+        "partial": false,
+        "surface_only": false,
+        "last_observed": 1794318939.2336686
+      }
+    ]
+  },
+  {
+    "case": "1794318942880790793",
+    "time": 1794318942.888387,
+    "selection": {
+      "stamp_s": 1794318942.825282,
+      "phase": "BRAKE_FOR_END",
+      "reason": null,
+      "committed": false,
+      "route_stamp": [
+        1794318795,
+        199969739
+      ],
+      "target_speed_mps": 0.0,
+      "valid": false,
+      "final_validator": "local_path_executor",
+      "prefix": {
+        "model": "CHECKED_COLLISION_PREFIX",
+        "accepted": false,
+        "terminal": false,
+        "source_geometry_digest": "86e56d8801b36ed64e8a1aa5047b1d15254edbd829a7fd9ffa2b3ea7d4faca6a",
+        "source_point_count": 59,
+        "source_length_m": 14.271286031783971,
+        "source_target_speed_mps": 16.666666666666668,
+        "original_validation_reason": "FULL_BODY_COLLISION",
+        "prediction_approach_enabled": true,
+        "prediction_only_hit": false,
+        "first_collision_index": 20,
+        "first_collision_station_m": 4.921133102327981,
+        "collision_obstacle_ids": [
+          1610612743
+        ],
+        "collision_source_ids": [
+          7
+        ],
+        "prefix_validation_reason": "VALIDATED",
+        "reason": "FINITE_PATH_BRAKING_LIMIT"
+      },
+      "processing_ms": 58.3114829933038
+    },
+    "pose": [
+      197.84547424316406,
+      1659.196533203125,
+      -1.5228772703527738,
+      4.2464513248867455
+    ],
+    "route_distance": 0.08225926126552875,
+    "route_heading": -1.5431168560539343,
+    "geometry": [
+      true,
+      "VALIDATED"
+    ],
+    "validation": [
+      false,
+      "FULL_BODY_COLLISION"
+    ],
+    "current_body_ids": [],
+    "prefix": {
+      "model": "CHECKED_COLLISION_PREFIX",
+      "accepted": false,
+      "terminal": false,
+      "source_geometry_digest": "20e2e161dd164be47ae8162653f32b5700e229c9bec7348feac9892f940de5e3",
+      "source_point_count": 57,
+      "source_length_m": 13.901584412696387,
+      "source_target_speed_mps": 16.666666666666668,
+      "original_validation_reason": "FULL_BODY_COLLISION",
+      "prediction_approach_enabled": true,
+      "prediction_only_hit": false,
+      "first_collision_index": 18,
+      "first_collision_station_m": 4.468366407630324,
+      "collision_obstacle_ids": [
+        1610612743
+      ],
+      "collision_source_ids": [
+        7
+      ],
+      "prefix_validation_reason": "VALIDATED",
+      "reason": "FINITE_PATH_BRAKING_LIMIT"
+    },
+    "prefix_speed": 16.666666666666668,
+    "collision_objects": [
+      {
+        "id": 1610612743,
+        "source_id": 7,
+        "center": [
+          202.24689152797467,
+          1653.0315549588458,
+          -0.15739598870277405
+        ],
+        "size": [
+          7.4935626074289985,
+          66.21950965311385,
+          1.4769999980926514
+        ],
+        "yaw": 0.0,
+        "polygon": [
+          [
+            205.99367283168917,
+            1620.3665154097655
+          ],
+          [
+            204.32128069305483,
+            1679.760982206398
+          ],
+          [
+            204.1471255086282,
+            1685.9410287712458
+          ],
+          [
+            204.10906354435375,
+            1686.0329184816078
+          ],
+          [
+            204.0387342048331,
+            1686.1032478211284
+          ],
+          [
+            203.9468444944712,
+            1686.1413097854029
+          ],
+          [
+            203.84738378868835,
+            1686.1413097854029
+          ],
+          [
+            200.78956178506598,
+            1686.0552095515595
+          ],
+          [
+            198.70039123841715,
+            1685.9963362278663
+          ],
+          [
+            198.60850152805526,
+            1685.9582742635919
+          ],
+          [
+            198.53817218853462,
+            1685.8879449240712
+          ],
+          [
+            198.50011022426017,
+            1685.7960552137092
+          ],
+          [
+            198.50011022426017,
+            1685.6965945079264
+          ],
+          [
+            200.1725023628945,
+            1626.302127711294
+          ],
+          [
+            200.34665754732112,
+            1620.1220811464461
+          ],
+          [
+            200.38471951159556,
+            1620.0301914360841
+          ],
+          [
+            200.4550488511162,
+            1619.9598620965635
+          ],
+          [
+            200.5469385614781,
+            1619.921800132289
+          ],
+          [
+            200.64639926726096,
+            1619.921800132289
+          ],
+          [
+            203.70422127088332,
+            1620.0079003661324
+          ],
+          [
+            205.79339181753218,
+            1620.0667736898256
+          ],
+          [
+            205.88528152789408,
+            1620.1048356541
+          ],
+          [
+            205.95561086741472,
+            1620.1751649936207
+          ],
+          [
+            205.99367283168917,
+            1620.2670547039827
+          ]
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "velocity_uncertainty": 0.0,
+        "turn_rate": 0.0,
+        "extra_padding": 0.0,
+        "partial": false,
+        "surface_only": false,
+        "last_observed": 1794318942.7213867
+      }
+    ]
+  },
+  {
+    "case": "1794318943929065053",
+    "time": 1794318943.9376957,
+    "selection": {
+      "stamp_s": 1794318943.8241234,
+      "phase": "BRAKE_FOR_END",
+      "reason": null,
+      "committed": false,
+      "route_stamp": [
+        1794318795,
+        199969739
+      ],
+      "target_speed_mps": 0.0,
+      "valid": false,
+      "final_validator": "local_path_executor",
+      "prefix": null,
+      "processing_ms": 44.35862900572829
+    },
+    "pose": [
+      197.874755859375,
+      1657.8922119140625,
+      -1.5221049536366509,
+      0.0
+    ],
+    "route_distance": 0.08998977222605979,
+    "route_heading": -1.541939509733345,
+    "geometry": [
+      true,
+      "VALIDATED"
+    ],
+    "validation": [
+      false,
+      "CURRENT_BODY_OCCUPIED"
+    ],
+    "current_body_ids": [
+      1610612743
+    ],
+    "prefix": {
+      "model": "CHECKED_COLLISION_PREFIX",
+      "accepted": false,
+      "terminal": false,
+      "source_geometry_digest": "33330f8dc81363e5ce581c4a8f11b8b49cf5f8a043137503225c919b46df15c8",
+      "source_point_count": 52,
+      "source_length_m": 12.597057902950604,
+      "source_target_speed_mps": 16.666666666666668,
+      "original_validation_reason": "CURRENT_BODY_OCCUPIED",
+      "reason": "NOT_FULL_BODY_COLLISION"
+    },
+    "prefix_speed": 16.666666666666668,
+    "collision_objects": [
+      {
+        "id": 1610612743,
+        "source_id": 7,
+        "center": [
+          202.35563116922583,
+          1636.7920470742013,
+          -0.14526453614234924
+        ],
+        "size": [
+          7.562331691785971,
+          66.52838042969006,
+          1.4769999980926514
+        ],
+        "yaw": 0.0,
+        "polygon": [
+          [
+            206.13679701511882,
+            1603.9769559695828
+          ],
+          [
+            204.40954831279575,
+            1663.6760620848088
+          ],
+          [
+            204.2301725677614,
+            1669.855959326191
+          ],
+          [
+            204.19211118336486,
+            1669.947847636604
+          ],
+          [
+            204.12178291531885,
+            1670.0181759046498
+          ],
+          [
+            204.02989460490602,
+            1670.0562372890463
+          ],
+          [
+            203.93043541441716,
+            1670.0562372890463
+          ],
+          [
+            200.86386335389926,
+            1669.9675134712743
+          ],
+          [
+            198.77474328618823,
+            1669.9068753321637
+          ],
+          [
+            198.6828549757754,
+            1669.8688139477672
+          ],
+          [
+            198.6125267077294,
+            1669.7984856797214
+          ],
+          [
+            198.57446532333284,
+            1669.7065973693084
+          ],
+          [
+            198.57446532333284,
+            1669.6071381788197
+          ],
+          [
+            200.3017140256559,
+            1609.9080320635937
+          ],
+          [
+            200.48108977069026,
+            1603.7281348222116
+          ],
+          [
+            200.5191511550868,
+            1603.6362465117986
+          ],
+          [
+            200.58947942313281,
+            1603.5659182437528
+          ],
+          [
+            200.68136773354564,
+            1603.5278568593562
+          ],
+          [
+            200.7808269240345,
+            1603.5278568593562
+          ],
+          [
+            203.8473989845524,
+            1603.6165806771282
+          ],
+          [
+            205.93651905226344,
+            1603.6772188162388
+          ],
+          [
+            206.02840736267626,
+            1603.7152802006353
+          ],
+          [
+            206.09873563072227,
+            1603.7856084686812
+          ],
+          [
+            206.13679701511882,
+            1603.8774967790941
+          ]
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "velocity_uncertainty": 0.0,
+        "turn_rate": 0.0,
+        "extra_padding": 0.0,
+        "partial": false,
+        "surface_only": false,
+        "last_observed": 1794318943.6565902
+      }
+    ]
+  },
+  {
+    "case": "1794318944980628175",
+    "time": 1794318944.9886446,
+    "selection": {
+      "stamp_s": 1794318944.9378922,
+      "phase": "BRAKE_FOR_END",
+      "reason": null,
+      "committed": false,
+      "route_stamp": [
+        1794318795,
+        199969739
+      ],
+      "target_speed_mps": 0.0,
+      "valid": false,
+      "final_validator": "local_path_executor",
+      "prefix": null,
+      "processing_ms": 67.36499498947524
+    },
+    "pose": [
+      197.874755859375,
+      1657.8922119140625,
+      -1.5221060189010867,
+      1.0510279429985934e-05
+    ],
+    "route_distance": 0.08998977222605979,
+    "route_heading": -1.541939509733345,
+    "geometry": [
+      true,
+      "VALIDATED"
+    ],
+    "validation": [
+      false,
+      "CURRENT_BODY_OCCUPIED"
+    ],
+    "current_body_ids": [
+      1610612743
+    ],
+    "prefix": {
+      "model": "CHECKED_COLLISION_PREFIX",
+      "accepted": false,
+      "terminal": false,
+      "source_geometry_digest": "33330f8dc81363e5ce581c4a8f11b8b49cf5f8a043137503225c919b46df15c8",
+      "source_point_count": 52,
+      "source_length_m": 12.597057902950604,
+      "source_target_speed_mps": 16.666666666666668,
+      "original_validation_reason": "CURRENT_BODY_OCCUPIED",
+      "reason": "NOT_FULL_BODY_COLLISION"
+    },
+    "prefix_speed": 16.666666666666668,
+    "collision_objects": [
+      {
+        "id": 1610612743,
+        "source_id": 7,
+        "center": [
+          202.42485220187373,
+          1621.1523165615517,
+          -0.14317281544208527
+        ],
+        "size": [
+          7.7474582740535425,
+          117.44610322377298,
+          1.4769999980926514
+        ],
+        "yaw": 0.0,
+        "polygon": [
+          [
+            206.2985813389005,
+            1562.8409950344142
+          ],
+          [
+            203.15393697355339,
+            1673.4950307096497
+          ],
+          [
+            202.97742495044133,
+            1679.675010408455
+          ],
+          [
+            202.93934840022519,
+            1679.7669353323952
+          ],
+          [
+            202.86899210939848,
+            1679.837291623222
+          ],
+          [
+            202.77706718545824,
+            1679.8753681734381
+          ],
+          [
+            202.67756836477287,
+            1679.8753681734381
+          ],
+          [
+            200.84062877235047,
+            1679.8231647295822
+          ],
+          [
+            198.75148082983006,
+            1679.7634946743576
+          ],
+          [
+            198.65955590588982,
+            1679.7254181241415
+          ],
+          [
+            198.5891996150631,
+            1679.6550618333147
+          ],
+          [
+            198.55112306484696,
+            1679.5631369093744
+          ],
+          [
+            198.55112306484696,
+            1679.463638088689
+          ],
+          [
+            201.69576743019408,
+            1568.8096024134536
+          ],
+          [
+            201.87227945330616,
+            1562.6296227146483
+          ],
+          [
+            201.9103560035223,
+            1562.537697790708
+          ],
+          [
+            201.98071229434902,
+            1562.4673414998813
+          ],
+          [
+            202.07263721828926,
+            1562.4292649496651
+          ],
+          [
+            202.17213603897463,
+            1562.4292649496651
+          ],
+          [
+            204.00907563139702,
+            1562.481468393521
+          ],
+          [
+            206.0982235739174,
+            1562.5411384487456
+          ],
+          [
+            206.19014849785765,
+            1562.5792149989618
+          ],
+          [
+            206.26050478868436,
+            1562.6495712897886
+          ],
+          [
+            206.2985813389005,
+            1562.7414962137289
+          ]
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "velocity_uncertainty": 0.0,
+        "turn_rate": 0.0,
+        "extra_padding": 0.0,
+        "partial": false,
+        "surface_only": false,
+        "last_observed": 1794318944.7868433
+      }
+    ]
+  },
+  {
+    "case": "1794318947435731662",
+    "time": 1794318947.4413838,
+    "selection": {
+      "stamp_s": 1794318947.3239393,
+      "phase": "BRAKE_FOR_END",
+      "reason": null,
+      "committed": false,
+      "route_stamp": [
+        1794318795,
+        199969739
+      ],
+      "target_speed_mps": 1.1285264084499522,
+      "valid": true,
+      "final_validator": "local_path_executor",
+      "prefix": {
+        "model": "CHECKED_COLLISION_PREFIX",
+        "accepted": true,
+        "terminal": false,
+        "source_geometry_digest": "4a0a7a6ca2494149ebd4b0458475216f8b5883cd04531a9a3d5f5369ee7a9b25",
+        "source_point_count": 51,
+        "source_length_m": 12.486090763988361,
+        "source_target_speed_mps": 16.666666666666668,
+        "original_validation_reason": "FULL_BODY_COLLISION",
+        "prediction_approach_enabled": true,
+        "prediction_only_hit": false,
+        "first_collision_index": 20,
+        "first_collision_station_m": 4.994436300102487,
+        "collision_obstacle_ids": [
+          1610612745
+        ],
+        "collision_source_ids": [
+          9
+        ],
+        "prefix_validation_reason": "VALIDATED",
+        "reason": "FULLY_VALIDATED_BRAKING_PREFIX",
+        "prefix_point_count": 20,
+        "prefix_length_m": 4.744714484256844,
+        "prefix_end_xy": [
+          198.10602063663117,
+          1653.291296986091
+        ],
+        "prefix_geometry_digest": "3f6f9130206cde6c7568b760bf5399891e2b147ad397945ce91e0300bb99676c",
+        "target_speed_mps": 1.1285264084499522
+      },
+      "processing_ms": 62.361757998587564
+    },
+    "pose": [
+      197.8804931640625,
+      1657.679931640625,
+      -1.5169267032131009,
+      1.0942018032073975
+    ],
+    "route_distance": 0.090437688731082,
+    "route_heading": -1.5415875637167977,
+    "geometry": [
+      true,
+      "VALIDATED"
+    ],
+    "validation": [
+      false,
+      "FULL_BODY_COLLISION"
+    ],
+    "current_body_ids": [],
+    "prefix": {
+      "model": "CHECKED_COLLISION_PREFIX",
+      "accepted": true,
+      "terminal": false,
+      "source_geometry_digest": "e38246d8d949bbf1c94d381c85651809e174c6940116b7dd6c99b33973281879",
+      "source_point_count": 51,
+      "source_length_m": 12.384732289433536,
+      "source_target_speed_mps": 16.666666666666668,
+      "original_validation_reason": "FULL_BODY_COLLISION",
+      "prediction_approach_enabled": true,
+      "prediction_only_hit": false,
+      "first_collision_index": 20,
+      "first_collision_station_m": 4.953892910312478,
+      "collision_obstacle_ids": [
+        1610612745
+      ],
+      "collision_source_ids": [
+        9
+      ],
+      "prefix_validation_reason": "VALIDATED",
+      "reason": "FULLY_VALIDATED_BRAKING_PREFIX",
+      "prefix_point_count": 20,
+      "prefix_length_m": 4.706198264956057,
+      "prefix_end_xy": [
+        198.10804032596693,
+        1653.2284871955812
+      ],
+      "prefix_geometry_digest": "25551d15e2bb774129e92e95e89029964cee7e8a4320d7d892fcb107ebb20e95",
+      "target_speed_mps": 0.2799711664905778
+    },
+    "prefix_speed": 0.2799711664905778,
+    "collision_objects": [
+      {
+        "id": 1610612745,
+        "source_id": 9,
+        "center": [
+          202.26853252489718,
+          1653.4077970365383,
+          -0.15800043940544128
+        ],
+        "size": [
+          7.551898941610887,
+          66.73088104451222,
+          1.4769999980926514
+        ],
+        "yaw": 0.0,
+        "polygon": [
+          [
+            206.04448199570263,
+            1620.4883771868417
+          ],
+          [
+            204.35574031843137,
+            1680.3929167502683
+          ],
+          [
+            204.18149955003182,
+            1686.5729609027462
+          ],
+          [
+            204.14343841398457,
+            1686.6648486135907
+          ],
+          [
+            204.0731106048282,
+            1686.7351764227471
+          ],
+          [
+            203.9812228939836,
+            1686.7732375587943
+          ],
+          [
+            203.8817643524627,
+            1686.7732375587943
+          ],
+          [
+            200.78202944128492,
+            1686.6858543392395
+          ],
+          [
+            198.69285971013994,
+            1686.626952083804
+          ],
+          [
+            198.60097199929535,
+            1686.588890947757
+          ],
+          [
+            198.530644190139,
+            1686.5185631386005
+          ],
+          [
+            198.49258305409174,
+            1686.426675427756
+          ],
+          [
+            198.49258305409174,
+            1686.327216886235
+          ],
+          [
+            200.181324731363,
+            1626.4226773228083
+          ],
+          [
+            200.35556549976255,
+            1620.2426331703302
+          ],
+          [
+            200.3936266358098,
+            1620.1507454594857
+          ],
+          [
+            200.46395444496616,
+            1620.0804176503293
+          ],
+          [
+            200.55584215581075,
+            1620.0423565142821
+          ],
+          [
+            200.65530069733165,
+            1620.0423565142821
+          ],
+          [
+            203.75503560850944,
+            1620.129739733837
+          ],
+          [
+            205.84420533965442,
+            1620.1886419892726
+          ],
+          [
+            205.936093050499,
+            1620.2267031253198
+          ],
+          [
+            206.00642085965538,
+            1620.2970309344762
+          ],
+          [
+            206.04448199570263,
+            1620.3889186453207
+          ]
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "velocity_uncertainty": 0.0,
+        "turn_rate": 0.0,
+        "extra_padding": 0.0,
+        "partial": false,
+        "surface_only": false,
+        "last_observed": 1794318947.1863544
+      }
+    ]
+  },
+  {
+    "case": "1794318948479237168",
+    "time": 1794318948.4837432,
+    "selection": {
+      "stamp_s": 1794318948.4255426,
+      "phase": "BRAKE_FOR_END",
+      "reason": null,
+      "committed": false,
+      "route_stamp": [
+        1794318795,
+        199969739
+      ],
+      "target_speed_mps": 0.0,
+      "valid": false,
+      "final_validator": "local_path_executor",
+      "prefix": null,
+      "processing_ms": 44.19391800183803
+    },
+    "pose": [
+      197.88983154296875,
+      1657.3660888671875,
+      -1.5130422164471111,
+      0.0
+    ],
+    "route_distance": 0.09029513176593794,
+    "route_heading": -1.5412543135864185,
+    "geometry": [
+      true,
+      "VALIDATED"
+    ],
+    "validation": [
+      false,
+      "CURRENT_BODY_OCCUPIED"
+    ],
+    "current_body_ids": [
+      1610612745
+    ],
+    "prefix": {
+      "model": "CHECKED_COLLISION_PREFIX",
+      "accepted": false,
+      "terminal": false,
+      "source_geometry_digest": "35fafe13da767dce1dedf1602d4e5a61975bdd19b183267854ab03da2f28b67d",
+      "source_point_count": 50,
+      "source_length_m": 12.070780748988803,
+      "source_target_speed_mps": 16.666666666666668,
+      "original_validation_reason": "CURRENT_BODY_OCCUPIED",
+      "reason": "NOT_FULL_BODY_COLLISION"
+    },
+    "prefix_speed": 16.666666666666668,
+    "collision_objects": [
+      {
+        "id": 1610612745,
+        "source_id": 9,
+        "center": [
+          202.38513855577935,
+          1635.1568560580117,
+          -0.1448802649974823
+        ],
+        "size": [
+          7.569442778325964,
+          69.989728451372,
+          1.4769999980926514
+        ],
+        "yaw": 0.0,
+        "polygon": [
+          [
+            206.16985994494232,
+            1600.6083628314118
+          ],
+          [
+            204.3434393676302,
+            1663.7715434384982
+          ],
+          [
+            204.1641129967872,
+            1669.9514421128026
+          ],
+          [
+            204.1260515728542,
+            1670.0433305186648
+          ],
+          [
+            204.05572323175434,
+            1670.1136588597647
+          ],
+          [
+            203.9638348258921,
+            1670.1517202836976
+          ],
+          [
+            203.86437553208947,
+            1670.1517202836976
+          ],
+          [
+            200.8898158896232,
+            1670.065708197428
+          ],
+          [
+            198.80069533751146,
+            1670.0050867493092
+          ],
+          [
+            198.7088069316492,
+            1669.9670253253762
+          ],
+          [
+            198.63847859054934,
+            1669.8966969842763
+          ],
+          [
+            198.60041716661635,
+            1669.8048085784142
+          ],
+          [
+            198.60041716661635,
+            1669.7053492846114
+          ],
+          [
+            200.42683774392847,
+            1606.542168677525
+          ],
+          [
+            200.60616411477147,
+            1600.3622700032206
+          ],
+          [
+            200.64422553870446,
+            1600.2703815973584
+          ],
+          [
+            200.71455387980433,
+            1600.2000532562586
+          ],
+          [
+            200.80644228566658,
+            1600.1619918323256
+          ],
+          [
+            200.9059015794692,
+            1600.1619918323256
+          ],
+          [
+            203.88046122193546,
+            1600.2480039185953
+          ],
+          [
+            205.9695817740472,
+            1600.308625366714
+          ],
+          [
+            206.06147017990946,
+            1600.346686790647
+          ],
+          [
+            206.13179852100933,
+            1600.417015131747
+          ],
+          [
+            206.16985994494232,
+            1600.508903537609
+          ]
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "velocity_uncertainty": 0.0,
+        "turn_rate": 0.0,
+        "extra_padding": 0.0,
+        "partial": false,
+        "surface_only": false,
+        "last_observed": 1794318948.2760234
+      }
+    ]
+  },
+  {
+    "case": "1794318949529829451",
+    "time": 1794318949.53447,
+    "selection": {
+      "stamp_s": 1794318949.4208715,
+      "phase": "BRAKE_FOR_END",
+      "reason": null,
+      "committed": false,
+      "route_stamp": [
+        1794318795,
+        199969739
+      ],
+      "target_speed_mps": 0.0,
+      "valid": false,
+      "final_validator": "local_path_executor",
+      "prefix": {
+        "model": "CHECKED_COLLISION_PREFIX",
+        "accepted": false,
+        "terminal": false,
+        "source_geometry_digest": "35fafe13da767dce1dedf1602d4e5a61975bdd19b183267854ab03da2f28b67d",
+        "source_point_count": 50,
+        "source_length_m": 12.070780748988803,
+        "source_target_speed_mps": 16.666666666666668,
+        "original_validation_reason": "FULL_BODY_COLLISION",
+        "prediction_approach_enabled": true,
+        "prediction_only_hit": false,
+        "first_collision_index": 8,
+        "first_collision_station_m": 1.9707397097308763,
+        "collision_obstacle_ids": [
+          1610612745
+        ],
+        "collision_source_ids": [
+          9
+        ],
+        "prefix_validation_reason": "VALIDATED",
+        "reason": "FINITE_PATH_BRAKING_LIMIT"
+      },
+      "processing_ms": 52.152392992866226
+    },
+    "pose": [
+      197.88983154296875,
+      1657.3660888671875,
+      -1.5130416838148932,
+      1.3385812912424121e-06
+    ],
+    "route_distance": 0.09029513176593794,
+    "route_heading": -1.5412543135864185,
+    "geometry": [
+      true,
+      "VALIDATED"
+    ],
+    "validation": [
+      false,
+      "FULL_BODY_COLLISION"
+    ],
+    "current_body_ids": [],
+    "prefix": {
+      "model": "CHECKED_COLLISION_PREFIX",
+      "accepted": false,
+      "terminal": false,
+      "source_geometry_digest": "35fafe13da767dce1dedf1602d4e5a61975bdd19b183267854ab03da2f28b67d",
+      "source_point_count": 50,
+      "source_length_m": 12.070780748988803,
+      "source_target_speed_mps": 16.666666666666668,
+      "original_validation_reason": "FULL_BODY_COLLISION",
+      "prediction_approach_enabled": true,
+      "prediction_only_hit": false,
+      "first_collision_index": 8,
+      "first_collision_station_m": 1.9707397097308763,
+      "collision_obstacle_ids": [
+        1610612745
+      ],
+      "collision_source_ids": [
+        9
+      ],
+      "prefix_validation_reason": "VALIDATED",
+      "reason": "FINITE_PATH_BRAKING_LIMIT"
+    },
+    "prefix_speed": 16.666666666666668,
+    "collision_objects": [
+      {
+        "id": 1610612745,
+        "source_id": 9,
+        "center": [
+          202.4497935109295,
+          1618.458624850718,
+          -0.1418704241514206
+        ],
+        "size": [
+          7.518482869229274,
+          66.86981452987061,
+          1.4769999980926514
+        ],
+        "yaw": 0.0,
+        "polygon": [
+          [
+            206.20903494554415,
+            1585.4688741338528
+          ],
+          [
+            204.51857543396895,
+            1645.5132267766808
+          ],
+          [
+            204.34358745307307,
+            1651.693249816969
+          ],
+          [
+            204.30552524468345,
+            1651.7851401166772
+          ],
+          [
+            204.23519545409675,
+            1651.8554699072638
+          ],
+          [
+            204.14330515438868,
+            1651.8935321156534
+          ],
+          [
+            204.04384381070216,
+            1651.8935321156534
+          ],
+          [
+            200.97999696914863,
+            1651.807274061276
+          ],
+          [
+            198.89083437499926,
+            1651.7481192099542
+          ],
+          [
+            198.7989440752912,
+            1651.7100570015646
+          ],
+          [
+            198.7286142847045,
+            1651.639727210978
+          ],
+          [
+            198.69055207631487,
+            1651.5478369112698
+          ],
+          [
+            198.69055207631487,
+            1651.4483755675833
+          ],
+          [
+            200.38101158789007,
+            1591.4040229247553
+          ],
+          [
+            200.55599956878598,
+            1585.2239998844673
+          ],
+          [
+            200.5940617771756,
+            1585.132109584759
+          ],
+          [
+            200.6643915677623,
+            1585.0617797941725
+          ],
+          [
+            200.75628186747036,
+            1585.0237175857828
+          ],
+          [
+            200.8557432111569,
+            1585.0237175857828
+          ],
+          [
+            203.91959005271042,
+            1585.1099756401602
+          ],
+          [
+            206.00875264685976,
+            1585.1691304914818
+          ],
+          [
+            206.10064294656783,
+            1585.2071926998715
+          ],
+          [
+            206.17097273715453,
+            1585.277522490458
+          ],
+          [
+            206.20903494554415,
+            1585.3694127901663
+          ]
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "velocity_uncertainty": 0.0,
+        "turn_rate": 0.0,
+        "extra_padding": 0.0,
+        "partial": false,
+        "surface_only": false,
+        "last_observed": 1794318949.2867322
+      }
+    ]
+  },
+  {
+    "case": "1794318952779953183",
+    "time": 1794318952.7845535,
+    "selection": {
+      "stamp_s": 1794318952.7277598,
+      "phase": "BRAKE_FOR_END",
+      "reason": null,
+      "committed": false,
+      "route_stamp": [
+        1794318795,
+        199969739
+      ],
+      "target_speed_mps": 0.0,
+      "valid": false,
+      "final_validator": "local_path_executor",
+      "prefix": {
+        "model": "CHECKED_COLLISION_PREFIX",
+        "accepted": false,
+        "terminal": false,
+        "source_geometry_digest": "348b219dcefe75c8dcdc97dc7bbc6cb7037d762f774055ab698ce84c0aa1da43",
+        "source_point_count": 36,
+        "source_length_m": 8.579667826655953,
+        "source_target_speed_mps": 16.666666666666668,
+        "original_validation_reason": "FULL_BODY_COLLISION",
+        "prediction_approach_enabled": true,
+        "prediction_only_hit": false,
+        "first_collision_index": 22,
+        "first_collision_station_m": 5.392934062632686,
+        "collision_obstacle_ids": [
+          1610612737
+        ],
+        "collision_source_ids": [
+          1
+        ],
+        "prefix_validation_reason": "VALIDATED",
+        "reason": "FINITE_PATH_BRAKING_LIMIT"
+      },
+      "processing_ms": 61.44630300696008
+    },
+    "pose": [
+      198.02362060546875,
+      1653.5531005859375,
+      -1.5161687675668643,
+      2.6363738377889
+    ],
+    "route_distance": 0.07396697245246042,
+    "route_heading": -1.5388730344241826,
+    "geometry": [
+      true,
+      "VALIDATED"
+    ],
+    "validation": [
+      false,
+      "FULL_BODY_COLLISION"
+    ],
+    "current_body_ids": [],
+    "prefix": {
+      "model": "CHECKED_COLLISION_PREFIX",
+      "accepted": false,
+      "terminal": false,
+      "source_geometry_digest": "2fad7372c1d45ac6a1026d18667105515fc707b1ecd1a22dd790c1c0a95c513b",
+      "source_point_count": 35,
+      "source_length_m": 8.25567652515161,
+      "source_target_speed_mps": 16.666666666666668,
+      "original_validation_reason": "FULL_BODY_COLLISION",
+      "prediction_approach_enabled": true,
+      "prediction_only_hit": false,
+      "first_collision_index": 21,
+      "first_collision_station_m": 5.099094324802896,
+      "collision_obstacle_ids": [
+        1610612737
+      ],
+      "collision_source_ids": [
+        1
+      ],
+      "prefix_validation_reason": "VALIDATED",
+      "reason": "FINITE_PATH_BRAKING_LIMIT"
+    },
+    "prefix_speed": 16.666666666666668,
+    "collision_objects": [
+      {
+        "id": 1610612737,
+        "source_id": 1,
+        "center": [
+          202.12774105567044,
+          1656.9584372019272,
+          -0.16330274939537048
+        ],
+        "size": [
+          7.461841506970416,
+          68.53679827361998,
+          1.4769999980926514
+        ],
+        "yaw": 0.0,
+        "polygon": [
+          [
+            205.85866180915565,
+            1623.1325823429672
+          ],
+          [
+            204.11786078872112,
+            1684.8464624293458
+          ],
+          [
+            203.94246793163737,
+            1691.0264739922504
+          ],
+          [
+            203.90439051073946,
+            1691.1184010182023
+          ],
+          [
+            203.83403261110266,
+            1691.1887589178393
+          ],
+          [
+            203.74210558515074,
+            1691.226836338737
+          ],
+          [
+            203.64260448926427,
+            1691.226836338737
+          ],
+          [
+            200.6863413628809,
+            1691.143447223357
+          ],
+          [
+            198.59718264867186,
+            1691.0841555032596
+          ],
+          [
+            198.50525562271994,
+            1691.0460780823619
+          ],
+          [
+            198.43489772308314,
+            1690.975720182725
+          ],
+          [
+            198.39682030218523,
+            1690.883793156773
+          ],
+          [
+            198.39682030218523,
+            1690.7842920608866
+          ],
+          [
+            200.13762132261976,
+            1629.070411974508
+          ],
+          [
+            200.3130141797035,
+            1622.8904004116037
+          ],
+          [
+            200.3510916006014,
+            1622.7984733856517
+          ],
+          [
+            200.4214495002382,
+            1622.7281154860148
+          ],
+          [
+            200.51337652619011,
+            1622.690038065117
+          ],
+          [
+            200.61287762207658,
+            1622.690038065117
+          ],
+          [
+            203.56914074845994,
+            1622.773427180497
+          ],
+          [
+            205.65829946266902,
+            1622.8327189005943
+          ],
+          [
+            205.75022648862094,
+            1622.870796321492
+          ],
+          [
+            205.82058438825774,
+            1622.941154221129
+          ],
+          [
+            205.85866180915565,
+            1623.0330812470809
+          ]
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "velocity_uncertainty": 0.0,
+        "turn_rate": 0.0,
+        "extra_padding": 0.0,
+        "partial": false,
+        "surface_only": false,
+        "last_observed": 1794318952.6216395
+      }
+    ]
+  },
+  {
+    "case": "1794318953829139453",
+    "time": 1794318953.836953,
+    "selection": {
+      "stamp_s": 1794318953.724045,
+      "phase": "BRAKE_FOR_END",
+      "reason": null,
+      "committed": false,
+      "route_stamp": [
+        1794318795,
+        199969739
+      ],
+      "target_speed_mps": 0.0,
+      "valid": false,
+      "final_validator": "local_path_executor",
+      "prefix": null,
+      "processing_ms": 44.40145099943038
+    },
+    "pose": [
+      198.03982543945312,
+      1653.012451171875,
+      -1.5164526605390667,
+      0.0
+    ],
+    "route_distance": 0.07513022399299273,
+    "route_heading": -1.5384349350654787,
+    "geometry": [
+      true,
+      "VALIDATED"
+    ],
+    "validation": [
+      false,
+      "CURRENT_BODY_OCCUPIED"
+    ],
+    "current_body_ids": [
+      1610612737
+    ],
+    "prefix": {
+      "model": "CHECKED_COLLISION_PREFIX",
+      "accepted": false,
+      "terminal": false,
+      "source_geometry_digest": "6a4072722e48dfb07b07a3e1da3d5e8d1249dfcc35e80514d4234027d48ca360",
+      "source_point_count": 32,
+      "source_length_m": 7.714818253157204,
+      "source_target_speed_mps": 16.666666666666668,
+      "original_validation_reason": "CURRENT_BODY_OCCUPIED",
+      "reason": "NOT_FULL_BODY_COLLISION"
+    },
+    "prefix_speed": 16.666666666666668,
+    "collision_objects": [
+      {
+        "id": 1610612737,
+        "source_id": 1,
+        "center": [
+          202.22819650633335,
+          1641.178179601765,
+          -0.14793305099010468
+        ],
+        "size": [
+          7.615560668108543,
+          66.68596244407308,
+          1.4769999980926514
+        ],
+        "yaw": 0.0,
+        "polygon": [
+          [
+            206.0359768403876,
+            1608.2856042586418
+          ],
+          [
+            205.8570783796821,
+            1614.4655153350818
+          ],
+          [
+            204.12398380193636,
+            1674.3208726268433
+          ],
+          [
+            204.0859204726223,
+            1674.4127656327025
+          ],
+          [
+            204.01558861083726,
+            1674.4830974944875
+          ],
+          [
+            203.92369560497815,
+            1674.5211608238014
+          ],
+          [
+            203.82423133217486,
+            1674.5211608238014
+          ],
+          [
+            201.7351065875095,
+            1674.4606840311067
+          ],
+          [
+            198.62070436923727,
+            1674.3705074146494
+          ],
+          [
+            198.52881136337817,
+            1674.3324440853355
+          ],
+          [
+            198.45847950159313,
+            1674.2621122235505
+          ],
+          [
+            198.42041617227906,
+            1674.1702192176913
+          ],
+          [
+            198.42041617227906,
+            1674.070754944888
+          ],
+          [
+            198.59931463298457,
+            1667.890843868448
+          ],
+          [
+            200.3324092107303,
+            1608.0354865766865
+          ],
+          [
+            200.37047254004437,
+            1607.9435935708273
+          ],
+          [
+            200.4408044018294,
+            1607.8732617090423
+          ],
+          [
+            200.53269740768852,
+            1607.8351983797284
+          ],
+          [
+            200.6321616804918,
+            1607.8351983797284
+          ],
+          [
+            202.72128642515716,
+            1607.8956751724231
+          ],
+          [
+            205.8356886434294,
+            1607.9858517888804
+          ],
+          [
+            205.9275816492885,
+            1608.0239151181943
+          ],
+          [
+            205.99791351107353,
+            1608.0942469799793
+          ],
+          [
+            206.0359768403876,
+            1608.1861399858385
+          ]
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "velocity_uncertainty": 0.0,
+        "turn_rate": 0.0,
+        "extra_padding": 0.0,
+        "partial": false,
+        "surface_only": false,
+        "last_observed": 1794318953.561963
+      }
+    ]
+  },
+  {
+    "case": "1794318954879244171",
+    "time": 1794318954.8836107,
+    "selection": {
+      "stamp_s": 1794318954.8226779,
+      "phase": "BRAKE_FOR_END",
+      "reason": null,
+      "committed": false,
+      "route_stamp": [
+        1794318795,
+        199969739
+      ],
+      "target_speed_mps": 0.0,
+      "valid": false,
+      "final_validator": "local_path_executor",
+      "prefix": null,
+      "processing_ms": 43.58869598945603
+    },
+    "pose": [
+      198.03982543945312,
+      1653.012451171875,
+      -1.5164526605390667,
+      3.02240121325465e-06
+    ],
+    "route_distance": 0.07513022399299273,
+    "route_heading": -1.5384349350654787,
+    "geometry": [
+      true,
+      "VALIDATED"
+    ],
+    "validation": [
+      false,
+      "CURRENT_BODY_OCCUPIED"
+    ],
+    "current_body_ids": [
+      1610612737
+    ],
+    "prefix": {
+      "model": "CHECKED_COLLISION_PREFIX",
+      "accepted": false,
+      "terminal": false,
+      "source_geometry_digest": "6a4072722e48dfb07b07a3e1da3d5e8d1249dfcc35e80514d4234027d48ca360",
+      "source_point_count": 32,
+      "source_length_m": 7.714818253157204,
+      "source_target_speed_mps": 16.666666666666668,
+      "original_validation_reason": "CURRENT_BODY_OCCUPIED",
+      "reason": "NOT_FULL_BODY_COLLISION"
+    },
+    "prefix_speed": 16.666666666666668,
+    "collision_objects": [
+      {
+        "id": 1610612737,
+        "source_id": 1,
+        "center": [
+          202.3171873612054,
+          1622.8246865588198,
+          -0.14383476972579956
+        ],
+        "size": [
+          7.54156041437659,
+          66.78946172592464,
+          1.4769999980926514
+        ],
+        "yaw": 0.0,
+        "polygon": [
+          [
+            206.0879675683937,
+            1589.8772650057874
+          ],
+          [
+            204.373856759689,
+            1649.8391969978736
+          ],
+          [
+            204.19612024390833,
+            1656.0191416014204
+          ],
+          [
+            204.15805926667727,
+            1656.111028928849
+          ],
+          [
+            204.08773175097494,
+            1656.1813564445513
+          ],
+          [
+            203.99584442354654,
+            1656.2194174217823
+          ],
+          [
+            203.89638629703234,
+            1656.2194174217823
+          ],
+          [
+            200.8358190529142,
+            1656.1319260548498
+          ],
+          [
+            198.7466829743789,
+            1656.0718420587284
+          ],
+          [
+            198.6547956469505,
+            1656.0337810814974
+          ],
+          [
+            198.58446813124817,
+            1655.9634535657951
+          ],
+          [
+            198.54640715401712,
+            1655.8715662383665
+          ],
+          [
+            198.54640715401712,
+            1655.7721081118525
+          ],
+          [
+            200.26051796272182,
+            1595.8101761197663
+          ],
+          [
+            200.4382544785025,
+            1589.6302315162195
+          ],
+          [
+            200.47631545573356,
+            1589.538344188791
+          ],
+          [
+            200.5466429714359,
+            1589.4680166730886
+          ],
+          [
+            200.63853029886428,
+            1589.4299556958576
+          ],
+          [
+            200.7379884253785,
+            1589.4299556958576
+          ],
+          [
+            203.79855566949664,
+            1589.51744706279
+          ],
+          [
+            205.88769174803193,
+            1589.5775310589115
+          ],
+          [
+            205.97957907546032,
+            1589.6155920361425
+          ],
+          [
+            206.04990659116265,
+            1589.6859195518448
+          ],
+          [
+            206.0879675683937,
+            1589.7778068792734
+          ]
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "velocity_uncertainty": 0.0,
+        "turn_rate": 0.0,
+        "extra_padding": 0.0,
+        "partial": false,
+        "surface_only": false,
+        "last_observed": 1794318954.6638212
+      }
+    ]
+  }
+]

@@ -1,0 +1,110 @@
+{
+  "route": [
+    1794342218,
+    680804483
+  ],
+  "samples": [
+    {
+      "target_station_from_merge_m": -60.0,
+      "target_xy": [
+        201.4767023333912,
+        1663.7004601366073
+      ],
+      "distance_to_global_reference_m": 3.660270583001611,
+      "global_heading_difference_deg": -0.9344190180621774,
+      "global_rejoin_confirmation_eligible": true,
+      "merge_global_handoff_ready": false
+    },
+    {
+      "target_station_from_merge_m": -40.0,
+      "target_xy": [
+        201.57631448923755,
+        1643.7007118164488
+      ],
+      "distance_to_global_reference_m": 3.135706319230104,
+      "global_heading_difference_deg": -1.9657091496545216,
+      "global_rejoin_confirmation_eligible": true,
+      "merge_global_handoff_ready": false
+    },
+    {
+      "target_station_from_merge_m": -20.0,
+      "target_xy": [
+        201.68822615688188,
+        1623.701043706673
+      ],
+      "distance_to_global_reference_m": 2.1544322752861134,
+      "global_heading_difference_deg": -4.716880870039299,
+      "global_rejoin_confirmation_eligible": true,
+      "merge_global_handoff_ready": false
+    },
+    {
+      "target_station_from_merge_m": -10.0,
+      "target_xy": [
+        201.72126144412277,
+        1613.7011060423447
+      ],
+      "distance_to_global_reference_m": 1.1617445931592394,
+      "global_heading_difference_deg": -6.292503207771658,
+      "global_rejoin_confirmation_eligible": true,
+      "merge_global_handoff_ready": false
+    },
+    {
+      "target_station_from_merge_m": -5.0,
+      "target_xy": [
+        201.73449805060827,
+        1608.701125823098
+      ],
+      "distance_to_global_reference_m": 0.6327500464559893,
+      "global_heading_difference_deg": -5.6112916304604115,
+      "global_rejoin_confirmation_eligible": true,
+      "merge_global_handoff_ready": false
+    },
+    {
+      "target_station_from_merge_m": 0.0,
+      "target_xy": [
+        201.77124217632968,
+        1603.7012722575118
+      ],
+      "distance_to_global_reference_m": 0.22448551802276165,
+      "global_heading_difference_deg": -1.4623342856356958,
+      "global_rejoin_confirmation_eligible": false,
+      "merge_global_handoff_ready": false
+    },
+    {
+      "target_station_from_merge_m": 2.0,
+      "target_xy": [
+        201.84537465705552,
+        1601.70282158686
+      ],
+      "distance_to_global_reference_m": 0.16419845236991465,
+      "global_heading_difference_deg": -1.8244643002620011,
+      "global_rejoin_confirmation_eligible": false,
+      "merge_global_handoff_ready": true
+    },
+    {
+      "target_station_from_merge_m": 5.0,
+      "target_xy": [
+        201.92528727001735,
+        1598.703961561155
+      ],
+      "distance_to_global_reference_m": 0.09143686006532967,
+      "global_heading_difference_deg": -0.004773384502158904,
+      "global_rejoin_confirmation_eligible": false,
+      "merge_global_handoff_ready": true
+    },
+    {
+      "target_station_from_merge_m": 10.0,
+      "target_xy": [
+        202.01477848523783,
+        1593.7049725070249
+      ],
+      "distance_to_global_reference_m": 0.030318974349764567,
+      "global_heading_difference_deg": -0.5400364741879375,
+      "global_rejoin_confirmation_eligible": false,
+      "merge_global_handoff_ready": true
+    }
+  ],
+  "observed_planner_wait": "RETURN_PATH_CONFIRMATION at 05:24:10 through 05:24:17",
+  "interpretation": "The ordinary lattice reference remains on the ramp before the shared endpoint; a car deliberately following the merge target is consequently off its reference. The merge mux has a separate committed path and global handoff gate, so the ordinary planner zero target alone is not proof of final braking.",
+  "runtime_source_changed": false
+}

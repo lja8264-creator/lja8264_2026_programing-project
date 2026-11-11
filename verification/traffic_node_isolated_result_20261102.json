@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "isolated_ros_domain": 191,
+  "synthetic_image_source_only": true,
+  "positive_inference_frames": 3,
+  "source_stamps_preserved": true,
+  "final_status": "STALE",
+  "detections": [
+    {
+      "class_id": 0,
+      "name": "red",
+      "confidence": 0.8669640421867371,
+      "xyxy": [
+        267.8182067871094,
+        96.46391296386719,
+        316.4083557128906,
+        114.74443054199219
+      ]
+    },
+    {
+      "class_id": 0,
+      "name": "red",
+      "confidence": 0.8181228637695312,
+      "xyxy": [
+        356.74066162109375,
+        108.56192016601562,
+        401.29351806640625,
+        124.86871337890625
+      ]
+    }
+  ]
+}

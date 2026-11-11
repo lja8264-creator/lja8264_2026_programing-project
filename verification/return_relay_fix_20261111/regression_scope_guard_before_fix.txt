@@ -1,0 +1,18 @@
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 45%]
+............................F
+=================================== FAILURES ===================================
+_ test_mux_wait_never_bypasses_freshness_merge_scope_body_or_finite_end[scope] _
+src/morai_merge/test/test_return_relay_continuity.py:102: in test_mux_wait_never_bypasses_freshness_merge_scope_body_or_finite_end
+    assert e.output.msg.blocked and not e.output.msg.valid
+E   AssertionError: assert (False)
+E    +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794355364...=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='RETURN_GLOBAL_SMOOTH').blocked
+E    +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794355364...=0.0, z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=3.0, status='RETURN_GLOBAL_SMOOTH') = <test_local_path_executor.Capture object at 0x7e96ac1a6630>.msg
+E    +      where <test_local_path_executor.Capture object at 0x7e96ac1a6630> = <morai_merge.executor.MergePathExecutor object at 0x7e96ac733bc0>.output
+---------------------------- Captured stderr setup -----------------------------
+[WARN] [1794355363.136787154] [rcl.logging_rosout]: Publisher already registered for node name: 'local_path_executor'. If this is due to multiple nodes with the same name then all logs for the logger named 'local_path_executor' will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_return_relay_continuity.py::test_mux_wait_never_bypasses_freshness_merge_scope_body_or_finite_end[scope]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 244 passed in 69.40s (0:01:09)

@@ -1,0 +1,26 @@
+........F.                                                               [100%]
+=================================== FAILURES ===================================
+_____ test_reanchoring_does_not_move_the_original_lateral_completion_goal ______
+
+long_merging = <morai_merge.coordinator.MergeCoordinator object at 0x7f5bea75e840>
+
+    def test_reanchoring_does_not_move_the_original_lateral_completion_goal(long_merging):
+        n=long_merging;n.rear_policy_enabled=True
+        supplement(n,1000.1,[]);n.tick();assert n.committed is not None
+        goal=n.committed['lateral_goal_station']
+        n.committed['path']['merge_target_station']=goal+100.
+        supplement(n,1006.1,[]);feed(n,1006.1,xy=(goal+1.,0.),speed=15.,coverage=False);n.tick()
+        status=json.loads(n.control_status.msg.data)
+        assert n.committed is not None and n.committed['lateral_goal_station']==goal
+>       assert n.follow_section is not None and n.output.msg.status=='MERGE_LOCAL_FOLLOW',status
+E       AssertionError: {'acceleration_admission': None, 'canonical_input_age_s': 0.0, 'committed': True, 'cruise_mps': 30.555555555555554, ...}
+E       assert (None is not None)
+E        +  where None = <morai_merge.coordinator.MergeCoordinator object at 0x7f5bea75e840>.follow_section
+
+src/morai_merge/test/test_rear_corridor_yield.py:124: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794338469.282598302] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+[INFO] [1794338469.289325360] [merge_advisor]: Merge candidate mux enabled; final authority remains local_path_executor
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_rear_corridor_yield.py::test_reanchoring_does_not_move_the_original_lateral_completion_goal
+1 failed, 9 passed in 4.41s

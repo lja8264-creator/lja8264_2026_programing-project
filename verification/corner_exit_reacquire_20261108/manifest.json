@@ -1,0 +1,50 @@
+{
+  "files": [
+    {
+      "path": "src/morai_navigation/morai_navigation/local_route_core.py",
+      "sha256": "d31cefce857f231a72923cb7b51b2df78cd747fda39ab82835b123609bfde682"
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/lattice_inspection.py",
+      "sha256": "72e58f9a384286aaa0ad0362070e0aadbc628d8bdd6f4faf1826effb972e72a7"
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/lattice_inspector.py",
+      "sha256": "e541bdab30b7acf581932a53f8efda72f3694646605989e66b0fac49ddeb66ee"
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/local_path_executor.py",
+      "sha256": "efab699308a8b3f39b81c32a8e52b7186a25067e2aa8bfca1a7490097802ed34"
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/curve_speed_preview.py",
+      "sha256": "da532475801faeac9b8119eed172d1c8ffe941f606276ffa8df50fd5801962dd"
+    },
+    {
+      "path": "src/morai_bringup/config/lattice_follow.yaml",
+      "sha256": "a4d556470c5f058118771a847aa2b043bf630b6edf0e5fbb4f90042ed320c208"
+    }
+  ],
+  "tests": {
+    "log": "tests_final2.log",
+    "passed": 115
+  },
+  "recorded_initial_lateral_error_m": 0.534353461,
+  "global_entry_distance_m": 1.0,
+  "global_entry_heading_rad": 0.4,
+  "local_and_return_entry_unchanged": true,
+  "replay": {
+    "log": "replay60.log",
+    "delay_s": [
+      0,
+      0.1,
+      0.2
+    ],
+    "road_exit_samples": 0
+  },
+  "runtime": "runtime.json",
+  "live_parameters": "parameters_final.json",
+  "live_motion_log": "live_after.json",
+  "live_reacquire_verified": false,
+  "limitation": "Vehicle was subsequently at 1.4506m GLOBAL error and outside the permitted road; no new start command sent"
+}

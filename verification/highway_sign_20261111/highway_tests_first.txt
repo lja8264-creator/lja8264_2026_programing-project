@@ -1,0 +1,52 @@
+..........F.                                                             [100%]
+=================================== FAILURES ===================================
+_________ test_real_sign_udp_to_merge_executor_tracker_and_bridge_110 __________
+
+highway_nodes = [<morai_merge.road_speed_node.RoadSpeedModeNode object at 0x72c1a2ae44a0>, <morai_merge.coordinator.MergeCoordinator o...ect at 0x72c1c77a52e0>, <morai_vehicle_interface.vehicle_command_bridge.VehicleCommandBridge object at 0x72c19c46f470>]
+
+    def test_real_sign_udp_to_merge_executor_tracker_and_bridge_110(highway_nodes):
+        road,n,e,tracker,bridge=highway_nodes
+        state=CmdAndPoseVel();state.header.stamp=stamp(1000.);state.header.frame_id='mgeo_local'
+        state.status=state.VALID;state.map_id=1;state.pose.orientation.w=1.;state.pose.position.x=100.;state.pose.position.y=3.5
+        state.twist.linear.x=110/3.6
+        road.pub=Capture();road.on_state(state)
+        # Use actual localhost UDP, the same schema emitted by LABELING_FINAL.
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM)as sender:
+            for t in [999.7,999.85,1000.]:sender.sendto(json.dumps(detection(t)).encode(),road.sock.getsockname())
+        road.receive();road.tick();assert json.loads(road.pub.msg.data)['mode']=='HIGHWAY'
+        route=RoutePlan();route.header=copy.deepcopy(state.header);route.map_id=1;route.link_ids=['ramp','out']
+        line=Line([[0.,3.5],[200.,3.5],[250.,0.],[1500.,0.]])
+        for xy in line.slice(0.,line.length,step=.5):
+            p=PoseStamped();p.header=route.header;p.pose.position.x=float(xy[0]);p.pose.position.y=float(xy[1]);p.pose.orientation.w=1.;route.poses.append(p)
+        objects=TrackedObstacles();objects.header=copy.deepcopy(state.header);objects.map_id=1;objects.valid=True
+        n.output=Capture();n.control_status=Capture();n.on_route(route);n.on_state(state);n.on_objects(objects)
+        n.road_speed.on_mode(road.pub.msg)
+        section=n.advisor.sections[0]
+        n.on_coverage(String(data=json.dumps(dict(stamp_s=1000.,frame_id=n.frame,map_id=1,route_stamp=n.route_key,
+            target_link=section.target_link,valid=True,occluded=False,front_m=200.,rear_m=200.))))
+        n.tick()
+        assert n.follow_gap==23. and n.output.msg.valid,json.loads(n.control_status.msg.data)
+        assert n.output.msg.target_speed_mps==pytest.approx(110/3.6)
+        assert 800<len(n.output.msg.poses)<=1000
+        e.output=Capture();e.status_pub=Capture();e.on_route(route);e.on_state(state);e.on_objects(n.execution_scene_message)
+        e.road_speed.on_mode(road.pub.msg);e.on_candidate(n.output.msg);e.tick()
+>       assert e.output.msg.valid and e.output.msg.target_speed_mps==pytest.approx(110/3.6),json.loads(e.status_pub.msg.data)
+E       AssertionError: {'active_path_valid': True, 'candidate_age_s': 0.0, 'checked_obstacle_stamp_s': 1000.0, 'checked_sensor_age_s': 0.0, ...}
+E       assert (True and 30.40454977710853 == 30.555555555555554 ± 3.1e-05
+E        +  where True = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1000, nano...z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=30.40454977710853, status='FOLLOW_LOCAL').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1000, nano...z=0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=30.40454977710853, status='FOLLOW_LOCAL') = <test_merge_node.Capture object at 0x72c1a304a600>.msg
+E        +      where <test_merge_node.Capture object at 0x72c1a304a600> = <morai_merge.executor.MergePathExecutor object at 0x72c1ca0a0bf0>.output
+E         comparison failed
+E         Obtained: 30.40454977710853
+E         Expected: 30.555555555555554 ± 3.1e-05)
+
+src/morai_merge/test/test_highway_sign_policy.py:139: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794325529.979400732] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+[INFO] [1794325529.990069506] [merge_advisor]: Merge candidate mux enabled; final authority remains local_path_executor
+[INFO] [1794325530.013920439] [vehicle_command_bridge]: UDP command bridge: drive_enabled=False
+----------------------------- Captured stderr call -----------------------------
+[INFO] [1794325530.014876847] [road_speed_mode]: Confirmed speed_110: highway cruise 110 km/h, following gap 23 m
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_highway_sign_policy.py::test_real_sign_udp_to_merge_executor_tracker_and_bridge_110
+1 failed, 11 passed in 1.49s

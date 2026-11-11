@@ -1,0 +1,27 @@
+{
+  "updated_at": 1794323299.5457876,
+  "owner": 161226,
+  "route_stamp": [
+    1794323165,
+    40473858
+  ],
+  "route_length_m": 366.9761158885915,
+  "global_route_after_merge_end_m": 51.75497325091851,
+  "duration_s": 38.774430990219116,
+  "samples": 369,
+  "unintended_blocked_samples": 0,
+  "maximum_speed_kmh": 58.995063781738274,
+  "phases": {
+    "LATTICE": 223,
+    "MERGING": 145,
+    "RETURNED_GLOBAL": 1
+  },
+  "destination_arrival_confirmed": true,
+  "maximum_simulator_object_count": 0,
+  "maximum_verified_motion_count": 0,
+  "actual_three_metre_follow_verified": false,
+  "actual_traffic_merge_verified": false,
+  "source_changes_this_replay": false,
+  "limitation": "Valid fresh Object Info packets contained zero objects throughout this replay. No lead was selected. Route has only 51.75 m after physical merge node.",
+  "next_step": "Check reception of one NPC placed 20-30 m directly ahead before another drive."
+}

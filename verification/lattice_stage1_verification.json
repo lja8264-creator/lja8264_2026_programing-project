@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-26",
+  "stage": 1,
+  "unit_and_regression_tests": 259,
+  "stage1_tests": 23,
+  "build_passed": true,
+  "integration": {
+    "domain": 111,
+    "stage": 1,
+    "temporary_reference_without_goal": true,
+    "stationary_candidates": true,
+    "manual_translation_and_rotation": true,
+    "central_side_multiple_and_removed_obstacles": true,
+    "yellow_red_blue_and_no_safe_path": true,
+    "global_path_and_clear_route": true,
+    "stale_invalid_and_wrong_frame_rejected": true,
+    "old_markers_deleted": true,
+    "zero_command_publishers": true,
+    "zero_command_udp_packets": true,
+    "synthetic_inputs_only": true
+  },
+  "actual_morai_stationary_input_checked": true,
+  "actual_manual_ten_scenarios_verified": false,
+  "source_archive": "/home/a/morai_ws/verification/lattice_stage1_source.tar.gz",
+  "source_archive_sha256": "4d703e9069cea6ef4f164cbf4e84f7744022207a6344f532e1b8e71dc0f65ed6",
+  "source_files": 168
+}

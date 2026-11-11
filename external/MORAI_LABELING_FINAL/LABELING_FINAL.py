@@ -1,12 +1,14 @@
 import argparse
 from pathlib import Path
 import socket
+import select
 import time
 
 import cv2
 import numpy as np
 import torch
 from ultralytics import YOLO
+from sign_output import SignOutput,kernel_stamp,TIMESTAMPNS
 
 
 # ========================================
@@ -15,10 +17,13 @@ from ultralytics import YOLO
 
 parser = argparse.ArgumentParser(description="MORAI 신호등·표지판 통합 인식")
 parser.add_argument('--port', type=int, default=9202)
+parser.add_argument('--sign-output-port',type=int,default=9211)
 parser.add_argument('--check', action='store_true', help='모델 두 개의 로딩/추론만 확인')
 args = parser.parse_args()
 if not 1 <= args.port <= 65535 or args.port in (9093, 9094):
     parser.error('유효한 카메라 포트를 지정하세요. 차량 제어/상태 포트는 사용할 수 없습니다.')
+if not 1024<=args.sign_output_port<=65535 or args.sign_output_port in (args.port,9093,9094,7505,7605):
+    parser.error('표지판 결과용 독립 포트를 지정하세요.')
 ROOT = Path(__file__).resolve().parent
 UDP_IP = "0.0.0.0"
 UDP_PORT = args.port
@@ -88,6 +93,8 @@ sock.setsockopt(
     socket.SO_RCVBUF,
     8 * 1024 * 1024
 )
+sock.setsockopt(socket.SOL_SOCKET,TIMESTAMPNS,1)
+sign_output=SignOutput(args.sign_output_port)
 
 sock.bind((UDP_IP, UDP_PORT))
 sock.settimeout(0.1)
@@ -124,6 +131,7 @@ expected_packet = 0
 frame_buffer = bytearray()
 
 last_packet_time = time.monotonic()
+last_frame_stamp_s=0.
 
 
 # ========================================
@@ -136,9 +144,12 @@ def receive_frame():
     global expected_packet
     global frame_buffer
     global last_packet_time
+    global last_frame_stamp_s
 
     try:
-        data, _ = sock.recvfrom(65535)
+        data, ancillary, flags, _ = sock.recvmsg(65535,socket.CMSG_SPACE(16))
+        if flags&(socket.MSG_TRUNC|socket.MSG_CTRUNC):return None
+        received_stamp=kernel_stamp(ancillary)
 
     except socket.timeout:
         return None
@@ -180,6 +191,7 @@ def receive_frame():
 
     # 첫 번째 패킷
     if packet_id == 0:
+        last_frame_stamp_s=received_stamp
 
         frame_buffer.clear()
 
@@ -252,7 +264,7 @@ def receive_frame():
 last_print_time = 0
 
 
-def detect_signs(frame):
+def detect_signs(frame,stamp):
     results = sign_model.predict(
         source=frame,
         imgsz=960,
@@ -261,20 +273,23 @@ def detect_signs(frame):
         verbose=False
     )
 
+    detections=[]
     for box in results[0].boxes:
         cls = int(box.cls[0].item())
         name = sign_model.names[cls]
         conf = float(box.conf[0].item())
         x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
+        detections.append(dict(class_name=name,confidence=conf,box=[x1,y1,x2,y2]))
 
         cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 255), 2)
         cv2.putText(frame, f"{name} {conf:.2f}",
                     (x1, max(y1 - 10, 20)),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.6,
                     (0, 255, 255), 2)
+    sign_output.publish(detections,stamp,frame.shape[1],frame.shape[0])
 
 
-def detect_traffic_light(frame):
+def detect_traffic_light(frame,stamp):
 
     global last_print_time
 
@@ -291,7 +306,7 @@ def detect_traffic_light(frame):
         verbose=False
     )
 
-    detect_signs(frame)
+    detect_signs(frame,stamp)
 
     detected_signals = []
 
@@ -388,13 +403,19 @@ try:
 
     while True:
 
-        frame = receive_frame()
+        # Consume queued camera packets before inference. A slow prediction
+        # must not keep recognizing signs from an old buffered image.
+        frame=None;frame_stamp=0.
+        for _ in range(512):
+            if not select.select([sock],[],[],0.)[0]:break
+            newest=receive_frame()
+            if newest is not None:frame=newest;frame_stamp=last_frame_stamp_s
 
         if frame is not None:
 
             last_frame_time = time.monotonic()
 
-            frame = detect_traffic_light(frame)
+            frame = detect_traffic_light(frame,frame_stamp)
 
             cv2.imshow(
                 WINDOW_NAME,
@@ -432,5 +453,6 @@ except KeyboardInterrupt:
 finally:
 
     sock.close()
+    sign_output.close()
 
     cv2.destroyAllWindows()

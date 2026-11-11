@@ -1,0 +1,150 @@
+{
+  "real_morai": true,
+  "finished": false,
+  "reason": "EMERGENCY_LATCH",
+  "peak_speed_kmh": 46.03068923950195,
+  "elapsed_s": 98.56714568999814,
+  "pre_latch_inactive_or_below_0_1_mps_rows": 0,
+  "measurement_interval_s": [
+    15,
+    98.43774720099827
+  ],
+  "independent_confirmations": [
+    {
+      "elapsed_s": 29.976853666998068,
+      "proof": {
+        "eligible": true,
+        "confirmed": true,
+        "confirmed_scans": 5,
+        "passed_blocker": true,
+        "global_blocked": false,
+        "connector_valid": true,
+        "confirmation_reason": "DUPLICATE_SCAN",
+        "callback_gap_s": 0.0462801456451416,
+        "clear_duration_s": 0.500178337097168,
+        "independent_scan_confirmation": true
+      },
+      "pose": [
+        103.2191162109375,
+        1260.7109375,
+        1.0630222541309304,
+        5.216504732767741
+      ]
+    },
+    {
+      "elapsed_s": 62.253435010999965,
+      "proof": {
+        "eligible": true,
+        "confirmed": true,
+        "confirmed_scans": 5,
+        "passed_blocker": false,
+        "global_blocked": true,
+        "connector_valid": true,
+        "confirmation_reason": "CONFIRMED",
+        "callback_gap_s": 0.053597450256347656,
+        "clear_duration_s": 0.5532796382904053,
+        "independent_scan_confirmation": true
+      },
+      "pose": [
+        140.31210327148438,
+        1436.491455078125,
+        1.604351357581568,
+        2.8747648662990994
+      ]
+    },
+    {
+      "elapsed_s": 84.85216671099988,
+      "proof": {
+        "eligible": true,
+        "confirmed": true,
+        "confirmed_scans": 4,
+        "passed_blocker": true,
+        "global_blocked": false,
+        "connector_valid": true,
+        "confirmation_reason": "DUPLICATE_SCAN",
+        "callback_gap_s": 0.04285717010498047,
+        "clear_duration_s": 0.39984917640686035,
+        "independent_scan_confirmation": true
+      },
+      "pose": [
+        142.5088653564453,
+        1559.1678466796875,
+        1.815154139982899,
+        4.324700832366943
+      ]
+    }
+  ],
+  "latch_event": {
+    "captured_at": 1793564254.950017,
+    "reason": "EMERGENCY_BRAKE",
+    "trigger": "INSUFFICIENT_BRAKING_DISTANCE",
+    "state_stamp": 1793564254.8690848,
+    "obstacle_stamp": 1793564254.7770753,
+    "command_stamp": 1793564254.9109948,
+    "frame_id": "mgeo_local",
+    "obstacle_frame_id": "mgeo_local",
+    "map_id": 1,
+    "state_stamp_ns": 1793564254869084789,
+    "obstacle_stamp_ns": 1793564254777075200,
+    "command_stamp_ns": 1793564254910994877,
+    "pose": [
+      132.94393920898438,
+      1653.322509765625,
+      2.00118233371155
+    ],
+    "speed_mps": 8.03900506761339,
+    "requested_speed_mps": 8.213857012103027,
+    "steering_tire_angle": 0.04341535376620879,
+    "measured_curvature": 0.01682069046793136,
+    "envelope_curvature": 0.01682069046793136,
+    "commanded_curvature": 0.016089871152895063,
+    "braking_result": {
+      "speed_cap_mps": 6.821382484869998,
+      "safe_speed_limit_mps": 6.821382484869998,
+      "clearance_m": 16.7,
+      "required_stopping_m": 21.86033147283212,
+      "emergency": true,
+      "sensor_age_s": 0.1729416847229004,
+      "reason": "EMERGENCY_BRAKE"
+    },
+    "blocking_obstacle_ids": [
+      7
+    ],
+    "vehicle_envelope": {
+      "front": 3.5,
+      "rear": 1.2,
+      "half_width": 1.05,
+      "margin": 0.25,
+      "step": 0.1,
+      "wheelbase": 2.7,
+      "max_steer_deg": 36.25,
+      "steering_command_limit": 1.0,
+      "continuous_polygon_sweep": true
+    },
+    "braking_policy": {
+      "safety_reaction_s": 0.35,
+      "safety_deceleration_mps2": 2.0,
+      "safety_clearance_m": 1.5
+    },
+    "object_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "after_test": {
+    "speed_mps": 3.1554454456757714e-07,
+    "x": 130.9835968017578,
+    "y": 1657.5081787109375
+  },
+  "emergency_latched": true,
+  "manual_restart_during_drive": false
+}

@@ -1,0 +1,72 @@
+{
+  "source_run": "verification/committed_curve_follow_20261111/live_replay_02",
+  "pose": [
+    201.54295349121094,
+    1604.31494140625,
+    -1.529981518876669,
+    13.821146223280165
+  ],
+  "committed_curve_end": [
+    202.15895873919362,
+    1501.898997802753
+  ],
+  "global_goal": [
+    202.6251798238851,
+    1413.2523098547106
+  ],
+  "distance_between_curve_end_and_goal_m": 88.647913941939,
+  "remaining_curve_length_m": 102.88471271089881,
+  "finite_limit_without_any_obstacles_kmh": 58.21933363450824,
+  "old_curvature_components": [
+    {
+      "time": 1794339928.0352716,
+      "ego_xy": [
+        197.40557861328125,
+        1715.79248046875
+      ],
+      "limiting_xy": [
+        201.7703737526923,
+        1603.7763720248718
+      ],
+      "ahead_m": 112.49596029779191,
+      "curvature": 0.0111166354487231,
+      "curve_target_kmh": 53.98658086329491,
+      "entry_cap_kmh": 84.57135359971029
+    },
+    {
+      "time": 1794339930.956674,
+      "ego_xy": [
+        201.2152099609375,
+        1664.4058837890625
+      ],
+      "limiting_xy": [
+        201.7703737526923,
+        1603.7763720248718
+      ],
+      "ahead_m": 60.931990803262565,
+      "curvature": 0.011116635448722656,
+      "curve_target_kmh": 53.986580863295984,
+      "entry_cap_kmh": 71.74612683441555
+    },
+    {
+      "time": 1794339933.954336,
+      "ego_xy": [
+        201.4617919921875,
+        1614.4019775390625
+      ],
+      "limiting_xy": [
+        201.7703737526923,
+        1603.7763720248718
+      ],
+      "ahead_m": 10.987729390908893,
+      "curvature": 0.011116635448722878,
+      "curve_target_kmh": 53.986580863295444,
+      "entry_cap_kmh": 56.61867034846081
+    }
+  ],
+  "limitations": [
+    "First committed execution curve is saved; complete later frozen bundles were not recorded for valid speed drops.",
+    "Exact actor causing the 49m prefix cannot be established from the old capture.",
+    "Current RViz screenshot is after arrival, when the final execution path is cleared."
+  ]
+}

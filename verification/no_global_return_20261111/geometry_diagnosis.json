@@ -1,0 +1,15 @@
+{
+  "global_offset_m": 3.9858699486933866,
+  "global_window_curvature_max": 0.26253008970210034,
+  "configured_curvature_limit_per_m": 0.13,
+  "peak_location": [
+    140.44650932099043,
+    1422.157512028602
+  ],
+  "peak_distance_along_window_m": 10.999651297611685,
+  "global_validation_without_any_objects": "STEERING_LIMIT",
+  "passed_blocker": true,
+  "global_occupied": false,
+  "return_rejection": "STEERING_LIMIT",
+  "code_modified": false
+}

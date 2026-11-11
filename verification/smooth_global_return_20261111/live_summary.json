@@ -1,0 +1,28 @@
+{
+  "duration_s": 179.97155833244324,
+  "statuses": {
+    "none": 39,
+    "BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE": 275,
+    "FOLLOW_LOCAL": 373,
+    "BLOCKED: INPUT_AGED_DURING_EXECUTION_RECHECK": 2,
+    "BLOCKED: PLANNING_CANDIDATE_STALE": 10,
+    "BLOCKED: Canonical obstacle input stale": 12,
+    "RETURN_GLOBAL": 131,
+    "FOLLOW_GLOBAL": 845,
+    "BLOCKED: Canonical obstacle input invalid: MERGE_INPUT_UNAVAILABLE: Ambiguous centreline projection": 1,
+    "BLOCKED: Canonical obstacle input invalid: Raw obstacle input invalid: DESKEW_POSE_GAP": 4,
+    "BLOCKED: Canonical obstacle input invalid: MERGE_INPUT_UNAVAILABLE: Canonical obstacle input invalid: Raw obstacle input invalid: DESKEW_POSE_GAP": 3,
+    "BLOCKED: MERGE_COORDINATOR_HEARTBEAT_STALE": 4
+  },
+  "maximum_global_offset_m": 3.764093858973807,
+  "final_state": {
+    "x": 137.04710388183594,
+    "y": 1454.8253173828125,
+    "speed": -4.5619982655706633e-07,
+    "stamp": 1794352359.2885141,
+    "yaw": 1.6103269584354878,
+    "global_distance_m": 0.10079440261847467
+  },
+  "smooth_return_was_proposed": true,
+  "final_priority_fix_live_retested": false
+}

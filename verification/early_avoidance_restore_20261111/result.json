@@ -1,0 +1,17 @@
+{
+  "merge_departure_separation_rolled_back": true,
+  "coordinator_exactly_matches_pre_separation_backup": true,
+  "restored_merge_departure_limit_m": 3.0,
+  "early_avoidance_search_enabled": true,
+  "early_failure_behavior": "Keep the original freshly validated bounded global approach when no checked lateral path is available",
+  "vehicle_margin_m": 0.0,
+  "maximum_lookahead_m": 22.0,
+  "highway_acceleration_response_preserved": true,
+  "tests_passed": 357,
+  "build_passed": true,
+  "installed_sources_verified": true,
+  "simulated_comparison": "early_selection_comparison.json",
+  "live_driving_verified": false,
+  "runtime_state": "Stack exited during implementation; changes load on next run_lattice_follow.sh",
+  "archived_separation_tests": "before/src/morai_merge/test/test_ordinary_avoidance_separation.py"
+}

@@ -1,0 +1,159 @@
+{
+  "real_morai": true,
+  "finished": false,
+  "reason": "EMERGENCY_LATCH",
+  "elapsed_s": 115.54156739000246,
+  "peak_speed_kmh": 45.551387786865234,
+  "stops_or_inactive_periods": [
+    {
+      "start_s": 53.6745836730006,
+      "pose": [
+        138.56689453125,
+        1390.380615234375,
+        1.4698587930553673,
+        4.427955945332845
+      ],
+      "reasons": [
+        "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)",
+        "FRESH_PATH_VALIDATED"
+      ],
+      "end_s": 54.04013107100036,
+      "duration_s": 0.3655473979997623
+    },
+    {
+      "start_s": 54.1491520189993,
+      "pose": [
+        138.69003295898438,
+        1391.416259765625,
+        1.466825985205985,
+        -0.012027029361989763
+      ],
+      "reasons": [
+        "ACTIVE: TRACK, target=2.36km/h",
+        "FRESH_PATH_VALIDATED",
+        "ACTIVE: TRACK, target=3.08km/h",
+        "ACTIVE: TRACK, target=3.80km/h",
+        "ACTIVE: TRACK, target=4.88km/h",
+        "ACTIVE: TRACK, target=5.60km/h",
+        "ACTIVE: TRACK, target=6.35km/h",
+        "ACTIVE: TRACK, target=7.04km/h"
+      ],
+      "end_s": 54.89090906199999,
+      "duration_s": 0.741757043000689
+    },
+    {
+      "start_s": 70.26582589100144,
+      "pose": [
+        140.2633056640625,
+        1438.9442138671875,
+        1.612652963331563,
+        0.1688651574982537
+      ],
+      "reasons": [
+        "BLOCKED: EXECUTION_PATH_WINDOW_EXHAUSTED",
+        "EXECUTION_PATH_WINDOW_EXHAUSTED",
+        "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)",
+        "FRESH_PATH_VALIDATED",
+        "BLOCKED: FINITE_PATH_BRAKING_LIMIT",
+        "BLOCKED: BLOCKED: FINITE_PATH_BRAKING_LIMIT",
+        "ACTIVE: TRACK, target=0.67km/h",
+        "ACTIVE: TRACK, target=0.43km/h",
+        "ACTIVE: TRACK, target=0.31km/h"
+      ],
+      "end_s": 77.47067184000116,
+      "duration_s": 7.2048459489997185
+    },
+    {
+      "start_s": 115.35907661000238,
+      "pose": [
+        132.74871826171875,
+        1653.1151123046875,
+        1.9984403430532043,
+        7.435577180650499
+      ],
+      "reasons": [
+        "SAFETY LATCH: stop and reset required",
+        "FRESH_PATH_VALIDATED"
+      ],
+      "end_s": 115.35907661000238,
+      "duration_s": 0.0
+    }
+  ],
+  "safety_latch_event": {
+    "captured_at": 1793562792.6805882,
+    "reason": "EMERGENCY_BRAKE",
+    "trigger": "INSUFFICIENT_BRAKING_DISTANCE",
+    "state_stamp": 1793562792.5878258,
+    "obstacle_stamp": 1793562792.5035737,
+    "command_stamp": 1793562792.657605,
+    "frame_id": "mgeo_local",
+    "obstacle_frame_id": "mgeo_local",
+    "map_id": 1,
+    "state_stamp_ns": 1793562792587825668,
+    "obstacle_stamp_ns": 1793562792503573760,
+    "command_stamp_ns": 1793562792657604996,
+    "pose": [
+      133.03582763671875,
+      1652.4273681640625,
+      1.9856047055473496
+    ],
+    "speed_mps": 7.486821280585395,
+    "requested_speed_mps": 7.966036524425247,
+    "steering_tire_angle": 0.0469420425564947,
+    "measured_curvature": 0.01728903796844404,
+    "envelope_curvature": 0.01728903796844404,
+    "commanded_curvature": 0.017398723248654303,
+    "braking_result": {
+      "speed_cap_mps": 6.09516500739774,
+      "safe_speed_limit_mps": 6.09516500739774,
+      "clearance_m": 14.0,
+      "required_stopping_m": 19.45878726427936,
+      "emergency": true,
+      "sensor_age_s": 0.17701458930969238,
+      "reason": "EMERGENCY_BRAKE"
+    },
+    "blocking_obstacle_ids": [
+      8
+    ],
+    "vehicle_envelope": {
+      "front": 3.5,
+      "rear": 1.2,
+      "half_width": 1.05,
+      "margin": 0.25,
+      "step": 0.1,
+      "wheelbase": 2.7,
+      "max_steer_deg": 36.25,
+      "steering_command_limit": 1.0,
+      "continuous_polygon_sweep": true
+    },
+    "braking_policy": {
+      "safety_reaction_s": 0.35,
+      "safety_deceleration_mps2": 2.0,
+      "safety_clearance_m": 1.5
+    },
+    "object_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "manual_restart_during_drive": false,
+  "latest_row": {
+    "elapsed_s": 115.35907661000238,
+    "pose": [
+      132.74871826171875,
+      1653.1151123046875,
+      1.9984403430532043,
+      7.435577180650499
+    ]
+  }
+}

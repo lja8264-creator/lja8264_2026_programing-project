@@ -1,0 +1,120 @@
+{
+  "real_morai": true,
+  "finished": false,
+  "reason": "EMERGENCY_LATCH",
+  "peak_speed_kmh": 45.72269821166992,
+  "elapsed_s": 108.76715206099834,
+  "stops_or_inactive_periods": [
+    {
+      "start_s": 62.28482205600085,
+      "reasons": [
+        "BLOCKED: EXECUTION_PATH_WINDOW_EXHAUSTED",
+        "BLOCKED: BLOCKED: FINITE_PATH_BRAKING_LIMIT",
+        "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)",
+        "ACTIVE: TRACK, target=0.36km/h",
+        "ACTIVE: TRACK, target=0.43km/h"
+      ],
+      "end_s": 64.10765229300159,
+      "duration_s": 1.822830237000744
+    },
+    {
+      "start_s": 64.41821294799956,
+      "reasons": [
+        "BLOCKED: EXECUTION_PATH_WINDOW_EXHAUSTED",
+        "BLOCKED: BLOCKED: FINITE_PATH_BRAKING_LIMIT",
+        "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)",
+        "ACTIVE: TRACK, target=0.23km/h",
+        "ACTIVE: ALIGN_STEERING, target=0.00km/h",
+        "ACTIVE: TRACK, target=0.59km/h",
+        "ACTIVE: TRACK, target=0.95km/h",
+        "ACTIVE: TRACK, target=1.27km/h",
+        "ACTIVE: TRACK, target=1.49km/h",
+        "ACTIVE: TRACK, target=2.03km/h"
+      ],
+      "end_s": 70.1373143689998,
+      "duration_s": 5.719101421000232
+    },
+    {
+      "start_s": 108.64974687300128,
+      "reasons": [
+        "SAFETY LATCH: stop and reset required"
+      ],
+      "end_s": 108.64974687300128,
+      "duration_s": 0.0
+    }
+  ],
+  "latch_event": {
+    "captured_at": 1793563573.7409377,
+    "reason": "EMERGENCY_BRAKE",
+    "trigger": "INSUFFICIENT_BRAKING_DISTANCE",
+    "state_stamp": 1793563573.7131891,
+    "obstacle_stamp": 1793563573.6490169,
+    "command_stamp": 1793563573.6996024,
+    "frame_id": "mgeo_local",
+    "obstacle_frame_id": "mgeo_local",
+    "map_id": 1,
+    "state_stamp_ns": 1793563573713189050,
+    "obstacle_stamp_ns": 1793563573649016832,
+    "command_stamp_ns": 1793563573699602402,
+    "pose": [
+      131.9207763671875,
+      1654.9359130859375,
+      2.0291692272910837
+    ],
+    "speed_mps": 8.159200350443522,
+    "requested_speed_mps": 4.527964298877412,
+    "steering_tire_angle": 0.03950264730101116,
+    "measured_curvature": 0.016095099967148536,
+    "envelope_curvature": 0.016095099967148536,
+    "commanded_curvature": 0.014638225021065605,
+    "braking_result": {
+      "speed_cap_mps": 4.527964298877412,
+      "safe_speed_limit_mps": 6.0140692943983725,
+      "clearance_m": 13.200000000000001,
+      "required_stopping_m": 21.748858365570435,
+      "emergency": true,
+      "sensor_age_s": 0.09192085266113281,
+      "reason": "EMERGENCY_BRAKE"
+    },
+    "blocking_obstacle_ids": [
+      7
+    ],
+    "vehicle_envelope": {
+      "front": 3.5,
+      "rear": 1.2,
+      "half_width": 1.05,
+      "margin": 0.25,
+      "step": 0.1,
+      "wheelbase": 2.7,
+      "max_steer_deg": 36.25,
+      "steering_command_limit": 1.0,
+      "continuous_polygon_sweep": true
+    },
+    "braking_policy": {
+      "safety_reaction_s": 0.35,
+      "safety_deceleration_mps2": 2.0,
+      "safety_clearance_m": 1.5
+    },
+    "object_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "after_test": {
+    "speed_mps": -3.829840346093584e-08,
+    "x": 129.91607666015625,
+    "y": 1658.930908203125
+  },
+  "emergency_latched": true,
+  "manual_restart_during_drive": false
+}

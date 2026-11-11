@@ -23,8 +23,9 @@ vendor/velodyne/root/
 .venv-traffic/
 .cache/ultralytics/
 data/traffic_dataset_6class/
-training/
-models/traffic_6class/*.pt
+training/*
+!training/pretrained_provenance.json
+# Lightweight deployed model weights are versioned; training runs stay local.
 
 # Generated parking/training runtime data
 .venv-parking/
@@ -35,3 +36,14 @@ logs/
 
 # Local extracted ROS dependency binaries
 rear_parking/.ros-deps/
+
+# Raw live diagnostics and duplicate source snapshots stay local.
+verification/**/*.jsonl
+verification/**/*.cdr
+verification/**/before/
+verification/**/before_runtime/
+verification/**/restored_source/
+verification/**/live/
+verification/**/final_live/
+verification/**/live_inputs/
+verification/**/scene_*/

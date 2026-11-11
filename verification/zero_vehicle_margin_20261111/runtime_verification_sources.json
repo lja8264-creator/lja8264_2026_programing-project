@@ -1,0 +1,5 @@
+{
+  "lattice_inspector": "/planning/decision_status.collision_policy",
+  "merge_advisor": "GetParameters",
+  "local_path_executor": "GetParameters"
+}

@@ -1,0 +1,109 @@
+{
+  "updated_at": 1794326064.0317163,
+  "implemented": {
+    "highway_trigger": "3 confirmed fresh speed_110 frames",
+    "normal_cruise_kmh": 60.0,
+    "highway_cruise_kmh": 110.0,
+    "highway_post_merge_gap_m": 23.0,
+    "normal_post_merge_gap_m": 3.0,
+    "keep_speed_gap_search": true,
+    "immediate_checked_merge": true,
+    "highway_reference_horizon_m": 450.0,
+    "pid_gains_unchanged": true,
+    "emergency_braking_off": true
+  },
+  "merge_and_highway_tests_passed": 179,
+  "highway_tests_passed": 15,
+  "related_control_tests_passed": 178,
+  "known_preexisting_test_failures": 4,
+  "baseline_failure_evidence": [
+    "preexisting_guard_test_failure.json",
+    "preexisting_launch_test_failures.json"
+  ],
+  "build_packages_passed": 5,
+  "live_camera_feed_connected": true,
+  "live_sign_age_range_s": [
+    0.027734994888305664,
+    0.049451351165771484
+  ],
+  "runtime": {
+    "observed_at": 1794325878.962767,
+    "owner": 170214,
+    "counts": {
+      "mode": 60,
+      "signs": 60,
+      "controller": 117
+    },
+    "latest_mode": {
+      "stamp_s": 1794325878.923839,
+      "input_valid": true,
+      "state_stamp_s": 1794325878.9074938,
+      "frame_id": "mgeo_local",
+      "map_id": 1,
+      "mode": "NORMAL",
+      "cruise_kmh": 60.0,
+      "merge_follow_gap_m": 3.0,
+      "confirmed_image_stamp_s": null
+    },
+    "latest_signs": {
+      "source": "LABELING_FINAL_SIGN",
+      "image_stamp_s": 1794325878.8967795,
+      "width": 640,
+      "height": 480,
+      "detections": []
+    },
+    "sign_age_range_s": [
+      0.027734994888305664,
+      0.049451351165771484
+    ],
+    "controller_active": false,
+    "parameters": {
+      "road_speed_mode": {
+        "normal_cruise_kmh": 60.0,
+        "sign_port": 9211
+      },
+      "merge_advisor": {
+        "speed_sign_highway_enabled": true,
+        "max_speed_kmh": 60.0,
+        "merge_follow_gap_m": 3.0
+      },
+      "lattice_inspector": {
+        "speed_sign_highway_enabled": true,
+        "max_speed_kmh": 60.0
+      },
+      "local_path_executor": {
+        "speed_sign_highway_enabled": true,
+        "max_speed_kmh": 60.0
+      },
+      "path_tracker": {
+        "speed_sign_highway_enabled": true,
+        "max_speed_kmh": 60.0,
+        "auto_start": false,
+        "safety_enabled": false
+      },
+      "vehicle_command_bridge": {
+        "speed_sign_highway_enabled": true,
+        "max_speed_kmh": 60.0,
+        "safety_enabled": false,
+        "speed_pid_kp": 1.2,
+        "speed_pid_ki": 0.25,
+        "speed_pid_kd": 0.08
+      },
+      "traffic_light_fsm": {
+        "speed_sign_highway_enabled": true,
+        "max_speed_kmh": 60.0
+      }
+    },
+    "drive_performed": false,
+    "physical_110_sign_recognition_verified": false
+  },
+  "actual_highway_drive_verified": false,
+  "actual_23m_gap_verified": false,
+  "simulation_23m_follow_with_existing_pid_passed": true,
+  "automatic_start": false,
+  "minimum_110_sign_confidence": 0.5,
+  "threshold_50_tests_passed": 16,
+  "threshold_50_boundary_cases_passed": 8,
+  "threshold_50_live_receipt_verified": false,
+  "threshold_50_note": "Mode node reloaded; owning simulator driving stack subsequently exited before live receipt confirmation. Persisted source uses 0.5."
+}

@@ -2,7 +2,7 @@ from pathlib import Path
 from setuptools import find_packages, setup
 name = 'morai_camera'
 data = [('share/ament_index/resource_index/packages', ['resource/morai_camera']), ('share/morai_camera', ['package.xml'])]
-for folder in []:
+for folder in ['config', 'launch']:
     for path in Path(folder).rglob('*'):
         if path.is_file():
             data.append(('share/' + name + '/' + str(path.parent), [str(path)]))

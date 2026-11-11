@@ -1,0 +1,52 @@
+{
+  "scope": "Actual MORAI stationary alignment and initial launch only; subsequent state feed interrupted",
+  "samples": 68,
+  "aligned_samples": 16,
+  "braked_aligned_samples": 2,
+  "moving_measured_curvature_samples": 18,
+  "max_speed_mps": 0.7622498936123318,
+  "first_position": [
+    36.25458526611328,
+    1755.1859130859375
+  ],
+  "last": {
+    "wall": 1793796693.780718,
+    "message": "Vehicle state missing or invalid",
+    "active": false,
+    "pose": [
+      36.17549514770508,
+      1755.65283203125,
+      0.6809647878011068
+    ],
+    "safety": {
+      "input_valid": false,
+      "reason": "Vehicle state missing/stale",
+      "emergency": false,
+      "emergency_latched": false,
+      "safe_speed_limit_mps": 0.0,
+      "speed_cap_mps": 0.0,
+      "source_node": "vehicle_command_bridge",
+      "stamp_s": 1793796693.7547448,
+      "state_stamp_s": 1793796692.972038,
+      "map_id": 1,
+      "measured_curvature": 0.0,
+      "sent_curvature": -0.0851979344474638,
+      "sent_stamp_s": 1793796693.705001,
+      "sent_map_id": 1,
+      "sent_target_speed_mps": 0.0,
+      "sent_stop": true,
+      "longitudinal_mode": "acceleration",
+      "speed_pid": {
+        "state": "RESET",
+        "p": 0.0,
+        "i": 0.0,
+        "d": 0.0,
+        "acceleration_mps2": 0.0
+      },
+      "sent_acceleration_mps2": null,
+      "commanded_curvature": -0.0851979344474638,
+      "auto_recovery_enabled": false,
+      "recovery_count": 0
+    }
+  }
+}

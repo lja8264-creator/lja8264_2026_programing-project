@@ -1,0 +1,385 @@
+"""Local executor with scoped merge motion policy and source heartbeat.
+
+Ordinary candidates keep original validation. Merge-tagged candidates retain
+body/road/geometry/freshness checks and use time-aligned moving-actor checks.
+"""
+import copy,time,threading,json
+import numpy as np
+from rclpy.qos import QoSProfile,ReliabilityPolicy,DurabilityPolicy
+from vehicle_state_interface_msgs.msg import LocalPlan,TrackedObstacles
+from std_msgs.msg import String
+from morai_navigation.local_path_executor import LocalPathExecutor
+from morai_navigation.common import parameter,run
+from .merge_motion import MergeMotionValidator
+from morai_navigation.curve_speed_preview import curve_speed_preview,selected_tight_curve_preview
+from morai_navigation.speed_profile import route_speed_limit,finite_prefix_speed_limit,terminal_speed_limit
+from .execution_context import read_scope,decode_execution
+from .execution_bundle import unpack_bundle
+from morai_navigation.common import fresh_state
+from morai_common.occupancy import stamp_seconds
+from morai_navigation.latest_inputs import LatestInputs
+from morai_common.occupancy import decode_occupancy
+from .live_sources import decode_sources,source_matches,fuse_sources
+from .execution_prefix import checked_merge_prefix
+from morai_navigation.committed_reference import ReferenceInbox,decode_reference,route_key
+
+
+class MergePathExecutor(LocalPathExecutor):
+    def __init__(self):
+        self._merge_lock=threading.RLock()
+        self._merge_mailbox_lock=threading.Lock();self._merge_pending=None
+        self.merge_candidate_tag=None;self.merge_candidate_following=False;self.merge_scene_scope=None
+        super().__init__()
+        self.committed_reference_enabled=bool(parameter(self,'committed_reference_enabled',False))
+        self.reference_inbox=ReferenceInbox();self.reference_revision=0;self.reference_id=None
+        self.reference_ack_at=0.
+        latch=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.reference_status_pub=self.create_publisher(String,'/planning/committed_reference_executor_status',latch)
+        if self.committed_reference_enabled:
+            self.create_subscription(String,'/planning/committed_reference',self.reference_inbox.put,latch,
+                callback_group=self.sensor_group)
+        self.merge_receive_timeout=float(parameter(self,'merge_receive_timeout_s',.35))
+        if not .1<=self.merge_receive_timeout<=.5:raise ValueError('Invalid merge receive deadline')
+        self.merge_received_at=None
+        # Validation timers must not starve candidate reception in the default
+        # mutually exclusive group. Only queue here; execution state is still
+        # changed by the serialized timer, just like the existing sensor inbox.
+        subscriptions=[s for s in self.subscriptions if s.topic_name=='/planning/local_plan_candidate']
+        if len(subscriptions)!=1:raise RuntimeError('Expected one merge candidate subscription')
+        self.destroy_subscription(subscriptions[0])
+        self.merge_candidate_subscription=self.create_subscription(LocalPlan,'/planning/local_plan_candidate',
+            self.queue_merge_candidate,QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT),
+            callback_group=self.sensor_group)
+        # Live authority is the atomic bundle. Keep direct on_candidate/on_objects
+        # methods for offline replay; separate diagnostic DDS topics cannot race
+        # this one frozen plan/scene pair into the validation cycle.
+        self.destroy_subscription(self.merge_candidate_subscription)
+        obstacle_subs=[s for s in self.subscriptions if s.topic_name in
+            ('/safety/current_obstacles','/merge_advisor/execution_obstacles')]
+        if len(obstacle_subs)!=1:raise RuntimeError('Expected one merge obstacle input')
+        self.destroy_subscription(obstacle_subs[0])
+        self.bundle_subscription=self.create_subscription(String,'/merge_advisor/execution_bundle',
+            self.queue_execution_bundle,1,callback_group=self.sensor_group)
+        self._bundle_pending=None;self.bundle_error=None;self.bundle_generation=None
+        self.live_inputs=LatestInputs();self.live_canonical=None;self.live_canonical_rx=0.
+        self.live_truth=None;self.live_truth_rx=0.;self.live_source_error=None
+        self.live_scene_active=False;self.live_scene_signature=None
+        self.ordinary_wait_audit=None
+        q=QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT)
+        self.create_subscription(TrackedObstacles,'/merge_advisor/canonical_obstacles',
+            lambda m:self.live_inputs.put('canonical',m),q,callback_group=self.sensor_group)
+        self.create_subscription(String,'/merge_advisor/raw_object_frames',
+            lambda m:self.live_inputs.put('truth',m),q,callback_group=self.sensor_group)
+
+    def on_route(self,msg):
+        with self._merge_lock:
+            self.reference_revision=0;self.reference_id=None
+            self.reference_ack_at=0.
+            self.merge_received_at=None
+            self.merge_candidate_tag=None;self.merge_candidate_following=False;self.merge_scene_scope=None
+            self.bundle_error=None;self.bundle_generation=None
+            self.live_canonical=None;self.live_truth=None;self.live_scene_active=False;self.live_scene_signature=None
+            self.live_source_error=None
+            self.ordinary_wait_audit=None
+            if hasattr(self,'live_inputs'):self.live_inputs.take()
+            with self._merge_mailbox_lock:self._merge_pending=None
+            with self._merge_mailbox_lock:self._bundle_pending=None
+            super().on_route(msg)
+            if self.validator is not None:self.validator=MergeMotionValidator(self.validator)
+
+    def consume_committed_reference(self):
+        if not self.committed_reference_enabled or self.route is None or self.validator is None:return
+        raw=self.reference_inbox.peek()
+        if raw is None:return
+        try:
+            data=decode_reference(raw,self.route,self.validator.road,self.cfg,
+                self.get_clock().now().nanoseconds/1e9)
+            if data['generation']<=self.reference_revision:
+                self.reference_inbox.discard(raw);return
+            base=self.validator.base
+            base.reference=data['xy'];base.arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(data['xy'],axis=0),axis=1))]
+            self.reference_revision=data['generation'];self.reference_id=data['id']
+            self.reference_status_pub.publish(String(data=json.dumps(dict(state='APPLIED',
+                reference_id=self.reference_id,generation=self.reference_revision,route=route_key(self.route)))))
+        except ValueError as error:
+            if str(error)=='REFERENCE_ROUTE_MISMATCH':return
+            self.reference_status_pub.publish(String(data=json.dumps(dict(state='REJECTED',
+                reference_id=None,generation=self.reference_revision,route=route_key(self.route),reason=str(error)))))
+        self.reference_inbox.discard(raw)
+
+    def on_candidate(self,msg):
+        with self._merge_lock:
+            self._accept_merge_candidate(msg,time.monotonic())
+
+    def queue_merge_candidate(self,msg):
+        with self._merge_mailbox_lock:self._merge_pending=(msg,time.monotonic())
+
+    def queue_execution_bundle(self,msg):
+        received=time.monotonic()
+        try:plan,objects=unpack_bundle(msg.data)
+        except ValueError as error:
+            with self._merge_mailbox_lock:self._bundle_pending=None;self.bundle_error=str(error)
+            return
+        with self._merge_mailbox_lock:self._bundle_pending=(plan,objects,received);self.bundle_error=None
+
+    def _accept_merge_candidate(self,msg,received_at):
+        if self.matches_route(msg):self.merge_received_at=received_at
+        self.ordinary_wait_audit=None
+        if (self.matches_route(msg) and msg.blocked and not msg.valid
+                and msg.status=='MERGE: WAIT_LATTICE_CANDIDATE'
+                and self.retain_validated_geometry and self.last_validated is not None
+                and self.matches_route(self.last_validated[0])
+                and self.merge_candidate_tag is None and self.merge_scene_scope is None
+                and isinstance(self.validator,MergeMotionValidator) and not self.validator.enabled
+                and self.objects is not None and self.objects.valid
+                and not any(token.startswith(('merge_scope=','merge_rear_yield=','merge_rear_wait='))
+                    for token in self.objects.status.split())):
+            now=self.get_clock().now().nanoseconds/1e9
+            try:
+                scope=read_scope(self.objects,now,[self.route.header.stamp.sec,self.route.header.stamp.nanosec],
+                    self.frame,self.route.map_id)
+                if scope is None:
+                    # This WAIT carries no new trajectory and revokes no
+                    # mission. Keep the checked ordinary world geometry, then
+                    # run every current state/occupancy/road/finite-end check.
+                    if self.candidate is not None and self.candidate is not self.last_validated[0]:
+                        evidence=stamp_seconds(self.candidate.obstacle_stamp)
+                        if not np.isfinite(evidence) or evidence<=0:raise ValueError('INVALID_PROPOSAL_OBSTACLE_STAMP')
+                        self.rejected_obstacle_stamp=max(evidence,self.rejected_obstacle_stamp or evidence)
+                    self.candidate,self.geometry,self.candidate_rx=self.last_validated
+                    self.validated_candidate=self.candidate
+                    self.search_status=msg.status
+                    self.ordinary_wait_audit=dict(reason=msg.status,
+                        geometry_generation_s=stamp_seconds(self.candidate.header.stamp))
+                    return
+            except (ValueError,TypeError,KeyError):pass
+        if self.matches_route(msg)and isinstance(self.validator,MergeMotionValidator):
+            modes={'MERGE_LOCAL':'FOLLOW_LOCAL','MERGE_LOCAL_FOLLOW':'FOLLOW_LOCAL',
+                'MERGE_KEEP_LANE':'FOLLOW_LOCAL','MERGE_FOLLOW_GLOBAL':'FOLLOW_GLOBAL'}
+            if (msg.status in ('MERGE_LOCAL','MERGE_LOCAL_FOLLOW')
+                    and self.merge_candidate_tag not in ('MERGE_LOCAL','MERGE_LOCAL_FOLLOW')):
+                # The lane-change commitment supersedes a previously checked
+                # ramp/global curve. ENTRY_MISMATCH fallback must never select
+                # that old lane after lateral entry has been authorized.
+                self.last_validated=None;self.validated_candidate=None
+            self.merge_candidate_tag=msg.status if msg.status in modes else None
+            self.merge_candidate_following=msg.status in ('MERGE_LOCAL_FOLLOW','MERGE_FOLLOW_GLOBAL')
+            self.validator.enabled=msg.status in modes
+            self.validator.target_mps=msg.target_speed_mps
+            self.validator.following=msg.status in ('MERGE_LOCAL_FOLLOW','MERGE_FOLLOW_GLOBAL')
+            if msg.status in modes:
+                msg=copy.deepcopy(msg);msg.status=modes[msg.status]
+        super().on_candidate(msg)
+
+    def _sync_execution_context(self,now):
+        scope=None
+        if self.objects is not None and self.route is not None:
+            scope=read_scope(self.objects,now,[self.route.header.stamp.sec,self.route.header.stamp.nanosec],
+                self.frame,self.route.map_id)
+        self.merge_scene_scope=scope
+        if isinstance(self.validator,MergeMotionValidator):
+            self.validator.enabled=bool(self.merge_candidate_tag or scope is not None)
+            self.validator.following=bool(self.merge_candidate_following or scope is not None and scope['following'])
+            self.validator.follow_gap_m=max(23. if self.road_speed.highway else 3.,scope['gap_m']if scope else 0.)
+            self.validator.rear_yield_admission=bool(scope and scope.get('rear_yield'))
+            self.validator.rear_wait_ramp=bool(scope and scope.get('rear_wait')and not self.validator.following)
+            self.validator.committed_tracking=bool(scope and scope.get('rear_yield')
+                and self.merge_candidate_tag in ('MERGE_LOCAL','MERGE_LOCAL_FOLLOW'))
+            self.validator.future_cruise_mps=(self.speed/3.6 if self.merge_candidate_tag in
+                ('MERGE_LOCAL','MERGE_LOCAL_FOLLOW','MERGE_FOLLOW_GLOBAL')else None)
+
+    def decode_execution_objects(self,now):
+        self._sync_execution_context(now)
+        if self.live_scene_active and not source_matches(self.live_truth,now,self.route,self.frame):
+            raise ValueError('LIVE_MERGE_TRUTH_STALE_OR_ROUTE_MISMATCH')
+        return decode_execution(self.objects,now,self.frame,self.route.map_id,.5)
+
+    def drain_live_sources(self):
+        for _,key,msg,received in self.live_inputs.take():
+            if key=='canonical':
+                if self.live_canonical is None or stamp_seconds(msg.header.stamp)>=stamp_seconds(self.live_canonical.header.stamp):
+                    self.live_canonical=msg;self.live_canonical_rx=received
+            else:
+                try:
+                    truth=decode_sources(msg.data)
+                    if self.route is not None and truth['route']!=[self.route.header.stamp.sec,self.route.header.stamp.nanosec]:continue
+                    if self.live_truth is None or truth['frames'][-1].receipt_ns>=self.live_truth['frames'][-1].receipt_ns:
+                        self.live_truth=truth;self.live_truth_rx=received
+                except ValueError as error:self.live_truth=None;self.live_source_error=str(error)
+
+    def refresh_live_scene(self):
+        self.drain_live_sources()
+        canonical=self.live_canonical
+        if self.route is None or self.objects is None or canonical is None:return False
+        if canonical.map_id!=self.route.map_id or canonical.header.frame_id!=self.frame:return False
+        if stamp_seconds(canonical.header.stamp)<stamp_seconds(self.objects.header.stamp):return False
+        now=self.get_clock().now().nanoseconds/1e9
+        scope=read_scope(self.objects,stamp_seconds(self.objects.header.stamp),
+            [self.route.header.stamp.sec,self.route.header.stamp.nanosec],self.frame,self.route.map_id)
+        needs_truth=bool(scope is not None or self.merge_candidate_tag)
+        signature=(id(canonical),id(self.live_truth)if needs_truth else None,tuple(self.bundle_generation or ()))
+        if signature==self.live_scene_signature:return False
+        if time.monotonic()-self.live_canonical_rx>.5:return False
+        if not canonical.valid:
+            self.on_objects(canonical);self.objects_rx=self.live_canonical_rx
+            self.live_scene_active=False
+            self.live_scene_signature=signature;self.live_source_error='LIVE_CANONICAL_INVALID'
+            return True
+        try:
+            decode_occupancy(canonical,now,self.frame,self.route.map_id,.5)
+            if needs_truth:
+                if not source_matches(self.live_truth,now,self.route,self.frame):return False
+                if scope is None:scope=dict(following=self.merge_candidate_following,
+                    gap_m=23. if self.road_speed.highway else 3.)
+                scene=fuse_sources(canonical,self.live_truth,now,self.route,self.frame,scope)
+            else:scene=canonical
+        except ValueError as error:
+            self.live_source_error=str(error)
+            if needs_truth and source_matches(self.live_truth,now,self.route,self.frame):
+                invalid=TrackedObstacles();invalid.header=copy.deepcopy(canonical.header)
+                invalid.map_id=canonical.map_id;invalid.valid=False
+                invalid.status='LIVE_MERGE_FUSION: '+str(error)
+                self.on_objects(invalid);self.objects_rx=self.live_canonical_rx
+                self.live_scene_active=False;self.live_scene_signature=signature
+                return True
+            return False
+        self.on_objects(scene);self.objects_rx=self.live_canonical_rx
+        self.live_scene_active=needs_truth;self.live_scene_signature=signature;self.live_source_error=None
+        return True
+
+    def fresh_source_heartbeat(self):
+        if (self.route is None or self.live_canonical is None or not self.live_canonical.valid
+                or self.live_source_error is not None):return False
+        now=self.get_clock().now().nanoseconds/1e9
+        return bool(self.candidate is not None and self.geometry is not None and self.hard_stop is None
+            and time.monotonic()-self.live_truth_rx<=.3 and time.monotonic()-self.live_canonical_rx<=.5
+            and self.live_canonical.map_id==self.route.map_id and self.live_canonical.header.frame_id==self.frame
+            and 0<=now-stamp_seconds(self.live_canonical.header.stamp)<=.5
+            and source_matches(self.live_truth,now,self.route,self.frame))
+
+    def prepare_execution_path(self,path,pose,objects,source):
+        if not isinstance(self.validator,MergeMotionValidator)or not self.validator.enabled:return
+        path['ordinary_avoidance']=False
+        limit=source.target_speed_mps
+        if self.curve_preview_enabled:
+            road=curve_speed_preview(self.validator.reference,pose,self.speed/3.6,self.curve_settings)
+            selected=selected_tight_curve_preview(path['xy'],path['yaw'],pose,self.speed/3.6,self.curve_settings)
+            limit=min(limit,selected['limit_mps'])
+            if not self.curve_reference_only:
+                limit=min(limit,curve_speed_preview(path['xy'],pose,self.speed/3.6,self.curve_settings)['limit_mps'])
+            elif road['bend_detected']:limit=min(limit,road['limit_mps'])
+        limit=min(limit,route_speed_limit(path['xy'],self.speed,source.terminal,
+            deceleration=self.prefix_braking[1],front_buffer=self.cfg.front,fixed_cruise_speed=self.cfg.fixed_cruise_speed)/3.6)
+        if source.terminal and self.cfg.fixed_cruise_speed:
+            limit=finite_prefix_speed_limit(path['xy'],pose,limit,0.,0.,self.prefix_braking[1])
+            if self.smooth_terminal_stop:limit=terminal_speed_limit(path['xy'],pose,limit,self.prefix_braking[1],self.terminal_response_s)
+        elif not source.terminal:limit=self.validator.finite_prefix_speed(path,pose,limit)
+        if limit<=1e-6:raise ValueError('MERGE_NO_CHECKED_EXECUTION_SPEED')
+        source.target_speed_mps=limit;self.validator.target_mps=limit
+
+    def final_execution_recheck(self,msg,path,pose,objects):
+        if not isinstance(self.validator,MergeMotionValidator)or not self.validator.enabled:return
+        if abs(self.validator.target_mps-msg.target_speed_mps)<=1e-9:return
+        self.validator.target_mps=msg.target_speed_mps
+        valid,why=self.validator.validate(path,pose,objects)
+        if not valid:raise ValueError('MERGE_FINAL_SPEED_RECHECK: '+why)
+
+    def collision_prefix_reason(self,reason):
+        if isinstance(self.validator,MergeMotionValidator)and self.validator.enabled:
+            return reason in ('FULL_BODY_COLLISION','MERGE_PREDICTED_BODY_COLLISION')
+        return super().collision_prefix_reason(reason)
+
+    def checked_execution_prefix(self,path,pose,objects,speed):
+        if isinstance(self.validator,MergeMotionValidator)and self.validator.enabled:
+            return checked_merge_prefix(path,pose,objects,self.validator,speed)
+        return super().checked_execution_prefix(path,pose,objects,speed)
+
+    def execution_diagnostics(self):
+        if self.reference_id is not None and time.monotonic()-self.reference_ack_at>=.2:
+            self.reference_status_pub.publish(String(data=json.dumps(dict(state='APPLIED',reference_id=self.reference_id,
+                generation=self.reference_revision,route=route_key(self.route)))))
+            self.reference_ack_at=time.monotonic()
+        return dict(merge_motion_enabled=bool(isinstance(self.validator,MergeMotionValidator)and self.validator.enabled),
+            ordinary_path_replanning_wait=self.ordinary_wait_audit,
+            committed_reference_id=self.reference_id,committed_reference_generation=self.reference_revision,
+            committed_curve_tracking=bool(isinstance(self.validator,MergeMotionValidator)and self.validator.committed_tracking),
+            rear_yield_admission=bool(isinstance(self.validator,MergeMotionValidator)and self.validator.rear_yield_admission),
+            merge_candidate_tag=self.merge_candidate_tag,merge_scene_scope=self.merge_scene_scope,
+            merge_bundle_generation=self.bundle_generation,merge_bundle_error=self.bundle_error,
+            live_scene_active=self.live_scene_active,live_source_error=self.live_source_error,
+            live_truth_stamp_s=self.live_truth['frames'][-1].receipt_ns/1e9 if self.live_truth else None,
+            merge_obstacle_stamp_s=(self.objects.header.stamp.sec+self.objects.header.stamp.nanosec/1e9)if self.objects is not None else None,
+            merge_state_stamp_s=(self.state.header.stamp.sec+self.state.header.stamp.nanosec/1e9)if self.state is not None else None)
+
+    def preferred_obstacle_age_s(self):
+        # Spend the one allowed refresh while a newer complete scene is queued,
+        # leaving delivery time before the unchanged controller's .6s deadline.
+        return .2
+
+    def drain_execution_bundle(self):
+        with self._merge_mailbox_lock:bundle=self._bundle_pending;self._bundle_pending=None
+        if bundle is None:return False
+        plan,objects,received=bundle
+        if not self.matches_route(plan):return False
+        self.on_objects(objects);self.objects_rx=received
+        self._accept_merge_candidate(plan,received)
+        self.bundle_generation=[plan.header.stamp.sec,plan.header.stamp.nanosec]
+        self.live_scene_signature=None;self.live_scene_active=False
+        return True
+
+    def refresh_proactive_inputs(self,state_stamp,obstacle_stamp):
+        # A newer simulator packet with the SAME LiDAR stamp does not buy
+        # delivery time. Do not spend the sole retry recertifying that older
+        # scan; keep the current frozen scene and consume the packet next tick.
+        with self.live_inputs.lock:
+            pending=self.live_inputs.latest.get('canonical')
+            canonical=pending[2]if pending is not None else self.live_canonical
+        if (canonical is not None and (not canonical.valid or stamp_seconds(canonical.header.stamp)>obstacle_stamp)
+                and self.refresh_live_scene()):return True
+        with self._merge_mailbox_lock:
+            bundle=self._bundle_pending
+            if bundle is None:return False
+            plan,objects,received=bundle
+            if not self.matches_route(plan)or stamp_seconds(objects.header.stamp)<=obstacle_stamp:return False
+            self._bundle_pending=None
+        self.on_objects(objects);self.objects_rx=received
+        self._accept_merge_candidate(plan,received)
+        self.bundle_generation=[plan.header.stamp.sec,plan.header.stamp.nanosec]
+        self.live_scene_signature=None;self.live_scene_active=False
+        return True
+
+    def refresh_aged_inputs(self,state_stamp,obstacle_stamp,state_aged,obstacles_aged):
+        # The base retry drains the state mailbox only: obstacles now arrive
+        # exclusively in the atomic bundle. Consume a newer complete pair and
+        # rerun the entire validation, without extending either deadline.
+        updated=self.drain_execution_bundle()
+        updated=self.drain_sensor_inputs()or updated
+        updated=self.refresh_live_scene()or updated
+        if not updated:return False
+        if self.bundle_error:raise ValueError(self.bundle_error)
+        if self.hard_stop:raise ValueError(self.hard_stop)
+        now=self.get_clock().now().nanoseconds/1e9
+        fresh_state(self,self.state,self.state_rx,self.frame)
+        if self.route is None or self.state.map_id!=self.route.map_id:raise ValueError('VEHICLE_MAP_CHANGED')
+        if self.objects is None or time.monotonic()-self.objects_rx>.5:raise ValueError('EXECUTION_OBSTACLES_STALE')
+        self.decode_execution_objects(now)
+        return (not state_aged or stamp_seconds(self.state.header.stamp)>state_stamp)and(
+            not obstacles_aged or stamp_seconds(self.objects.header.stamp)>obstacle_stamp)
+
+    def tick(self):
+        with self._merge_lock:
+            self.drain_sensor_inputs()
+            self.consume_committed_reference()
+            self.sync_road_speed()
+            self.drain_execution_bundle()
+            with self._merge_mailbox_lock:pending=self._merge_pending;self._merge_pending=None
+            if pending is not None:self._accept_merge_candidate(*pending)
+            self.refresh_live_scene()
+            if self.bundle_error:self.clear_candidate(self.bundle_error)
+            elif ((self.merge_received_at is None or time.monotonic()-self.merge_received_at>self.merge_receive_timeout)
+                    and not self.fresh_source_heartbeat()):
+                self.clear_candidate('MERGE_COORDINATOR_HEARTBEAT_STALE')
+            super().tick()
+
+
+def main(args=None):run(MergePathExecutor,args,threads=2)

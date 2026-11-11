@@ -1,0 +1,26 @@
+{
+  "files": [
+    {
+      "path": "src/morai_lidar_perception/morai_lidar_perception/lidar_obstacle_detector.py",
+      "sha256": "afe1448a82a0a593e050a2e43e44b65e514f7c2d868be7218d24fd821319d96f"
+    },
+    {
+      "path": "src/morai_lidar_perception/morai_lidar_perception/motion_compensation.py",
+      "sha256": "457b4e7d58b74b87d0c1e2f45f05903ebd2a41538613e08931bd0b60e4998de3"
+    },
+    {
+      "path": "src/morai_vehicle_interface/morai_vehicle_interface/vehicle_state_publisher.py",
+      "sha256": "3cc626ce80d887b3c4defdf94f4e3bded5f0b873e274eaca68e82c8e9edc8517"
+    }
+  ],
+  "tests_passed": 30,
+  "tests_log": "tests_final.log",
+  "runtime": "runtime.json",
+  "live_after": "live_after.json",
+  "pose_gap_limit_s": 0.15,
+  "transient_gap_deadline_s": 0.2,
+  "maximum_previous_valid_observation_age_s": 0.3,
+  "observation_timestamps_preserved": true,
+  "post_fix_signal_departure_verified": false,
+  "live_verification_limitation": "No vehicle-state/pointcloud input during post-reload observation"
+}

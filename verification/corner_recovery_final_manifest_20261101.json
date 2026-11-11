@@ -1,0 +1,44 @@
+[
+  {
+    "file": "src/morai_navigation/morai_navigation/path_tracker.py",
+    "sha256": "54ce1a33f770af4af9adf271dbe6865a53f1b8763a86201024cfa94ca5b9e56d",
+    "installed": "/home/a/morai_ws/install/morai_navigation/lib/python3.12/site-packages/morai_navigation/path_tracker.py",
+    "installed_matches": true
+  },
+  {
+    "file": "src/morai_navigation/morai_navigation/local_path_executor.py",
+    "sha256": "12ea9247b8955bd8debb899b6d155877fee35e4ea929433b65dbf9d291a72d0a",
+    "installed": "/home/a/morai_ws/install/morai_navigation/lib/python3.12/site-packages/morai_navigation/local_path_executor.py",
+    "installed_matches": true
+  },
+  {
+    "file": "src/morai_navigation/morai_navigation/local_route_core.py",
+    "sha256": "cca24768ea012f600b43d21c4e42dee9f9084f19b6c5503742b7bb955bcf303c",
+    "installed": "/home/a/morai_ws/install/morai_navigation/lib/python3.12/site-packages/morai_navigation/local_route_core.py",
+    "installed_matches": true
+  },
+  {
+    "file": "src/morai_navigation/morai_navigation/lattice_route_planner.py",
+    "sha256": "06ef180514874cf5f15e4f511f3dde87a4d660abb6886fe841b4d2ee1e7148ce",
+    "installed": "/home/a/morai_ws/install/morai_navigation/lib/python3.12/site-packages/morai_navigation/lattice_route_planner.py",
+    "installed_matches": true
+  },
+  {
+    "file": "src/morai_navigation/morai_navigation/corner_speed_hold.py",
+    "sha256": "77872307696b0cabdd26887f84c3f78703b8363c0740acd20b6f3e9ad6aaecfd",
+    "installed": "/home/a/morai_ws/install/morai_navigation/lib/python3.12/site-packages/morai_navigation/corner_speed_hold.py",
+    "installed_matches": true
+  },
+  {
+    "file": "src/morai_navigation/morai_navigation/checked_collision_prefix.py",
+    "sha256": "e0b14e16d1a7c762780c07ae318364aa50ca03b0efac1ddba8598a47d44e3b1e",
+    "installed": "/home/a/morai_ws/install/morai_navigation/lib/python3.12/site-packages/morai_navigation/checked_collision_prefix.py",
+    "installed_matches": true
+  },
+  {
+    "file": "src/morai_bringup/config/lattice_follow.yaml",
+    "sha256": "38ac950b03c55ebffa7ca2cd8fd13c9618e0ce16ac112a74598780840aa9f567",
+    "installed": "/home/a/morai_ws/install/morai_bringup/share/morai_bringup/config/lattice_follow.yaml",
+    "installed_matches": true
+  }
+]

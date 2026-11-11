@@ -1,0 +1,78 @@
+{
+  "complete_left_output_samples": 64,
+  "distinct_complete_left_input_frames": 13,
+  "distinct_four_edge_left_frames": 6,
+  "fused_left_samples": 0,
+  "autonomous_commands_sent": false,
+  "example_slot": {
+    "id": "left:117",
+    "camera": "left",
+    "input_stamp_sec": 1793869650.8374712,
+    "state": "MARKING_CONFIRMED",
+    "occupancy": "VISUALLY_CLEAR",
+    "occupancy_source": "CAMERA_OBJECT_DETECTOR",
+    "confidence": 1.0,
+    "evidence_source": "CURRENT_FRAME_PAINT",
+    "temporal_verified": false,
+    "coverage_fraction": null,
+    "accumulated_frames": 1,
+    "viewpoint_span_m": 0.0,
+    "observations": 5,
+    "painted_edges": 4,
+    "observation_source": "DETECTION",
+    "geometry_smoothed": false,
+    "prediction_age_sec": 0.0,
+    "extent_complete": true,
+    "observed_edges": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "polygon_image_px": [
+      [
+        564.12,
+        192.22
+      ],
+      [
+        399.28,
+        85.36
+      ],
+      [
+        297.13,
+        85.36
+      ],
+      [
+        249.58,
+        192.22
+      ]
+    ],
+    "corners_ground_estimate_m": [
+      [
+        3.033,
+        2.642
+      ],
+      [
+        3.033,
+        7.942
+      ],
+      [
+        0.532,
+        7.942
+      ],
+      [
+        0.532,
+        2.642
+      ]
+    ],
+    "center_ground_estimate_m": [
+      1.783,
+      5.292
+    ],
+    "yaw_ground_estimate_rad": 1.5707963267948966,
+    "width_estimate_m": 2.501,
+    "depth_estimate_m": 5.3,
+    "visible_depth_estimate_m": 5.3
+  },
+  "example_raw_frame": "verification/parking_left_user_mount/recheck/left_1793869650_837471141.jpg"
+}

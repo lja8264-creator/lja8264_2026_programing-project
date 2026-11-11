@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "synthetic_vehicle_and_vision_only": true,
+  "ros_domain": 192,
+  "private_command_port": 55575,
+  "cruise_kmh": 50.0,
+  "stop_line_x": 50.0,
+  "stopped_reference_x": 45.676232198205156,
+  "bumper_gap_m": 0.823767801794844,
+  "max_red_bumper_x": 49.176232198205156,
+  "green_resumed": true,
+  "states": [
+    "WAIT_INPUT",
+    "APPROACH_RED",
+    "STOPPED_RED",
+    "STOPPED_UNKNOWN",
+    "PROCEED",
+    "CROSSING",
+    "CRUISE"
+  ],
+  "final_pose": [
+    55.01576288270022,
+    0.0,
+    0.0,
+    4.3141531919428555
+  ]
+}

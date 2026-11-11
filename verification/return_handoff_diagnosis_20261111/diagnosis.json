@@ -1,0 +1,23 @@
+{
+  "stop_events": [
+    {
+      "epoch": 1794354148.697417,
+      "kst": "2026-11-11T08:42:28.697417+09:00",
+      "message": "[WARN] [1794354148.697416942] [path_tracker]: Driving stopped: BLOCKED: Canonical obstacle input invalid: MERGE_INPUT_UNAVAILABLE: Ambiguous centreline projection"
+    },
+    {
+      "epoch": 1794354151.9977405,
+      "kst": "2026-11-11T08:42:31.997741+09:00",
+      "message": "[WARN] [1794354151.997740456] [path_tracker]: Driving stopped: BLOCKED: Canonical obstacle input stale"
+    }
+  ],
+  "confirmed_chain": [
+    "Merge advisor raised Ambiguous centreline projection",
+    "Coordinator marked execution occupancy invalid as MERGE_INPUT_UNAVAILABLE",
+    "Final executor rejected invalid occupancy and path_tracker emitted stop",
+    "A subsequent canonical occupancy timeout emitted another stop"
+  ],
+  "projection_replay_limit": "One-second rounded state logs did not reproduce the exact ambiguous projection frame; its precise point/source is not established.",
+  "source_log": "/home/a/.ros/log/python3_328792_1794354083920.log",
+  "source_changed": false
+}

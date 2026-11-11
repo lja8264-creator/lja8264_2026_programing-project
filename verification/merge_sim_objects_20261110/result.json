@@ -1,0 +1,30 @@
+{
+  "implemented": true,
+  "built_packages": [
+    "morai_merge",
+    "morai_bringup"
+  ],
+  "tests_passed": 105,
+  "enabled_on_next_follow_launch": true,
+  "simulator_objects_flag": "merge_simulator_objects:=true",
+  "actual_object_ingress_observed": true,
+  "actual_sample_file": "received_empty_object_frame.bin",
+  "actual_sample_object_count": 0,
+  "actual_merge_drive_verified": true,
+  "runtime_state": "Final live MORAI replay completed MERGING -> RETURNED_GLOBAL -> FINISHED and a measured stationary stop. Simulator/stack were closed afterward.",
+  "behavior": "Map lane zone + safe front/rear gap + verified speed match + unchanged road/body/collision validation permit immediate merge. Lidar occupancy remains mandatory.",
+  "no_control_pid_pure_pursuit_lattice_or_braking_changes": true,
+  "sources": [
+    "https://help-morai-sim.scrollhelp.site/ko/morai-sim-drive/26.R1/udp-1",
+    "https://github.com/MORAI-Autonomous/MORAI-DriveExample_UDP/blob/main/network/receiver/object_info_receiver.py"
+  ],
+  "live_connection_verified": true,
+  "actual_first_replay_merge_completed": false,
+  "first_replay_failure": "SAFE_GAP with empty target lane still required matching nominal 60 km/h. Fixed: match actual traffic only.",
+  "actual_max_speed_kmh": 60.53591537475586,
+  "final_replay_pending": false,
+  "actual_merge_completed": true,
+  "global_handoff_confirmed": true,
+  "destination_finished_confirmed": true,
+  "actual_replay_result": "actual_replay_result.json"
+}

@@ -1,0 +1,23 @@
+.....F........                                                           [100%]
+=================================== FAILURES ===================================
+_ test_predicted_crossing_blocks_merge_candidate_then_clears_after_object_passes _
+
+supplemented = <morai_merge.coordinator.MergeCoordinator object at 0x7e0166403560>
+
+    def test_predicted_crossing_blocks_merge_candidate_then_clears_after_object_passes(supplemented):
+        n=supplemented
+        # Currently outside both lanes, but its swept footprint crosses them.
+        supplement(n,1000.1,[dict(id=3,x=80.,y=-10.,vx=0.,vy=5.,heading=90.)]);n.tick()
+        scene=n.latest_scene
+        present=[o for o in scene['objects']if o['id']<0x60000000]
+        corridors=[o for o in scene['objects']if o['id']>=0x60000000]
+>       assert corridors and n.last_report['gap']['safe']
+E       AssertionError: assert ([{'center': array([80.        , -0.50000009,  0.        ]), 'extra_padding': 0.0, 'id': 1610612739, 'last_observed': 1000.08, ...}] and False)
+
+src/morai_merge/test/test_local_candidates.py:75: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794318032.159478377] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+[INFO] [1794318032.164780483] [merge_advisor]: Merge candidate mux enabled; final authority remains local_path_executor
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_local_candidates.py::test_predicted_crossing_blocks_merge_candidate_then_clears_after_object_passes
+1 failed, 13 passed in 12.38s

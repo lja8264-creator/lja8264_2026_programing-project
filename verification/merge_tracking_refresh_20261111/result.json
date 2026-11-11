@@ -1,0 +1,63 @@
+{
+  "updated_at": 1794327727.3109267,
+  "regression_tests_passed": 186,
+  "additional_delayed_executor_case_passed": true,
+  "build_passed": true,
+  "implemented": {
+    "preemptive_entry_distance_m": 0.3,
+    "preemptive_heading_rad": 0.12,
+    "projected_lateral_error_m": 0.3,
+    "validation_entry_limits_unchanged": true,
+    "retains_old_path_only_after_validation": true,
+    "target_lane_unchanged": true,
+    "post_entry_recovery_on_same_mainline": true,
+    "current_body_collision_check_unchanged": true
+  },
+  "pid_and_pure_pursuit_unchanged": true,
+  "emergency_braking_off_unchanged": true,
+  "speed_sign_threshold": 0.5,
+  "highway_cruise_kmh": 110.0,
+  "highway_follow_gap_m": 23.0,
+  "running_stack_has_old_merge_code": false,
+  "current_stack_state": {
+    "selection": {
+      "stamp_s": 1794327408.9072423,
+      "phase": "MERGING",
+      "reason": "COMMITTED_RECHECK: CURRENT_BODY_OCCUPIED",
+      "committed": true,
+      "route_stamp": [
+        1794326713,
+        123301970
+      ],
+      "target_speed_mps": 0.0,
+      "valid": false,
+      "final_validator": "local_path_executor",
+      "prefix": null,
+      "merge_only_motion_policy": true,
+      "following": {
+        "active": true,
+        "target_gap_m": 23.0,
+        "lead_id": null,
+        "target_speed_mps": 30.555555555555554
+      },
+      "recovery": null,
+      "road_mode": "HIGHWAY",
+      "cruise_mps": 30.555555555555554,
+      "processing_ms": 32.352106005419046
+    },
+    "owner": 172713
+  },
+  "waiting_for_vehicle_reposition_and_new_goal": false,
+  "actual_replay_after_fix_verified": false,
+  "applied": true,
+  "applied_owner": 176388,
+  "applied_route_stamp": [
+    1794327629,
+    43026213
+  ],
+  "apply_method": "User restarted the stack after the fix; new tracking field confirms updated coordinator. No additional restart needed.",
+  "fresh_local_path_valid": true,
+  "controller_active": false,
+  "automatic_start": false,
+  "start_service_called": false
+}

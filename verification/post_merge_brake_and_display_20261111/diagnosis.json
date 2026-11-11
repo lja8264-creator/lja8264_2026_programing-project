@@ -1,0 +1,215 @@
+{
+  "status": "BRAKING_CONFIRMED_AND_DISPLAY_CONFIG_UPDATED",
+  "observed": {
+    "at": 1794339932.932882,
+    "ego_speed_kmh": 61.05887222290039,
+    "final_target_kmh": 28.147980602763237,
+    "final_path_points": 89,
+    "lead_gap_m": 53.576743537377354,
+    "following_limit_kmh": 110.0,
+    "curve_limit_kmh": 110.0
+  },
+  "nearby_shortened_prefixes": [
+    {
+      "at": 1794339932.7331858,
+      "topic": "merge",
+      "value": {
+        "stamp_s": 1794339932.5746675,
+        "phase": "MERGING",
+        "reason": null,
+        "committed": true,
+        "route_stamp": [
+          1794339863,
+          76290492
+        ],
+        "target_speed_mps": 9.553996639005804,
+        "valid": true,
+        "final_validator": "local_path_executor",
+        "prefix": {
+          "model": "MERGE_TIME_ALIGNED_PREFIX",
+          "accepted": true,
+          "prefix_length_m": 48.945194660132884
+        },
+        "merge_only_motion_policy": true,
+        "following": {
+          "active": true,
+          "target_gap_m": 23.0,
+          "lead_id": 1073741831,
+          "gap_m": 50.950464399650855,
+          "lead_speed_mps": 27.60030202931573,
+          "target_speed_mps": 30.555555555555554
+        },
+        "recovery": null,
+        "tracking": {
+          "entry_distance_m": 0.34632782426814124,
+          "heading_error_rad": 0.022606588568553132,
+          "lateral_error_m": 0.28350712625434243,
+          "projected_lateral_error_m": 0.42991755095432893,
+          "prediction_s": 0.3740527153015137,
+          "refresh": true,
+          "retained_world_curve": true
+        },
+        "acceleration_admission": null,
+        "merge_candidate_available": false,
+        "merge_candidate_error": null,
+        "rear_corridor_policy": {
+          "active": true,
+          "admission_clear": true,
+          "reason": "COMMITTED_ACCELERATING_MERGE",
+          "wait_for_ids": [],
+          "overlap_ids": [],
+          "unknown_rear_ids": [],
+          "passed_ids": [
+            1073741831
+          ],
+          "hold_speed_mps": null,
+          "target_speed_mps": 30.555555555555554,
+          "prediction_horizon_s": 1.5,
+          "front_distance_following": false,
+          "admission_locked": true
+        },
+        "road_mode": "HIGHWAY",
+        "cruise_mps": 30.555555555555554,
+        "canonical_input_age_s": -0.005902290344238281,
+        "processing_ms": 190.86677199811675
+      }
+    },
+    {
+      "at": 1794339933.0684521,
+      "topic": "merge",
+      "value": {
+        "stamp_s": 1794339932.9472296,
+        "phase": "MERGING",
+        "reason": null,
+        "committed": true,
+        "route_stamp": [
+          1794339863,
+          76290492
+        ],
+        "target_speed_mps": 9.868902747791301,
+        "valid": true,
+        "final_validator": "local_path_executor",
+        "prefix": {
+          "model": "MERGE_TIME_ALIGNED_PREFIX",
+          "accepted": true,
+          "prefix_length_m": 50.94296118987166
+        },
+        "merge_only_motion_policy": true,
+        "following": {
+          "active": true,
+          "target_gap_m": 23.0,
+          "lead_id": 1073741831,
+          "gap_m": 55.17279870842697,
+          "lead_speed_mps": 27.51585980300386,
+          "target_speed_mps": 30.555555555555554
+        },
+        "recovery": null,
+        "tracking": {
+          "entry_distance_m": 0.28333070566044793,
+          "heading_error_rad": 0.025029136883214065,
+          "lateral_error_m": 0.2833302839422284,
+          "projected_lateral_error_m": 0.45358077365082416,
+          "prediction_s": 0.39939231872558595,
+          "refresh": true,
+          "retained_world_curve": true
+        },
+        "acceleration_admission": null,
+        "merge_candidate_available": false,
+        "merge_candidate_error": null,
+        "rear_corridor_policy": {
+          "active": true,
+          "admission_clear": true,
+          "reason": "COMMITTED_ACCELERATING_MERGE",
+          "wait_for_ids": [],
+          "overlap_ids": [],
+          "unknown_rear_ids": [],
+          "passed_ids": [
+            1073741831
+          ],
+          "hold_speed_mps": null,
+          "target_speed_mps": 30.555555555555554,
+          "prediction_horizon_s": 1.5,
+          "front_distance_following": false,
+          "admission_locked": true
+        },
+        "road_mode": "HIGHWAY",
+        "cruise_mps": 30.555555555555554,
+        "canonical_input_age_s": 0.09906816482543945,
+        "processing_ms": 181.0470320051536
+      }
+    },
+    {
+      "at": 1794339933.3993752,
+      "topic": "merge",
+      "value": {
+        "stamp_s": 1794339933.2450812,
+        "phase": "MERGING",
+        "reason": null,
+        "committed": true,
+        "route_stamp": [
+          1794339863,
+          76290492
+        ],
+        "target_speed_mps": 10.453218558602048,
+        "valid": true,
+        "final_validator": "local_path_executor",
+        "prefix": {
+          "model": "MERGE_TIME_ALIGNED_PREFIX",
+          "accepted": true,
+          "prefix_length_m": 54.43905657953011
+        },
+        "merge_only_motion_policy": true,
+        "following": {
+          "active": true,
+          "target_gap_m": 23.0,
+          "lead_id": 1073741831,
+          "gap_m": 58.56764877616695,
+          "lead_speed_mps": 27.420423786903054,
+          "target_speed_mps": 30.555555555555554
+        },
+        "recovery": null,
+        "tracking": {
+          "entry_distance_m": 0.3104261276323496,
+          "heading_error_rad": 0.02558260292224368,
+          "lateral_error_m": 0.27820325965874904,
+          "projected_lateral_error_m": 0.4406830585561424,
+          "prediction_s": 0.38145155906677247,
+          "refresh": true,
+          "retained_world_curve": true
+        },
+        "acceleration_admission": null,
+        "merge_candidate_available": false,
+        "merge_candidate_error": null,
+        "rear_corridor_policy": {
+          "active": true,
+          "admission_clear": true,
+          "reason": "COMMITTED_ACCELERATING_MERGE",
+          "wait_for_ids": [],
+          "overlap_ids": [],
+          "unknown_rear_ids": [],
+          "passed_ids": [
+            1073741831
+          ],
+          "hold_speed_mps": null,
+          "target_speed_mps": 30.555555555555554,
+          "prediction_horizon_s": 1.5,
+          "front_distance_following": false,
+          "admission_locked": true
+        },
+        "road_mode": "HIGHWAY",
+        "cruise_mps": 30.555555555555554,
+        "canonical_input_age_s": 0.04334664344787598,
+        "processing_ms": 186.67425100284163
+      }
+    }
+  ],
+  "diagnosis": "Collision validation shortened the committed curve. Finite-path stopping reserve lowered the target and the PID issued ordinary braking. The recorded samples do not identify the exact blocking object. After global handoff, destination braking also reduced speed.",
+  "braking_fix_applied": false,
+  "display": {
+    "final_path_only_blue": true,
+    "candidates_yellow_or_red": true,
+    "blue_width_before_m": 0.24,
+    "blue_width_after_m": 0.5,
+    "only_rviz_reloaded": true
+  }
+}

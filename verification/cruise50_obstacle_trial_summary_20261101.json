@@ -1,0 +1,216 @@
+{
+  "finished": false,
+  "reason": "PERSISTENT_STOP",
+  "elapsed_s": 91.32206985200014,
+  "peak_speed_kmh": 46.493560791015625,
+  "simulation_only": true,
+  "phases": [
+    {
+      "elapsed_s": 0.4824117230000411,
+      "phase": "NONE"
+    },
+    {
+      "elapsed_s": 4.495465814999989,
+      "phase": "GLOBAL"
+    },
+    {
+      "elapsed_s": 21.850317515000143,
+      "phase": "LOCAL"
+    },
+    {
+      "elapsed_s": 22.401434851999966,
+      "phase": "NONE"
+    },
+    {
+      "elapsed_s": 22.602112757999976,
+      "phase": "LOCAL"
+    },
+    {
+      "elapsed_s": 30.42078083199999,
+      "phase": "RETURN"
+    },
+    {
+      "elapsed_s": 30.73102013200014,
+      "phase": "GLOBAL"
+    },
+    {
+      "elapsed_s": 44.93090709400008,
+      "phase": "NONE"
+    },
+    {
+      "elapsed_s": 45.25183277400015,
+      "phase": "LOCAL"
+    },
+    {
+      "elapsed_s": 45.55451721400004,
+      "phase": "NONE"
+    },
+    {
+      "elapsed_s": 46.90243088500006,
+      "phase": "LOCAL"
+    },
+    {
+      "elapsed_s": 71.30979336600012,
+      "phase": "NONE"
+    },
+    {
+      "elapsed_s": 71.73149861399997,
+      "phase": "LOCAL"
+    },
+    {
+      "elapsed_s": 74.40618543799997,
+      "phase": "NONE"
+    },
+    {
+      "elapsed_s": 75.02850423199993,
+      "phase": "LOCAL"
+    },
+    {
+      "elapsed_s": 76.49532352200004,
+      "phase": "NONE"
+    },
+    {
+      "elapsed_s": 76.99573592699994,
+      "phase": "LOCAL"
+    },
+    {
+      "elapsed_s": 77.85523842500015,
+      "phase": "NONE"
+    },
+    {
+      "elapsed_s": 78.49648487800005,
+      "phase": "LOCAL"
+    },
+    {
+      "elapsed_s": 79.47015966100003,
+      "phase": "NONE"
+    }
+  ],
+  "interruptions": [
+    {
+      "elapsed_s": 22.179778413000122,
+      "reason": "BLOCKED: EXECUTION_RECHECK: ENTRY_MISMATCH"
+    },
+    {
+      "elapsed_s": 22.401434851999966,
+      "reason": "BLOCKED: BLOCKED: NO_EXECUTABLE_PATH: VALIDATED"
+    },
+    {
+      "elapsed_s": 22.702383344000054,
+      "reason": "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)"
+    },
+    {
+      "elapsed_s": 45.55451721400004,
+      "reason": "BLOCKED: EXECUTION_RECHECK: ENTRY_MISMATCH"
+    },
+    {
+      "elapsed_s": 46.17857736400015,
+      "reason": "BLOCKED: BLOCKED: NO_EXECUTABLE_PATH: VALIDATED"
+    },
+    {
+      "elapsed_s": 47.00319820599998,
+      "reason": "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)"
+    },
+    {
+      "elapsed_s": 71.09609382400004,
+      "reason": "BLOCKED: EXECUTION_PATH_WINDOW_EXHAUSTED"
+    },
+    {
+      "elapsed_s": 71.30979336600012,
+      "reason": "BLOCKED: BLOCKED: FINITE_PATH_BRAKING_LIMIT"
+    },
+    {
+      "elapsed_s": 71.84226048799997,
+      "reason": "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)"
+    },
+    {
+      "elapsed_s": 74.40618543799997,
+      "reason": "BLOCKED: BLOCKED: FINITE_PATH_BRAKING_LIMIT"
+    },
+    {
+      "elapsed_s": 75.13899904300001,
+      "reason": "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)"
+    },
+    {
+      "elapsed_s": 76.27896241000008,
+      "reason": "BLOCKED: EXECUTION_PATH_WINDOW_EXHAUSTED"
+    },
+    {
+      "elapsed_s": 76.49532352200004,
+      "reason": "BLOCKED: BLOCKED: FINITE_PATH_BRAKING_LIMIT"
+    },
+    {
+      "elapsed_s": 77.1120246800001,
+      "reason": "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)"
+    },
+    {
+      "elapsed_s": 77.85523842500015,
+      "reason": "BLOCKED: BLOCKED: FINITE_PATH_BRAKING_LIMIT"
+    },
+    {
+      "elapsed_s": 78.59877689300015,
+      "reason": "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)"
+    },
+    {
+      "elapsed_s": 79.25635022899996,
+      "reason": "BLOCKED: EXECUTION_PATH_WINDOW_EXHAUSTED"
+    },
+    {
+      "elapsed_s": 79.47015966100003,
+      "reason": "BLOCKED: BLOCKED: FINITE_PATH_BRAKING_LIMIT"
+    }
+  ],
+  "post_stop": {
+    "safety": {
+      "speed_cap_mps": 0.0,
+      "safe_speed_limit_mps": 3.11588484882426,
+      "clearance_m": 6.0,
+      "required_stopping_m": 1.5000001548418602,
+      "emergency": false,
+      "sensor_age_s": 0.31524133682250977,
+      "reason": "CLEAR",
+      "input_valid": true,
+      "emergency_latched": false,
+      "source_node": "vehicle_command_bridge",
+      "stamp_s": 1793536440.0453236,
+      "state_stamp_s": 1793536439.9655786,
+      "map_id": 1,
+      "measured_curvature": 0.0,
+      "sent_curvature": 0.007784161672436907,
+      "sent_stamp_s": 1793536382.6952515,
+      "sent_map_id": 1,
+      "sent_target_speed_mps": 0.0,
+      "sent_stop": true,
+      "longitudinal_mode": "acceleration",
+      "sent_acceleration_mps2": null,
+      "commanded_curvature": 0.007784161672436907,
+      "auto_recovery_enabled": true,
+      "recovery_count": 0
+    },
+    "speed_mps": 2.327604104518994e-07,
+    "status": "RECEIVING",
+    "physical_stop": true
+  },
+  "final_route_length_m": 380.65066216846657,
+  "final_nearest_route_station_m": 373.4454172927603,
+  "pass_station_m": 374.21019176976694,
+  "final_global_path_safety": {
+    "blocked": false,
+    "execution_valid": false,
+    "reason": "ENTRY_MISMATCH",
+    "source": "GLOBAL_PATH",
+    "evaluated_horizon_m": 7.188102011606816,
+    "input_state_stamp_s": 1793536393.4855175,
+    "input_obstacle_stamp_s": 1793536393.3391302,
+    "evaluated_at_s": 1793536393.51061
+  },
+  "first_entry_distance_m": 0.5940034728382191,
+  "entry_threshold_m": 0.5,
+  "notes": [
+    "Actual MORAI LOCAL->RETURN->GLOBAL observed, then a second LOCAL avoidance.",
+    "Entry mismatch interruption occurred during both local entries; not caused by advisory-red count alone.",
+    "Final persistent stop is finite-path braking limit before remembered pass station; destination not reached.",
+    "No simulator collision event recording available; no collision-free claim.",
+    "No production source was changed during this trial."
+  ]
+}

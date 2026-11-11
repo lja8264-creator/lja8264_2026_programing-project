@@ -2,31 +2,31 @@
   {
     "name": "libpcap0.8-dev",
     "version": "1.10.4-4.1ubuntu3",
-    "uri": "https://kr.archive.ubuntu.com/ubuntu/pool/main/libp/libpcap/libpcap0.8-dev_1.10.4-4.1ubuntu3_amd64.deb",
+    "uri": "http://kr.archive.ubuntu.com/ubuntu/pool/main/libp/libpcap/libpcap0.8-dev_1.10.4-4.1ubuntu3_amd64.deb",
     "sha256": "9007bd2c29216bcee3282f10fb63856899b833a37a77c053be0c1b8bb45c65e9"
   },
   {
     "name": "ros-jazzy-velodyne-pointcloud",
-    "version": "2.5.1-1noble.20260915.183613",
-    "uri": "http://packages.ros.org/ros2/ubuntu/pool/main/r/ros-jazzy-velodyne-pointcloud/ros-jazzy-velodyne-pointcloud_2.5.1-1noble.20260915.183613_amd64.deb",
-    "sha256": "d5541a63691df2f3c4c1b0b0bacd40d803121e53c5c651301bad19528210bf0c"
+    "version": "2.5.1-1noble.20260903.022247",
+    "uri": "http://packages.ros.org/ros2/ubuntu/pool/main/r/ros-jazzy-velodyne-pointcloud/ros-jazzy-velodyne-pointcloud_2.5.1-1noble.20260903.022247_amd64.deb",
+    "sha256": "ac8b94d34a527c58b26f5288297cc441db92595880d73493fdb547bbb1d20d43"
   },
   {
     "name": "ros-jazzy-velodyne-driver",
-    "version": "2.5.1-1noble.20260915.185434",
-    "uri": "http://packages.ros.org/ros2/ubuntu/pool/main/r/ros-jazzy-velodyne-driver/ros-jazzy-velodyne-driver_2.5.1-1noble.20260915.185434_amd64.deb",
-    "sha256": "fbbfb03e67414ab1ecefeb6de43391fad6cc9cdbe7032e92e34151174ea7aab4"
+    "version": "2.5.1-1noble.20260903.022253",
+    "uri": "http://packages.ros.org/ros2/ubuntu/pool/main/r/ros-jazzy-velodyne-driver/ros-jazzy-velodyne-driver_2.5.1-1noble.20260903.022253_amd64.deb",
+    "sha256": "d0c01e691af63dcf6dfdd47aed2c1c85aa7154ff1576ddfafa04464812f89ecb"
   },
   {
     "name": "ros-jazzy-diagnostic-updater",
-    "version": "4.2.7-1noble.20260912.163704",
-    "uri": "http://packages.ros.org/ros2/ubuntu/pool/main/r/ros-jazzy-diagnostic-updater/ros-jazzy-diagnostic-updater_4.2.7-1noble.20260912.163704_amd64.deb",
-    "sha256": "9c10952df12cfaec78f82d77ff79df79d8c23a07a32b3b78f3a3894a9936698d"
+    "version": "4.2.7-1noble.20260902.061455",
+    "uri": "http://packages.ros.org/ros2/ubuntu/pool/main/r/ros-jazzy-diagnostic-updater/ros-jazzy-diagnostic-updater_4.2.7-1noble.20260902.061455_amd64.deb",
+    "sha256": "cd1831b714a777e36ccea787c906d492f20ed120b4150651c85bf87ffd55f12e"
   },
   {
     "name": "ros-jazzy-velodyne-msgs",
-    "version": "2.5.1-1noble.20260911.101852",
-    "uri": "http://packages.ros.org/ros2/ubuntu/pool/main/r/ros-jazzy-velodyne-msgs/ros-jazzy-velodyne-msgs_2.5.1-1noble.20260911.101852_amd64.deb",
-    "sha256": "301c0631f9b28eebb6a4246d2ec6798ee9385160739a5eaf2a46a14e4e6550dc"
+    "version": "2.5.1-1noble.20260902.035212",
+    "uri": "http://packages.ros.org/ros2/ubuntu/pool/main/r/ros-jazzy-velodyne-msgs/ros-jazzy-velodyne-msgs_2.5.1-1noble.20260902.035212_amd64.deb",
+    "sha256": "6347d822064481dd9060bf4750a0f6c0a7ee142d6c13153675c9ec5663c9538d"
   }
 ]

@@ -1,0 +1,8 @@
+{
+  "scope": "Kinematic delayed-response hypothesis, not live MORAI repeated drive",
+  "command_delay_s": 0.2,
+  "response_time_s": 0.15,
+  "legacy_minimum_margin_m": -0.018033837942524222,
+  "new_minimum_margin_m": 0.029181811297148696,
+  "new_dense_fit_minimum_margin_m": 0.14999999760955673
+}

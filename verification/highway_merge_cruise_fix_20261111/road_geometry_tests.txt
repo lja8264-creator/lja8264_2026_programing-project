@@ -1,0 +1,35 @@
+...F...                                                                  [100%]
+=================================== FAILURES ===================================
+________ test_recorded_future_map_join_is_drivable_after_tail_extension ________
+
+    def test_recorded_future_map_join_is_drivable_after_tail_extension():
+        from morai_navigation.turn_connector import bounded_curvature
+        from morai_navigation.local_route_core import LocalRouteSelector
+        from morai_navigation.lattice_road import LatticeRoad
+        from morai_navigation.lattice_inspection import InspectionConfig
+        root=Path(__file__).resolve().parents[3]
+        rows=json.loads((root/'src/morai_navigation/maps/katri/link_set.json').read_text());by_id={r['idx']:r for r in rows}
+        ids=['A219BS010442','A219BS010598','A219BS010440','A219BS010320','A219BS010303',
+            'A219BS010314','A219BS010301','A219BS010119','A219BS010103','A219BS010083',
+            'A219BS010110','A219BS010108','A219BS010106','A219BS010115','A219BS010378','A219BS010477']
+        route=joined([by_id[k]for k in ids]);m=MergeMap(rows);m.downstream_preview=500.;m.target_smoothing_m=2.
+        target=next(s.target for s in m.sections(route,ids)if s.ramp_link=='A219BS010303')
+        pose=np.array([196.7,1771.,-1.52,20.])
+        path=connector(target,pose,170.,step=.5,horizon_m=450.)
+        validator=LocalRouteSelector(route.points[:,:2],LatticeRoad(rows,ids,True),InspectionConfig(step=.5))
+        assert validator.validate(path,pose,[])[0],validator.validate(path,pose,[])
+        original=path['xy'].copy()
+        for y in (1750.,1730.,1710.,1690.,1650.,1610.):
+            at=target.project([201.,y]);xy=target.at(at.station)
+            pose=np.r_[xy[:2],target.heading(at.station),25.]
+            extend_committed(path,target,pose,450.,step=.5,goal=route.points[-1,:2])
+            assert bounded_curvature(crop_committed(path,pose)['xy'],crop_committed(path,pose)['yaw'],.13)
+            assert np.array_equal(path['xy'][:len(original)],original)
+>           assert validator.validate(crop_committed(path,pose),pose,[])[0],validator.validate(crop_committed(path,pose),pose,[])
+E           AssertionError: (False, 'ENTRY_MISMATCH')
+E           assert False
+
+src/morai_merge/test/test_merge_cruise_continuity.py:89: AssertionError
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_merge_cruise_continuity.py::test_recorded_future_map_join_is_drivable_after_tail_extension
+1 failed, 6 passed in 2.79s

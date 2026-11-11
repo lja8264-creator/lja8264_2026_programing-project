@@ -1,0 +1,22 @@
+{
+  "user_mount_preserved": true,
+  "actual_sensor_file": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/SaveFile/Sensor/26.R1.H3/SensorInfo_2016_Hyundai_Ioniq.json",
+  "actual_left_pose": {
+    "x": "1.092",
+    "y": "0.902",
+    "z": "0.564"
+  },
+  "configured_reference_ground_plane": [
+    0.0,
+    0.0,
+    -0.4
+  ],
+  "reference_is_not_live_ground_measurement": true,
+  "confirmed_left_distinct_input_frames": 13,
+  "four_painted_edge_distinct_frames": 6,
+  "confirmed_partial_to_complete_fusion_frames": 0,
+  "camera_5_excluded": true,
+  "autonomous_driving_enabled": false,
+  "evidence": "recheck/left_confirmed.json",
+  "known_limitation": "Moving multi-frame alignment still drops; no live FUSED completion verified. Current-frame complete bay detection verified."
+}

@@ -1,0 +1,88 @@
+{
+  "updated_at": 1794323632.9901419,
+  "tests_passed": 164,
+  "build_passed": true,
+  "mailbox_reception_fix_applied": true,
+  "reload": {
+    "owner": 161918,
+    "executor": 163899,
+    "coordinator": 163900,
+    "verified_standstill": true,
+    "controller_untouched": true
+  },
+  "runtime_parameters": {
+    "merge_advisor": {
+      "merge_dynamic_policy_enabled": true,
+      "merge_follow_gap_m": 3.0,
+      "minimum_gap_m": 3.0,
+      "front_headway_s": 0.0,
+      "rear_headway_s": 0.0
+    },
+    "vehicle_command_bridge": {
+      "safety_enabled": false,
+      "speed_pid_kp": 1.2,
+      "speed_pid_ki": 0.25,
+      "speed_pid_kd": 0.08
+    },
+    "path_tracker": {
+      "safety_enabled": false,
+      "max_speed_kmh": 60.0
+    }
+  },
+  "source_check": {
+    "existing_changed_files": [
+      "src/morai_bringup/package.xml",
+      "src/morai_bringup/launch/map_obstacles.launch.py",
+      "src/morai_bringup/launch/navigation.launch.py",
+      "src/morai_bringup/rviz/map_obstacles_3d.rviz",
+      "src/morai_lidar_perception/launch/lidar.launch.py",
+      "run_lattice_follow.sh"
+    ],
+    "navigation_sources_unchanged": true,
+    "vehicle_control_sources_unchanged": true
+  },
+  "npc_reception_confirmed": true,
+  "traffic_replay": {
+    "updated_at": 1794323519.4490397,
+    "owner": 161918,
+    "route_stamp": [
+      1794323336,
+      993368352
+    ],
+    "duration_s": 33.72770071029663,
+    "destination_arrival_confirmed": true,
+    "rolling_wait_samples": 43,
+    "rolling_wait_speed_range_kmh": [
+      45.267295837402344,
+      50.19590759277344
+    ],
+    "following_samples": 46,
+    "observed_follow_gap_range_m": [
+      12.926483638116451,
+      34.538011435683586
+    ],
+    "observed_lead_speed_range_kmh": [
+      59.6784786602156,
+      59.981233762465685
+    ],
+    "actual_three_metre_gap_maintained_verified": false,
+    "source_heartbeat_stop_events": 1,
+    "controller_inactive_samples_before_destination": 4,
+    "controller_hold_reason": "MERGE_COORDINATOR_HEARTBEAT_STALE",
+    "global_route_after_merge_node_m": 12.085629211169078,
+    "limitation": "Lead drives near 60 km/h, ego cruise cap 60 km/h, short destination. Actual 3 m gap not reached. One callback starvation heartbeat interruption, under repair."
+  },
+  "actual_post_mailbox_fix_replay_verified": false,
+  "actual_three_metre_gap_maintained_verified": false,
+  "remaining": "Actual drive after mailbox change; a continuing 40-50 km/h lead and route >=200 m after physical merge needed for 3 m gap measurement.",
+  "isolated_mailbox_runtime": {
+    "domain": 188,
+    "threads": 2,
+    "validation_lock_held_s": 0.6,
+    "newest_candidate_receipt_age_s": 0.08378508999885526,
+    "valid_after_releasing_validation_lock": true,
+    "source_stopped_with_sensors_still_fresh": true,
+    "dead_source_rejected": "BLOCKED: MERGE_COORDINATOR_HEARTBEAT_STALE",
+    "pass_": true
+  }
+}

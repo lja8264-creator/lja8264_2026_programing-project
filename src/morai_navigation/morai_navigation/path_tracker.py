@@ -20,6 +20,7 @@ from .speed_limit_hold import SpeedLimitHold
 from .corner_speed_hold import CornerSpeedHold
 from .traffic_constraint import traffic_constraint_limit
 from .telemetry_motion import telemetry_repositioned
+from morai_common.road_speed import RoadSpeedClient
 
 
 def recoverable_safety_event(event,near_miss=False):
@@ -63,15 +64,19 @@ class PathTracker(Node):
         self.local=None;self.local_rx=0.;self.local_key=None;self.local_follower=None
         self.auto_pending_until=0.
         self.speed=parameter(self,'max_speed_kmh',30.0)
+        self.road_speed=RoadSpeedClient(self,self.speed)
         self.recovery_probe_speed=parameter(self,'safety_recovery_probe_speed_mps',min(1.,self.speed/3.6))
         if not math.isfinite(self.recovery_probe_speed) or not 0<self.recovery_probe_speed<=self.speed/3.6:
             raise ValueError('Invalid recovery probe speed')
         self.fixed_speed=parameter(self,'fixed_speed',False)
         self.command_speed_rise=parameter(self,'command_speed_rise_mps2',2. if self.fixed_speed else 1.)
+        self.highway_command_speed_rise=parameter(self,'highway_command_speed_rise_mps2',self.command_speed_rise)
         self.terminal_pid_stop=parameter(self,'terminal_pid_stop_enabled',False)
         self.goal_braking=None
         if not math.isfinite(self.command_speed_rise) or not 0<self.command_speed_rise<=5.:
             raise ValueError('Invalid target-speed rise rate')
+        if not math.isfinite(self.highway_command_speed_rise) or not 0<self.highway_command_speed_rise<=5.:
+            raise ValueError('Invalid highway target-speed rise rate')
         self.corner=parameter(self,'corner_speed_kmh',3.0)
         self.wheelbase=parameter(self,'wheelbase',2.7)
         self.max_steer=parameter(self,'max_steer_deg',36.25)
@@ -146,8 +151,8 @@ class PathTracker(Node):
         route_stamp=[] if self.route is None else [self.route.header.stamp.sec,self.route.header.stamp.nanosec]
         cap,self.traffic_reason=traffic_constraint_limit(self.traffic_constraint,
             self.get_clock().now().nanoseconds/1e9,time.monotonic()-self.traffic_rx,
-            route_stamp,self.route.map_id if self.route else -1,self.frame,self.speed/3.6)
-        return cap
+            route_stamp,self.route.map_id if self.route else -1,self.frame,self.road_speed.ceiling_kmh/3.6)
+        return min(cap,self.speed/3.6)
 
     def on_state(self,msg):
         now=self.get_clock().now().nanoseconds/1e9
@@ -262,7 +267,7 @@ class PathTracker(Node):
         if not msg.valid or msg.blocked:raise ValueError(msg.status or 'Lattice blocked')
         if (time.monotonic()-self.local_rx>.5 or not 0<=now-stamp<=.5
                 or not 0<=now-obstacle<=.6):raise ValueError('Lattice/obstacle input stale')
-        if not math.isfinite(msg.target_speed_mps) or not 0<msg.target_speed_mps<=self.speed/3.6+.001:raise ValueError('Lattice speed invalid')
+        if not math.isfinite(msg.target_speed_mps) or not 0<msg.target_speed_mps<=self.road_speed.ceiling_kmh/3.6+.001:raise ValueError('Lattice speed invalid')
         key=(msg.header.stamp.sec,msg.header.stamp.nanosec)
         if self.local_key!=key:
             if not 3<=len(msg.poses)<=1000:raise ValueError('Invalid local path length')
@@ -292,7 +297,7 @@ class PathTracker(Node):
                         self.local_follower.progress=previous.progress-previous.arc[begin]
                         break
             self.local_key=key
-        return self.local_follower,msg.target_speed_mps*3.6
+        return self.local_follower,min(self.speed,msg.target_speed_mps*3.6)
 
     def values(self):
         pose=fresh_state(self,self.state,self.rx,self.frame)
@@ -636,6 +641,12 @@ class PathTracker(Node):
                            'safety':self.safety_status,'route_stamp':self.route_stamp})
 
     def tick(self):
+        cruise=self.road_speed.speed(self.state)if self.road_speed.enabled else self.speed
+        if cruise!=self.speed:
+            self.speed=cruise
+            for follower in (self.follower,self.local_follower):
+                if follower is not None:follower.speed=cruise
+            if self.follower is not None:self.profile=SpeedProfile(self.follower.xy,cruise,self.corner,deceleration=.5)
         self.speed_limit_sources={}
         self.update_steering_alignment()
         self.prepare_safety_recovery(time.monotonic())
@@ -714,7 +725,8 @@ class PathTracker(Node):
                             stamp=self.local.obstacle_stamp if self.lattice_enabled else self.state.header.stamp
                             speed=self.corner_speed_limit(speed/3.6,follower,pose,steer,now,(stamp.sec,stamp.nanosec))*3.6
                         self.speed_limit_sources['after_holds_mps']=speed/3.6
-                        speed=min(speed,self.command_speed+dt*self.command_speed_rise*3.6)
+                        rise=(self.highway_command_speed_rise if getattr(self.road_speed,'highway',False) else self.command_speed_rise)
+                        speed=min(speed,self.command_speed+dt*rise*3.6)
                         # Traffic is an independent final ceiling, after fixed
                         # cruise, curve caps and release ramps. A traffic wait
                         # keeps the mission armed; manual/safety stops remain

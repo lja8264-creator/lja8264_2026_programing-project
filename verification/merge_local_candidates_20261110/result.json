@@ -1,0 +1,37 @@
+{
+  "updated_at": 1794319210.9512985,
+  "implemented": true,
+  "tests_passed": 144,
+  "controller_and_lattice_algorithm_unchanged": true,
+  "local_candidates": [
+    "KEEP_LANE",
+    "MERGE"
+  ],
+  "local_interface": "FOLLOW_LOCAL",
+  "local_horizon_m": 100.0,
+  "prediction_horizon_s": 3.5,
+  "original_lidar_records_retained": true,
+  "real_replay_before_final_timing_fixes": {
+    "selected_merge_samples": 96,
+    "merge_input_wait_samples": 6,
+    "global_handoff_observed": true,
+    "destination_finished": true,
+    "stop_free_verified": false
+  },
+  "final_timing_fix_replay_verified": true,
+  "build_passed": true,
+  "final_version_deployed": true,
+  "coordinator_pid": 147606,
+  "rviz_pid": 147607,
+  "waiting_for_external_replay": true,
+  "previous_runtime_parameters": "runtime_wiring.json",
+  "runtime": "Latest growth fix loaded at verified standstill after reaching destination. Requested a fresh passing-vehicle replay.",
+  "stop_free_verified": false,
+  "historical_growth_model_replay": {
+    "matched_cases": 129,
+    "phantom_current_body_overlap_cleared": 65,
+    "corrected_current_body_overlap_cases": 0,
+    "offline_reconstruction": true
+  },
+  "final_growth_fix_replay_verified": false
+}

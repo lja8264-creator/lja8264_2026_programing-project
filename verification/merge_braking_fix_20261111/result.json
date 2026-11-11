@@ -1,0 +1,66 @@
+{
+  "status": "LIVE_TRAFFIC_VERIFICATION_FAILED_DO_NOT_REPORT_FIXED",
+  "route": [
+    1794336876,
+    55843291
+  ],
+  "tests": {
+    "full_suite_before_delivery_retry_change": "312 passed in 65.44s (0:01:05)",
+    "delivery_and_recorded_regressions_after_latest_change": "19 passed in 5.79s"
+  },
+  "build": "morai_navigation and morai_merge passed; latest morai_merge delivery build passed",
+  "offline_original_first_brake_with_partial_preserved": "FOLLOW_LOCAL:BRAKING_PREFIX",
+  "empty_mainline_test": {
+    "status": "COMPLETED_WITH_THREE_STALE_INPUT_BRAKING_EPISODES_NOT_PASS",
+    "route": [
+      1794336533,
+      451582289
+    ],
+    "motion_start_s": 1794336563.5587933,
+    "finish_s": 1794336606.2616334,
+    "duration_s": 42.702840089797974,
+    "blocked_samples": 0,
+    "controller_hold_or_blocked_events": 21,
+    "stop_command_events_before_goal": 25,
+    "max_actual_speed_kmh": 75.32047271728516,
+    "global_return_observed": true,
+    "actual_traffic_vehicle_samples": 0,
+    "note": "No NPC observed; later user repositioning excluded after first FINISHED. Delivery retry fixed after this run; traffic retest pending."
+  },
+  "traffic_test": {
+    "traffic_vehicle_samples": 1351,
+    "first_block": "EXECUTION_RECHECK: MERGE_PREDICTED_BODY_COLLISION",
+    "first_block_station_m": 56.20165744735573,
+    "recorded_packet_replay_state_error_s": 0.0,
+    "recorded_packet_replay_canonical_error_s": 0.0,
+    "recorded_packet_replay_truth_error_s": 0.0,
+    "replayed_same_block": "BLOCKED: EXECUTION_RECHECK: MERGE_PREDICTED_BODY_COLLISION",
+    "following_active_at_first_block": false,
+    "rear_actor_source_id": 7,
+    "rear_actor_velocity_mps": [
+      0.8198473768142486,
+      -26.754555380430503
+    ],
+    "predicted_hit_time_s": 3.396943411160949,
+    "predicted_slow_forecast_deceleration_mps2": 6.0,
+    "prefix_recheck_failed": true
+  },
+  "remaining_issue": "An uncertain static LiDAR fragment first lowers the checked prefix speed; subsequent slow ego forecast collides with a fast approaching rear actor. No passing live traffic result yet.",
+  "preserved": [
+    "PID",
+    "Pure Pursuit",
+    "Emergency OFF",
+    "Original lattice selection",
+    "No cancellation back to ramp after commitment"
+  ],
+  "not_verified": [
+    "Repeated-stop-free merge with traffic",
+    "Post-merge delivery-expiry fix under that traffic scenario",
+    "23m following accuracy"
+  ],
+  "source_evidence": [
+    "traffic_first_brake_replay.json",
+    "live_replay_02/events.jsonl",
+    "live_replay_02/snapshots"
+  ]
+}

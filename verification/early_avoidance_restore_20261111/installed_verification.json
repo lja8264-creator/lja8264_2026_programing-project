@@ -1,0 +1,8 @@
+{
+  "coordinator_restored": true,
+  "early_fallback_installed": true,
+  "early_search_enabled": true,
+  "vehicle_margin_m": 0.0,
+  "coordinator_import": "/home/a/morai_ws/build/morai_merge/morai_merge/coordinator.py",
+  "planner_import": "/home/a/morai_ws/build/morai_navigation/morai_navigation/local_route_core.py"
+}

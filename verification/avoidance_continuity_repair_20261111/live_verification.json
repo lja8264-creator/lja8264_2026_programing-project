@@ -1,0 +1,79 @@
+{
+  "start": {
+    "at": 1794353260.4035487,
+    "position": [
+      135.2545623779297,
+      1335.876953125
+    ],
+    "route_key": [
+      1794353222,
+      852014772
+    ],
+    "response": "ACTIVE: MGeo route following"
+  },
+  "route": {
+    "key": [
+      1794353222,
+      852014772
+    ],
+    "goal": [
+      136.95466196589305,
+      1453.3150251885875
+    ]
+  },
+  "duration_s": 58.285706758499146,
+  "avoidance_region_y_m": [
+    1365.0,
+    1435.0
+  ],
+  "minimum_avoidance_speed_kmh": 15.022522926330565,
+  "maximum_avoidance_speed_kmh": 27.22813606262207,
+  "blocked_outputs_during_avoidance": [],
+  "refills": [
+    {
+      "at": 1794353295.7008271,
+      "pose": {
+        "x": 137.49505615234375,
+        "y": 1366.491943359375,
+        "speed": 5.896199014451769,
+        "stamp": 1794353295.6784134,
+        "yaw": 1.4245022302141188,
+        "global_distance_m": 0.4500342252383425
+      },
+      "remaining_m": 19.198433021336726,
+      "refill_distance_m": 33.4223213207258,
+      "attempts": 3,
+      "accepted": true,
+      "failures": [
+        "FULL_BODY_COLLISION",
+        "FULL_BODY_COLLISION"
+      ],
+      "offset_m": -3.6500000000000004,
+      "forward_m": 43.757851256709415
+    }
+  ],
+  "smooth_return_seen": true,
+  "returned_to_global": true,
+  "final_local": {
+    "valid": true,
+    "blocked": true,
+    "status": "FINISHED",
+    "target_mps": 0.0,
+    "poses": 0,
+    "stamp": 1794353318.6694224
+  },
+  "final_state": {
+    "x": 137.01242065429688,
+    "y": 1452.838134765625,
+    "speed": -0.015223452614413368,
+    "stamp": 1794353318.649596,
+    "yaw": 1.6488871341748543,
+    "global_distance_m": 0.055066447011155976
+  },
+  "final_controller": {
+    "message": "FINISHED",
+    "last_stop_reason": "FINISHED",
+    "fsm_stop_input": "CRUISE"
+  },
+  "samples": 611
+}

@@ -1,0 +1,336 @@
+{
+  "read_only": true,
+  "production_modified": false,
+  "scope": "RETURN entry stop in actual completed run",
+  "limitation": "Recorder trace pose lacks its own source header and asynchronous safety/control/path messages may be from adjacent callbacks. Nearest earlier valid published plan used; this is not exact controller internal progress.",
+  "rows": [
+    {
+      "wall": 1793264468.6798706,
+      "relative_to_stop_s": -0.6206727027893066,
+      "pose": [
+        140.5867919921875,
+        1443.9415283203125,
+        1.6004245265542458,
+        5.92268255021837
+      ],
+      "active_path_status": "FOLLOW_LOCAL",
+      "active_path_wall": 1793264468.612546,
+      "entry_distance_m": 0.19548097637783465,
+      "entry_yaw_error_rad": 0.024976005380477062,
+      "path_curvature_at_pose": -3.13599669042287e-05,
+      "required_lateral_mps2": 0.0011000502060640894,
+      "pp_lookahead_m": 6.738146040174697,
+      "pp_target": [
+        140.36691491839272,
+        1450.6787243513495
+      ],
+      "pp_desired_curvature": 0.0008890671682208052,
+      "pp_desired_tire_angle": 0.002400476743438959,
+      "command_target_speed_mps": 4.431943079487487,
+      "command_tire_angle": 0.002400476743438602,
+      "sent_curvature": 0.0009124221905329722,
+      "measured_curvature": 0.0008265425178233291,
+      "recorded_lookahead": {
+        "kind": "lookahead",
+        "elapsed_s": 31.95653614299954,
+        "wall": 1793264468.669185,
+        "stamp": [
+          1793264468,
+          668464897
+        ],
+        "frame": "mgeo_local",
+        "xy": [
+          140.36691491839272,
+          1450.6787243513495
+        ]
+      }
+    },
+    {
+      "wall": 1793264468.7798588,
+      "relative_to_stop_s": -0.5206844806671143,
+      "pose": [
+        140.58319091796875,
+        1444.552734375,
+        1.6009401145412856,
+        5.77484925587972
+      ],
+      "active_path_status": "FOLLOW_LOCAL",
+      "active_path_wall": 1793264468.7793233,
+      "entry_distance_m": 0.19891169683124627,
+      "entry_yaw_error_rad": 0.025531490160328296,
+      "path_curvature_at_pose": -8.413454242150001e-05,
+      "required_lateral_mps2": 0.0028057930895613167,
+      "pp_lookahead_m": 6.619879404703776,
+      "pp_target": [
+        140.36492018140603,
+        1451.171673990171
+      ],
+      "pp_desired_curvature": 0.0008519257681544067,
+      "pp_desired_tire_angle": 0.0023001955173072718,
+      "command_target_speed_mps": 4.217925818510478,
+      "command_tire_angle": 0.0023001955173072718,
+      "sent_curvature": 0.000889067168220673,
+      "measured_curvature": 0.0008265425178233291,
+      "recorded_lookahead": {
+        "kind": "lookahead",
+        "elapsed_s": 32.055972766000195,
+        "wall": 1793264468.768622,
+        "stamp": [
+          1793264468,
+          767976489
+        ],
+        "frame": "mgeo_local",
+        "xy": [
+          140.36492018140603,
+          1451.171673990171
+        ]
+      }
+    },
+    {
+      "wall": 1793264468.8848703,
+      "relative_to_stop_s": -0.41567301750183105,
+      "pose": [
+        140.57901000976562,
+        1445.18994140625,
+        1.6014727467593008,
+        5.605479346381293
+      ],
+      "active_path_status": "FOLLOW_LOCAL",
+      "active_path_wall": 1793264468.8669605,
+      "entry_distance_m": 0.2143967530231147,
+      "entry_yaw_error_rad": 0.026109922227448124,
+      "path_curvature_at_pose": -0.00010966737396296928,
+      "required_lateral_mps2": 0.003445902281969354,
+      "pp_lookahead_m": 6.484383477105035,
+      "pp_target": [
+        140.362895645284,
+        1451.6734077795904
+      ],
+      "pp_desired_curvature": 0.0008152808432071723,
+      "pp_desired_tire_angle": 0.002201254721242826,
+      "command_target_speed_mps": 3.9810363186670488,
+      "command_tire_angle": 0.0022012547212424557,
+      "sent_curvature": 0.0008519257681544067,
+      "measured_curvature": 0.0008018182166217077,
+      "recorded_lookahead": {
+        "kind": "lookahead",
+        "elapsed_s": 32.15791520899802,
+        "wall": 1793264468.8705645,
+        "stamp": [
+          1793264468,
+          868384342
+        ],
+        "frame": "mgeo_local",
+        "xy": [
+          140.362895645284,
+          1451.6734077795904
+        ]
+      }
+    },
+    {
+      "wall": 1793264468.9873486,
+      "relative_to_stop_s": -0.31319475173950195,
+      "pose": [
+        140.57672119140625,
+        1445.52392578125,
+        1.6017531776220866,
+        5.525539716084798
+      ],
+      "active_path_status": "FOLLOW_LOCAL",
+      "active_path_wall": 1793264468.980513,
+      "entry_distance_m": 0.19204707787997966,
+      "entry_yaw_error_rad": 0.026443344135262947,
+      "path_curvature_at_pose": -0.00010884594630998586,
+      "required_lateral_mps2": 0.0033232397138181474,
+      "pp_lookahead_m": 6.420431772867839,
+      "pp_target": [
+        140.3618076259016,
+        1451.9434511842608
+      ],
+      "pp_desired_curvature": 0.0007811640144705913,
+      "pp_desired_tire_angle": 0.0021091397115832267,
+      "command_target_speed_mps": 3.724992974019619,
+      "command_tire_angle": 0.0021091397115832267,
+      "sent_curvature": 0.0008519257681544067,
+      "measured_curvature": 0.0008462994953267842,
+      "recorded_lookahead": {
+        "kind": "lookahead",
+        "elapsed_s": 32.26955720799742,
+        "wall": 1793264468.9822059,
+        "stamp": [
+          1793264468,
+          968658222
+        ],
+        "frame": "mgeo_local",
+        "xy": [
+          140.3618076259016,
+          1451.9434511842608
+        ]
+      }
+    },
+    {
+      "wall": 1793264469.0938642,
+      "relative_to_stop_s": -0.206679105758667,
+      "pose": [
+        140.57278442382812,
+        1446.070068359375,
+        1.6022133718584524,
+        5.3958617316351996
+      ],
+      "active_path_status": "RETURN_GLOBAL",
+      "active_path_wall": 1793264469.0929904,
+      "entry_distance_m": 0.2519086547302336,
+      "entry_yaw_error_rad": 0.2212512533608706,
+      "path_curvature_at_pose": -0.07808058019345726,
+      "required_lateral_mps2": 2.273341376926711,
+      "pp_lookahead_m": 6.31668938530816,
+      "pp_target": [
+        142.9092324103445,
+        1451.969796703329
+      ],
+      "pp_desired_curvature": -0.1251989315256277,
+      "pp_desired_tire_angle": -0.3259779673370765,
+      "command_target_speed_mps": 3.9240093700195526,
+      "command_tire_angle": -0.1238049226557914,
+      "sent_curvature": 0.0007811640144705913,
+      "measured_curvature": 0.0008048379949673082,
+      "recorded_lookahead": {
+        "kind": "lookahead",
+        "elapsed_s": 32.357766332999745,
+        "wall": 1793264469.070415,
+        "stamp": [
+          1793264469,
+          68131125
+        ],
+        "frame": "mgeo_local",
+        "xy": [
+          142.9092324103445,
+          1451.969796703329
+        ]
+      }
+    },
+    {
+      "wall": 1793264469.197815,
+      "relative_to_stop_s": -0.10272836685180664,
+      "pose": [
+        140.56832885742188,
+        1446.6522216796875,
+        1.602697534544629,
+        5.253225432501899
+      ],
+      "active_path_status": "RETURN_GLOBAL",
+      "active_path_wall": 1793264469.1808891,
+      "entry_distance_m": 0.3906142402392311,
+      "entry_yaw_error_rad": 0.25972734297744404,
+      "path_curvature_at_pose": -0.0725554880274445,
+      "required_lateral_mps2": 2.002268633288665,
+      "pp_lookahead_m": 6.202580346001519,
+      "pp_target": [
+        143.06181687806176,
+        1452.3842292649083
+      ],
+      "pp_desired_curvature": -0.13692418531970882,
+      "pp_desired_tire_angle": -0.3541118833704815,
+      "command_target_speed_mps": 4.123944170022218,
+      "command_tire_angle": -0.25030004257019595,
+      "sent_curvature": -0.07007698064465717,
+      "measured_curvature": 0.0008395890006473391,
+      "recorded_lookahead": {
+        "kind": "lookahead",
+        "elapsed_s": 32.45594204399822,
+        "wall": 1793264469.1685908,
+        "stamp": [
+          1793264469,
+          167997720
+        ],
+        "frame": "mgeo_local",
+        "xy": [
+          143.06181687806176,
+          1452.3842292649083
+        ]
+      }
+    },
+    {
+      "wall": 1793264469.3002179,
+      "relative_to_stop_s": -0.0003254413604736328,
+      "pose": [
+        140.56370544433594,
+        1447.262939453125,
+        1.5905215620407864,
+        5.054491360982259
+      ],
+      "active_path_status": "RETURN_GLOBAL",
+      "active_path_wall": 1793264469.1808891,
+      "entry_distance_m": 0.5394488540153403,
+      "entry_yaw_error_rad": 0.2989802322216324,
+      "path_curvature_at_pose": -0.06446827099806711,
+      "required_lateral_mps2": 1.6470278394002622,
+      "pp_lookahead_m": 6.043593088785808,
+      "pp_target": [
+        143.19852101199902,
+        1452.7764130636667
+      ],
+      "pp_desired_curvature": -0.14692036314339846,
+      "pp_desired_tire_angle": -0.37764533898595837,
+      "command_target_speed_mps": 0.0,
+      "command_tire_angle": -0.25030004257019595,
+      "sent_curvature": -0.09468946330123382,
+      "measured_curvature": -0.005432804350169502,
+      "recorded_lookahead": {
+        "kind": "lookahead",
+        "elapsed_s": 32.45594204399822,
+        "wall": 1793264469.1685908,
+        "stamp": [
+          1793264469,
+          167997720
+        ],
+        "frame": "mgeo_local",
+        "xy": [
+          143.06181687806176,
+          1452.3842292649083
+        ]
+      }
+    },
+    {
+      "wall": 1793264469.4022956,
+      "relative_to_stop_s": 0.10175228118896484,
+      "pose": [
+        140.5674591064453,
+        1447.739013671875,
+        1.5552586460470472,
+        4.392054080963135
+      ],
+      "active_path_status": "RETURN_GLOBAL",
+      "active_path_wall": 1793264469.1808891,
+      "entry_distance_m": 0.6786865428254686,
+      "entry_yaw_error_rad": 0.2789851308087572,
+      "path_curvature_at_pose": -0.05719999299196021,
+      "required_lateral_mps2": 1.1033958184799397,
+      "pp_lookahead_m": 5.513643264770508,
+      "pp_target": [
+        143.1691923015931,
+        1452.6907187678264
+      ],
+      "pp_desired_curvature": -0.16136870611729306,
+      "pp_desired_tire_angle": -0.4108948472216415,
+      "command_target_speed_mps": 0.0,
+      "command_tire_angle": -0.25030004257019595,
+      "sent_curvature": -0.09468946330123382,
+      "measured_curvature": -0.027865113723149555,
+      "recorded_lookahead": {
+        "kind": "lookahead",
+        "elapsed_s": 32.45594204399822,
+        "wall": 1793264469.1685908,
+        "stamp": [
+          1793264469,
+          167997720
+        ],
+        "frame": "mgeo_local",
+        "xy": [
+          143.06181687806176,
+          1452.3842292649083
+        ]
+      }
+    }
+  ]
+}

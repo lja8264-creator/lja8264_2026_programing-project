@@ -1,0 +1,27 @@
+{
+  "actual_morai_result": "DESTINATION_REACHED",
+  "global_route_length_m": 189.00603019326894,
+  "actual_distance_m": 188.4477000940979,
+  "elapsed_s": 63.397129411999686,
+  "final_route_error_m": 0.5861249625440668,
+  "final_stopped": {
+    "pose": [
+      158.23446655273438,
+      1371.558837890625
+    ],
+    "speed_mps": -2.0684723267549998e-07,
+    "controller_message": "FINISHED",
+    "active": false,
+    "state_stamp": 1793244704.1472452
+  },
+  "pytest_passed": 434,
+  "pytest_seconds": 65.57,
+  "production_files_match": 14,
+  "stage1_no_commands": true,
+  "limitations": [
+    "Three brief revalidation holds at startup/arrival",
+    "One distant two-point candidate identity unverified",
+    "Other routes and high-speed dense traffic not exhaustively tested"
+  ],
+  "report": "MORAI_LATTICE_AUDIT_20261029.md"
+}

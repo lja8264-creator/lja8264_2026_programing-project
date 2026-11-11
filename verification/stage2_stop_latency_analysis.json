@@ -1,0 +1,806 @@
+{
+  "read_only": true,
+  "offline": true,
+  "perception_modified": false,
+  "thresholds_modified": false,
+  "snapshot_timing_caveat": "Each topic is its latest asynchronous received value, not necessarily the input used at the stop trigger.",
+  "snapshots": [
+    {
+      "file": "/home/a/morai_ws/verification/blue_follow_fixed_morai_stop_0.json",
+      "wall": 1793257261.6596174,
+      "mode": "STOPPED",
+      "global_path_safety": null,
+      "candidate_colors": [
+        "RED",
+        "RED",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW"
+      ],
+      "candidate_counts": {
+        "RED": 2,
+        "YELLOW": 5
+      },
+      "selected_index": null,
+      "planner_reason": "INPUT_AGED_DURING_EXECUTION_CHECK",
+      "planner_target_speed_mps": 0.0,
+      "planner_processing_ms": {
+        "processing_ms": 115.21007199917221,
+        "execution_processing_ms": 130.1768630000879,
+        "total_processing_ms": 245.38693499926012
+      },
+      "planner_input_age_s": 0.3809478282928467,
+      "planner_postcheck_input_age_s": 0.511164665222168,
+      "execution": {
+        "active_path_valid": false,
+        "search_status": "BLOCKED: INPUT_AGED_DURING_EXECUTION_CHECK",
+        "retained_while_replanning": false,
+        "candidate_age_s": 0.2708282470703125,
+        "reason": "Canonical obstacle input stale",
+        "processing_ms": 0.3080549995502224
+      },
+      "controller": {
+        "message": "BLOCKED: Canonical obstacle input stale",
+        "active": false,
+        "started": true,
+        "last_stop_reason": "BLOCKED: Canonical obstacle input stale",
+        "data_hold": false,
+        "obstacle_wait": true,
+        "fixed_speed": true,
+        "max_speed_kmh": 30.0,
+        "drive_enabled": true,
+        "auto_start": true,
+        "lattice_enabled": true,
+        "hold_steering_on_stop": true,
+        "last_emitted_steer": -0.0014138198245113782,
+        "steering_rate_per_second": 2.0,
+        "safety": {
+          "input_valid": false,
+          "reason": "Canonical obstacle input stale",
+          "emergency": false,
+          "emergency_latched": false,
+          "safe_speed_limit_mps": 0.0,
+          "speed_cap_mps": 0.0,
+          "stamp_s": 1793257261.6003644,
+          "state_stamp_s": 1793257261.5446477,
+          "map_id": 1,
+          "measured_curvature": -9.487603817744695e-05,
+          "sent_curvature": -0.00032687430603944243,
+          "sent_stamp_s": 1793257261.5573711,
+          "sent_map_id": 1,
+          "commanded_curvature": -0.00033129569857392517
+        },
+        "route_stamp": [
+          1793257239,
+          51919301
+        ]
+      },
+      "safety": {
+        "reason": "CLEAR",
+        "input_valid": true,
+        "emergency": false,
+        "emergency_latched": false,
+        "sensor_age_s": 0.3544340133666992
+      },
+      "source_ages_at_snapshot_s": {
+        "raw": {
+          "header_age_s": 0.36368417739868164,
+          "obstacle_age_s": null,
+          "valid": true,
+          "blocked": null,
+          "status": "OK"
+        },
+        "objects": {
+          "header_age_s": 0.36368417739868164,
+          "obstacle_age_s": null,
+          "valid": true,
+          "blocked": null,
+          "status": "SCAN_TIME_EXECUTION_OCCUPANCY"
+        },
+        "candidate": {
+          "header_age_s": 0.19537925720214844,
+          "obstacle_age_s": 0.5763270854949951,
+          "valid": false,
+          "blocked": true,
+          "status": "BLOCKED: INPUT_AGED_DURING_EXECUTION_CHECK"
+        },
+        "plan": {
+          "header_age_s": 0.058374643325805664,
+          "obstacle_age_s": null,
+          "valid": false,
+          "blocked": true,
+          "status": "BLOCKED: Canonical obstacle input stale"
+        }
+      },
+      "control_command": {
+        "active": false,
+        "stop": true,
+        "target_speed_mps": 0.0,
+        "steering_tire_angle": -0.0008944981475788343
+      },
+      "actual_speed_mps": 8.330192565917969,
+      "actual_brake_command": null,
+      "traffic_pedestrian_stopline_fsm_stop": null
+    },
+    {
+      "file": "/home/a/morai_ws/verification/blue_follow_fixed_morai_stop_1.json",
+      "wall": 1793257262.5318298,
+      "mode": "FOLLOW_GLOBAL",
+      "global_path_safety": null,
+      "candidate_colors": [
+        "RED",
+        "RED",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW"
+      ],
+      "candidate_counts": {
+        "RED": 2,
+        "YELLOW": 5
+      },
+      "selected_index": 3,
+      "planner_reason": "Follow asynchronously validated global connector",
+      "planner_target_speed_mps": 8.333333333333334,
+      "planner_processing_ms": {
+        "processing_ms": 150.43459099979373,
+        "execution_processing_ms": 217.58573300030548,
+        "total_processing_ms": 368.0203240000992
+      },
+      "planner_input_age_s": 0.48694801330566406,
+      "planner_postcheck_input_age_s": 0.4913513660430908,
+      "execution": {
+        "active_path_valid": true,
+        "search_status": "FOLLOW_GLOBAL",
+        "retained_while_replanning": false,
+        "candidate_age_s": 0.1837785243988037,
+        "reason": "FRESH_PATH_VALIDATED",
+        "sensor_age_s": 0.35550451278686523,
+        "source_generation_stamp_s": 1793257262.317477,
+        "retained_pending_candidate": false,
+        "processing_ms": 11.846403000163264
+      },
+      "controller": {
+        "message": "BLOCKED: Canonical obstacle input stale",
+        "active": false,
+        "started": true,
+        "last_stop_reason": "BLOCKED: Canonical obstacle input stale",
+        "data_hold": false,
+        "obstacle_wait": true,
+        "fixed_speed": true,
+        "max_speed_kmh": 30.0,
+        "drive_enabled": true,
+        "auto_start": true,
+        "lattice_enabled": true,
+        "hold_steering_on_stop": true,
+        "last_emitted_steer": 0.0021637473801256932,
+        "steering_rate_per_second": 2.0,
+        "safety": {
+          "input_valid": false,
+          "reason": "Canonical obstacle input stale",
+          "emergency": false,
+          "emergency_latched": false,
+          "safe_speed_limit_mps": 0.0,
+          "speed_cap_mps": 0.0,
+          "stamp_s": 1793257262.450479,
+          "state_stamp_s": 1793257262.3649848,
+          "map_id": 1,
+          "measured_curvature": 0.002166458269229985,
+          "sent_curvature": 0.0005070239107004855,
+          "sent_stamp_s": 1793257262.4096248,
+          "sent_map_id": 1,
+          "commanded_curvature": 0.0005070239107004855
+        },
+        "route_stamp": [
+          1793257239,
+          51919301
+        ]
+      },
+      "safety": {
+        "reason": "CLEAR",
+        "input_valid": true,
+        "emergency": false,
+        "emergency_latched": false,
+        "sensor_age_s": 0.3448667526245117
+      },
+      "source_ages_at_snapshot_s": {
+        "raw": {
+          "header_age_s": 0.3763844966888428,
+          "obstacle_age_s": null,
+          "valid": true,
+          "blocked": null,
+          "status": "OK"
+        },
+        "objects": {
+          "header_age_s": 0.3763844966888428,
+          "obstacle_age_s": null,
+          "valid": true,
+          "blocked": null,
+          "status": "SCAN_TIME_EXECUTION_OCCUPANCY"
+        },
+        "candidate": {
+          "header_age_s": 0.047870635986328125,
+          "obstacle_age_s": 0.5906014442443848,
+          "valid": false,
+          "blocked": true,
+          "status": "BLOCKED: Canonical obstacle input stale"
+        },
+        "plan": {
+          "header_age_s": 0.02087998390197754,
+          "obstacle_age_s": 0.3763844966888428,
+          "valid": true,
+          "blocked": false,
+          "status": "FOLLOW_GLOBAL"
+        }
+      },
+      "control_command": {
+        "active": false,
+        "stop": true,
+        "target_speed_mps": 0.0,
+        "steering_tire_angle": 0.0013689637037165568
+      },
+      "actual_speed_mps": 4.589068094889323,
+      "actual_brake_command": null,
+      "traffic_pedestrian_stopline_fsm_stop": null
+    },
+    {
+      "file": "/home/a/morai_ws/verification/blue_follow_fixed_morai_stop_2.json",
+      "wall": 1793257264.133967,
+      "mode": "STOPPED",
+      "global_path_safety": null,
+      "candidate_colors": [
+        "RED",
+        "RED",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW"
+      ],
+      "candidate_counts": {
+        "RED": 2,
+        "YELLOW": 5
+      },
+      "selected_index": null,
+      "planner_reason": "Canonical obstacle input stale",
+      "planner_target_speed_mps": 0.0,
+      "planner_processing_ms": {
+        "processing_ms": 111.24754000047687,
+        "execution_processing_ms": 20.401403999130707,
+        "total_processing_ms": 131.64894399960758
+      },
+      "planner_input_age_s": 0.5732462406158447,
+      "planner_postcheck_input_age_s": 0.5936856269836426,
+      "execution": {
+        "active_path_valid": true,
+        "search_status": "BLOCKED: Canonical obstacle input stale",
+        "retained_while_replanning": true,
+        "candidate_age_s": 0.1807262897491455,
+        "reason": "FRESH_PATH_VALIDATED",
+        "sensor_age_s": 0.37424778938293457,
+        "source_generation_stamp_s": 1793257263.9205413,
+        "retained_pending_candidate": false,
+        "processing_ms": 16.02936800009047
+      },
+      "controller": {
+        "message": "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)",
+        "active": false,
+        "started": true,
+        "last_stop_reason": "BLOCKED: Canonical obstacle input stale",
+        "data_hold": false,
+        "obstacle_wait": true,
+        "fixed_speed": true,
+        "max_speed_kmh": 30.0,
+        "drive_enabled": true,
+        "auto_start": true,
+        "lattice_enabled": true,
+        "hold_steering_on_stop": true,
+        "last_emitted_steer": 0.01904180115837613,
+        "steering_rate_per_second": 2.0,
+        "safety": {
+          "speed_cap_mps": 0.0,
+          "safe_speed_limit_mps": 8.333333333333334,
+          "clearance_m": null,
+          "required_stopping_m": 2.584743304703082,
+          "emergency": false,
+          "sensor_age_s": 0.3108680248260498,
+          "reason": "CLEAR",
+          "input_valid": true,
+          "emergency_latched": false,
+          "stamp_s": 1793257264.054583,
+          "state_stamp_s": 1793257263.9447632,
+          "map_id": 1,
+          "measured_curvature": 0.018116671955782815,
+          "sent_curvature": 0.005624665336838295,
+          "sent_stamp_s": 1793257264.0020008,
+          "sent_map_id": 1,
+          "commanded_curvature": 0.004462216646007652
+        },
+        "route_stamp": [
+          1793257239,
+          51919301
+        ]
+      },
+      "safety": {
+        "reason": "CLEAR",
+        "input_valid": true,
+        "emergency": false,
+        "emergency_latched": false,
+        "sensor_age_s": 0.36112189292907715
+      },
+      "source_ages_at_snapshot_s": {
+        "raw": {
+          "header_age_s": 0.39454102516174316,
+          "obstacle_age_s": null,
+          "valid": true,
+          "blocked": null,
+          "status": "OK"
+        },
+        "objects": {
+          "header_age_s": 0.39454102516174316,
+          "obstacle_age_s": null,
+          "valid": true,
+          "blocked": null,
+          "status": "SCAN_TIME_EXECUTION_OCCUPANCY"
+        },
+        "candidate": {
+          "header_age_s": 0.08260750770568848,
+          "obstacle_age_s": 0.6558537483215332,
+          "valid": false,
+          "blocked": true,
+          "status": "BLOCKED: Canonical obstacle input stale"
+        },
+        "plan": {
+          "header_age_s": 0.020293235778808594,
+          "obstacle_age_s": 0.39454102516174316,
+          "valid": true,
+          "blocked": false,
+          "status": "FOLLOW_GLOBAL"
+        }
+      },
+      "control_command": {
+        "active": false,
+        "stop": true,
+        "target_speed_mps": 0.0,
+        "steering_tire_angle": 0.012047402057485347
+      },
+      "actual_speed_mps": 0.7356521156099107,
+      "actual_brake_command": null,
+      "traffic_pedestrian_stopline_fsm_stop": null
+    },
+    {
+      "file": "/home/a/morai_ws/verification/blue_follow_fixed_morai_stop_3.json",
+      "wall": 1793257268.9458082,
+      "mode": "FOLLOW_GLOBAL",
+      "global_path_safety": null,
+      "candidate_colors": [
+        "RED",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW",
+        "YELLOW"
+      ],
+      "candidate_counts": {
+        "RED": 1,
+        "YELLOW": 6
+      },
+      "selected_index": 3,
+      "planner_reason": "Follow asynchronously validated global connector",
+      "planner_target_speed_mps": 8.333333333333334,
+      "planner_processing_ms": {
+        "processing_ms": 144.17003499875136,
+        "execution_processing_ms": 142.00783500018588,
+        "total_processing_ms": 286.17786999893724
+      },
+      "planner_input_age_s": 0.39072370529174805,
+      "planner_postcheck_input_age_s": 0.3937673568725586,
+      "execution": {
+        "active_path_valid": true,
+        "search_status": "FOLLOW_GLOBAL",
+        "retained_while_replanning": false,
+        "candidate_age_s": 0.271512508392334,
+        "reason": "FRESH_PATH_VALIDATED",
+        "sensor_age_s": 0.26192784309387207,
+        "source_generation_stamp_s": 1793257268.6297896,
+        "retained_pending_candidate": false,
+        "processing_ms": 14.261561000239453
+      },
+      "controller": {
+        "message": "SAFETY LATCH: stop and reset required",
+        "active": false,
+        "started": true,
+        "last_stop_reason": "SAFETY LATCH: stop and reset required",
+        "data_hold": false,
+        "obstacle_wait": false,
+        "fixed_speed": true,
+        "max_speed_kmh": 30.0,
+        "drive_enabled": true,
+        "auto_start": true,
+        "lattice_enabled": true,
+        "hold_steering_on_stop": true,
+        "last_emitted_steer": -0.19395664642890975,
+        "steering_rate_per_second": 2.0,
+        "safety": {
+          "speed_cap_mps": 0.0,
+          "safe_speed_limit_mps": 5.599091010788761,
+          "clearance_m": 12.700000000000001,
+          "required_stopping_m": 14.688444917860526,
+          "emergency": true,
+          "sensor_age_s": 0.2505519390106201,
+          "reason": "EMERGENCY_LATCH: manual reset required",
+          "input_valid": true,
+          "emergency_latched": true,
+          "latch_trigger": {
+            "captured_at": 1793257268.9002802,
+            "reason": "EMERGENCY_BRAKE",
+            "trigger": "INSUFFICIENT_BRAKING_DISTANCE",
+            "state_stamp": 1793257268.8647366,
+            "obstacle_stamp": 1793257268.6497283,
+            "command_stamp": 1793257268.8931975,
+            "frame_id": "mgeo_local",
+            "obstacle_frame_id": "mgeo_local",
+            "map_id": 1,
+            "state_stamp_ns": 1793257268864736546,
+            "obstacle_stamp_ns": 1793257268649728256,
+            "command_stamp_ns": 1793257268893197572,
+            "pose": [
+              139.17349243164062,
+              1601.4613037109375,
+              1.5543635576046717
+            ],
+            "speed_mps": 6.16071859995524,
+            "requested_speed_mps": 5.758001753867869,
+            "steering_tire_angle": -0.12271285062877292,
+            "measured_curvature": -0.014210540194411238,
+            "envelope_curvature": -0.014210540194411238,
+            "commanded_curvature": -0.04567871791146119,
+            "braking_result": {
+              "speed_cap_mps": 5.599091010788761,
+              "safe_speed_limit_mps": 5.599091010788761,
+              "clearance_m": 12.700000000000001,
+              "required_stopping_m": 14.688444917860526,
+              "emergency": true,
+              "sensor_age_s": 0.2505519390106201,
+              "reason": "EMERGENCY_BRAKE"
+            },
+            "blocking_obstacle_ids": [
+              10
+            ],
+            "vehicle_envelope": {
+              "front": 3.5,
+              "rear": 1.2,
+              "half_width": 1.05,
+              "margin": 0.25,
+              "step": 0.1,
+              "wheelbase": 2.7,
+              "max_steer_deg": 36.25,
+              "steering_command_limit": 1.0,
+              "continuous_polygon_sweep": true
+            },
+            "braking_policy": {
+              "safety_reaction_s": 0.35,
+              "safety_deceleration_mps2": 2.0,
+              "safety_clearance_m": 1.5
+            },
+            "object_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ]
+          },
+          "stamp_s": 1793257268.9139616,
+          "state_stamp_s": 1793257268.8647366,
+          "map_id": 1,
+          "measured_curvature": -0.014210540194411238,
+          "sent_curvature": -0.027239324180644533,
+          "sent_stamp_s": 1793257268.8594134,
+          "sent_map_id": 1,
+          "commanded_curvature": -0.04567871791146119
+        },
+        "route_stamp": [
+          1793257239,
+          51919301
+        ]
+      },
+      "safety": {
+        "reason": "EMERGENCY_LATCH: manual reset required",
+        "input_valid": true,
+        "emergency": true,
+        "emergency_latched": true,
+        "sensor_age_s": 0.2505519390106201
+      },
+      "source_ages_at_snapshot_s": {
+        "raw": {
+          "header_age_s": 0.2960798740386963,
+          "obstacle_age_s": null,
+          "valid": true,
+          "blocked": null,
+          "status": "OK"
+        },
+        "objects": {
+          "header_age_s": 0.2960798740386963,
+          "obstacle_age_s": null,
+          "valid": true,
+          "blocked": null,
+          "status": "SCAN_TIME_EXECUTION_OCCUPANCY"
+        },
+        "candidate": {
+          "header_age_s": 0.011581897735595703,
+          "obstacle_age_s": 0.4073653221130371,
+          "valid": true,
+          "blocked": false,
+          "status": "FOLLOW_GLOBAL"
+        },
+        "plan": {
+          "header_age_s": 0.03415203094482422,
+          "obstacle_age_s": 0.2960798740386963,
+          "valid": true,
+          "blocked": false,
+          "status": "FOLLOW_GLOBAL"
+        }
+      },
+      "control_command": {
+        "active": false,
+        "stop": true,
+        "target_speed_mps": 0.0,
+        "steering_tire_angle": -0.12271285062877292
+      },
+      "actual_speed_mps": 6.16071859995524,
+      "actual_brake_command": null,
+      "traffic_pedestrian_stopline_fsm_stop": null
+    }
+  ],
+  "logged_stop_events": [
+    {
+      "wall": 1793257247.9602783,
+      "node": "path_tracker",
+      "reason": "BLOCKED: EXECUTION_RECHECK: ENTRY_MISMATCH"
+    },
+    {
+      "wall": 1793257261.6012082,
+      "node": "vehicle_command_bridge",
+      "reason": "Canonical obstacle input stale"
+    },
+    {
+      "wall": 1793257261.643201,
+      "node": "path_tracker",
+      "reason": "BLOCKED: Canonical obstacle input stale"
+    },
+    {
+      "wall": 1793257262.4522388,
+      "node": "vehicle_command_bridge",
+      "reason": "Canonical obstacle input stale"
+    },
+    {
+      "wall": 1793257262.492938,
+      "node": "path_tracker",
+      "reason": "BLOCKED: Canonical obstacle input stale"
+    },
+    {
+      "wall": 1793257264.001893,
+      "node": "vehicle_command_bridge",
+      "reason": "Canonical obstacle input stale"
+    },
+    {
+      "wall": 1793257264.043256,
+      "node": "path_tracker",
+      "reason": "BLOCKED: Canonical obstacle input stale"
+    },
+    {
+      "wall": 1793257268.9152017,
+      "node": "vehicle_command_bridge",
+      "reason": "EMERGENCY_LATCH: manual reset required"
+    },
+    {
+      "wall": 1793257268.9439878,
+      "node": "path_tracker",
+      "reason": "SAFETY LATCH: stop and reset required"
+    }
+  ],
+  "latency": {
+    "file": "/home/a/morai_ws/verification/cruise30_input_latency.jsonl",
+    "timings": {
+      "controller.receive_gap_s": {
+        "count": 369,
+        "median": 0.049976701999185025,
+        "p95": 0.05326840199995786,
+        "max": 0.3679200420010602
+      },
+      "safety.receive_gap_s": {
+        "count": 366,
+        "median": 0.04984442000022682,
+        "p95": 0.0550602280000021,
+        "max": 0.3801215350013081
+      },
+      "execution.receive_gap_s": {
+        "count": 365,
+        "median": 0.04988842099919566,
+        "p95": 0.054892225000003236,
+        "max": 0.3624833279991435
+      },
+      "current.stamp_age_s": {
+        "count": 129,
+        "median": 0.25164794921875,
+        "p95": 0.31788039207458496,
+        "max": 0.3823580741882324
+      },
+      "current.receive_gap_s": {
+        "count": 128,
+        "median": 0.1272597590013902,
+        "p95": 0.16421447600077954,
+        "max": 0.36660533899885195
+      },
+      "canonical.stamp_age_s": {
+        "count": 78,
+        "median": 0.46762609481811523,
+        "p95": 0.6514222621917725,
+        "max": 0.793142557144165
+      },
+      "map_diagnostics.stamp_age_s": {
+        "count": 78,
+        "median": 0.0007524490356445312,
+        "p95": 0.005809307098388672,
+        "max": 0.13154172897338867
+      },
+      "canonical.receive_gap_s": {
+        "count": 77,
+        "median": 0.2061908420000691,
+        "p95": 0.37502622099964356,
+        "max": 0.5022622429987678
+      },
+      "map_diagnostics.receive_gap_s": {
+        "count": 77,
+        "median": 0.20767437299946323,
+        "p95": 0.3462012729996786,
+        "max": 0.501413338999555
+      },
+      "cloud.stamp_age_s": {
+        "count": 144,
+        "median": 0.0033447742462158203,
+        "p95": 0.006898641586303711,
+        "max": 0.008922100067138672
+      },
+      "cloud.receive_gap_s": {
+        "count": 143,
+        "median": 0.10908701100015605,
+        "p95": 0.13066348400025163,
+        "max": 0.21627595400059363
+      },
+      "current.matched_cloud_delay_s": {
+        "count": 114,
+        "median": 0.24874232600086543,
+        "p95": 0.3144078709992755,
+        "max": 0.3407695990008506
+      },
+      "canonical.matched_cloud_delay_s": {
+        "count": 71,
+        "median": 0.46039564499915286,
+        "p95": 0.6377198079990194,
+        "max": 0.7897810949998529
+      },
+      "detector.stamp_age_s": {
+        "count": 111,
+        "median": 0.2084050178527832,
+        "p95": 0.2614555358886719,
+        "max": 0.2809257507324219
+      },
+      "detector.matched_cloud_delay_s": {
+        "count": 111,
+        "median": 0.20534291199874133,
+        "p95": 0.25800219899974763,
+        "max": 0.27669718800098053
+      },
+      "current.matched_detector_delay_s": {
+        "count": 110,
+        "median": 0.0486129830005666,
+        "p95": 0.06496363599944743,
+        "max": 0.08004682600039814
+      },
+      "state.stamp_age_s": {
+        "count": 154,
+        "median": 0.0016007423400878906,
+        "p95": 0.021316051483154297,
+        "max": 0.04818224906921387
+      },
+      "detector.receive_gap_s": {
+        "count": 110,
+        "median": 0.1370076090006478,
+        "p95": 0.15640487800010305,
+        "max": 0.23129464199882932
+      },
+      "lidar_diagnostics.stamp_age_s": {
+        "count": 31,
+        "median": 0.0005896091461181641,
+        "p95": 0.0021491050720214844,
+        "max": 0.0034422874450683594
+      },
+      "state.receive_gap_s": {
+        "count": 153,
+        "median": 0.10001400699911756,
+        "p95": 0.1025073059990973,
+        "max": 0.10631350900075631
+      },
+      "canonical.matched_detector_delay_s": {
+        "count": 68,
+        "median": 0.2654382529999566,
+        "p95": 0.4143589239993162,
+        "max": 0.6159949819993926
+      },
+      "lidar_diagnostics.receive_gap_s": {
+        "count": 30,
+        "median": 0.49998103600046306,
+        "p95": 0.5080787269998837,
+        "max": 0.5141099379998195
+      }
+    },
+    "diagnostics": {
+      "map_obstacle_view.scene_processing_ms": {
+        "count": 78,
+        "median": 206.29794300111826,
+        "p95": 343.4339830000681,
+        "max": 495.5634590005502
+      },
+      "lidar_obstacle_detector.processing_ms": {
+        "count": 31,
+        "median": 125.56682799913688,
+        "p95": 136.05432599979395,
+        "max": 148.6577479990956
+      },
+      "lidar_obstacle_detector.publish_ms": {
+        "count": 31,
+        "median": 11.335492001308012,
+        "p95": 13.517545001377584,
+        "max": 14.083592001043144
+      },
+      "lidar_obstacle_detector.decode_ms": {
+        "count": 31,
+        "median": 2.769474000160699,
+        "p95": 3.722813999047503,
+        "max": 4.572411000481225
+      },
+      "lidar_obstacle_detector.deskew_ms": {
+        "count": 31,
+        "median": 8.929225999963819,
+        "p95": 11.236436001127004,
+        "max": 11.431702998379478
+      },
+      "lidar_obstacle_detector.detection_ms": {
+        "count": 31,
+        "median": 113.64651099938783,
+        "p95": 123.797177000597,
+        "max": 137.43025899930217
+      }
+    },
+    "observed_speed_mps": {
+      "count": 154,
+      "median": 1.4325832372226916e-08,
+      "p95": 2.447977149384112e-07,
+      "max": 4.636079766997783e-07
+    },
+    "caveat": "Subscriber receive delays include scheduling. Exact original scan stamps are matched; no stage runtime is inferred from unmatched frames."
+  }
+}

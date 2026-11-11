@@ -1,0 +1,320 @@
+{
+  "source": "/home/a/morai_ws/verification/smooth_stationary_latency.jsonl",
+  "read_only": true,
+  "thresholds_changed": false,
+  "steady_after_s": 3.0,
+  "elapsed_s": 30.00713451899992,
+  "topics": {
+    "controller": {
+      "messages": 540,
+      "stamp_age_s": null,
+      "receive_gap_s": {
+        "n": 540,
+        "median": 0.04996811049977623,
+        "p95": 0.05324128065008153,
+        "maximum": 0.07293269100046018,
+        "above_500ms": 0
+      },
+      "invalid": 0,
+      "upstream": {}
+    },
+    "safety": {
+      "messages": 540,
+      "stamp_age_s": null,
+      "receive_gap_s": {
+        "n": 540,
+        "median": 0.04989901249973627,
+        "p95": 0.054427363999957366,
+        "maximum": 0.07153284899959544,
+        "above_500ms": 0
+      },
+      "invalid": 0,
+      "upstream": {}
+    },
+    "cloud": {
+      "messages": 234,
+      "stamp_age_s": {
+        "n": 234,
+        "median": 0.0034941434860229492,
+        "p95": 0.007074499130249021,
+        "maximum": 0.013115167617797852,
+        "above_500ms": 0
+      },
+      "receive_gap_s": {
+        "n": 234,
+        "median": 0.10720970549982667,
+        "p95": 0.14629338600020672,
+        "maximum": 0.2799417030000768,
+        "above_500ms": 0
+      },
+      "invalid": 0,
+      "upstream": {}
+    },
+    "detector": {
+      "messages": 183,
+      "stamp_age_s": {
+        "n": 183,
+        "median": 0.20815396308898926,
+        "p95": 0.2618556499481201,
+        "maximum": 0.3079347610473633,
+        "above_500ms": 0
+      },
+      "receive_gap_s": {
+        "n": 183,
+        "median": 0.14216842299993004,
+        "p95": 0.17487766990043385,
+        "maximum": 0.3387843310001699,
+        "above_500ms": 0
+      },
+      "invalid": 0,
+      "upstream": {
+        "cloud": {
+          "n": 183,
+          "median": 0.20490880099987407,
+          "p95": 0.2581465360997754,
+          "maximum": 0.30362813000010647,
+          "above_500ms": 0
+        }
+      }
+    },
+    "current": {
+      "messages": 182,
+      "stamp_age_s": {
+        "n": 182,
+        "median": 0.256597638130188,
+        "p95": 0.3153201937675476,
+        "maximum": 0.3532280921936035,
+        "above_500ms": 0
+      },
+      "receive_gap_s": {
+        "n": 182,
+        "median": 0.15484464199971626,
+        "p95": 0.19269667079956884,
+        "maximum": 0.3209782029998678,
+        "above_500ms": 0
+      },
+      "invalid": 0,
+      "upstream": {
+        "cloud": {
+          "n": 182,
+          "median": 0.25330581650041495,
+          "p95": 0.30887971035012923,
+          "maximum": 0.3489275160000034,
+          "above_500ms": 0
+        },
+        "detector": {
+          "n": 182,
+          "median": 0.04823194050004531,
+          "p95": 0.06659527190022345,
+          "maximum": 0.09863145400049689,
+          "above_500ms": 0
+        }
+      }
+    },
+    "canonical": {
+      "messages": 139,
+      "stamp_age_s": {
+        "n": 139,
+        "median": 0.4761230945587158,
+        "p95": 0.6021038293838501,
+        "maximum": 0.7051692008972168,
+        "above_500ms": 55
+      },
+      "receive_gap_s": {
+        "n": 139,
+        "median": 0.18892368999968312,
+        "p95": 0.25872165339987985,
+        "maximum": 0.305925790999936,
+        "above_500ms": 0
+      },
+      "invalid": 0,
+      "upstream": {
+        "cloud": {
+          "n": 139,
+          "median": 0.47233509499983484,
+          "p95": 0.5969753611006127,
+          "maximum": 0.700870937000218,
+          "above_500ms": 54
+        },
+        "detector": {
+          "n": 139,
+          "median": 0.26849971000046935,
+          "p95": 0.36133166499985236,
+          "maximum": 0.3972428070001115,
+          "above_500ms": 0
+        }
+      }
+    },
+    "map_diagnostics": {
+      "messages": 140,
+      "stamp_age_s": {
+        "n": 140,
+        "median": 0.0007698535919189453,
+        "p95": 0.006389522552490217,
+        "maximum": 0.017864704132080078,
+        "above_500ms": 0
+      },
+      "receive_gap_s": {
+        "n": 140,
+        "median": 0.18454279900015536,
+        "p95": 0.2582734736004113,
+        "maximum": 0.33628937199955544,
+        "above_500ms": 0
+      },
+      "invalid": 0,
+      "upstream": {}
+    },
+    "lidar_diagnostics": {
+      "messages": 54,
+      "stamp_age_s": {
+        "n": 54,
+        "median": 0.0010485649108886719,
+        "p95": 0.004119265079498286,
+        "maximum": 0.015345335006713867,
+        "above_500ms": 0
+      },
+      "receive_gap_s": {
+        "n": 54,
+        "median": 0.49995831649994216,
+        "p95": 0.51401518414973,
+        "maximum": 0.5164425140001185,
+        "above_500ms": 27
+      },
+      "invalid": 0,
+      "upstream": {}
+    },
+    "execution": {
+      "messages": 513,
+      "stamp_age_s": null,
+      "receive_gap_s": {
+        "n": 512,
+        "median": 0.050009627499548515,
+        "p95": 0.05279733839979599,
+        "maximum": 0.07267527700059873,
+        "above_500ms": 0
+      },
+      "invalid": 0,
+      "upstream": {}
+    },
+    "state": {
+      "messages": 251,
+      "stamp_age_s": {
+        "n": 251,
+        "median": 0.021017789840698242,
+        "p95": 0.04193568229675293,
+        "maximum": 0.06404495239257812,
+        "above_500ms": 0
+      },
+      "receive_gap_s": {
+        "n": 250,
+        "median": 0.10000729399962438,
+        "p95": 0.10374969360041177,
+        "maximum": 0.11429839900029037,
+        "above_500ms": 0
+      },
+      "invalid": 0,
+      "upstream": {}
+    }
+  },
+  "diagnostics": {
+    "map_diagnostics": {
+      "status": {
+        "OK": 140
+      },
+      "metrics": {
+        "scene_processing_ms": {
+          "n": 140,
+          "median": 181.40339349974965,
+          "p95": 253.75022445014108,
+          "maximum": 334.5133960001476,
+          "above_500ms": 0
+        }
+      }
+    },
+    "lidar_diagnostics": {
+      "status": {
+        "OK": 54
+      },
+      "metrics": {
+        "scan_age_seconds": {
+          "n": 54,
+          "median": 0.06186544895172119,
+          "p95": 0.1108856320381164,
+          "maximum": 0.13152790069580078,
+          "above_500ms": 0
+        },
+        "processing_ms": {
+          "n": 54,
+          "median": 129.8239510001622,
+          "p95": 145.61296845004102,
+          "maximum": 161.22269399966171,
+          "above_500ms": 0
+        },
+        "publish_ms": {
+          "n": 54,
+          "median": 10.0975160003145,
+          "p95": 13.984763199960067,
+          "maximum": 27.583510999647842,
+          "above_500ms": 0
+        },
+        "decode_ms": {
+          "n": 54,
+          "median": 2.2854790004203096,
+          "p95": 3.5903373998280586,
+          "maximum": 4.477562999454676,
+          "above_500ms": 0
+        },
+        "deskew_ms": {
+          "n": 54,
+          "median": 8.435272500264546,
+          "p95": 12.28148915006386,
+          "maximum": 15.523136999945564,
+          "above_500ms": 0
+        },
+        "detection_ms": {
+          "n": 54,
+          "median": 119.33280300036131,
+          "p95": 133.79037400000013,
+          "maximum": 148.22567500050354,
+          "above_500ms": 0
+        }
+      }
+    }
+  },
+  "snapshots": {
+    "cloud": {
+      "n": 135,
+      "median": 0.05949234962463379,
+      "p95": 0.10903475284576415,
+      "maximum": 0.2479565143585205,
+      "above_500ms": 0
+    },
+    "detector": {
+      "n": 135,
+      "median": 0.27771496772766113,
+      "p95": 0.3768331289291382,
+      "maximum": 0.44951891899108887,
+      "above_500ms": 0
+    },
+    "canonical": {
+      "n": 135,
+      "median": 0.5583386421203613,
+      "p95": 0.7553516864776612,
+      "maximum": 0.8378748893737793,
+      "above_500ms": 97
+    },
+    "current": {
+      "n": 135,
+      "median": 0.33783435821533203,
+      "p95": 0.43886518478393555,
+      "maximum": 0.45928096771240234,
+      "above_500ms": 0
+    }
+  },
+  "safety_reasons": {
+    "CLEAR": 538,
+    "Canonical obstacle input stale": 2
+  },
+  "conclusion": "Canonical occupancy is substantially later than fast current occupancy. Canonical original scan age frequently exceeds the unchanged 0.5s watchdog and can interrupt planning/fallback paths. The follow-launch independent guardian consumes current occupancy through a remapping; its observed sensor ages are substantially fresher. Detector and map-view live CPU work consume the freshness budget. Timings include subscriber scheduling; saved-array offline detector timing alone is not an end-to-end latency benchmark.",
+  "runtime_guardian_input": "/safety/current_obstacles (follow launch remaps its source subscription)"
+}

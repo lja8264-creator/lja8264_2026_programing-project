@@ -1,0 +1,16 @@
+{
+  "full_tests_passed": 2000,
+  "additional_current_tests_passed": 17,
+  "build_succeeded": true,
+  "installed_sources": {
+    "planner": "/home/a/morai_ws/build/morai_navigation/morai_navigation/lattice_route_planner.py",
+    "tracker": "/home/a/morai_ws/build/morai_navigation/morai_navigation/path_tracker.py"
+  },
+  "route_preserved_on_same_map_pose_jump": true,
+  "local_plan_and_observation_revalidation_required": true,
+  "preview_and_manual_stop_remain_inactive": true,
+  "live_pose_jump_test_performed": false,
+  "live_stack_was_stopped": true,
+  "synthetic_tests_domain": 188,
+  "vehicle_command_publishers_captured": true
+}

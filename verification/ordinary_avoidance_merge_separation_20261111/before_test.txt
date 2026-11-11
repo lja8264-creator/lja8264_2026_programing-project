@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_ordinary_adjacent_lane_avoidance_does_not_lose_canonical_collision_input _
+
+coordinator = <morai_merge.coordinator.MergeCoordinator object at 0x7d649b58ce00>
+
+    def test_ordinary_adjacent_lane_avoidance_does_not_lose_canonical_collision_input(coordinator):
+        n=coordinator;n.execution_bundle_pub=Capture();ordinary_departure(n);canonical=copy.deepcopy(n.objects);base=copy.deepcopy(n.base)
+        n.tick()
+        assert n.last_report['reason']=='Vehicle outside merge route'
+        assert not n.last_intent['valid'] and n.committed is None and not n.merge_zone_active
+        assert n.output.msg==base
+>       assert n.execution_obstacles_pub.msg==canonical
+E       AssertionError: assert vehicle_state_interface_msgs.msg.TrackedObstacles(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=100...ame_id='mgeo_local'), map_id=1, valid=False, status='MERGE_INPUT_UNAVAILABLE: Vehicle outside merge route', objects=[]) == vehicle_state_interface_msgs.msg.TrackedObstacles(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1000, nanosec=100000000), frame_id='mgeo_local'), map_id=1, valid=True, status='', objects=[])
+E        +  where vehicle_state_interface_msgs.msg.TrackedObstacles(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=100...ame_id='mgeo_local'), map_id=1, valid=False, status='MERGE_INPUT_UNAVAILABLE: Vehicle outside merge route', objects=[]) = <test_merge_node.Capture object at 0x7d649df5a990>.msg
+E        +    where <test_merge_node.Capture object at 0x7d649df5a990> = <morai_merge.coordinator.MergeCoordinator object at 0x7d649b58ce00>.execution_obstacles_pub
+
+src/morai_merge/test/test_ordinary_avoidance_separation.py:41: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794348360.173028726] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+[INFO] [1794348360.188653341] [merge_advisor]: Merge candidate mux enabled; final authority remains local_path_executor
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_ordinary_avoidance_separation.py::test_ordinary_adjacent_lane_avoidance_does_not_lose_canonical_collision_input
+1 failed in 1.10s

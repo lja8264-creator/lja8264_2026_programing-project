@@ -1,0 +1,65 @@
+{
+  "route_stamp": [
+    1794310462,
+    106798885
+  ],
+  "actual_merge_completed": false,
+  "actual_max_speed_kmh": 50.85740661621094,
+  "actual_observed_merge_states": [
+    "APPROACH_MERGE",
+    "BRAKE_FOR_END",
+    "WAIT_AT_END",
+    "WAIT_PERCEPTION"
+  ],
+  "actual_committed_records": 0,
+  "final_coverage": {
+    "valid": true,
+    "occluded": false,
+    "stamp_s": 1794311170.8969703,
+    "frame_id": "mgeo_local",
+    "map_id": 1,
+    "route_stamp": [
+      1794310462,
+      106798885
+    ],
+    "target_link": "A219BS010310",
+    "front_m": 0.0,
+    "rear_m": 34.0,
+    "reason": "OBSERVED_LANE_EXTENT",
+    "source": "COMPLETE_MORAI_RAYS_AND_OCCUPIED_SIGHT_RAYS",
+    "range_cap_m": 99.858,
+    "source_stamp_s": 1794311170.8969703,
+    "frame_start_stamp_s": 1794311170.8967366,
+    "roi": [
+      -100.0,
+      90.0,
+      -20.0,
+      20.0
+    ],
+    "front_limit": "NEAR_FIELD_OR_VERTICAL_BLIND_SPOT",
+    "rear_limit": "NEAR_FIELD_OR_VERTICAL_BLIND_SPOT"
+  },
+  "final_merge_state": "WAIT_AT_END",
+  "tests_passed": 77,
+  "build_passed": true,
+  "immediate_policy": {
+    "coverage_source": "morai_rays",
+    "minimum_acceleration_distance_m": 0.0,
+    "confirm_s": 0.0,
+    "confirm_scans": 1
+  },
+  "baseline_runtime_parameters": {
+    "vehicle_command_bridge": {
+      "safety_enabled": false,
+      "speed_pid_kp": 1.2,
+      "speed_pid_ki": 0.25,
+      "speed_pid_kd": 0.08
+    },
+    "path_tracker": {
+      "lookahead_time_s": 0.55,
+      "auto_start": false
+    }
+  },
+  "remaining_issue": "Actual ray visibility cannot certify the required target-lane coverage; no merge approval. Input-source preference requested; no further replay requested.",
+  "experimental_probe": "vehicle_volume_probe.json is a rejected diagnostic experiment only; its volume model is not in production."
+}

@@ -1,0 +1,20 @@
+{
+  "connected_live": true,
+  "tests_passed": 63,
+  "packages_built": [
+    "morai_merge",
+    "morai_bringup",
+    "morai_lidar_perception"
+  ],
+  "on_off_graph_verified": true,
+  "controller_pid_and_braking_algorithm_sources_unchanged": true,
+  "actual_safety_enabled": false,
+  "actual_candidate_writers": [
+    "merge_advisor"
+  ],
+  "actual_rear_roi_m": 100,
+  "actual_merge_completed": false,
+  "last_state": "WAIT_AT_END",
+  "reason": "Target lane observed front/rear coverage remained0 in conservative ground-support visibility model",
+  "real_merge_requires_further_visibility_validation": true
+}

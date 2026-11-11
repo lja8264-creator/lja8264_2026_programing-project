@@ -1,0 +1,72 @@
+FFFF...........FF                                                        [100%]
+=================================== FAILURES ===================================
+__ test_ordinary_forwarding_consumes_new_pose_scan_and_proposal_before_expiry __
+src/morai_merge/test/test_return_relay_continuity.py:29: in test_ordinary_forwarding_consumes_new_pose_scan_and_proposal_before_expiry
+    assert out.valid and not out.blocked and out.header.stamp==base.header.stamp
+E   AssertionError: assert (True and not False and builtin_interfaces.msg.Time(sec=1000, nanosec=0) == builtin_interfaces.msg.Time(sec=1001, nanosec=0))
+E    +  where True = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1000, nano...0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=16.666666666666668, status='FOLLOW_GLOBAL').valid
+E    +  and   False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1000, nano...0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=16.666666666666668, status='FOLLOW_GLOBAL').blocked
+E    +  and   builtin_interfaces.msg.Time(sec=1000, nanosec=0) = std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1000, nanosec=0), frame_id='mgeo_local').stamp
+E    +    where std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1000, nanosec=0), frame_id='mgeo_local') = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1000, nano...0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=16.666666666666668, status='FOLLOW_GLOBAL').header
+E    +  and   builtin_interfaces.msg.Time(sec=1001, nanosec=0) = std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1001, nanosec=0), frame_id='mgeo_local').stamp
+E    +    where std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1001, nanosec=0), frame_id='mgeo_local') = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1001, nano...0.0, w=1.0)))], valid=True, blocked=False, terminal=False, target_speed_mps=16.666666666666668, status='FOLLOW_GLOBAL').header
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794355485.165354289] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+[INFO] [1794355485.183829789] [merge_advisor]: Merge candidate mux enabled; final authority remains local_path_executor
+___ test_expired_geometry_uses_new_sensor_batch_without_renewing_generation ____
+src/morai_merge/test/test_return_relay_continuity.py:41: in test_expired_geometry_uses_new_sensor_batch_without_renewing_generation
+    assert out.valid and out.header.stamp==old.header.stamp and out.obstacle_stamp==old.obstacle_stamp
+E   AssertionError: assert (False)
+E    +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1001, nano...d=1, poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='MERGE: WAIT_LATTICE_CANDIDATE').valid
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794355485.396180211] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+[INFO] [1794355485.403687890] [merge_advisor]: Merge candidate mux enabled; final authority remains local_path_executor
+_ test_proposal_arriving_in_final_occupancy_refresh_replaces_pre_refresh_wait __
+src/morai_merge/test/test_return_relay_continuity.py:55: in test_proposal_arriving_in_final_occupancy_refresh_replaces_pre_refresh_wait
+    assert n.output.msg.valid and not n.output.msg.blocked
+E   AssertionError: assert (False)
+E    +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1000, nano...d=1, poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='MERGE: WAIT_LATTICE_CANDIDATE').valid
+E    +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1000, nano...d=1, poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='MERGE: WAIT_LATTICE_CANDIDATE') = <test_merge_node.Capture object at 0x7135541052b0>.msg
+E    +      where <test_merge_node.Capture object at 0x7135541052b0> = <morai_merge.coordinator.MergeCoordinator object at 0x7135541051c0>.output
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794355485.607474081] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+[INFO] [1794355485.617298172] [merge_advisor]: Merge candidate mux enabled; final authority remains local_path_executor
+____ test_transient_mux_wait_revalidates_same_return_instead_of_erasing_it _____
+src/morai_merge/test/test_return_relay_continuity.py:96: in test_transient_mux_wait_revalidates_same_return_instead_of_erasing_it
+    assert e.output.msg.valid and not e.output.msg.blocked,json.loads(e.status_pub.msg.data)
+E   AssertionError: {'active_path_valid': False, 'committed_curve_tracking': False, 'committed_reference_generation': 0, 'committed_reference_id': None, ...}
+E   assert (False)
+E    +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794355486...s=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE').valid
+E    +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794355486...s=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE') = <test_local_path_executor.Capture object at 0x713547f18680>.msg
+E    +      where <test_local_path_executor.Capture object at 0x713547f18680> = <morai_merge.executor.MergePathExecutor object at 0x713547f18cb0>.output
+---------------------------- Captured stderr setup -----------------------------
+[WARN] [1794355485.794468362] [rcl.logging_rosout]: Publisher already registered for node name: 'local_path_executor'. If this is due to multiple nodes with the same name then all logs for the logger named 'local_path_executor' will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+_ test_wait_restores_checked_return_instead_of_admitting_unchecked_replacement _
+src/morai_merge/test/test_return_relay_continuity.py:129: in test_wait_restores_checked_return_instead_of_admitting_unchecked_replacement
+    assert e.output.msg.valid and e.candidate is old
+E   AssertionError: assert (False)
+E    +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794355488...s=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE').valid
+E    +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794355488...s=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE') = <test_local_path_executor.Capture object at 0x71355459b3b0>.msg
+E    +      where <test_local_path_executor.Capture object at 0x71355459b3b0> = <morai_merge.executor.MergePathExecutor object at 0x713554598fb0>.output
+---------------------------- Captured stderr setup -----------------------------
+[WARN] [1794355487.358554808] [rcl.logging_rosout]: Publisher already registered for node name: 'local_path_executor'. If this is due to multiple nodes with the same name then all logs for the logger named 'local_path_executor' will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+_____ test_wait_restoration_preserves_pending_proposal_observation_barrier _____
+src/morai_merge/test/test_return_relay_continuity.py:138: in test_wait_restoration_preserves_pending_proposal_observation_barrier
+    assert e.output.msg.blocked and 'WAIT_REJECTED_SEARCH_OCCUPANCY'in e.output.msg.status
+E   AssertionError: assert (True and 'WAIT_REJECTED_SEARCH_OCCUPANCY' in 'BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE')
+E    +  where True = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794355488...s=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE').blocked
+E    +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794355488...s=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE') = <test_local_path_executor.Capture object at 0x713547f19e80>.msg
+E    +      where <test_local_path_executor.Capture object at 0x713547f19e80> = <morai_merge.executor.MergePathExecutor object at 0x71355bb36f60>.output
+E    +  and   'BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE' = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794355488...s=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE').status
+E    +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794355488...s=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: MERGE: WAIT_LATTICE_CANDIDATE') = <test_local_path_executor.Capture object at 0x713547f19e80>.msg
+E    +      where <test_local_path_executor.Capture object at 0x713547f19e80> = <morai_merge.executor.MergePathExecutor object at 0x71355bb36f60>.output
+---------------------------- Captured stderr setup -----------------------------
+[WARN] [1794355487.497224928] [rcl.logging_rosout]: Publisher already registered for node name: 'local_path_executor'. If this is due to multiple nodes with the same name then all logs for the logger named 'local_path_executor' will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_return_relay_continuity.py::test_ordinary_forwarding_consumes_new_pose_scan_and_proposal_before_expiry
+FAILED src/morai_merge/test/test_return_relay_continuity.py::test_expired_geometry_uses_new_sensor_batch_without_renewing_generation
+FAILED src/morai_merge/test/test_return_relay_continuity.py::test_proposal_arriving_in_final_occupancy_refresh_replaces_pre_refresh_wait
+FAILED src/morai_merge/test/test_return_relay_continuity.py::test_transient_mux_wait_revalidates_same_return_instead_of_erasing_it
+FAILED src/morai_merge/test/test_return_relay_continuity.py::test_wait_restores_checked_return_instead_of_admitting_unchecked_replacement
+FAILED src/morai_merge/test/test_return_relay_continuity.py::test_wait_restoration_preserves_pending_proposal_observation_barrier
+6 failed, 11 passed in 3.62s

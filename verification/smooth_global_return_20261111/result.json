@@ -1,0 +1,86 @@
+{
+  "recorded_at": 1794352263.0779507,
+  "feature": "smooth fixed-world global return with curvature-dependent speed",
+  "parameters": {
+    "smooth_global_return_enabled": true,
+    "return_lateral_acceleration_mps2": 1.5,
+    "return_curvature_ratio": 0.98
+  },
+  "curvature_limit_per_m": 0.26613545538392247,
+  "preserved": [
+    "emergency braking setting",
+    "PID and pure pursuit settings",
+    "existing obstacle and body-road checks",
+    "ordinary global-distance 3m stop deletion",
+    "original destination and route"
+  ],
+  "source_files": {
+    "src/morai_navigation/morai_navigation/smooth_return.py": "9aba62ee055f0a164df0121bafb7a46673318f247a200e63b068364edeb94bfb",
+    "src/morai_navigation/morai_navigation/world_rejoin.py": "8c45427324d698cff06618422a0cea672b1bf1d7ec9368c5ed9f40c8e593dbd1",
+    "src/morai_navigation/morai_navigation/lattice_inspection.py": "0b035ff014f25cb8de209a2ce3b7d715f33fcad7ea7e099646cb7cdf8dc645e9",
+    "src/morai_navigation/morai_navigation/lattice_inspector.py": "5b0ab40f51b9e9ded8b7e2f38a9cff5d8bb38c13ac7afde7080554952dbb9f23",
+    "src/morai_navigation/morai_navigation/local_route_core.py": "472026775c1cc8d78bd5b9cff22fb9b55b99d48766b2300ea4d1d025774be0f2",
+    "src/morai_navigation/morai_navigation/plan_contract.py": "e98a586699504ad18f2c64e8744e43e8d29d7739d247deb7ca7a24a1fb09b5ec",
+    "src/morai_navigation/morai_navigation/local_path_executor.py": "148973f799de64f0b54643842720c37a516a8b9a9537cd74892c896af4012281",
+    "src/morai_navigation/morai_navigation/lattice_route_planner.py": "3b5e0b2e9f661b0c8af095f58ac59b420795fca7fd462748e3e87032ee4f0ee7",
+    "src/morai_bringup/config/lattice_follow.yaml": "237100de55b4854ba7b57ec1ab5566af08e65ce24a1d6070a99f634e1f8bb74a",
+    "tests/test_smooth_global_return.py": "f57712377d231cc36e7d74b18c09b985cca0eddd1405c336ae3fc00cefdcf62d",
+    "tests/fixtures/smooth_return_stop_20261111.json.gz": "35cefc5d11aeb2d9da9d9c6b7884a5d113c8bfa60e031b82cfecccc81c172785"
+  },
+  "closed_loop_replay": {
+    "source": "tests/fixtures/smooth_return_stop_20261111.json.gz",
+    "tested_delay_steps": [
+      0,
+      2
+    ],
+    "dt_s": 0.05,
+    "body_remained_on_road": true,
+    "collision_free": true,
+    "returned_to_global": true
+  },
+  "live_verification_complete": false,
+  "tests": {
+    "broader_regression_before_last_priority_fix": {
+      "passed": 432,
+      "log": "final_regression_tests.txt"
+    },
+    "final_smooth_return": {
+      "passed": 12,
+      "log": "return_tests.txt"
+    },
+    "final_related_return_regression": {
+      "passed": 44,
+      "log": "final_return_regression.txt"
+    }
+  },
+  "build_passed": true,
+  "deployed": {
+    "owner": 309181,
+    "executor": 312274,
+    "planner": 312275,
+    "standstill": true,
+    "started": false,
+    "route_unchanged": true
+  },
+  "resume": {
+    "at": 1794352352.299845,
+    "route": {
+      "key": [
+        1794352141,
+        700884281
+      ],
+      "goal": [
+        73.88430623341084,
+        1583.1969352452372
+      ]
+    },
+    "response": "ACTIVE: MGeo route following",
+    "local_status": "FOLLOW_GLOBAL",
+    "target_mps": 8.694791739935825,
+    "position": [
+      137.04710388183594,
+      1454.825439453125
+    ]
+  },
+  "live_limitation": "Final priority-lock fix deployed after obstacle-return section; no same-section replay after that final fix."
+}

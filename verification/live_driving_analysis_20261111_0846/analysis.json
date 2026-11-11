@@ -1,0 +1,109 @@
+{
+  "record_window_kst": [
+    "08:46:58.995",
+    "08:47:33.070"
+  ],
+  "route": {
+    "key": [
+      1794354353,
+      754961067
+    ],
+    "length_m": 119.83818101452295,
+    "poses": 300,
+    "links": [
+      "A219BS010404",
+      "A219BS010469",
+      "A219BS010408",
+      "A219BS010411",
+      "A219BS010414",
+      "A219BS010418"
+    ],
+    "merge_sections": 0,
+    "goal": [
+      136.94631855648825,
+      1454.821902118795
+    ]
+  },
+  "segments": [
+    {
+      "start": "08:46:58.995",
+      "end": "08:47:10.870",
+      "status": "FOLLOW_GLOBAL:BRAKING_PREFIX",
+      "start_y": 1349.4796142578125,
+      "end_y": 1359.6533203125
+    },
+    {
+      "start": "08:47:10.974",
+      "end": "08:47:11.814",
+      "status": "FOLLOW_LOCAL",
+      "start_y": 1360.330322265625,
+      "end_y": 1363.8809814453125
+    },
+    {
+      "start": "08:47:11.924",
+      "end": "08:47:12.342",
+      "status": "FOLLOW_LOCAL:BRAKING_PREFIX",
+      "start_y": 1364.2218017578125,
+      "end_y": 1366.0638427734375
+    },
+    {
+      "start": "08:47:12.447",
+      "end": "08:47:18.632",
+      "status": "FOLLOW_LOCAL",
+      "start_y": 1366.818115234375,
+      "end_y": 1398.7978515625
+    },
+    {
+      "start": "08:47:18.736",
+      "end": "08:47:24.374",
+      "status": "RETURN_GLOBAL_SMOOTH",
+      "start_y": 1399.1318359375,
+      "end_y": 1424.76708984375
+    },
+    {
+      "start": "08:47:24.482",
+      "end": "08:47:32.957",
+      "status": "FOLLOW_GLOBAL",
+      "start_y": 1425.008544921875,
+      "end_y": 1454.298095703125
+    },
+    {
+      "start": "08:47:33.070",
+      "end": "08:47:33.070",
+      "status": "FINISHED",
+      "start_y": 1454.296630859375,
+      "end_y": 1454.296630859375
+    }
+  ],
+  "avoidance_and_return_speed_kmh": [
+    14.953911781311035,
+    28.237873077392578
+  ],
+  "return_speed_kmh": [
+    16.62224769592285,
+    24.476682662963867
+  ],
+  "return_target_kmh": [
+    15.097389455978677,
+    27.175705892684135
+  ],
+  "blocked_during_avoidance": [],
+  "advisor_error_messages": [],
+  "final_state": {
+    "x": 137.01002502441406,
+    "y": 1454.296630859375,
+    "speed": -0.010567959398031235,
+    "stamp": 1794354453.0361862,
+    "yaw": 1.6551122732229144,
+    "global_distance_m": 0.06082896252270333
+  },
+  "goal_distance_m": 0.5291204116533167,
+  "final_status": "FINISHED",
+  "previous_failing_route": {
+    "length_m": 692.3006269089719,
+    "poses": 1732,
+    "merge_sections": 1
+  },
+  "code_changed": false,
+  "driving_commands_sent": false
+}

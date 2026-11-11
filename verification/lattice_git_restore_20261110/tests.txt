@@ -1,0 +1,88 @@
+....................F..FF............................................... [ 57%]
+................s.........s..........................                    [100%]
+=================================== FAILURES ===================================
+_ test_actual_spawn_map_curve_is_yellow_without_a_goal_instead_of_straight_red _
+
+    def test_actual_spawn_map_curve_is_yellow_without_a_goal_instead_of_straight_red():
+        import json
+        from pathlib import Path
+>       rows=json.loads((Path(__file__).resolve().parents[1]/'src/morai_navigation/maps/katri/link_set.json').read_text())
+
+verification/lattice_git_restore_20261110/git_tests/test_lattice_stage1.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/pathlib.py:1029: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/home/a/morai_ws/verification/lattice_git_restore_20261110/src/morai_navigation/maps/katri/link_set.json')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: '/home/a/morai_ws/verification/lattice_git_restore_20261110/src/morai_navigation/maps/katri/link_set.json'
+
+/usr/lib/python3.12/pathlib.py:1015: FileNotFoundError
+_ test_stage1_launch_refuses_control_flags_before_creating_nodes[drive_enabled] _
+
+flag = 'drive_enabled'
+
+    @pytest.mark.parametrize('flag',['drive_enabled','auto_start'])
+    def test_stage1_launch_refuses_control_flags_before_creating_nodes(flag):
+        import importlib.util
+        from pathlib import Path
+        path=Path(__file__).resolve().parents[1]/'src/morai_bringup/launch/navigation.launch.py'
+>       spec=importlib.util.spec_from_file_location('stage1_launch_test',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+
+verification/lattice_git_restore_20261110/git_tests/test_lattice_stage1.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:991: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1128: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x794f2ea56060>
+path = '/home/a/morai_ws/verification/lattice_git_restore_20261110/src/morai_bringup/launch/navigation.launch.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/a/morai_ws/verification/lattice_git_restore_20261110/src/morai_bringup/launch/navigation.launch.py'
+
+<frozen importlib._bootstrap_external>:1186: FileNotFoundError
+__ test_stage1_launch_refuses_control_flags_before_creating_nodes[auto_start] __
+
+flag = 'auto_start'
+
+    @pytest.mark.parametrize('flag',['drive_enabled','auto_start'])
+    def test_stage1_launch_refuses_control_flags_before_creating_nodes(flag):
+        import importlib.util
+        from pathlib import Path
+        path=Path(__file__).resolve().parents[1]/'src/morai_bringup/launch/navigation.launch.py'
+>       spec=importlib.util.spec_from_file_location('stage1_launch_test',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+
+verification/lattice_git_restore_20261110/git_tests/test_lattice_stage1.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<frozen importlib._bootstrap_external>:991: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1128: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x794f2ea56840>
+path = '/home/a/morai_ws/verification/lattice_git_restore_20261110/src/morai_bringup/launch/navigation.launch.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/home/a/morai_ws/verification/lattice_git_restore_20261110/src/morai_bringup/launch/navigation.launch.py'
+
+<frozen importlib._bootstrap_external>:1186: FileNotFoundError
+=========================== short test summary info ============================
+FAILED verification/lattice_git_restore_20261110/git_tests/test_lattice_stage1.py::test_actual_spawn_map_curve_is_yellow_without_a_goal_instead_of_straight_red
+FAILED verification/lattice_git_restore_20261110/git_tests/test_lattice_stage1.py::test_stage1_launch_refuses_control_flags_before_creating_nodes[drive_enabled]
+FAILED verification/lattice_git_restore_20261110/git_tests/test_lattice_stage1.py::test_stage1_launch_refuses_control_flags_before_creating_nodes[auto_start]
+3 failed, 120 passed, 2 skipped in 30.04s

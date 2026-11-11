@@ -1,0 +1,34 @@
+{
+  "updated_at": 1794316940.652238,
+  "implemented": true,
+  "tests_passed": 132,
+  "build_passed": true,
+  "controller_and_lattice_algorithm_unchanged": true,
+  "existing_files_changed_since_before_merge_addition": [
+    "src/morai_bringup/package.xml",
+    "src/morai_bringup/launch/map_obstacles.launch.py",
+    "src/morai_bringup/launch/navigation.launch.py",
+    "src/morai_lidar_perception/launch/lidar.launch.py",
+    "run_lattice_follow.sh"
+  ],
+  "rolling_forecast_only": true,
+  "lidar_records_retained_exactly": true,
+  "gap_source_in_simulator_mode": "FRESH_NEAREST20_ENUMERATION",
+  "execution_source": "UNCHANGED_LIDAR_PLUS_SIMULATOR_OCCUPANCY",
+  "synthetic_executor_replay": {
+    "samples": 149,
+    "initial_kmh": 43.2,
+    "minimum_kmh": 26.822215348603244,
+    "merge_after_s": 6.2000000000000455,
+    "handoff": "RETURNED_GLOBAL",
+    "all_original_executor_checks_passed": true
+  },
+  "actual_final_passing_replay_verified": false,
+  "waiting_for_external_scenario": true,
+  "runtime": "Driving stack ended during verification; Simulator remains running. Latest built version loads with ./run_lattice_follow.sh. Waiting for one fresh passing-vehicle replay.",
+  "live_attempts": {
+    "prefix_live": "Before final role separation: ramp motion continued, duplicate sparse lidar traffic withheld merge, stopped before target lane boundary.",
+    "cache_live": "Exact raw-scan cache improved pairing; sparse surface tracks still ambiguous. This is not final-source behavior.",
+    "union_live": "Final role separation loaded after vehicle was already at destination. No live final traffic merge result available."
+  }
+}

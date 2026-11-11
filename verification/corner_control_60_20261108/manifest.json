@@ -1,0 +1,54 @@
+{
+  "files": [
+    {
+      "path": "run_lattice_follow.sh",
+      "sha256": "12b2093438273a906fe1d69c82a3501203bcf064414444898c35d7edfede746a"
+    },
+    {
+      "path": "src/morai_bringup/config/lattice_follow.yaml",
+      "sha256": "ef28d72946cf255cdbfac095a0cc83aca0a2bb9a3d68af3c83dc2d7b8af9c991"
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/curve_speed_preview.py",
+      "sha256": "0d3c43044b788896efb65525e8805a448ac2cc91537c809fe9e0363ad3f41af0"
+    },
+    {
+      "path": "src/morai_vehicle_interface/morai_vehicle_interface/vehicle_command_bridge.py",
+      "sha256": "9424a7f292a1396c2b7d7cc8ab2d42d6d193cf7186cfb5c73e09b559e6dcae4d"
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/path_tracker.py",
+      "sha256": "ef6ad04c1395f9392234dd01910262d5cfce2c78ef18068e40a6065ced5a437b"
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/traffic_light_fsm_node.py",
+      "sha256": "1d6aa39de09c4743d9e38c641cca3ea7fa07bae9c9c7f6bce129742c673e5add"
+    }
+  ],
+  "main_tests": {
+    "log": "tests_final.log",
+    "passed": 153
+  },
+  "additional_high_speed_tests": {
+    "log": "tests_highspeed.log",
+    "passed": 16,
+    "new_cases": 2
+  },
+  "corner_replay": {
+    "log": "sweep.log",
+    "baseline_max_error_m": 0.94,
+    "updated_max_error_m": 0.346,
+    "updated_road_exit_samples": 0
+  },
+  "delay_replay": {
+    "log": "sweep_delay.log",
+    "input_delay_s": 0.1,
+    "actuation_delay_s": 0.1,
+    "updated_road_exit_samples": 0
+  },
+  "live_parameters": "live_final.json",
+  "launcher_pid": 212935,
+  "post_change_real_driving_verified": false,
+  "start_command_sent": false,
+  "initial_reload_failed_then_full_launch_validated": true
+}

@@ -1,0 +1,12 @@
+{
+  "MoraiParkingSignUiRefresh.dll": true,
+  "lin_extra": true,
+  "lin_extra.manifest": true,
+  "parking_sign.obstacle": true,
+  "parking_sign.obstacle.manifest": true,
+  "assembly_registered": true,
+  "runtime_registered": true,
+  "backup": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/ParkingSign_Backup/20261110-170225-921486",
+  "actual_extra_ui_and_placement": "Requires simulator restart; not yet observed",
+  "recognition_model_check": "Both bundled models loaded and inference completed"
+}

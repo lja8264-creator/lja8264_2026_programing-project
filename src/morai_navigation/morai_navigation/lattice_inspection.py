@@ -22,15 +22,27 @@ class InspectionConfig(LatticeConfig):
     switch_improvement: float=.75
     global_entry_distance_m: float=.5
     global_entry_heading_rad: float=.25
+    highway_mode: bool=False
+    smooth_global_return_enabled: bool=False
+    return_lateral_acceleration_mps2: float=1.5
+    return_curvature_ratio: float=.98
+    avoidance_continuity_enabled: bool=False
+    avoidance_road_margin_m: float=0.
 
     def validate(self):
+        if not math.isfinite(self.avoidance_road_margin_m) or not 0<=self.avoidance_road_margin_m<=1.:
+            raise ValueError('Invalid avoidance road margin')
+        if (not math.isfinite(self.return_lateral_acceleration_mps2)or self.return_lateral_acceleration_mps2<=0
+                or not math.isfinite(self.return_curvature_ratio)or not .5<=self.return_curvature_ratio<=1.):
+            raise ValueError('Invalid smooth global return policy')
         values=(self.candidate_spacing_m,self.minimum_horizon_m,self.maximum_horizon_m,self.horizon_time_s,
                 self.transition,self.step,self.front,self.rear,self.half_width,self.max_curvature)
         if not all(math.isfinite(v) and v>0 for v in values):raise ValueError('Inspection geometry must be positive and finite')
         if not isinstance(self.candidate_count,int) or self.candidate_count<5 or self.candidate_count>21 or self.candidate_count%2!=1:
             raise ValueError('candidate_count must be odd, from 5 to 21')
-        if self.minimum_horizon_m<3 or self.maximum_horizon_m<self.minimum_horizon_m or self.maximum_horizon_m>100:
-            raise ValueError('Expected 3 <= minimum horizon <= maximum horizon <=100m')
+        maximum=450. if self.highway_mode else 100.
+        if self.minimum_horizon_m<3 or self.maximum_horizon_m<self.minimum_horizon_m or self.maximum_horizon_m>maximum:
+            raise ValueError('Invalid inspection horizon for road mode')
         if self.step>.5 or self.step<.05:raise ValueError('sample step must be 0.05..0.5m')
         if not math.isfinite(self.margin) or self.margin<0 or not math.isfinite(self.switch_improvement) or self.switch_improvement<0:
             raise ValueError('Invalid safety margin or switch threshold')

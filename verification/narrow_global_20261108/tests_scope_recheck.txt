@@ -1,0 +1,15 @@
+...............F                                                         [100%]
+=================================== FAILURES ===================================
+_ test_distant_obstruction_keeps_checked_low_speed_prefix_instead_of_stopping_now _
+
+    def test_distant_obstruction_keeps_checked_low_speed_prefix_instead_of_stopping_now():
+        core,pose,objects=scene('narrow_global_distant_block.json')
+        result=inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH')
+        out=core.update(result,pose,objects,0.,0)
+>       assert out['path']is not None and out['state']=='FOLLOW_GLOBAL' and 0<out['speed_mps']<=1.
+E       assert (None is not None)
+
+tests/test_narrow_global.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_narrow_global.py::test_distant_obstruction_keeps_checked_low_speed_prefix_instead_of_stopping_now
+1 failed, 15 passed in 10.35s

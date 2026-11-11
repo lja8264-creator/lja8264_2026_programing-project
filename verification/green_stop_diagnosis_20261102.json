@@ -1,0 +1,261 @@
+{
+  "fsm": {
+    "stamp": 1793630395.2807622,
+    "frame_id": "mgeo_local",
+    "map_id": 1,
+    "route_stamp": [
+      1793629992,
+      210880867
+    ],
+    "state_stamp": 1793630395.2114055,
+    "input_valid": true,
+    "state": "PROCEED",
+    "speed_limit_mps": 13.88888888888889,
+    "stop": false,
+    "remaining_m": 0.6133288164763924,
+    "target": {
+      "key": "A119BS010715@5.113",
+      "station_m": 5.113470737851277,
+      "node_id": "A119BS010715",
+      "link_id": "A219BS010633",
+      "signal_ids": [
+        "C119BS010028",
+        "C119BS010029",
+        "C119BS010031",
+        "C119BS010032"
+      ],
+      "maneuver": "straight"
+    },
+    "distance_to_stop_line_m": 5.113328816476392,
+    "signal": "GO",
+    "association": {
+      "reason": "MAPPED_ROUTE_SIGNAL",
+      "matches": [
+        {
+          "signal_id": "C119BS010029",
+          "name": "green",
+          "confidence": 0.8300585150718689,
+          "pixel_error": 9.72593768791728,
+          "center_error_px": 31.008902442512138,
+          "height_uncertainty_m": 1.5
+        },
+        {
+          "signal_id": "C119BS010028",
+          "name": "green",
+          "confidence": 0.8129297494888306,
+          "pixel_error": 10.755002633835574,
+          "center_error_px": 32.23932547738176,
+          "height_uncertainty_m": 1.5
+        }
+      ]
+    }
+  },
+  "controller": {
+    "source_node": "path_tracker",
+    "message": "ACTIVE: ALIGN_STEERING, target=0.00km/h; TRAFFIC: PROCEED",
+    "active": true,
+    "started": true,
+    "last_stop_reason": "",
+    "data_hold": false,
+    "obstacle_wait": false,
+    "active_target_speed_mps": 0.0,
+    "controller_inhibited": false,
+    "fsm_stop_input": "PROCEED",
+    "traffic_light_constraint": {
+      "stamp": 1793630395.2308671,
+      "frame_id": "mgeo_local",
+      "map_id": 1,
+      "route_stamp": [
+        1793629992,
+        210880867
+      ],
+      "state_stamp": 1793630395.0913186,
+      "input_valid": true,
+      "state": "PROCEED",
+      "speed_limit_mps": 13.88888888888889,
+      "stop": false,
+      "remaining_m": 0.6133288164763924,
+      "target": {
+        "key": "A119BS010715@5.113",
+        "station_m": 5.113470737851277,
+        "node_id": "A119BS010715",
+        "link_id": "A219BS010633",
+        "signal_ids": [
+          "C119BS010028",
+          "C119BS010029",
+          "C119BS010031",
+          "C119BS010032"
+        ],
+        "maneuver": "straight"
+      },
+      "distance_to_stop_line_m": 5.113328816476392,
+      "signal": "GO",
+      "association": {
+        "reason": "MAPPED_ROUTE_SIGNAL",
+        "matches": [
+          {
+            "signal_id": "C119BS010029",
+            "name": "green",
+            "confidence": 0.8300585150718689,
+            "pixel_error": 9.72593768791728,
+            "center_error_px": 31.008902442512138,
+            "height_uncertainty_m": 1.5
+          },
+          {
+            "signal_id": "C119BS010028",
+            "name": "green",
+            "confidence": 0.8129297494888306,
+            "pixel_error": 10.755002633835574,
+            "center_error_px": 32.23932547738176,
+            "height_uncertainty_m": 1.5
+          }
+        ]
+      }
+    },
+    "safety_recovery_state": "DISARMED",
+    "safety_recovery_count": 0,
+    "safety_recovery_last_response": null,
+    "restart_speed_ceiling_kmh": null,
+    "corner_speed_hold": {
+      "state": "IDLE",
+      "cap_mps": null,
+      "reason": "RESET",
+      "confirmed_scans": 0
+    },
+    "corner_hold_context": null,
+    "speed_hold_requested_mps": null,
+    "speed_hold_ceiling_mps": null,
+    "fixed_speed": true,
+    "max_speed_kmh": 50.0,
+    "drive_enabled": true,
+    "auto_start": true,
+    "lattice_enabled": true,
+    "hold_steering_on_stop": true,
+    "last_emitted_steer": 0.0,
+    "steering_rate_per_second": 2.0,
+    "safety": {
+      "speed_cap_mps": 0.0,
+      "safe_speed_limit_mps": 13.88888888888889,
+      "clearance_m": null,
+      "required_stopping_m": 1.5000000154400421,
+      "emergency": false,
+      "sensor_age_s": 0.22848725318908691,
+      "reason": "CLEAR",
+      "input_valid": true,
+      "emergency_latched": false,
+      "source_node": "vehicle_command_bridge",
+      "stamp_s": 1793630395.2195046,
+      "state_stamp_s": 1793630395.0913186,
+      "map_id": 1,
+      "measured_curvature": 0.0,
+      "sent_curvature": 0.0,
+      "sent_stamp_s": 1793630395.1694224,
+      "sent_map_id": 1,
+      "sent_target_speed_mps": 0.0,
+      "sent_stop": true,
+      "longitudinal_mode": "acceleration",
+      "sent_acceleration_mps2": null,
+      "commanded_curvature": 0.0,
+      "auto_recovery_enabled": true,
+      "recovery_count": 0
+    },
+    "route_stamp": [
+      1793629992,
+      210880867
+    ]
+  },
+  "execution": {
+    "active_path_valid": true,
+    "search_status": "FOLLOW_GLOBAL",
+    "retained_while_replanning": false,
+    "validation_attempts": 1,
+    "candidate_age_s": 0.04420614242553711,
+    "curve_speed_preview": {
+      "model": "SELECTED_PATH_BEND_PREVIEW",
+      "limit_mps": 13.88888888888889,
+      "bend_detected": true,
+      "front_reserve_m": 3.5,
+      "heading_span_rad": 3.3551484581895368,
+      "sustained_turn_threshold_rad": 0.3,
+      "response_reserve_m": 4.2178833660323613e-07,
+      "planning_deceleration_mps2": 0.8,
+      "first_bend_distance_m": 142.06425389476772,
+      "limiting_bend_distance_m": 150.05754069138086,
+      "bend_target_mps": 2.6643429652873354,
+      "limiting_curvature": 0.14087039858933248
+    },
+    "road_curve_preview": {
+      "model": "SELECTED_PATH_BEND_PREVIEW",
+      "limit_mps": 13.88888888888889,
+      "bend_detected": true,
+      "front_reserve_m": 3.5,
+      "heading_span_rad": 3.3551484581895368,
+      "sustained_turn_threshold_rad": 0.3,
+      "response_reserve_m": 4.2178833660323613e-07,
+      "planning_deceleration_mps2": 0.8,
+      "first_bend_distance_m": 142.06425389476772,
+      "limiting_bend_distance_m": 150.05754069138086,
+      "bend_target_mps": 2.6643429652873354,
+      "limiting_curvature": 0.14087039858933248
+    },
+    "checked_state_stamp_s": 1793630395.2114055,
+    "checked_obstacle_stamp_s": 1793630394.9862843,
+    "checked_state_age_s": 0.039540767669677734,
+    "checked_sensor_age_s": 0.2646620273590088,
+    "moving_guard_profile": {
+      "speed_limit_mps": 11.47915020022156,
+      "progress_m": 0.0,
+      "advanced_m": 0.0,
+      "lateral_error_m": 0.23230074515438634,
+      "remaining_constraints": 1,
+      "limiting_station_m": 6.679366863905906e-08,
+      "limiting_guard_limit_mps": 11.47915020022156,
+      "delay_reserve_m": 11.805555555555555,
+      "retained_minimum": false,
+      "before_mps": 11.47915020022156,
+      "target_mps": 11.47915020022156
+    },
+    "reason": "FRESH_PATH_VALIDATED",
+    "sensor_age_s": 0.2646620273590088,
+    "source_generation_stamp_s": 1793630395.2013013,
+    "retained_pending_candidate": false,
+    "moving_guard_profile_reason": "MOVING_ENVELOPE",
+    "nominal_guard_reason": "LOW_SPEED_UNOBSERVED_CURVATURE",
+    "nominal_guard_feedback": null,
+    "offroad_comfort_filter": null,
+    "road_geometry_cache": {
+      "enabled": true,
+      "hits": 1119536,
+      "misses": 874,
+      "entries": 874,
+      "capacity": 16384
+    },
+    "processing_ms": 7.760275999316946
+  },
+  "safety": {
+    "speed_cap_mps": 0.0,
+    "safe_speed_limit_mps": 13.88888888888889,
+    "clearance_m": null,
+    "required_stopping_m": 1.5,
+    "emergency": false,
+    "sensor_age_s": 0.27843618392944336,
+    "reason": "CLEAR",
+    "input_valid": true,
+    "emergency_latched": false,
+    "source_node": "vehicle_command_bridge",
+    "stamp_s": 1793630395.2683687,
+    "state_stamp_s": 1793630395.2114055,
+    "map_id": 1,
+    "measured_curvature": 0.0,
+    "sent_curvature": 0.0,
+    "sent_stamp_s": 1793630395.2200227,
+    "sent_map_id": 1,
+    "sent_target_speed_mps": 0.0,
+    "sent_stop": true,
+    "longitudinal_mode": "acceleration",
+    "sent_acceleration_mps2": null,
+    "commanded_curvature": 0.0,
+    "auto_recovery_enabled": true,
+    "recovery_count": 0
+  }
+}

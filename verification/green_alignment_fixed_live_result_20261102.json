@@ -1,0 +1,520 @@
+{
+  "real_morai": true,
+  "existing_goal_restored": true,
+  "motion_confirmed": true,
+  "goal": [
+    187.06594848632812,
+    1497.7197265625,
+    -1.3906990314870151
+  ],
+  "samples": [
+    {
+      "t": 0.16228139700069732,
+      "speed_mps": 1.1208664021624928e-07,
+      "x": 144.2342529296875,
+      "y": 1454.375732421875,
+      "controller": null,
+      "active": null,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 0.41261792499972216,
+      "speed_mps": 1.1208664021624928e-07,
+      "x": 144.2342529296875,
+      "y": 1454.375732421875,
+      "controller": null,
+      "active": null,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 0.6624976590010192,
+      "speed_mps": 7.529063200056245e-08,
+      "x": 144.23422241210938,
+      "y": 1454.3756103515625,
+      "controller": null,
+      "active": null,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 0.9120709050002915,
+      "speed_mps": -9.550675707083023e-08,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": null,
+      "active": null,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 1.1611853089998476,
+      "speed_mps": -3.930324194496077e-07,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": null,
+      "active": null,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 1.3618540669995127,
+      "speed_mps": 1.1442791168923982e-06,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": null,
+      "active": null,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 1.5620813420009654,
+      "speed_mps": 4.4802664294568075e-08,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": null,
+      "active": null,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 1.7621935750012199,
+      "speed_mps": -5.194116031109136e-07,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": null,
+      "active": null,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 2.0121127759994124,
+      "speed_mps": -1.0760367411914254e-08,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": null,
+      "active": null,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 2.261234126999625,
+      "speed_mps": -5.99909589659041e-07,
+      "x": 144.23423767089844,
+      "y": 1454.375732421875,
+      "controller": null,
+      "active": null,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 2.4620310259997495,
+      "speed_mps": -4.0037987345284716e-07,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": null,
+      "active": null,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 2.699432696999793,
+      "speed_mps": -9.659555131078276e-09,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": "WAIT ROUTE",
+      "active": false,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 2.905065762999584,
+      "speed_mps": -7.924205647213967e-07,
+      "x": 144.23423767089844,
+      "y": 1454.37548828125,
+      "controller": "WAIT ROUTE",
+      "active": false,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 3.106582623000577,
+      "speed_mps": -7.924205647213967e-07,
+      "x": 144.23423767089844,
+      "y": 1454.37548828125,
+      "controller": "WAIT ROUTE",
+      "active": false,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 3.314019707000625,
+      "speed_mps": -5.00534093185302e-07,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": "WAIT ROUTE",
+      "active": false,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 3.549426134000896,
+      "speed_mps": 9.1937548931911e-09,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": "WAIT ROUTE",
+      "active": false,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 3.751000317000944,
+      "speed_mps": 7.539175802169969e-08,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": "WAIT ROUTE",
+      "active": false,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 3.9547379480009113,
+      "speed_mps": 1.129680716379274e-06,
+      "x": 144.23423767089844,
+      "y": 1454.375732421875,
+      "controller": "WAIT ROUTE",
+      "active": false,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 4.161302907999925,
+      "speed_mps": 5.787455847894307e-07,
+      "x": 144.23423767089844,
+      "y": 1454.375732421875,
+      "controller": "WAIT ROUTE",
+      "active": false,
+      "fsm": "WAIT_INPUT",
+      "signal": null
+    },
+    {
+      "t": 4.3616948340004456,
+      "speed_mps": 1.6899668824837338e-08,
+      "x": 144.23423767089844,
+      "y": 1454.375732421875,
+      "controller": "BLOCKED: WAIT_PLANNING_CANDIDATE",
+      "active": false,
+      "fsm": "APPROACH_UNKNOWN",
+      "signal": "GO"
+    },
+    {
+      "t": 4.56177696099985,
+      "speed_mps": 3.723962373037971e-08,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": "BLOCKED: WAIT_PLANNING_CANDIDATE",
+      "active": false,
+      "fsm": "PROCEED",
+      "signal": "GO"
+    },
+    {
+      "t": 4.7619576810011495,
+      "speed_mps": -8.236571128842722e-08,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": "BLOCKED: WAIT_PLANNING_CANDIDATE",
+      "active": false,
+      "fsm": "PROCEED",
+      "signal": "GO"
+    },
+    {
+      "t": 4.962544576001164,
+      "speed_mps": -3.2096756462528396e-07,
+      "x": 144.23423767089844,
+      "y": 1454.3756103515625,
+      "controller": "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)",
+      "active": false,
+      "fsm": "PROCEED",
+      "signal": "GO"
+    },
+    {
+      "t": 5.177972022000176,
+      "speed_mps": -3.5807993804660833e-07,
+      "x": 144.23423767089844,
+      "y": 1454.37548828125,
+      "controller": "ACTIVE: ALIGN_STEERING, target=0.00km/h; TRAFFIC: PROCEED",
+      "active": true,
+      "fsm": "PROCEED",
+      "signal": "GO"
+    },
+    {
+      "t": 5.402537805000975,
+      "speed_mps": 0.010360319995217852,
+      "x": 144.23423767089844,
+      "y": 1454.376220703125,
+      "controller": "ACTIVE: TRACK, target=0.72km/h; TRAFFIC: PROCEED",
+      "active": true,
+      "fsm": "PROCEED",
+      "signal": "GO"
+    },
+    {
+      "t": 5.606103393000012,
+      "speed_mps": 0.02127740118238661,
+      "x": 144.23428344726562,
+      "y": 1454.3790283203125,
+      "controller": "ACTIVE: TRACK, target=2.52km/h; TRAFFIC: PROCEED",
+      "active": true,
+      "fsm": "PROCEED",
+      "signal": "GO"
+    },
+    {
+      "t": 5.807667856999615,
+      "speed_mps": 0.03405560842818684,
+      "x": 144.23434448242188,
+      "y": 1454.38232421875,
+      "controller": "ACTIVE: TRACK, target=3.97km/h; TRAFFIC: PROCEED",
+      "active": true,
+      "fsm": "PROCEED",
+      "signal": "GO"
+    },
+    {
+      "t": 6.012558423000883,
+      "speed_mps": 0.11732348137431674,
+      "x": 144.2345733642578,
+      "y": 1454.393798828125,
+      "controller": "ACTIVE: TRACK, target=5.40km/h; TRAFFIC: PROCEED",
+      "active": true,
+      "fsm": "PROCEED",
+      "signal": "GO"
+    }
+  ],
+  "last_controller": {
+    "source_node": "path_tracker",
+    "message": "ACTIVE: TRACK, target=6.48km/h; TRAFFIC: PROCEED",
+    "active": true,
+    "started": true,
+    "last_stop_reason": "",
+    "data_hold": false,
+    "obstacle_wait": false,
+    "active_target_speed_mps": 1.8000904420005102,
+    "controller_inhibited": false,
+    "fsm_stop_input": "PROCEED",
+    "traffic_light_constraint": {
+      "stamp": 1793630729.9888582,
+      "frame_id": "mgeo_local",
+      "map_id": 1,
+      "route_stamp": [
+        1793630728,
+        5465435
+      ],
+      "state_stamp": 1793630729.8977673,
+      "input_valid": true,
+      "state": "PROCEED",
+      "speed_limit_mps": 13.88888888888889,
+      "stop": false,
+      "remaining_m": 0.5865978693619027,
+      "target": {
+        "key": "A119BS010715@5.113",
+        "station_m": 5.113348668605479,
+        "node_id": "A119BS010715",
+        "link_id": "A219BS010633",
+        "signal_ids": [
+          "C119BS010028",
+          "C119BS010029",
+          "C119BS010031",
+          "C119BS010032"
+        ],
+        "maneuver": "straight"
+      },
+      "distance_to_stop_line_m": 5.086597869361903,
+      "signal": "GO",
+      "association": {
+        "reason": "MAPPED_ROUTE_SIGNAL",
+        "matches": [
+          {
+            "signal_id": "C119BS010028",
+            "name": "green",
+            "confidence": 0.7914205193519592,
+            "pixel_error": 11.926017757026386,
+            "center_error_px": 32.89650146382591,
+            "height_uncertainty_m": 1.5
+          },
+          {
+            "signal_id": "C119BS010029",
+            "name": "green",
+            "confidence": 0.6134432554244995,
+            "pixel_error": 10.54258952259056,
+            "center_error_px": 31.532326982349282,
+            "height_uncertainty_m": 1.5
+          },
+          {
+            "signal_id": "C119BS010029",
+            "name": "left_and_green",
+            "confidence": 0.512360692024231,
+            "pixel_error": 10.74113688587181,
+            "center_error_px": 31.79860519185458,
+            "height_uncertainty_m": 1.5
+          }
+        ]
+      }
+    },
+    "safety_recovery_state": "DISARMED",
+    "safety_recovery_count": 0,
+    "safety_recovery_last_response": null,
+    "restart_speed_ceiling_kmh": null,
+    "corner_speed_hold": {
+      "state": "TURN_HOLD",
+      "cap_mps": 3.5592611454076697,
+      "reason": "TURNING",
+      "confirmed_scans": 0,
+      "release_elapsed_s": 0.0,
+      "confirmation_restarted": false,
+      "increase_rate_mps2": 1.0
+    },
+    "corner_hold_context": {
+      "future_heading_span_rad": 0.0026897795258693513,
+      "future_path_max_curvature": 0.0012884258175316354,
+      "commanded_curvature": 0.10055015865105832,
+      "measured_curvature": 0.0,
+      "curvature_threshold": 0.007776,
+      "feedback_fresh": true,
+      "sufficient_path_window": true,
+      "heading_aligned": true,
+      "turning": true,
+      "release_ready": false,
+      "ramp_ready": false,
+      "ramp_limit_mps": 3.86237332867171,
+      "curvature_limit_mps": 3.86237332867171,
+      "finite_clearance_recovery": false,
+      "finite_clearance_headroom_mps": null,
+      "finite_clearance_reserve_s": null,
+      "low_speed_ramp": false
+    },
+    "speed_hold_requested_mps": 7.9147594823604654,
+    "speed_hold_ceiling_mps": 7.9147594823604654,
+    "fixed_speed": true,
+    "max_speed_kmh": 50.0,
+    "drive_enabled": true,
+    "auto_start": true,
+    "lattice_enabled": true,
+    "hold_steering_on_stop": true,
+    "last_emitted_steer": 0.4190033474753172,
+    "steering_rate_per_second": 2.0,
+    "safety": {
+      "speed_cap_mps": 1.7017981200006036,
+      "safe_speed_limit_mps": 13.88888888888889,
+      "clearance_m": null,
+      "required_stopping_m": 1.6239465509697766,
+      "emergency": false,
+      "sensor_age_s": 0.2779881954193115,
+      "reason": "CLEAR",
+      "input_valid": true,
+      "emergency_latched": false,
+      "source_node": "vehicle_command_bridge",
+      "stamp_s": 1793630730.0277019,
+      "state_stamp_s": 1793630729.8977673,
+      "map_id": 1,
+      "measured_curvature": 0.0,
+      "sent_curvature": 0.10664771394116375,
+      "sent_stamp_s": 1793630729.976642,
+      "sent_map_id": 1,
+      "sent_target_speed_mps": 1.600050005999947,
+      "sent_stop": false,
+      "longitudinal_mode": "acceleration",
+      "sent_acceleration_mps2": 1.0,
+      "commanded_curvature": 0.10055015865105832,
+      "auto_recovery_enabled": true,
+      "recovery_count": 0
+    },
+    "route_stamp": [
+      1793630728,
+      5465435
+    ]
+  },
+  "last_fsm": {
+    "stamp": 1793630729.9888582,
+    "frame_id": "mgeo_local",
+    "map_id": 1,
+    "route_stamp": [
+      1793630728,
+      5465435
+    ],
+    "state_stamp": 1793630729.8977673,
+    "input_valid": true,
+    "state": "PROCEED",
+    "speed_limit_mps": 13.88888888888889,
+    "stop": false,
+    "remaining_m": 0.5865978693619027,
+    "target": {
+      "key": "A119BS010715@5.113",
+      "station_m": 5.113348668605479,
+      "node_id": "A119BS010715",
+      "link_id": "A219BS010633",
+      "signal_ids": [
+        "C119BS010028",
+        "C119BS010029",
+        "C119BS010031",
+        "C119BS010032"
+      ],
+      "maneuver": "straight"
+    },
+    "distance_to_stop_line_m": 5.086597869361903,
+    "signal": "GO",
+    "association": {
+      "reason": "MAPPED_ROUTE_SIGNAL",
+      "matches": [
+        {
+          "signal_id": "C119BS010028",
+          "name": "green",
+          "confidence": 0.7914205193519592,
+          "pixel_error": 11.926017757026386,
+          "center_error_px": 32.89650146382591,
+          "height_uncertainty_m": 1.5
+        },
+        {
+          "signal_id": "C119BS010029",
+          "name": "green",
+          "confidence": 0.6134432554244995,
+          "pixel_error": 10.54258952259056,
+          "center_error_px": 31.532326982349282,
+          "height_uncertainty_m": 1.5
+        },
+        {
+          "signal_id": "C119BS010029",
+          "name": "left_and_green",
+          "confidence": 0.512360692024231,
+          "pixel_error": 10.74113688587181,
+          "center_error_px": 31.79860519185458,
+          "height_uncertainty_m": 1.5
+        }
+      ]
+    }
+  },
+  "last_safety": {
+    "speed_cap_mps": 1.7017981200006036,
+    "safe_speed_limit_mps": 13.88888888888889,
+    "clearance_m": null,
+    "required_stopping_m": 1.6239465509697766,
+    "emergency": false,
+    "sensor_age_s": 0.2779881954193115,
+    "reason": "CLEAR",
+    "input_valid": true,
+    "emergency_latched": false,
+    "source_node": "vehicle_command_bridge",
+    "stamp_s": 1793630730.0277019,
+    "state_stamp_s": 1793630729.8977673,
+    "map_id": 1,
+    "measured_curvature": 0.0,
+    "sent_curvature": 0.10664771394116375,
+    "sent_stamp_s": 1793630729.976642,
+    "sent_map_id": 1,
+    "sent_target_speed_mps": 1.600050005999947,
+    "sent_stop": false,
+    "longitudinal_mode": "acceleration",
+    "sent_acceleration_mps2": 1.0,
+    "commanded_curvature": 0.10055015865105832,
+    "auto_recovery_enabled": true,
+    "recovery_count": 0
+  }
+}

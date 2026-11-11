@@ -1,0 +1,175 @@
+{
+  "at": 1794353944.8877985,
+  "settings": {
+    "avoidance_continuity_enabled": true,
+    "avoidance_road_margin_m": 0.3,
+    "retain_ordinary_lattice_geometry": true
+  },
+  "changes": [
+    "Search fresh avoidance extensions before the finite remainder consumes its braking reserve; retain the checked old curve until an extension passes current checks.",
+    "Restore the last checked curve when a not-yet-accepted proposal expires; preserve original generation stamps and require new observations through the evidence barrier.",
+    "Reserve 0.3m lateral road tracking room for future ordinary avoidance geometry, without modifying current physical body/road checks or merge-path policy.",
+    "Outside merge sections, the relay forwards old geometry with unchanged timestamps and fresh occupancy; final independent validation retains motion authority."
+  ],
+  "source_sha256": {
+    "src/morai_navigation/morai_navigation/local_path_executor.py": "4d5c9d9f95350e0b85e618f10c218624871145c836fda09cc4536ad11a58c0f8",
+    "src/morai_navigation/morai_navigation/lattice_inspector.py": "96c813413021a9a5e8aa286273504c93c557c010c16c68ad8b27ffc7307d79cf",
+    "src/morai_navigation/morai_navigation/lattice_route_planner.py": "d1bb34809b9af0bda625df542fd52c53088bf9a2d05797371ee8931fcb37e2b9",
+    "src/morai_navigation/morai_navigation/local_route_core.py": "624c3f449a47b1bfdbc1e0e39064a2a8c57c929c6e9d7b770d7b1e4128ece08e",
+    "src/morai_navigation/morai_navigation/lattice_inspection.py": "32b1be015d55b16ce2fb77dd7d2fb6e4f418022de63c2ea90fa69d43ce5375fd",
+    "src/morai_merge/morai_merge/coordinator.py": "047d5875a154a15dfe311c6c4b26ec925259d11ad7a9a452ab21daaa67885154",
+    "src/morai_merge/morai_merge/executor.py": "f48966dfb6b4d12a24045d345d6949ce196c3ae9764d63a1a12b86699d10b1dc",
+    "src/morai_merge/config/merge_advisor.yaml": "7927f92436c205555f7eeb951616865cce7de5613b0f878549c231515861ada6",
+    "src/morai_bringup/config/lattice_follow.yaml": "e7e95ba92cc971ed07db850b340445d06166daa0d1eb09a3023d259ed35b77c6",
+    "tests/test_avoidance_continuity_repair.py": "3138db99cb1ee456183047a72ac1f57e47e7fe1a22b83d246b449771fc8d7d43",
+    "src/morai_merge/test/test_ordinary_geometry_retention.py": "5f97eaf9de34511b692d4e20555a1703333c027ac6fa2e3388a4acba2d073778"
+  },
+  "focused_tests": {
+    "final_targeted": 92,
+    "merge_scope": 52
+  },
+  "build": "passed; installed python/config files are symlinks to source",
+  "first_live_verification": {
+    "start": {
+      "at": 1794353260.4035487,
+      "position": [
+        135.2545623779297,
+        1335.876953125
+      ],
+      "route_key": [
+        1794353222,
+        852014772
+      ],
+      "response": "ACTIVE: MGeo route following"
+    },
+    "route": {
+      "key": [
+        1794353222,
+        852014772
+      ],
+      "goal": [
+        136.95466196589305,
+        1453.3150251885875
+      ]
+    },
+    "duration_s": 58.285706758499146,
+    "avoidance_region_y_m": [
+      1365.0,
+      1435.0
+    ],
+    "minimum_avoidance_speed_kmh": 15.022522926330565,
+    "maximum_avoidance_speed_kmh": 27.22813606262207,
+    "blocked_outputs_during_avoidance": [],
+    "refills": [
+      {
+        "at": 1794353295.7008271,
+        "pose": {
+          "x": 137.49505615234375,
+          "y": 1366.491943359375,
+          "speed": 5.896199014451769,
+          "stamp": 1794353295.6784134,
+          "yaw": 1.4245022302141188,
+          "global_distance_m": 0.4500342252383425
+        },
+        "remaining_m": 19.198433021336726,
+        "refill_distance_m": 33.4223213207258,
+        "attempts": 3,
+        "accepted": true,
+        "failures": [
+          "FULL_BODY_COLLISION",
+          "FULL_BODY_COLLISION"
+        ],
+        "offset_m": -3.6500000000000004,
+        "forward_m": 43.757851256709415
+      }
+    ],
+    "smooth_return_seen": true,
+    "returned_to_global": true,
+    "final_local": {
+      "valid": true,
+      "blocked": true,
+      "status": "FINISHED",
+      "target_mps": 0.0,
+      "poses": 0,
+      "stamp": 1794353318.6694224
+    },
+    "final_state": {
+      "x": 137.01242065429688,
+      "y": 1452.838134765625,
+      "speed": -0.015223452614413368,
+      "stamp": 1794353318.649596,
+      "yaw": 1.6488871341748543,
+      "global_distance_m": 0.055066447011155976
+    },
+    "final_controller": {
+      "message": "FINISHED",
+      "last_stop_reason": "FINISHED",
+      "fsm_stop_input": "CRUISE"
+    },
+    "samples": 611
+  },
+  "final_live_verification": {
+    "start": {
+      "at": 1794353792.1351116,
+      "position": [
+        136.56735229492188,
+        1349.446044921875
+      ],
+      "route_key": [
+        1794353717,
+        616839644
+      ],
+      "response": "ACTIVE: MGeo route following"
+    },
+    "route": {
+      "key": [
+        1794353717,
+        616839644
+      ],
+      "goal": [
+        136.95838858821648,
+        1452.654840580517
+      ]
+    },
+    "duration_s": 28.42483139038086,
+    "minimum_avoidance_speed_kmh": 14.29638385772705,
+    "maximum_avoidance_speed_kmh": 27.001169204711914,
+    "blocked_during_avoidance": [],
+    "smooth_return_seen": true,
+    "returned_to_global": true,
+    "final_local": {
+      "valid": true,
+      "blocked": true,
+      "status": "FINISHED",
+      "target_mps": 0.0,
+      "poses": 0,
+      "stamp": 1794353820.5307336
+    },
+    "final_state": {
+      "x": 137.02182006835938,
+      "y": 1452.130126953125,
+      "speed": -0.015439842310216691,
+      "stamp": 1794353820.5032725,
+      "yaw": 1.6563021735979617,
+      "global_distance_m": 0.06047838083931348
+    },
+    "final_controller": {
+      "message": "FINISHED",
+      "last_stop_reason": "FINISHED",
+      "fsm_stop_input": "CRUISE"
+    },
+    "samples": 270
+  },
+  "regression_status": "passed",
+  "unchanged_policy_files": [
+    "src/morai_merge/morai_merge/gap.py",
+    "src/morai_navigation/morai_navigation/follower_core.py"
+  ],
+  "completed_at": 1794353995.4724805,
+  "regression_tests": {
+    "passed": 458,
+    "seconds": 112.86,
+    "log": "regression_tests.txt"
+  },
+  "live_verified": true
+}

@@ -1,6 +1,6 @@
 # MORAI ROS 2 자율주행 프로젝트
 
-**최신 저장: 2026-11-08.** 현재 Lattice 추종·신호 감속·회전교차로 경로 인계 수정과 검증 범위는 [최신 체크포인트](docs/CHECKPOINT_20261108.md)를 먼저 확인하세요. 회전교차로 전체 무정차 주행과 실제 60km/h 순항은 아직 검증 완료 상태가 아닙니다.
+**최신 저장: 2026-11-11.** 전체 프로젝트의 현재 코드·실행 방법·실제 검증 범위와 남은 문제는 [최신 체크포인트](docs/CHECKPOINT_20261111.md)를 먼저 확인하세요. 복귀 후보 대기에 따른 정지 처리를 수정했고, 센서 입력 만료에 따른 짧은 제동은 남아 있습니다.
 
 판단 작업용 명령은 [DECISION_WORK_COMMANDS.md](docs/DECISION_WORK_COMMANDS.md)에 정리했습니다. `./decision.sh`는 기본 미리보기이고, 실제 자동 추종은 `./decision.sh drive`로 실행합니다. 사용자 요청에 따라 MORAI 판단 시험의 `drive`에서는 독립 긴급제동·수동 리셋 잠금을 끄고, 경로 검증과 신호·입력 정지는 유지합니다.
 
@@ -56,7 +56,7 @@ cd ~/morai_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --packages-up-to morai_bringup morai_lidar_perception
 source install/setup.bash
-export ROS_DOMAIN_ID=23
+export ROS_DOMAIN_ID=13
 ./run_lattice_stage1.sh
 ```
 

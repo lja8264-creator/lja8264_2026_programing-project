@@ -1,0 +1,32 @@
+{
+  "change": "Removed cancellation back to original ramp after merge commitment",
+  "source_sha256": "91f7b0859d693aa111e539133bf224ba1dde74dfd8068fbe62b914f161a185ff",
+  "tests": "241 passed in 54.89s",
+  "build": [
+    "Summary: 1 package finished [13.4s]",
+    "  1 package had stderr output: morai_merge"
+  ],
+  "runtime": {
+    "coordinator_pid": 224232,
+    "process_alive": false,
+    "launched_after_source_edit": true,
+    "deployment_method": "User restarted stack after source edit; idle-only manual reload declined and changed no process",
+    "phase": "MERGING",
+    "committed": true,
+    "reason": "COMMITTED_RECHECK: CURRENT_BODY_OCCUPIED",
+    "controller": "BLOCKED: MERGE: COMMITTED_RECHECK: NO_TIME_ALIGNED_LOCAL_PREFIX",
+    "observation": "Last recorded status; that coordinator process has since exited"
+  },
+  "preserved": [
+    "PID",
+    "Pure Pursuit",
+    "Emergency OFF",
+    "Lattice search",
+    "Completed-merge handoff to aligned downstream global route",
+    "Collision and freshness checks"
+  ],
+  "live_full_drive_verified": false,
+  "limitations": [
+    "Last observed vehicle was blocked by CURRENT_BODY_OCCUPIED / NO_TIME_ALIGNED_LOCAL_PREFIX; no claim of stop-free live driving from this change"
+  ]
+}

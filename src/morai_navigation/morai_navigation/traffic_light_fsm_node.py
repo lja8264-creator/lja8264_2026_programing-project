@@ -22,6 +22,9 @@ from .traffic_light_fsm import TrafficLightFSM, TrafficFsmSettings
 from .simulator_signal import parse_traffic_status, simulator_permission
 
 
+from morai_common.road_speed import RoadSpeedClient
+
+
 class TrafficLightFsmNode(Node):
     def __init__(self):
         super().__init__('traffic_light_fsm')
@@ -29,6 +32,7 @@ class TrafficLightFsmNode(Node):
         self.base = parameter(self, 'base_frame', 'base_link')
         self.camera_frame = parameter(self, 'camera_frame', 'camera_link')
         self.cruise = float(parameter(self, 'max_speed_kmh', 50.))/3.6
+        self.road_speed=RoadSpeedClient(self,self.cruise*3.6)
         self.rear = float(parameter(self, 'rear', 1.))
         self.settings = TrafficFsmSettings(**{name: parameter(self, name, value) for name, value in asdict(TrafficFsmSettings()).items()})
         self.fsm = TrafficLightFSM(self.settings)
@@ -157,6 +161,7 @@ class TrafficLightFsmNode(Node):
         self.fsm.observe(color, t, now,debounce_red=red_only);self.last_detection_key = key
 
     def tick(self):
+        if self.road_speed.enabled:self.cruise=self.road_speed.speed(self.state)/3.6
         now = self.get_clock().now().nanoseconds/1e9
         route_stamp = [] if self.route is None else [self.route.header.stamp.sec, self.route.header.stamp.nanosec]
         payload = dict(stamp=now, frame_id=self.frame, map_id=self.route.map_id if self.route else -1,

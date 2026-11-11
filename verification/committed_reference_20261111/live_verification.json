@@ -1,0 +1,23 @@
+{
+  "destination_reached": true,
+  "elapsed_s": 38.00537323951721,
+  "goal_error_m": 0.6071264274862173,
+  "reference_publish_count": 1,
+  "reference_id": "c93dd452e5b53615826a57c94a28a8399dc0ba5a454afcdc47e9127e03e90876",
+  "consumers_agree": true,
+  "route_keys": [
+    [
+      1794344521,
+      477918123
+    ]
+  ],
+  "handoff_kmh": 58.00457763671874,
+  "minimum_merge_kmh": 59.28835678100586,
+  "intermediate_stopped_samples": 0,
+  "invalid_local_before_finish": 0,
+  "retained_curve_samples": 41,
+  "unknown_curve_points": 0,
+  "returned_to_merge_commit_after_handoff": false,
+  "remaining_collision_braking_prefix_samples": 2,
+  "remaining_collision_braking_prefix_window_s": 0.10509109497070312
+}

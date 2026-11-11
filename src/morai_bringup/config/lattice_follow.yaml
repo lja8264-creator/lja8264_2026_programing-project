@@ -1,5 +1,12 @@
 lattice_inspector:
   ros__parameters:
+    avoidance_continuity_enabled: true
+    avoidance_road_margin_m: 0.3
+    smooth_global_return_enabled: true
+    return_lateral_acceleration_mps2: 1.5
+    return_curvature_ratio: 0.98
+    committed_reference_enabled: true
+    execution_path_color_authority: true
     global_entry_distance_m: 1.0
     global_entry_heading_rad: 0.4
     collision_prefix_enabled: true
@@ -53,6 +60,7 @@ global_planner:
 path_tracker:
   ros__parameters:
     command_speed_rise_mps2: 3.0
+    highway_command_speed_rise_mps2: 4.0
     terminal_pid_stop_enabled: true
     resume_started_mission: true
     auto_safety_recovery: false
@@ -76,11 +84,17 @@ path_tracker:
     lookahead_time_s: 0.55
     minimum_lookahead_time_s: 0.6
     control_prediction_s: 0.1
-    maximum_lookahead_m: 12.0
+    maximum_lookahead_m: 22.0
     turn_preview_angle: 0.35
     minimum_lookahead_m: 1.5
 local_path_executor:
   ros__parameters:
+    avoidance_continuity_enabled: true
+    avoidance_road_margin_m: 0.3
+    smooth_global_return_enabled: true
+    return_lateral_acceleration_mps2: 1.5
+    return_curvature_ratio: 0.98
+    committed_reference_enabled: true
     global_entry_distance_m: 1.0
     global_entry_heading_rad: 0.4
     curve_speed_preview_enabled: true
@@ -127,6 +141,8 @@ vehicle_command_bridge:
     longitudinal_pid_enabled: true
     speed_pid_deceleration_feedforward: true
     speed_pid_kp: 1.2
+    speed_pid_highway_response_enabled: true
+    speed_pid_highway_kp: 1.8
     speed_pid_ki: 0.25
     speed_pid_kd: 0.08
     speed_pid_integral_limit: 0.35

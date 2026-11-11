@@ -1,0 +1,13 @@
+{
+  "route_distance_m": 3.312181254135275,
+  "lateral_m": -3.312181254135275,
+  "canonical_valid": true,
+  "execution_objects_valid": false,
+  "execution_objects_status": "MERGE_INPUT_UNAVAILABLE: Vehicle outside merge route",
+  "planner_valid": true,
+  "planner_requested_speed_mps": 5.680785425974886,
+  "first_stop": "PLANNING_CANDIDATE_STALE",
+  "current_stop": "Canonical obstacle input invalid: MERGE_INPUT_UNAVAILABLE: Vehicle outside merge route",
+  "merge_committed": false,
+  "code_modified": false
+}

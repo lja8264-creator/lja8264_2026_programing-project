@@ -1,0 +1,90 @@
+........................................................................ [ 39%]
+........................................................................ [ 79%]
+.F........................FF.........                                    [100%]
+=================================== FAILURES ===================================
+_ test_driving_launcher_starts_new_goals_and_allows_preview_override[arguments0-True] _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-145/test_driving_launcher_starts_n0')
+arguments = [], expected = True
+
+    @pytest.mark.parametrize('arguments,expected',[([],True),(['auto_start:=false'],False)])
+    def test_driving_launcher_starts_new_goals_and_allows_preview_override(tmp_path,arguments,expected):
+        root=Path(__file__).resolve().parents[1]
+        launcher=tmp_path/'run_lattice_follow.sh'
+        shutil.copyfile(root/'run_lattice_follow.sh',launcher)
+        (tmp_path/'tools').mkdir()
+        (tmp_path/'tools/morai_sensor_cpu.py').write_text('pass\n')
+        target=tmp_path/'run_map_obstacles.sh'
+        target.write_text('#!'+sys.executable+'\nimport json,sys\nprint(json.dumps(sys.argv[1:]))\n')
+        target.chmod(0o755)
+        result=subprocess.run(['bash',str(launcher),*arguments],check=True,capture_output=True,text=True)
+        effective=dict(token.split(':=',1)for token in json.loads(result.stdout)if ':='in token)
+>       assert effective['auto_start']==str(expected).lower()
+E       AssertionError: assert 'false' == 'true'
+E         - true
+E         + false
+
+tests/test_lattice_launcher_start.py:22: AssertionError
+_ test_stage1_launch_refuses_control_flags_before_creating_nodes[drive_enabled] _
+
+flag = 'drive_enabled'
+
+    @pytest.mark.parametrize('flag',['drive_enabled','auto_start'])
+    def test_stage1_launch_refuses_control_flags_before_creating_nodes(flag):
+        import importlib.util
+        from pathlib import Path
+        path=Path(__file__).resolve().parents[1]/'src/morai_bringup/launch/navigation.launch.py'
+        spec=importlib.util.spec_from_file_location('stage1_launch_test',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        values=dict(map_path='',fixed_speed='false',max_speed_kmh='30.0',drive_enabled='false',auto_start='false',inspection_only='true')
+        values[flag]='true'
+        with pytest.raises(ValueError,match='manual inspection only'):
+>           module.start(SimpleNamespace(launch_configurations=values))
+
+tests/test_lattice_stage1.py:227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/morai_bringup/launch/navigation.launch.py:42: in start
+    merge_enabled=boolean('merge_enabled') and follow_local
+src/morai_bringup/launch/navigation.launch.py:14: in boolean
+    def boolean(name):return value(name).lower() in ('true','1','yes')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'merge_enabled'
+
+>   def value(name):return context.launch_configurations[name]
+E   KeyError: 'merge_enabled'
+
+src/morai_bringup/launch/navigation.launch.py:13: KeyError
+__ test_stage1_launch_refuses_control_flags_before_creating_nodes[auto_start] __
+
+flag = 'auto_start'
+
+    @pytest.mark.parametrize('flag',['drive_enabled','auto_start'])
+    def test_stage1_launch_refuses_control_flags_before_creating_nodes(flag):
+        import importlib.util
+        from pathlib import Path
+        path=Path(__file__).resolve().parents[1]/'src/morai_bringup/launch/navigation.launch.py'
+        spec=importlib.util.spec_from_file_location('stage1_launch_test',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        values=dict(map_path='',fixed_speed='false',max_speed_kmh='30.0',drive_enabled='false',auto_start='false',inspection_only='true')
+        values[flag]='true'
+        with pytest.raises(ValueError,match='manual inspection only'):
+>           module.start(SimpleNamespace(launch_configurations=values))
+
+tests/test_lattice_stage1.py:227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/morai_bringup/launch/navigation.launch.py:42: in start
+    merge_enabled=boolean('merge_enabled') and follow_local
+src/morai_bringup/launch/navigation.launch.py:14: in boolean
+    def boolean(name):return value(name).lower() in ('true','1','yes')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'merge_enabled'
+
+>   def value(name):return context.launch_configurations[name]
+E   KeyError: 'merge_enabled'
+
+src/morai_bringup/launch/navigation.launch.py:13: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_lattice_launcher_start.py::test_driving_launcher_starts_new_goals_and_allows_preview_override[arguments0-True]
+FAILED tests/test_lattice_stage1.py::test_stage1_launch_refuses_control_flags_before_creating_nodes[drive_enabled]
+FAILED tests/test_lattice_stage1.py::test_stage1_launch_refuses_control_flags_before_creating_nodes[auto_start]
+3 failed, 178 passed in 4.43s

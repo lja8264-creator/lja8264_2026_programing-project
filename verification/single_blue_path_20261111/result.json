@@ -1,0 +1,48 @@
+{
+  "display_status": "PASSED_LIVE_SINGLE_BLUE_SOURCE_AUDIT",
+  "audit": {
+    "at_s": 1794339300.710162,
+    "candidate_topics": {
+      "lattice": {
+        "candidate_lines": 8,
+        "blue_lines": 0
+      },
+      "merge": {
+        "candidate_lines": 0,
+        "blue_lines": 0
+      }
+    },
+    "proposal_blue_lines": [],
+    "actual_path_points": 141,
+    "actual_path_matches_final_local_plan": true,
+    "actual_plan_valid": true,
+    "actual_path_display": "Executor validated path (blue)",
+    "actual_path_display_enabled": true,
+    "actual_path_display_color": "25; 140; 255",
+    "stage1_selected_optional_path_points": 0,
+    "publishers": {
+      "/planning/local_plan": [
+        "local_path_executor"
+      ],
+      "/planning/local_path": [
+        "local_path_executor"
+      ],
+      "/vehicle/control_cmd": [
+        "path_tracker"
+      ]
+    }
+  },
+  "invalid_path_visual_check": {
+    "local_plan_blocked": true,
+    "control_reason": "BLOCKED: DISPLAY_VALIDATION_REJECTION",
+    "original_geometry_points": 141,
+    "displayed_path_points": 0
+  },
+  "tests": {
+    "targeted": "58 passed in 20.36s",
+    "executor_after_visual_clear": "20 passed in 2.18s",
+    "broader_suite": "327 passed; one existing advisory-red-count assertion failed in tests/test_stage2_producer_debug.py. No all-tests-pass claim."
+  },
+  "control_behavior": "Only rendering and visualization configuration changed for this display fix; color is not a controller input",
+  "driving_status": "Repeated stops and lane-return behavior remain unverified as solved; recorded live traffic runs still failed. Do not infer driving success from this display audit."
+}

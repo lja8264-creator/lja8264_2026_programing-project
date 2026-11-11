@@ -1,0 +1,74 @@
+{
+  "scope": "Return to global only: full-body sweep, rear-clear gate, no partial occupied rejoin; hold valid avoidance when possible",
+  "files": [
+    {
+      "path": "src/morai_navigation/morai_navigation/local_route_core.py",
+      "sha256": "4c5f7efa96a485bd2fbf3534e79ed6223dab841e84cf11b072841020f477f3ea",
+      "changed": true
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/local_path_executor.py",
+      "sha256": "1af4d75865bfe54764908b40998a5383ba80b30dae6b9568a1db0aa088e16c07",
+      "changed": true
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/lattice_route_planner.py",
+      "sha256": "b4b944bd85604589aabceb8109ec617da2f1e879884ec56d6073c9f119ded5ff",
+      "changed": true
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/lattice_inspection.py",
+      "sha256": "5d000a0ce0835e90b0ff0c0d027bcc47c159e8b783afc02d2d51f02e827b280b",
+      "changed": true
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/lattice_inspector.py",
+      "sha256": "5b1b65b49c9828108f70acbc834bad45fc95d2071ae042c98e019c1684d33250",
+      "changed": true
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/plan_contract.py",
+      "sha256": "0181fd5e0d60cc68e6f02614e6b3afb510a6bf4bc7e73d55c6b7b4a60e4d15ab",
+      "changed": true
+    },
+    {
+      "path": "src/morai_bringup/config/lattice_follow.yaml",
+      "sha256": "27de849ad17829ab9c2201f4c1fe3803314b14b1db4e2698d1acc5bea559b5c5",
+      "changed": true
+    },
+    {
+      "path": "run_lattice_follow.sh",
+      "sha256": "31c14db39d58024e9d9b22f3422487ef73a5a1c2b2b4e23fd9cc2718a3b1350f",
+      "changed": false
+    }
+  ],
+  "emergency_braking_enabled": false,
+  "safety_latch_enabled": false,
+  "auto_start": false,
+  "live_params": "live_after.json",
+  "runtime": "runtime.json",
+  "post_fix_morai_driving_verified": false,
+  "test_fixture_repairs": [
+    {
+      "file": "tests/test_checked_collision_prefix.py",
+      "reason": "Existing SimpleNamespace fixture omitted cfg.polyline_local_paths; moving_speed_limit unchanged from before this fix",
+      "rerun_log": "tests_prefix_fixture.log",
+      "rerun_passed": 35
+    },
+    {
+      "file": "tests/test_stage2_producer_debug.py",
+      "reason": "Stale body classification fixture must set body_sweep_blocked and body_sweep_blocking_ids, matching candidate_display source fields; no runtime display changes"
+    }
+  ],
+  "broad_regression_before_fixture_repairs": {
+    "log": "tests_final.log",
+    "passed": 2091,
+    "failed": 2,
+    "failures": "The two legacy fixture issues documented above"
+  },
+  "targeted_return_regression": {
+    "log": "tests_cache_guard.log",
+    "passed": 50
+  },
+  "fixture_and_return_rerun_log": "tests_rechecked_final.log"
+}

@@ -1,0 +1,86 @@
+{
+  "status": "FIRST_RECORDED_BRAKE_REPRODUCED_AND_BLOCKER_ISOLATED",
+  "first_brake_stamp_s": 1794335937.9710827,
+  "recorded_controller_warning_stamp_s": 1794335938.0674772,
+  "state_timestamp_replay_error_s": 0.0,
+  "matched_geometry_digest": true,
+  "matched_target_speed": true,
+  "isolated_static_lidar_blocker": {
+    "id": 10,
+    "source_id": 10,
+    "center": [
+      202.65997855916953,
+      1686.3359196783658,
+      -0.008435198754857612
+    ],
+    "size": [
+      2.326958262399927,
+      1.1088201384604872,
+      0.009839272134221838
+    ],
+    "velocity": [
+      0.0,
+      0.0
+    ],
+    "sigma": 0.0,
+    "padding": 0.0,
+    "structure": false,
+    "partial": true,
+    "surface_only": false,
+    "verified": false,
+    "coasting": false,
+    "body": false,
+    "path_hit": true,
+    "first_station_m": 52.103434118521385
+  },
+  "baseline": {
+    "status": "BLOCKED: EXECUTION_RECHECK: FULL_BODY_COLLISION",
+    "target_kmh": 0.0
+  },
+  "offline_excluding_only_track10": {
+    "status": "FOLLOW_LOCAL",
+    "target_kmh": 83.68964818171845
+  },
+  "prefix_fallback": {
+    "model": "CHECKED_COLLISION_PREFIX",
+    "accepted": false,
+    "terminal": false,
+    "source_geometry_digest": "8dae61c07c3f85883d3ef6188bffee413d738e8de7f16f7d560c9764cdea6667",
+    "source_point_count": 484,
+    "source_length_m": 241.4758047950743,
+    "source_target_speed_mps": 23.247124494921792,
+    "original_validation_reason": "FULL_BODY_COLLISION",
+    "prediction_approach_enabled": true,
+    "prediction_only_hit": false,
+    "first_collision_index": 0,
+    "first_collision_station_m": 0.0,
+    "collision_obstacle_ids": [
+      0,
+      10,
+      1073741829,
+      1073741825,
+      1073741833
+    ],
+    "collision_source_ids": [
+      0,
+      10,
+      5,
+      1,
+      9
+    ],
+    "reason": "INSUFFICIENT_CLEAR_PREFIX"
+  },
+  "findings": [
+    "Static LiDAR partial observation id10, height~1cm, blocks the selected merge path~52m ahead. Other timed moving-object checks in this reconstructed scene pass when only that partial is removed offline.",
+    "Fallback checked_collision_prefix uses ordinary sampled/predicted collision masks rather than merge timed_motion_hits; recorded fallback first hit station0, whereas isolated static partial first hit is~52m.",
+    "Independent older stopped-geometry comparison also finds sampled collision checks add cfg.step to the ego envelope. This is not proven as the cause of the first brake."
+  ],
+  "limits": [
+    "Live supplemental UDP history was not subscribed during this first capture; coordinator fused scene used instead. Its static LiDAR track10 source stamp matches the live executor source.",
+    "Removing track10 is an offline diagnostic only, not a proposed ignore rule.",
+    "The physical identity of the thin LiDAR partial is not established; it is not safe to ignore every low-height object.",
+    "Subsequent rear-collision warnings after slowing are not proven false by the first-frame counterfactual.",
+    "No runtime collision policy changed during this investigation.",
+    "Vehicle later teleported during capture with old route commitment; later MERGE_INPUT_UNAVAILABLE samples excluded."
+  ]
+}

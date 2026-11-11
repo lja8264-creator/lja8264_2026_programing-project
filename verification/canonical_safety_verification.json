@@ -1,0 +1,147 @@
+{
+  "date": "2026-10-26",
+  "unit_and_regression_tests": 236,
+  "tests_passed": 236,
+  "test_log": "/tmp/canonical_final_tests.log",
+  "build_log": "/tmp/canonical_final_build.log",
+  "runtime_integration": {
+    "domain": 108,
+    "test_speed_kmh": 30.0,
+    "requested_launch_speed": "30.0",
+    "one_blue_selected_path": true,
+    "synthetic_inputs_only": true,
+    "clear_lane_edge_uses_normal_global_route": true,
+    "dijkstra_route_connected": true,
+    "lattice_follow_then_avoid": true,
+    "avoidance_lateral_offset_m": 3.5,
+    "wall_blocks_and_stops": true,
+    "invalid_or_missing_perception_stops": true,
+    "no_global_path_fallback_when_blocked": true,
+    "automatic_resume_when_safe_path_reappears": true,
+    "short_data_hold_revalidates_then_resumes": true,
+    "long_outage_latches_stop": true,
+    "clear_candidates_gray": true,
+    "stopped_goal_replacement_supported": true,
+    "lane_change_completion_keeps_new_reference": true,
+    "map_change_clears_route": true,
+    "udp_sink_packets": 378,
+    "no_simulator_commands": true,
+    "blocked_longer_detour_selected": false,
+    "global_return_cycle_verified": true,
+    "global_return_latency_s": 0.13015962400095304,
+    "motion_decisions_verified": true,
+    "side_preview_collision_red_without_stopping_clear_global_path": true
+  },
+  "preview": {
+    "parameters": {
+      "vehicle_command_bridge": {
+        "drive_enabled": false,
+        "safety_enabled": true
+      },
+      "path_tracker": {
+        "drive_enabled": false,
+        "auto_start": false,
+        "safety_enabled": true
+      },
+      "lattice_planner": {
+        "require_tracked_obstacles": true
+      }
+    },
+    "counts": {
+      "tracked": 79,
+      "local": 85,
+      "controller": 170,
+      "safety": 169,
+      "raw": 79,
+      "state": 88
+    },
+    "canonical_statuses": {
+      "(True, 'OK')": 79
+    },
+    "unique_scans": 79,
+    "canonical_age_s": {
+      "mean": 0.18809895573850066,
+      "max": 0.3736359319694824
+    },
+    "controller": {
+      "message": "PREVIEW: TRACK, target=30.00km/h",
+      "active": false,
+      "started": false,
+      "last_stop_reason": "",
+      "data_hold": false,
+      "obstacle_wait": false,
+      "fixed_speed": true,
+      "max_speed_kmh": 30.0,
+      "drive_enabled": false,
+      "auto_start": false,
+      "lattice_enabled": true,
+      "safety": {
+        "speed_cap_mps": 8.333333333333334,
+        "safe_speed_limit_mps": 8.333333333333334,
+        "clearance_m": null,
+        "required_stopping_m": 2.461028574469576,
+        "emergency": false,
+        "sensor_age_s": 0.29636645317077637,
+        "reason": "CLEAR",
+        "input_valid": true,
+        "emergency_latched": false
+      },
+      "route_stamp": [
+        1792945342,
+        778944387
+      ]
+    },
+    "safety": {
+      "speed_cap_mps": 8.333333333333334,
+      "safe_speed_limit_mps": 8.333333333333334,
+      "clearance_m": null,
+      "required_stopping_m": 2.461028574469576,
+      "emergency": false,
+      "sensor_age_s": 0.29636645317077637,
+      "reason": "CLEAR",
+      "input_valid": true,
+      "emergency_latched": false
+    },
+    "last_local_status": "FOLLOW",
+    "last_objects": 11
+  },
+  "incident_replay": {
+    "source": "/tmp/frontal_obstacle_audit",
+    "offline_only": true,
+    "pose_time_delta_s": -0.01066899299621582,
+    "raw_obstacles": 12,
+    "canonical_obstacles": 12,
+    "overlapping_track_ids": [
+      1
+    ],
+    "safety": {
+      "speed_cap_mps": 0.0,
+      "safe_speed_limit_mps": 0.0,
+      "clearance_m": 0.0,
+      "required_stopping_m": 1.5,
+      "emergency": true,
+      "sensor_age_s": 0.0,
+      "reason": "EMERGENCY_BRAKE"
+    },
+    "partial_observation_ids": [
+      1,
+      2,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "closed_loop_model": {
+    "initial_speed_kmh": 30,
+    "candidate_horizon_m": 25,
+    "front_car_avoidance_and_global_return": true,
+    "vehicle_model": "kinematic bicycle; acceleration and braking limited"
+  },
+  "new_actual_morai_driving_verified": false,
+  "confirmed_logic_defect": "An old short FOLLOW_GLOBAL segment could be retained after an obstacle entered the new lookahead; global segments are now excluded from maneuver retention."
+}

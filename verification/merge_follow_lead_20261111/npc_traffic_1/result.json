@@ -1,0 +1,30 @@
+{
+  "updated_at": 1794323519.4490397,
+  "owner": 161918,
+  "route_stamp": [
+    1794323336,
+    993368352
+  ],
+  "duration_s": 33.72770071029663,
+  "destination_arrival_confirmed": true,
+  "rolling_wait_samples": 43,
+  "rolling_wait_speed_range_kmh": [
+    45.267295837402344,
+    50.19590759277344
+  ],
+  "following_samples": 46,
+  "observed_follow_gap_range_m": [
+    12.926483638116451,
+    34.538011435683586
+  ],
+  "observed_lead_speed_range_kmh": [
+    59.6784786602156,
+    59.981233762465685
+  ],
+  "actual_three_metre_gap_maintained_verified": false,
+  "source_heartbeat_stop_events": 1,
+  "controller_inactive_samples_before_destination": 4,
+  "controller_hold_reason": "MERGE_COORDINATOR_HEARTBEAT_STALE",
+  "global_route_after_merge_node_m": 12.085629211169078,
+  "limitation": "Lead drives near 60 km/h, ego cruise cap 60 km/h, short destination. Actual 3 m gap not reached. One callback starvation heartbeat interruption, under repair."
+}

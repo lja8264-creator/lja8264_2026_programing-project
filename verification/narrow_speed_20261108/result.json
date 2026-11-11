@@ -1,0 +1,27 @@
+{
+  "tests_passed": 160,
+  "selected_speed_recheck_passed": 4,
+  "build_packages_passed": 2,
+  "old_fixed_limit_kmh": 3.6,
+  "maximum_narrow_speed_kmh": 9.0,
+  "speed_trials_kmh": [
+    9.0,
+    7.2,
+    5.4,
+    3.6,
+    2.7,
+    1.8
+  ],
+  "minimum_margin_m": 0.05,
+  "entry_speed_tolerance_mps": 0.5,
+  "recorded_fixture_prediction": "9km/h passed on narrow_global_stop at measured 0, 1.25 and 2m/s; midpass raw center remains blocked and uses the checked entry correction.",
+  "live": "Latest captured state was FINISHED. Launcher has since exited. This update is built for the next launch; no new MORAI driving pass has been completed.",
+  "sha256": {
+    "src/morai_navigation/morai_navigation/narrow_global.py": "0001c905ad9ceff25b609d5930fcdc091821f83d9a0667e3760df4f35a0e3164",
+    "src/morai_navigation/morai_navigation/local_route_core.py": "75afe48c56607fb71dd34598248a1d322ca1dc599e0bc546e618f3234064deca",
+    "src/morai_navigation/morai_navigation/local_path_executor.py": "85321d10524d296e1e31b46372669773ede92f9a7932b55ef24489fd719a743a",
+    "src/morai_navigation/morai_navigation/lattice_inspection.py": "5012d6010505d07a866a65dce30241426ff1f982fe06d97f7cb4e964a52ed758",
+    "src/morai_bringup/config/lattice_follow.yaml": "39f7cd57206c167dd45681f264364fe457cc167d99d91c8b46f2a9023e547d9b",
+    "tests/test_narrow_global.py": "746f82b64a7234b4cffab270e91bf1cba5696cee1b458e1b34ea2f496461e6c7"
+  }
+}

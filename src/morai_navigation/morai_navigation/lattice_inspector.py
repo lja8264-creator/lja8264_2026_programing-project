@@ -35,10 +35,11 @@ class LatticeInspector(Node):
         self.state_timeout=parameter(self,'state_timeout',.3);self.obstacle_timeout=parameter(self,'obstacle_timeout',.5)
         self.period=parameter(self,'update_period_s',.1)
         self.show_occupancy_outline=parameter(self,'show_occupancy_outline',False)
+        self.execution_path_color_authority=parameter(self,'execution_path_color_authority',False)
         self.prefer_global_path=parameter(self,'prefer_global_path',True)
         if not all(math.isfinite(x) and x>0 for x in (self.state_timeout,self.obstacle_timeout,self.period)):
             raise ValueError('Invalid inspection timing')
-        fields={'candidate_count':7,'candidate_spacing_m':1.3,'minimum_horizon_m':35.,'maximum_horizon_m':35.,
+        fields={'avoidance_continuity_enabled':False,'avoidance_road_margin_m':0.,'smooth_global_return_enabled':False,'return_lateral_acceleration_mps2':1.5,'return_curvature_ratio':.98,'candidate_count':7,'candidate_spacing_m':1.3,'minimum_horizon_m':35.,'maximum_horizon_m':35.,
                 'horizon_time_s':3.,'switch_improvement':.75,'global_entry_distance_m':.5,'global_entry_heading_rad':.25,'transition':16.,'step':.25,'margin':.25,
                 'front':3.5,'rear':1.2,'half_width':1.05,'wheelbase':2.7,'max_steer_deg':36.25,
                 'steering_command_limit':1.,'max_curvature':.13,
@@ -158,18 +159,23 @@ class LatticeInspector(Node):
                           total_count=len(result['paths']),vehicle_speed_mps=float(self.state.twist.linear.x),
                           obstacle_count=len(objects),obstacle_age_s=(stamp_seconds(stamp)-stamp_seconds(self.effective_obstacle_stamp)) if self.effective_obstacle_stamp else None)
             for path in result['paths']:
-                is_selected=path['index']==result['selected_index'];color=COLORS[path['state']]
+                is_selected=path['index']==result['selected_index']
+                display_state=('YELLOW'if self.execution_path_color_authority and path['state']=='BLUE'else path['state'])
+                color=COLORS[display_state]
                 line=marker('lattice_candidates',path['index'],Marker.LINE_STRIP,color,.28 if is_selected else .11)
                 line.points=[Point(x=float(p[0]),y=float(p[1]),z=float(self.state.pose.position.z+.3)) for p in path['xy']]
-                if is_selected:selected=self.path_message(path['xy'],path['yaw'],stamp)
+                if is_selected and not self.execution_path_color_authority:selected=self.path_message(path['xy'],path['yaw'],stamp)
                 label=marker('lattice_candidate_labels',path['index'],Marker.TEXT_VIEW_FACING,color,.1)
                 label.pose.position=Point(x=line.points[-1].x,y=line.points[-1].y,z=line.points[-1].z+.5);label.scale.z=.3
-                label.text=f"{path['index']}: {path['state']}"+(' SELECTED' if is_selected else '')
+                label.text=f"{path['index']}: {display_state}"+((' PROPOSED'if self.execution_path_color_authority else ' SELECTED')if is_selected else '')
                 if path['blocking_obstacle_ids']:label.text+='\nOBSTACLE '+','.join(map(str,path['blocking_obstacle_ids'][:5]))
                 elif path['reasons']:label.text+='\n'+path['reasons'][0]
                 if path.get('first_collision_distance_m') is not None:label.text+=f" at {path['first_collision_distance_m']:.1f}m"
-                report[path['state'].lower()+'_count']+=1
+                report[display_state.lower()+'_count']+=1
                 item={k:v for k,v in path.items() if k not in ('xy','yaw')}
+                item['display_state']=display_state
+                if self.execution_path_color_authority:
+                    item['planner_state']=path['state'];item['state']=display_state
                 if not math.isfinite(item['clearance_lower_bound_m']):item['clearance_lower_bound_m']=None
                 report['candidates'].append(item)
             ref_line=marker('lattice_reference',0,Marker.LINE_STRIP,(1.,1.,1.) if ref['source']=='GLOBAL_PATH' else (0.,1.,1.),.06)

@@ -1,0 +1,48 @@
+{
+  "current_stop": "ALL_CANDIDATES_OBSTRUCTED / CURRENT_BODY_OCCUPIED",
+  "controller_recorded_stop": "RETURN_PATH_CONFIRMATION",
+  "emergency_enabled": false,
+  "traffic_stop": false,
+  "merge_committed": false,
+  "reference_generation": 0,
+  "overlap_evidence": "overlap_audit.json",
+  "conclusion": "In saved snapshot obstacle 0 overlaps only after using canonical expanded occupancy plus vehicle margin; raw observed-point hull does not overlap. This is not proof of physical contact.",
+  "code_modified": false,
+  "envelope_verification": "Code default and launch parameter overrides checked",
+  "launch_envelope_overrides": [
+    [
+      "/home/a/morai_ws/install/morai_bringup/share/morai_bringup/config/lattice_stage1.yaml",
+      {
+        "margin": 0.25
+      }
+    ],
+    [
+      "/home/a/morai_ws/install/morai_bringup/share/morai_bringup/config/lattice_follow.yaml",
+      {}
+    ],
+    [
+      "/tmp/launch_params_u8ld92tj",
+      {
+        "front": 3.5,
+        "half_width": 1.05,
+        "rear": 1.2
+      }
+    ],
+    [
+      "/tmp/launch_params_3arb54gt",
+      {}
+    ],
+    [
+      "/tmp/launch_params_mzzzy5f6",
+      {}
+    ],
+    [
+      "/tmp/launch_params_kllfbrf1",
+      {}
+    ],
+    [
+      "/tmp/launch_params_8z3t7h3c",
+      {}
+    ]
+  ]
+}

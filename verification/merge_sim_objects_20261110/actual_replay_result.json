@@ -1,0 +1,71 @@
+{
+  "route_stamp": [
+    1794312441,
+    458967516
+  ],
+  "ready": {
+    "time": 1794312470.6707332,
+    "state_stamp": 1794312470.6225562,
+    "position": [
+      197.05979919433594,
+      1753.4957275390625
+    ],
+    "speed_kmh": 49.583160400390625,
+    "target_lateral_m": -3.954036766113223,
+    "merge_distance_to_end": 152.35599986616012,
+    "phase": "MERGING"
+  },
+  "committed": {
+    "time": 1794312470.6707332,
+    "state_stamp": 1794312470.6225562,
+    "position": [
+      197.05979919433594,
+      1753.4957275390625
+    ],
+    "speed_kmh": 49.583160400390625,
+    "target_lateral_m": -3.954036766113223,
+    "merge_distance_to_end": 152.35599986616012,
+    "phase": "MERGING"
+  },
+  "returned_global": {
+    "time": 1794312483.0884953,
+    "state_stamp": 1794312483.0687544,
+    "position": [
+      201.71371459960938,
+      1601.18017578125
+    ],
+    "speed_kmh": 20.54325294494629,
+    "target_lateral_m": -0.14696197508144448,
+    "merge_distance_to_end": null,
+    "phase": "RETURNED_GLOBAL"
+  },
+  "finished": {
+    "time": 1794312488.0375302,
+    "state_stamp": 1794312488.011075,
+    "position": [
+      202.0380859375,
+      1586.1151123046875
+    ],
+    "speed_kmh": 0.11956664919853212,
+    "target_lateral_m": -0.05626052749893584,
+    "merge_distance_to_end": null,
+    "phase": "LATTICE"
+  },
+  "source": "SIMULATOR_NEAREST20_ENUMERATION",
+  "simulator_object_count": 0,
+  "actual_merging_valid_samples": 60,
+  "actual_merging_samples": 60,
+  "actual_merging_blocked_local_samples": 0,
+  "actual_max_speed_kmh": 60.53591537475586,
+  "actual_min_target_distance_during_merge_m": 0.1159107559421347,
+  "actual_merge_completed": true,
+  "global_handoff_confirmed": true,
+  "destination_finished_confirmed": true,
+  "limitation": "Actual replay had no simulator-reported surrounding actors. Fast-rear and other hazardous cases were verified in isolated tests, not this driving replay.",
+  "decision_and_selection_observed_in_same_0_2s_sample": true,
+  "timing_limit": "Status topics sampled independently at 0.2 s; sub-tick decision latency was not measured.",
+  "settled_stop_confirmed": true,
+  "settled_stop_state_stamp": 1794312489.360993,
+  "settled_stop_speed_kmh": 3.1749834306538105e-05,
+  "actual_min_speed_during_merge_kmh": 21.664505004882812
+}

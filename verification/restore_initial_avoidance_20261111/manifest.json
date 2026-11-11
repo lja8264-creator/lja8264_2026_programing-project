@@ -1,0 +1,21 @@
+{
+  "before": {
+    "src/morai_navigation/morai_navigation/local_route_core.py": "396617b071a0b77ca0f6dee2b2933ba75545f6f99c61c1661bb4d17f667ea5ea",
+    "src/morai_bringup/config/lattice_follow.yaml": "ba82f3d88a1ca08c7c240c640ebf8aee5a0e5c2e69079e53a10247c6c450fe05",
+    "src/morai_merge/config/merge_advisor.yaml": "00f5a248604eb18b304cbf445b98a2cea35ce4a07ddc038d40c385efde170a10",
+    "tests/test_early_avoidance_policy.py": "a0970b1313de6e9f99556a33707c02388b9665a66e0044bf26dc316ad79da257"
+  },
+  "restore_from": {
+    "src/morai_navigation/morai_navigation/local_route_core.py": "verification/early_avoidance_restore_20261111/before/src/morai_navigation/morai_navigation/local_route_core.py",
+    "src/morai_bringup/config/lattice_follow.yaml": "verification/zero_vehicle_margin_20261111/before/src/morai_bringup/config/lattice_follow.yaml",
+    "src/morai_merge/config/merge_advisor.yaml": "verification/zero_vehicle_margin_20261111/before/src/morai_merge/config/merge_advisor.yaml"
+  },
+  "guards": {
+    "src/morai_navigation/morai_navigation/path_tracker.py": "ba6e1d80bdc19722074f72d5a0ceb7af32af350a3a7212e7d305242c91ecc358",
+    "src/morai_vehicle_interface/morai_vehicle_interface/vehicle_command_bridge.py": "8b92a5dcb4c8e291c1d2e42bc747660dd670fe85ac87b0fad1553de3b6ef4c48",
+    "src/morai_vehicle_interface/morai_vehicle_interface/longitudinal_control.py": "e5e0df8d7c52694cdd3a2082a94d214f2f488f64a8c633d3cec8d99664480c60",
+    "src/morai_navigation/morai_navigation/committed_reference.py": "6745dc5037c9566ac9f35bcb64edbad72a9a168b988ad48e9080ebad9a3152c1",
+    "src/morai_merge/morai_merge/coordinator.py": "8476b9bdc6f0409ae8cdbef1fcd4686193ec1542f81e898569f7fc021260d17a",
+    "src/morai_merge/morai_merge/executor.py": "4756013ba50f51c006d824d830b75dc4838c98a3751c1ea9ffa48b6951c525f3"
+  }
+}

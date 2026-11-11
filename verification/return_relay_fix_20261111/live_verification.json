@@ -1,0 +1,74 @@
+{
+  "start": {
+    "at": 1794355118.4013896,
+    "position": [
+      135.25453186035156,
+      1335.876953125
+    ],
+    "route_key": [
+      1794355079,
+      219890159
+    ],
+    "response": "ACTIVE: MGeo route following"
+  },
+  "recording_end": "2026-11-11T09:00:43.580023+09:00",
+  "route": {
+    "key": [
+      1794355079,
+      219890159
+    ],
+    "goal": [
+      136.95154009165833,
+      1453.8699343013323
+    ]
+  },
+  "minimum_avoidance_return_speed_kmh": 13.515450477600098,
+  "minimum_return_speed_kmh": 14.892768859863281,
+  "blocked_in_avoidance_return": [],
+  "mux_wait_revalidation": {
+    "samples": 4,
+    "local_statuses": {
+      "RETURN_GLOBAL_SMOOTH": 4
+    },
+    "minimum_actual_speed_kmh": 20.937108993530273,
+    "maximum_actual_speed_kmh": 22.0766658782959,
+    "first": "2026-11-11T09:00:31.676208+09:00",
+    "last": "2026-11-11T09:00:31.990393+09:00",
+    "all_outputs_valid": true
+  },
+  "final_local": {
+    "valid": true,
+    "blocked": true,
+    "status": "FINISHED",
+    "target_mps": 0.0,
+    "poses": 0,
+    "stamp": 1794355243.5261533
+  },
+  "final_state": {
+    "x": 137.01419067382812,
+    "y": 1453.3470458984375,
+    "speed": -0.012365855897466341,
+    "stamp": 1794355243.5553763,
+    "yaw": 1.655885655203473,
+    "global_distance_m": 0.05970883507716129
+  },
+  "final_controller": {
+    "message": "FINISHED",
+    "last_stop_reason": "FINISHED",
+    "fsm_stop_input": "CRUISE"
+  },
+  "samples": 1195,
+  "tracker_stop_events": [
+    {
+      "at": 1794355226.6855567,
+      "kst": "2026-11-11T09:00:26.685557+09:00",
+      "reason": "BLOCKED: Canonical obstacle input stale"
+    },
+    {
+      "at": 1794355243.1665547,
+      "kst": "2026-11-11T09:00:43.166555+09:00",
+      "reason": "FINISHED"
+    }
+  ],
+  "limitations": "10 Hz samples can miss sub-100 ms stop outputs; tracker event log is included separately."
+}

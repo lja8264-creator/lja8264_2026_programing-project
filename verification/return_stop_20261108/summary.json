@@ -1,0 +1,48 @@
+{
+  "before_reason": "FINITE_PATH_BRAKING_LIMIT",
+  "before_global": {
+    "blocked": false,
+    "execution_valid": false,
+    "reason": "ENTRY_MISMATCH",
+    "source": "GLOBAL_PATH",
+    "evaluated_horizon_m": 34.99999999999999,
+    "input_state_stamp_s": 1794080932.1404335,
+    "input_obstacle_stamp_s": 1794080931.953523,
+    "evaluated_at_s": 1794080932.17244
+  },
+  "tests": {
+    "passed": 65,
+    "scope": "world rejoin, swept rejoin, continuous return, finite return, proximity return, independent confirmation, low speed ramp, curvature speed profile"
+  },
+  "build": "morai_navigation colcon build passed",
+  "live_states": [
+    "STOPPED",
+    "RETURN_GLOBAL",
+    "STOPPED",
+    "FOLLOW_GLOBAL"
+  ],
+  "last_checked_selection": {
+    "execution_state": "FOLLOW_GLOBAL",
+    "selection_reason": "Follow safe immutable global path",
+    "active_path_valid": true,
+    "target_speed_mps": 13.121119999802389
+  },
+  "last_checked_controller": {
+    "active": true,
+    "started": true,
+    "active_target_speed_mps": 7.364495688493795,
+    "corner_speed_hold": {
+      "state": "IDLE",
+      "cap_mps": 7.364495688493795,
+      "reason": "NO_CORNER_EPISODE",
+      "confirmed_scans": 0
+    }
+  },
+  "last_checked_guard": {
+    "input_valid": true,
+    "reason": "CLEAR",
+    "emergency": false,
+    "safe_speed_limit_mps": 13.88888888888889
+  },
+  "limitation": "Intermittent DESKEW_POSE_GAP remains in live sensor input; freshness and independent braking checks unchanged"
+}

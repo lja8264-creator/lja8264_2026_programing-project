@@ -1,0 +1,136 @@
+{
+  "status": "PASSED_RECORDED_REPLAY_AND_TWO_LIVE_TRAFFIC_MERGES",
+  "changes": [
+    "Keep the committed world curve through bounded tracking error (1m, 0.25rad); initial admission remains 0.5m, 0.25rad.",
+    "No heading-anchored connector replacement during committed new-policy merge.",
+    "Discard previous ramp/global execution fallback when merge begins.",
+    "Dynamic global handoff requires lateral-completion following state."
+  ],
+  "recorded_replay": {
+    "state_stamp_error": 0.0,
+    "canonical_stamp_error": 0.0,
+    "truth_stamp_error": 0.0,
+    "before": [
+      false,
+      "ENTRY_MISMATCH"
+    ],
+    "after": [
+      true,
+      "MERGE_TIME_ALIGNED_VALIDATED"
+    ],
+    "valid": true,
+    "same_curve": true
+  },
+  "tests": {
+    "merge": 55,
+    "shared_executor_and_route": 36,
+    "total_passed": 91
+  },
+  "live_verification": {
+    "recording_started_before_drive": true,
+    "route": {
+      "stamp": [
+        1794339742,
+        857192722
+      ],
+      "points": 1203,
+      "links": [
+        "A219BS010442",
+        "A219BS010598",
+        "A219BS010440",
+        "A219BS010320",
+        "A219BS010303",
+        "A219BS010314",
+        "A219BS010301"
+      ]
+    },
+    "merge_start_s": 1794339797.555154,
+    "global_handoff_s": 1794339808.995996,
+    "merge_samples": 109,
+    "curve_messages": 76,
+    "changed_curve_messages": 0,
+    "data_hold_samples": 0,
+    "blocked_plan_samples": 0,
+    "stop_command_samples": 0,
+    "merge_min_speed_kmh": 42.10464859008789,
+    "merge_max_speed_kmh": 65.23725128173828,
+    "tracking_recoveries": 0,
+    "npc_counts": [
+      2,
+      3
+    ],
+    "npc_max_speed_kmh": 100.00080108642578,
+    "first_recorded_state": {
+      "stamp": 1794339759.012278,
+      "x": 59.44801330566406,
+      "y": 1850.493896484375,
+      "yaw": 0.2094540910462877,
+      "speed": -3.5062527103946195e-07
+    },
+    "max_tracking_distance_m": 0.88414281225398,
+    "former_half_metre_entry_failures_avoided": 9,
+    "scope": "First recorded merge only, ending at successful global handoff; later user pose reset excluded."
+  },
+  "unchanged": [
+    "PID gains",
+    "Pure Pursuit",
+    "emergency brake OFF setting",
+    "ordinary lattice selection",
+    "collision and mapped-road checks"
+  ],
+  "second_live_verification": {
+    "start": {
+      "success": true,
+      "message": "ACTIVE: MGeo route following",
+      "route": [
+        1794339863,
+        76290492,
+        1
+      ],
+      "owner": 250548
+    },
+    "route": [
+      1794339863,
+      76290492
+    ],
+    "recording_before_start": true,
+    "rear_wait_samples": 28,
+    "rear_wait_speed_range_kmh": [
+      62.7680435180664,
+      67.2357177734375
+    ],
+    "merge_samples": 76,
+    "merge_speed_range_kmh": [
+      46.76234817504883,
+      72.37032318115234
+    ],
+    "committed_curve_messages": 54,
+    "changed_curve_messages": 0,
+    "data_hold_samples": 0,
+    "blocked_plan_samples": 0,
+    "stop_command_samples": 0,
+    "handoff_stamp_s": 1794339935.3129249,
+    "recoveries": 0,
+    "npc_counts": [
+      2,
+      3,
+      4
+    ],
+    "last_state": {
+      "stamp": 1794339968.4373996,
+      "x": 202.5589141845703,
+      "y": 1413.7681884765625,
+      "yaw": -1.4808573820412856,
+      "speed": -5.506035528747412e-08
+    },
+    "last_controller": "FINISHED",
+    "last_local": {
+      "stamp": 1794339968.3946447,
+      "valid": true,
+      "blocked": true,
+      "status": "FINISHED",
+      "speed": 0.0,
+      "points": 0
+    }
+  }
+}

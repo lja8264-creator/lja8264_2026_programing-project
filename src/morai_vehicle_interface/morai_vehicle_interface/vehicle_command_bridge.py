@@ -23,6 +23,7 @@ from morai_common.body_clearance import observed_body_clearance
 from morai_common.traffic_constraint import traffic_constraint_limit
 from morai_common.steering_alignment import checked_alignment
 from .longitudinal_control import acceleration_command,SpeedPID
+from morai_common.road_speed import RoadSpeedClient
 
 
 def load_safety_latch_event(path):
@@ -137,12 +138,16 @@ class VehicleCommandBridge(Node):
                     'anticipatory_braking_preview_s':.25,'anticipatory_braking_speed_reserve_mps':.5,
                     'longitudinal_pid_enabled':False,'speed_pid_deceleration_feedforward':False,'speed_pid_kp':1.2,'speed_pid_ki':.25,'speed_pid_kd':.08,
                     'speed_pid_integral_limit':.35,'speed_pid_derivative_tau':.15,
+                    'speed_pid_highway_response_enabled':False,'speed_pid_highway_kp':1.8,
                     'longitudinal_max_accel_mps2':1.,'longitudinal_max_decel_mps2':1.,
                     'safety_enabled':False,'safety_latch_enabled':True,'auto_safety_recovery':False,'recover_clearance_near_miss':False,'safety_latch_restore_path':'',
                     'continuous_polygon_sweep':False,'wheelbase':2.7,'front':3.5,'rear':1.2,'half_width':1.05,
                     'steering_command_limit':1.,'safety_reaction_s':.35,'safety_deceleration_mps2':2.,'safety_clearance_m':1.5}
         self.cfg = {key: self.declare_parameter(key, value, ParameterDescriptor(read_only=True)).value
                     for key, value in defaults.items()}
+        self.road_speed=RoadSpeedClient(self,self.cfg['max_speed_kmh'])
+        if not math.isfinite(self.cfg['speed_pid_highway_kp']) or not 0<self.cfg['speed_pid_highway_kp']<=3.:
+            raise ValueError('Invalid highway speed PID gain')
         if not 1 <= self.cfg['command_port'] <= 65535:
             raise ValueError('Invalid command port')
         for key in ('max_speed_kmh', 'max_steer_deg', 'stale_timeout','front','rear','half_width','safety_reaction_s','safety_deceleration_mps2','safety_clearance_m'):
@@ -282,7 +287,7 @@ class VehicleCommandBridge(Node):
         if self.traffic_pause_key==key:return True  # Hold braking through the red/green message-order race.
         cap,reason=traffic_constraint_limit(self.traffic_constraint,self.get_clock().now().nanoseconds/1e9,
             time.monotonic()-self.traffic_rx,[route.header.stamp.sec,route.header.stamp.nanosec],
-            route.map_id,self.cfg['frame_id'],self.cfg['max_speed_kmh']/3.6)
+            route.map_id,self.cfg['frame_id'],self.road_speed.ceiling_kmh/3.6)
         allowed=(not reason.startswith('FSM_INPUT_INVALID') and
             (reason.startswith('APPROACH_') or reason.startswith('STOPPED_') or reason=='PROCEED'))
         if allowed:self.traffic_pause_key=key
@@ -534,7 +539,13 @@ class VehicleCommandBridge(Node):
                 actual=self.state.twist.linear.x
                 if not math.isfinite(actual):raise ValueError('Nonfinite measured speed')
                 if self.cfg.get('longitudinal_pid_enabled',False):
+                    highway=bool(self.cfg.get('speed_pid_highway_response_enabled',False)
+                        and getattr(getattr(self,'road_speed',None),'highway',False))
+                    self.speed_pid.kp=(self.cfg['speed_pid_highway_kp'] if highway else
+                        self.cfg.get('speed_pid_kp',self.speed_pid.kp))
+                    self.speed_pid.acceleration_feedforward=highway
                     acceleration=self.speed_pid.update(speed,max(0.,actual),stamp_seconds(self.state.header.stamp))
+                    self.speed_pid.diagnostics['response_profile']='HIGHWAY'if highway else 'NORMAL'
                 else:
                     acceleration=acceleration_command(speed,max(0.,actual),
                         gain=self.cfg['longitudinal_speed_gain'],max_accel=self.cfg['longitudinal_max_accel_mps2'],
@@ -556,6 +567,7 @@ class VehicleCommandBridge(Node):
             self.active = False
 
     def tick(self):
+        if getattr(self,'road_speed',None)is not None and self.road_speed.enabled:self.cfg['max_speed_kmh']=self.road_speed.speed(self.state)
         safety=self.safety(self.command)
         self.safety_pub.publish(String(data=json.dumps(safety)))
         if not self.cfg['drive_enabled']:

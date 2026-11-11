@@ -1,0 +1,71 @@
+{
+  "source_commit": "72b2eeaccba431d40bc59cd07c8f82d9dae014c6",
+  "source_branch": "main",
+  "restored_file_count": 11,
+  "backup": "before/",
+  "build": "2 packages finished",
+  "tests": {
+    "passed": 123,
+    "skipped": 2,
+    "note": "120 passed initially; three fixture-path failures passed after linking repository source tree"
+  },
+  "before": "All lateral candidates unavailable; all candidate execution reasons STEERING_LIMIT",
+  "after": "FOLLOW_LOCAL, FRESH_PATH_VALIDATED; preview target 16.91km/h; started false",
+  "actual_driving_verified": "Forward motion and active local tracking observed; complete obstacle passage not verified",
+  "latest_observation": {
+    "time": 1794252150.7313774,
+    "state": {
+      "stamp": 1794252150.7089016,
+      "x": 138.18666076660156,
+      "y": 1379.303955078125,
+      "yaw": 1.3453450931336937,
+      "speed_mps": 2.7015728420681424,
+      "status": 1
+    },
+    "controller": {
+      "message": "ACTIVE: TRACK, target=12.70km/h; TRAFFIC: CRUISE",
+      "active": true,
+      "started": true,
+      "corner_speed_hold": {
+        "state": "TURN_HOLD",
+        "cap_mps": 3.527317683893113,
+        "reason": "TURNING",
+        "confirmed_scans": 0,
+        "release_elapsed_s": 0.0,
+        "confirmation_restarted": false,
+        "increase_rate_mps2": 1.0
+      },
+      "corner_hold_context": {
+        "future_heading_span_rad": 0.11461087290750172,
+        "future_path_max_curvature": 0.05472268100061983,
+        "commanded_curvature": -0.047395702184174236,
+        "measured_curvature": -0.029390082146386182,
+        "curvature_threshold": 0.007776,
+        "feedback_fresh": true,
+        "sufficient_path_window": true,
+        "heading_aligned": true,
+        "turning": true,
+        "release_ready": false,
+        "ramp_ready": false,
+        "ramp_limit_mps": 3.626055158403012,
+        "curvature_limit_mps": 5.235545597715386,
+        "finite_clearance_recovery": false,
+        "finite_clearance_headroom_mps": null,
+        "finite_clearance_reserve_s": null,
+        "low_speed_ramp": false,
+        "checked_profile_recovery": false,
+        "tracking_error_m": 0.07190929902790041,
+        "heading_error_rad": 0.032254293296295256,
+        "computed_at_s": 1794252150.7237582
+      },
+      "speed_hold_ceiling_mps": 3.626055158403012
+    },
+    "execution_plan": {
+      "stamp": 1794252150.6927297,
+      "points": 136,
+      "valid": true,
+      "blocked": false,
+      "status": "FOLLOW_LOCAL"
+    }
+  }
+}

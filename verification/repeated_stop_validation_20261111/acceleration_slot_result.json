@@ -1,0 +1,40 @@
+{
+  "status": "CODE_AND_TESTS_VERIFIED_LIVE_MERGE_NOT_YET_VERIFIED",
+  "change": "Compare earliest feasible keep-speed, acceleration and gentle-deceleration forecasts; let earlier acceleration replace a keep-speed hold",
+  "acceleration_mps2": 2.0,
+  "tests": "216 passed",
+  "build": "morai_merge passed",
+  "example": {
+    "initial_speed_mps": 10.0,
+    "keep_speed_gap_after_s": 5.5,
+    "acceleration_gap_after_s": 2.0,
+    "chosen_action": "ACCELERATE_ON_RAMP",
+    "merge_permission_until_actual_gap_is_safe": false
+  },
+  "runtime": {
+    "latest_code_processes": [
+      201457,
+      201459
+    ],
+    "current_route_links": [
+      "A219BS010073",
+      "A219BS010586",
+      "A219BS010594",
+      "A219BS010595",
+      "A219BS010596",
+      "A219BS010597",
+      "A219BS010593",
+      "A219BS010592",
+      "A219BS010590",
+      "LN000014"
+    ],
+    "live_advisor_state": "NO_MERGE_AHEAD",
+    "live_merge_replay_verified": false
+  },
+  "preserved": [
+    "PID",
+    "Pure Pursuit",
+    "Original lattice path search",
+    "Emergency braking OFF"
+  ]
+}

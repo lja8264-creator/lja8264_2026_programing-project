@@ -22,7 +22,8 @@ from .lattice_inspection import InspectionConfig
 from .lattice_road import LatticeRoad
 from .local_route_core import LocalRouteSelector
 from .speed_profile import route_speed_limit,finite_prefix_speed_limit,terminal_speed_limit
-from .plan_contract import global_reference, braking_prefix, path_status
+from .plan_contract import global_reference, braking_prefix, path_status,smooth_return
+from .smooth_return import return_speed_limit
 from .latest_inputs import LatestInputs
 from .moving_guard_profile import moving_guard_limit
 from .nominal_speed_governor import nominal_speed_ceiling
@@ -61,8 +62,11 @@ def candidate_search_failure(status):
     prefix='NO_EXECUTABLE_PATH: '
     known={'NO_PATH','DISCONNECTED_PATH','STEERING_LIMIT','ENTRY_MISMATCH',
            'CURRENT_BODY_OCCUPIED','FULL_BODY_COLLISION','MAPPED_ROAD_UNAVAILABLE',
-           'OUTSIDE_MAPPED_ROAD','CURRENT_BODY_OUTSIDE_ROAD'}
+           'OUTSIDE_MAPPED_ROAD','CURRENT_BODY_OUTSIDE_ROAD','AVOIDANCE_ROAD_TRACKING_MARGIN'}
     return reason.startswith(prefix) and set(reason[len(prefix):].split(','))<=known
+
+
+from morai_common.road_speed import RoadSpeedClient
 
 
 class LocalPathExecutor(Node):
@@ -86,9 +90,10 @@ class LocalPathExecutor(Node):
         self.nominal_cap_carry_enabled=parameter(self,'nominal_cap_carry_enabled',False)
         self.last_nominal_ceiling=None
         if not .02<=self.period<=.2 or not self.period<self.candidate_timeout<=1.:raise ValueError('Invalid execution timing')
-        self.cfg=InspectionConfig(**{k:parameter(self,k,v) for k,v in dict(front=3.5,rear=1.2,half_width=1.05,
+        self.cfg=InspectionConfig(**{k:parameter(self,k,v) for k,v in dict(avoidance_continuity_enabled=False,avoidance_road_margin_m=0.,smooth_global_return_enabled=False,return_lateral_acceleration_mps2=1.5,return_curvature_ratio=.98,front=3.5,rear=1.2,half_width=1.05,
             wheelbase=2.7,max_steer_deg=36.25,steering_command_limit=1.,margin=.25,step=.25,max_curvature=.13,continuous_polygon_sweep=True,global_entry_distance_m=.5,global_entry_heading_rad=.25).items()})
         self.speed=parameter(self,'max_speed_kmh',30.);self.cfg.cruise_mps=self.speed/3.6;self.cfg.validate()
+        self.road_speed=RoadSpeedClient(self,self.speed)
         self.cfg.fixed_cruise_speed=parameter(self,'fixed_cruise_speed',False)
         self.curve_preview_enabled=parameter(self,'curve_speed_preview_enabled',False)
         self.curve_reference_only=parameter(self,'curve_reference_only',True)
@@ -389,7 +394,39 @@ class LocalPathExecutor(Node):
         except ValueError as error:self.clear_candidate(str(error))
 
     def tick(self):
+        self.sync_road_speed()
         self._tick(True,time.monotonic())
+
+    def sync_road_speed(self):
+        if not self.road_speed.enabled:return
+        self.speed=self.road_speed.speed(self.state);self.cfg.cruise_mps=self.speed/3.6
+        if self.validator is not None:self.validator.cfg.cruise_mps=self.cfg.cruise_mps
+
+    def decode_execution_objects(self,now):
+        return decode_occupancy(self.objects,now,self.frame,self.route.map_id,.5)
+
+    def prepare_execution_path(self,path,pose,objects,source):
+        pass
+
+    def final_execution_recheck(self,msg,path,pose,objects):
+        pass
+
+    def execution_diagnostics(self):
+        return {}
+
+    def collision_prefix_reason(self,reason):
+        return reason=='FULL_BODY_COLLISION'
+
+    def checked_execution_prefix(self,path,pose,objects,speed):
+        return checked_collision_prefix(path,pose,objects,self.cfg,
+            self.validator.validate,self.validator.finite_prefix_speed,speed,
+            allow_prediction=getattr(self,'obstacle_follow_gap_m',0.)>0)
+
+    def preferred_obstacle_age_s(self):
+        return .5
+
+    def refresh_proactive_inputs(self,state_stamp,obstacle_stamp):
+        return False
 
     def _tick(self,retry_allowed,cycle_started,retry_evidence=None):
         # Route/candidate callbacks and the timer share the default mutually
@@ -415,27 +452,31 @@ class LocalPathExecutor(Node):
             expired=age>self.candidate_timeout or started-self.candidate_rx>self.candidate_timeout
             discarded_pending=False
             if (expired and age>=0 and stamp_seconds(source.header.stamp)>0 and self.retain_validated_geometry
-                    and self.last_validated is not None and self.validated_candidate is self.last_validated[0]
-                    and source is not self.validated_candidate and math.isfinite(source.target_speed_mps)
+                    and self.last_validated is not None and self.matches_route(self.last_validated[0])
+                    and source is not self.last_validated[0] and math.isfinite(source.target_speed_mps)
                     and 0<source.target_speed_mps<=self.speed/3.6+.001):
-                # A successful ENTRY_MISMATCH fallback already revalidated this
-                # previous curve. Discard the expired, unaccepted proposal;
-                # restore its predecessor with original timestamps and evidence.
+                # The new proposal can expire between receipt and first use.
+                # Restore the last checked curve with its original timestamps;
+                # all current sensor/body/road checks below still run anew.
+                proposed_obstacles=stamp_seconds(source.obstacle_stamp)
+                if not math.isfinite(proposed_obstacles) or proposed_obstacles<=0:raise ValueError('INVALID_PROPOSAL_OBSTACLE_STAMP')
+                self.rejected_obstacle_stamp=max(proposed_obstacles,self.rejected_obstacle_stamp or proposed_obstacles)
                 status['discarded_pending_candidate_age_s']=age
                 self.candidate,self.geometry,self.candidate_rx=self.last_validated
                 source=self.candidate
+                self.validated_candidate=source
                 if not self.matches_route(source):raise ValueError('PLANNING_ROUTE_CHANGED')
                 age=now-stamp_seconds(source.header.stamp);status['candidate_age_s']=age
                 expired=age>self.candidate_timeout or started-self.candidate_rx>self.candidate_timeout
                 discarded_pending=True
-            held=expired and self.retain_validated_geometry and self.validated_candidate is source
+            held=expired and self.retain_validated_geometry and (self.validated_candidate is source or discarded_pending)
             if age<0 or stamp_seconds(source.header.stamp)<=0 or expired and not held:raise ValueError('PLANNING_CANDIDATE_STALE')
             if held:status['held_generation_age_s']=age
             pose=np.array(fresh_state(self,self.state,self.state_rx,self.frame))
             if self.state.map_id!=self.route.map_id:
                 self.clear_candidate('VEHICLE_MAP_CHANGED');raise ValueError('VEHICLE_MAP_CHANGED')
             if self.objects is None or started-self.objects_rx>.5:raise ValueError('EXECUTION_OBSTACLES_STALE')
-            objects,_=decode_occupancy(self.objects,now,self.frame,self.route.map_id,.5)
+            objects,_=self.decode_execution_objects(now)
             initial_inputs_validated=True
             if self.rejected_obstacle_stamp is not None:
                 status['rejected_obstacle_stamp_s']=self.rejected_obstacle_stamp
@@ -444,8 +485,13 @@ class LocalPathExecutor(Node):
             xy,yaw=self.geometry
             i=int(np.argmin(np.linalg.norm(xy-pose[:2],axis=1)));begin=max(0,i-1)
             path=dict(xy=xy[begin:],yaw=yaw[begin:],global_follow=global_reference(source.status),
+                      ordinary_avoidance=source.status.removesuffix(':BRAKING_PREFIX')=='FOLLOW_LOCAL',
                       braking_prefix=self.collision_prefix_enabled and braking_prefix(source.status))
-            if not math.isfinite(source.target_speed_mps) or not 0<source.target_speed_mps<=self.speed/3.6+.001:raise ValueError('INVALID_EXECUTION_SPEED')
+            if self.cfg.smooth_global_return_enabled and smooth_return(source.status):
+                path.update(smooth_return=True,world_rejoin=True,swept_rejoin=True)
+            if not math.isfinite(source.target_speed_mps) or not 0<source.target_speed_mps<=self.road_speed.ceiling_kmh/3.6+.001:raise ValueError('INVALID_EXECUTION_SPEED')
+            source.target_speed_mps=min(source.target_speed_mps,self.speed/3.6)
+            self.prepare_execution_path(path,pose,objects,source)
             valid,why=self.validator.validate(path,pose,objects)
             geometry=self.geometry;received=self.candidate_rx;pending=False
             if (not valid and why=='ENTRY_MISMATCH' and self.retain_validated_geometry
@@ -469,7 +515,11 @@ class LocalPathExecutor(Node):
                 xy,yaw=geometry
                 i=int(np.argmin(np.linalg.norm(xy-pose[:2],axis=1)));begin=max(0,i-1)
                 path=dict(xy=xy[begin:],yaw=yaw[begin:],global_follow=global_reference(source.status),
+                      ordinary_avoidance=source.status.removesuffix(':BRAKING_PREFIX')=='FOLLOW_LOCAL',
                       braking_prefix=self.collision_prefix_enabled and braking_prefix(source.status))
+                if self.cfg.smooth_global_return_enabled and smooth_return(source.status):
+                    path.update(smooth_return=True,world_rejoin=True,swept_rejoin=True)
+                self.prepare_execution_path(path,pose,objects,source)
                 valid,why=self.validator.validate(path,pose,objects)
                 pending=True;status.update(candidate_age_s=age,pending_candidate_reason='ENTRY_MISMATCH')
                 if held:status['held_generation_age_s']=age
@@ -481,10 +531,8 @@ class LocalPathExecutor(Node):
                     path=forward;begin+=forward_audit['source_start_index'];valid=True
                     forward_evidence=forward_audit
             prefix_evidence=None;prefix_limit=None
-            if not valid and why=='FULL_BODY_COLLISION' and self.collision_prefix_enabled:
-                prefix,prefix_limit,prefix_evidence=checked_collision_prefix(path,pose,objects,self.cfg,
-                    self.validator.validate,self.validator.finite_prefix_speed,source.target_speed_mps,
-                    allow_prediction=getattr(self,'obstacle_follow_gap_m',0.)>0)
+            if not valid and self.collision_prefix_reason(why) and self.collision_prefix_enabled:
+                prefix,prefix_limit,prefix_evidence=self.checked_execution_prefix(path,pose,objects,source.target_speed_mps)
                 status['collision_braking_prefix']=prefix_evidence
                 if prefix is not None:path=prefix;valid=True
             if not valid:raise ValueError('EXECUTION_RECHECK: '+why)
@@ -504,7 +552,11 @@ class LocalPathExecutor(Node):
             selected_preview=(selected_tight_curve_preview(path['xy'],path['yaw'],pose,self.speed/3.6,self.curve_settings)
                 if self.curve_preview_enabled else None)
             status['selected_tracking_curve_preview']=selected_preview
-            curve_cap=min([source.target_speed_mps]+[p['limit_mps'] for p in (curve_preview,selected_preview) if p is not None])
+            smooth_cap=(return_speed_limit(path,pose,self.speed/3.6,self.cfg,self.prefix_braking[1])
+                if path.get('smooth_return')else None)
+            if smooth_cap is not None:status['smooth_return_speed_limit_mps']=smooth_cap
+            curve_cap=min([source.target_speed_mps]+[p['limit_mps'] for p in (curve_preview,selected_preview) if p is not None]
+                +([]if smooth_cap is None else[smooth_cap]))
             if curve_cap<source.target_speed_mps:
                     # A slower target changes crossing arrival time as well.
                     if trajectory_collides(path['xy'],path['yaw'],objects,
@@ -527,6 +579,12 @@ class LocalPathExecutor(Node):
                     self._tick(False,cycle_started,evidence)
                     return
                 raise ValueError('INPUT_AGED_DURING_EXECUTION_RECHECK')
+            if (retry_allowed and obstacle_age>self.preferred_obstacle_age_s()
+                    and self.refresh_proactive_inputs(state_stamp,obstacle_stamp)):
+                evidence=dict(previous_state_stamp_s=state_stamp,previous_obstacle_stamp_s=obstacle_stamp,
+                    previous_state_age_s=state_age,previous_sensor_age_s=obstacle_age,delivery_reserve=True)
+                self._tick(False,cycle_started,evidence)
+                return
             msg.header.stamp=done;msg.obstacle_stamp=self.objects.header.stamp
             msg.route_header=source.route_header;msg.map_id=source.map_id;msg.poses=source.poses[begin:begin+len(path['xy'])]
             msg.valid=True;msg.blocked=False;msg.terminal=source.terminal if prefix_limit is None else False
@@ -534,6 +592,7 @@ class LocalPathExecutor(Node):
                 deceleration=self.prefix_braking[1],front_buffer=self.cfg.front,fixed_cruise_speed=self.cfg.fixed_cruise_speed)/3.6)
             if curve_preview is not None:msg.target_speed_mps=min(msg.target_speed_mps,curve_preview['limit_mps'])
             if selected_preview is not None:msg.target_speed_mps=min(msg.target_speed_mps,selected_preview['limit_mps'])
+            if smooth_cap is not None:msg.target_speed_mps=min(msg.target_speed_mps,smooth_cap)
             if prefix_limit is not None:msg.target_speed_mps=min(msg.target_speed_mps,prefix_limit)
             if nominal is not None:
                 before=msg.target_speed_mps
@@ -564,6 +623,7 @@ class LocalPathExecutor(Node):
                 elif self.nominal_guard_reason=='GUARD_FEEDBACK_UNAVAILABLE' and self.last_nominal_ceiling is not None:
                     msg.target_speed_mps=min(msg.target_speed_mps,self.last_nominal_ceiling)
                     status['nominal_cap_carry_mps']=self.last_nominal_ceiling
+            self.final_execution_recheck(msg,path,pose,objects)
             msg.status=path_status(source.status,path)
             # Only complete world curves enter the fallback cache. A checked
             # braking prefix does not certify its obstructed parent tail.
@@ -587,13 +647,17 @@ class LocalPathExecutor(Node):
             msg.valid=False;msg.blocked=True;msg.status='BLOCKED: '+str(error);status['reason']=str(error)
             if self.hard_stop=='FINISHED':msg.valid=True;msg.terminal=True;msg.status='FINISHED'
         self.output.publish(msg)
-        path=RosPath();path.header=msg.header;path.poses=msg.poses;self.path_pub.publish(path)
+        path=RosPath();path.header=msg.header
+        path.poses=msg.poses if msg.valid and not msg.blocked else []
+        self.path_pub.publish(path)
         status['moving_guard_profile_reason']=self.moving_guard_profile_reason
         status['nominal_guard_reason']=self.nominal_guard_reason
         status['nominal_guard_feedback']=self.nominal_guard_feedback_audit
         status['offroad_comfort_filter']=self.offroad_comfort_audit
         road_stats=getattr(getattr(self.validator,'road',None),'cache_statistics',None)
         if road_stats is not None:status['road_geometry_cache']=road_stats
+        status.update(self.execution_diagnostics())
+        status['result_stamp_s']=stamp_seconds(msg.header.stamp)
         status['processing_ms']=(time.monotonic()-cycle_started)*1000.
         self.status_pub.publish(String(data=json.dumps(status,allow_nan=False)))
 

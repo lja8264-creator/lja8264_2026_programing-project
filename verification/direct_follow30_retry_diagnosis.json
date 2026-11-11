@@ -1,0 +1,603 @@
+{
+  "read_only": true,
+  "production_modified": false,
+  "source_result": "/home/a/morai_ws/verification/direct_follow30_retry_result.json",
+  "source_trace": "/home/a/morai_ws/verification/direct_follow30_retry.jsonl",
+  "mission_start": [
+    44.57615987447043,
+    1155.1585201771609
+  ],
+  "mission_goal": [
+    156.30235738313021,
+    1371.496627663129
+  ],
+  "peak_speed_kmh": 31.392724990844723,
+  "failure_sequence": {
+    "last_valid_elapsed_s": 24.23591178100105,
+    "first_body_outside_elapsed_s": 24.345479614001306,
+    "first_body_outside_pose": [
+      110.74214935302734,
+      1268.515380859375,
+      0.7259270465158615,
+      8.440135849846733
+    ],
+    "first_entry_mismatch_elapsed_s": 24.767122596000263,
+    "final_pose": [
+      114.37081909179688,
+      1272.2005615234375,
+      0.9778045613578118,
+      1.6107410121751147e-06
+    ]
+  },
+  "first_body_check": {
+    "contains": false,
+    "samples": [
+      [
+        110.54170864536776,
+        1266.9335074375385
+      ],
+      [
+        109.84468814140733,
+        1267.718785997706
+      ],
+      [
+        109.1476676374469,
+        1268.5040645578733
+      ],
+      [
+        111.43916985698777,
+        1267.7301022992076
+      ],
+      [
+        110.74214935302734,
+        1268.515380859375
+      ],
+      [
+        110.04512884906691,
+        1269.3006594195424
+      ],
+      [
+        114.05676505754613,
+        1270.0535039790757
+      ],
+      [
+        113.3597445535857,
+        1270.838782539243
+      ],
+      [
+        112.66272404962527,
+        1271.6240610994105
+      ]
+    ],
+    "clearances_m": [
+      0.6930637946326383,
+      1.7430584010389516,
+      0.7070217531652159,
+      0.6506100553901304,
+      1.6964328257086456,
+      0.7577444039728287,
+      -0.02776511449891994,
+      1.0010767698636167,
+      1.4829428215601992
+    ],
+    "failed_index": 6,
+    "failed_name": "front-right",
+    "minimum_clearance_m": -0.02776511449891994,
+    "nearest_map_rows": [
+      {
+        "id": "A219BS010405",
+        "link_type": "6",
+        "distance_m": 1.77776511449892,
+        "clearance_m": -0.02776511449891994,
+        "projected": [
+          112.63484956187573,
+          1271.1205583945118
+        ],
+        "allowed": true,
+        "junction_body_permitted": false
+      },
+      {
+        "id": "LN000015",
+        "link_type": "6",
+        "distance_m": 1.7909100020338942,
+        "clearance_m": -0.040910002033894166,
+        "projected": [
+          112.50484932871285,
+          1270.9473251054678
+        ],
+        "allowed": true,
+        "junction_body_permitted": false
+      },
+      {
+        "id": "A219BS010402",
+        "link_type": "6",
+        "distance_m": 4.8877834679570835,
+        "clearance_m": -3.1377834679570835,
+        "projected": [
+          109.73671507688513,
+          1272.339897513493
+        ],
+        "allowed": true,
+        "junction_body_permitted": false
+      },
+      {
+        "id": "A219BS010404",
+        "link_type": "6",
+        "distance_m": 4.898046503143008,
+        "clearance_m": -3.148046503143008,
+        "projected": [
+          109.88495861337287,
+          1272.6199978012592
+        ],
+        "allowed": true,
+        "junction_body_permitted": false
+      },
+      {
+        "id": "A219BS010401",
+        "link_type": "6",
+        "distance_m": 8.351383501716313,
+        "clearance_m": -6.601383501716313,
+        "projected": [
+          106.69323588909356,
+          1273.9935603972108
+        ],
+        "allowed": false,
+        "junction_body_permitted": false
+      }
+    ],
+    "conclusion": "This is an ordinary-lane outer right edge. Both nearest projections are on the same side of the sample; the junction body surface is over20m away. Not the earlier junction interior tube-gap case."
+  },
+  "tracking": {
+    "cross_track_to_saved_global_m": -0.07608842467566321,
+    "heading_error_to_saved_global_rad": -0.07102506135955355,
+    "canonical_projected_xy": [
+      110.68772868418748,
+      1268.568558290421
+    ],
+    "canonical_yaw": 0.8099378513115327,
+    "canonical_projected_body_min_clearance_m": 0.32395030913249845,
+    "last_pre_stop_central_reconstruction_validation": [
+      true,
+      "VALIDATED"
+    ],
+    "same_reconstructed_path_at_first_failure_validation": [
+      false,
+      "CURRENT_BODY_OUTSIDE_ROAD"
+    ],
+    "caveat": "The first stop snapshot has an empty LocalPlan. Saved global reference is exact; reconstructed central path from the preceding trace pose is a proxy, not claimed exact accepted LocalPlan."
+  },
+  "actual_guard_at_first_fault": {
+    "speed_cap_mps": 8.333333333333334,
+    "safe_speed_limit_mps": 8.333333333333334,
+    "clearance_m": null,
+    "required_stopping_m": 24.00738837177821,
+    "emergency": false,
+    "sensor_age_s": 0.20667529106140137,
+    "reason": "CLEAR",
+    "input_valid": true,
+    "emergency_latched": false,
+    "stamp_s": 1793254959.430158,
+    "state_stamp_s": 1793254959.362735,
+    "map_id": 1,
+    "measured_curvature": -0.011134010762416699,
+    "sent_curvature": 0.05150543744495898,
+    "sent_stamp_s": 1793254959.3773081,
+    "sent_map_id": 1,
+    "commanded_curvature": 0.05150543744495898
+  },
+  "canonical_join": {
+    "prior": "LN000015",
+    "next": "A219BS010405",
+    "position_gap_m": 0.0,
+    "tangent_jump_rad": -0.06922638574308249,
+    "shared_node": "A119BS010700",
+    "native_recommended_speed_kmh": 17
+  },
+  "steering_slew": {
+    "configured_normalized_rate_per_s": 0.7,
+    "reference_peak_required_rate_at30_per_s": 1.8794850845292939,
+    "peak_location": [
+      104.59460967128493,
+      1262.3263189933748
+    ],
+    "peak_interval_required_speed_for_pointwise_bound_kmh": 11.173273027202196,
+    "negative_peak_curvature": -0.0943300400793392,
+    "positive_peak_curvature": 0.08135563371021992,
+    "extrema_arc_distance_m": 7.993054430711922,
+    "required_average_normalized_rate_at30_per_s": 0.7672690275756502,
+    "caveat": "Reference curvature is derived from sampled saved route. This proves inability to track this exact curvature profile at30 with the configured slew rate; it does not prove30 is impossible on a different smooth curve inside the same permitted corridor."
+  },
+  "minimal_fix_proposal": "First constrain/refit the S-shaped committed geometry for the actual30km/h controller steering-slew/reversal dynamics, keeping physical curvature, route endpoints, full body and mapped corridor checks. Verify with recorded replay and actual tracking. Do not widen ordinary lane masks, ignore current-body checks or treat all-yellow obstacle classification as executable permission.",
+  "trace": [
+    {
+      "elapsed_s": 22.897108559000117,
+      "pose": [
+        103.23941802978516,
+        1259.623291015625,
+        1.0706042737543862,
+        8.337022463480631
+      ],
+      "cross_track_to_global_m": -0.2094405721010459,
+      "heading_error_to_global_rad": 0.03233368637918055,
+      "body_min_clearance_m": 0.4523145871544174,
+      "commanded_curvature": -0.004736375408086182,
+      "measured_curvature": 0.0008378496723277682,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 23.000732297001377,
+      "pose": [
+        103.73382568359375,
+        1260.4776611328125,
+        1.0680889181048063,
+        8.331630494859484
+      ],
+      "cross_track_to_global_m": -0.2016132836116728,
+      "heading_error_to_global_rad": 0.02981833072988893,
+      "body_min_clearance_m": 0.4630767819272268,
+      "commanded_curvature": -0.012346058216471622,
+      "measured_curvature": -0.00016655225987002138,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 23.102566613000818,
+      "pose": [
+        104.07708740234375,
+        1261.06591796875,
+        1.0638374477406036,
+        8.325777583652073
+      ],
+      "cross_track_to_global_m": -0.19865484932581107,
+      "heading_error_to_global_rad": 0.0256598884222079,
+      "body_min_clearance_m": 0.4709880181073969,
+      "commanded_curvature": -0.027409669196707714,
+      "measured_curvature": -0.0020367395523280913,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 23.209894929001166,
+      "pose": [
+        104.54713439941406,
+        1261.860107421875,
+        1.0510569376693133,
+        8.317275047302246
+      ],
+      "cross_track_to_global_m": -0.19911695064105367,
+      "heading_error_to_global_rad": 0.015440565019870789,
+      "body_min_clearance_m": 0.4843246636504648,
+      "commanded_curvature": -0.03991064283512944,
+      "measured_curvature": -0.005258124620096327,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 23.313933585000996,
+      "pose": [
+        104.92829895019531,
+        1262.484375,
+        1.0307034627222738,
+        8.299198150634766
+      ],
+      "cross_track_to_global_m": -0.20105755448921878,
+      "heading_error_to_global_rad": 0.012514822660365965,
+      "body_min_clearance_m": 0.48817585032492494,
+      "commanded_curvature": -0.05660042380868672,
+      "measured_curvature": -0.012914140427652269,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 23.41406947700125,
+      "pose": [
+        105.38005065917969,
+        1263.182861328125,
+        0.9988957319268034,
+        8.290081553988987
+      ],
+      "cross_track_to_global_m": -0.19257250384813193,
+      "heading_error_to_global_rad": 0.03226993988223992,
+      "body_min_clearance_m": 0.4690637312637098,
+      "commanded_curvature": -0.06954620642336126,
+      "measured_curvature": -0.02054023459159768,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 23.5172908200002,
+      "pose": [
+        105.85260009765625,
+        1263.860595703125,
+        0.9553024480432963,
+        8.272830645243326
+      ],
+      "cross_track_to_global_m": -0.15249233933655404,
+      "heading_error_to_global_rad": 0.06405226730447033,
+      "body_min_clearance_m": 0.49361673582035936,
+      "commanded_curvature": -0.0808899393772876,
+      "measured_curvature": -0.03017576321997155,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 23.61893380500078,
+      "pose": [
+        106.39032745361328,
+        1264.5565185546875,
+        0.8971912077933313,
+        8.284906281365288
+      ],
+      "cross_track_to_global_m": -0.083176709551921,
+      "heading_error_to_global_rad": 0.103732057084863,
+      "body_min_clearance_m": 0.5300101772481132,
+      "commanded_curvature": -0.06368501032799614,
+      "measured_curvature": -0.03867331865186177,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 23.71894606100068,
+      "pose": [
+        106.92416381835938,
+        1265.169677734375,
+        0.8384298899212779,
+        8.360586696200901
+      ],
+      "cross_track_to_global_m": -0.019503654907107475,
+      "heading_error_to_global_rad": 0.08914840107340227,
+      "body_min_clearance_m": 0.5981863532610481,
+      "commanded_curvature": -0.047393573001464656,
+      "measured_curvature": -0.048153595701439636,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 23.819423102000655,
+      "pose": [
+        107.46147918701172,
+        1265.7210693359375,
+        0.789934791735371,
+        8.475177552964952
+      ],
+      "cross_track_to_global_m": 0.02636973987701806,
+      "heading_error_to_global_rad": 0.06809456400360503,
+      "body_min_clearance_m": 0.6462435008830489,
+      "commanded_curvature": -0.030505178717106892,
+      "measured_curvature": -0.05517949405756338,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 23.927406245000384,
+      "pose": [
+        108.24534606933594,
+        1266.444091796875,
+        0.7407853548696316,
+        8.659925990634495
+      ],
+      "cross_track_to_global_m": 0.05942031034802938,
+      "heading_error_to_global_rad": 0.03340567504804559,
+      "body_min_clearance_m": 0.6209152423573816,
+      "commanded_curvature": -0.014378611347139136,
+      "measured_curvature": -0.052806021316430043,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 24.02941577599995,
+      "pose": [
+        108.87522888183594,
+        1266.9833984375,
+        0.7180821728928151,
+        8.720201386345757
+      ],
+      "cross_track_to_global_m": 0.06196509123308045,
+      "heading_error_to_global_rad": 0.013025052897488898,
+      "body_min_clearance_m": 0.5988379945358939,
+      "commanded_curvature": 0.01043143491537896,
+      "measured_curvature": -0.04475704482007165,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 24.129751690001285,
+      "pose": [
+        109.51863098144531,
+        1267.5137939453125,
+        0.7073339210493643,
+        8.660127321879068
+      ],
+      "cross_track_to_global_m": 0.042398925068733,
+      "heading_error_to_global_rad": -0.010049256238034765,
+      "body_min_clearance_m": 0.37353254301449823,
+      "commanded_curvature": 0.026632887272635783,
+      "measured_curvature": -0.03506460133936412,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 24.23591178100105,
+      "pose": [
+        110.23703002929688,
+        1268.0975341796875,
+        0.7123100375461774,
+        8.519582748413086
+      ],
+      "cross_track_to_global_m": -0.014111995219050013,
+      "heading_error_to_global_rad": -0.05842622467722336,
+      "body_min_clearance_m": 0.11651475954549717,
+      "commanded_curvature": 0.035385011226883055,
+      "measured_curvature": -0.02279400686269568,
+      "executor_reason": "FRESH_PATH_VALIDATED"
+    },
+    {
+      "elapsed_s": 24.345479614001306,
+      "pose": [
+        110.74214935302734,
+        1268.515380859375,
+        0.7259270465158615,
+        8.440135849846733
+      ],
+      "cross_track_to_global_m": -0.07608842467566321,
+      "heading_error_to_global_rad": -0.07102506135955355,
+      "body_min_clearance_m": -0.02776511449891994,
+      "commanded_curvature": 0.05150543744495898,
+      "measured_curvature": -0.011134010762416699,
+      "executor_reason": "EXECUTION_RECHECK: CURRENT_BODY_OUTSIDE_ROAD"
+    },
+    {
+      "elapsed_s": 24.45276125500095,
+      "pose": [
+        111.40719604492188,
+        1269.0850830078125,
+        0.7538556168675224,
+        8.339415126376682
+      ],
+      "cross_track_to_global_m": -0.19263785010187992,
+      "heading_error_to_global_rad": -0.10472085087566718,
+      "body_min_clearance_m": -0.17374464073151197,
+      "commanded_curvature": 0.05150543744495898,
+      "measured_curvature": 0.0022859104947207795,
+      "executor_reason": "EXECUTION_RECHECK: CURRENT_BODY_OUTSIDE_ROAD"
+    },
+    {
+      "elapsed_s": 24.55922577400088,
+      "pose": [
+        111.94778442382812,
+        1269.57861328125,
+        0.7884500794276519,
+        8.181146515740288
+      ],
+      "cross_track_to_global_m": -0.3155206593702925,
+      "heading_error_to_global_rad": -0.1345763458280529,
+      "body_min_clearance_m": -0.28399974712873277,
+      "commanded_curvature": 0.05150543744495898,
+      "measured_curvature": 0.014285192000950282,
+      "executor_reason": "EXECUTION_RECHECK: CURRENT_BODY_OUTSIDE_ROAD"
+    },
+    {
+      "elapsed_s": 24.65968357100064,
+      "pose": [
+        112.41961669921875,
+        1270.03173828125,
+        0.8206303864596243,
+        7.467680507236056
+      ],
+      "cross_track_to_global_m": -0.43620501357713237,
+      "heading_error_to_global_rad": -0.14461198581788537,
+      "body_min_clearance_m": -0.3686062945886426,
+      "commanded_curvature": 0.05150543744495898,
+      "measured_curvature": 0.026170090537235978,
+      "executor_reason": "EXECUTION_RECHECK: CURRENT_BODY_OUTSIDE_ROAD"
+    },
+    {
+      "elapsed_s": 24.767122596000263,
+      "pose": [
+        113.31234741210938,
+        1270.9541015625,
+        0.8858735721088214,
+        5.732554329766168
+      ],
+      "cross_track_to_global_m": -0.6632328836964164,
+      "heading_error_to_global_rad": -0.10794974458509587,
+      "body_min_clearance_m": -0.48055404901167265,
+      "commanded_curvature": 0.05150543744495898,
+      "measured_curvature": 0.03274090689205217,
+      "executor_reason": "EXECUTION_RECHECK: ENTRY_MISMATCH"
+    },
+    {
+      "elapsed_s": 24.877627771000334,
+      "pose": [
+        113.6629409790039,
+        1271.3505859375,
+        0.9128122454833,
+        4.692480299207899
+      ],
+      "cross_track_to_global_m": -0.7456085441742488,
+      "heading_error_to_global_rad": -0.09507675880907174,
+      "body_min_clearance_m": -0.5031562350552288,
+      "commanded_curvature": 0.05150543744495898,
+      "measured_curvature": 0.04005301052727845,
+      "executor_reason": "EXECUTION_RECHECK: ENTRY_MISMATCH"
+    },
+    {
+      "elapsed_s": 24.978880720000234,
+      "pose": [
+        113.93608856201172,
+        1271.674560546875,
+        0.9354507126456275,
+        3.7401755650838213
+      ],
+      "cross_track_to_global_m": -0.8091421642085629,
+      "heading_error_to_global_rad": -0.08788105939055457,
+      "body_min_clearance_m": -0.5093031862880117,
+      "commanded_curvature": 0.05150543744495898,
+      "measured_curvature": 0.04984981707355579,
+      "executor_reason": "EXECUTION_RECHECK: ENTRY_MISMATCH"
+    },
+    {
+      "elapsed_s": 25.078949113001727,
+      "pose": [
+        114.15223693847656,
+        1271.93701171875,
+        0.9547306673572565,
+        2.547720538245307
+      ],
+      "cross_track_to_global_m": -0.8607510702144108,
+      "heading_error_to_global_rad": -0.08188508809789985,
+      "body_min_clearance_m": -0.5066018717149894,
+      "commanded_curvature": 0.05150543744495898,
+      "measured_curvature": 0.05754941596360039,
+      "executor_reason": "EXECUTION_RECHECK: ENTRY_MISMATCH"
+    },
+    {
+      "elapsed_s": 25.179112548001285,
+      "pose": [
+        114.28652954101562,
+        1272.1021728515625,
+        0.9679521969050635,
+        1.5995185905032687
+      ],
+      "cross_track_to_global_m": -0.8929491637858968,
+      "heading_error_to_global_rad": -0.07785424956790088,
+      "body_min_clearance_m": -0.4995854263443067,
+      "commanded_curvature": 0.05150543744495898,
+      "measured_curvature": 0.06508404033661944,
+      "executor_reason": "EXECUTION_RECHECK: ENTRY_MISMATCH"
+    },
+    {
+      "elapsed_s": 25.27942924600029,
+      "pose": [
+        114.3606185913086,
+        1272.19140625,
+        0.976338757493832,
+        0.5153301358222961
+      ],
+      "cross_track_to_global_m": -0.9123364102545501,
+      "heading_error_to_global_rad": -0.0694676889791328,
+      "body_min_clearance_m": -0.49281830932217474,
+      "commanded_curvature": 0.05150543744495898,
+      "measured_curvature": 0.06508404033661944,
+      "executor_reason": "EXECUTION_RECHECK: ENTRY_MISMATCH"
+    },
+    {
+      "elapsed_s": 25.37960562200169,
+      "pose": [
+        114.37196350097656,
+        1272.2025146484375,
+        0.9778554277346321,
+        0.005724977494941818
+      ],
+      "cross_track_to_global_m": -0.9165859132642504,
+      "heading_error_to_global_rad": -0.06795101873833254,
+      "body_min_clearance_m": -0.492221477763767,
+      "commanded_curvature": 0.05150543744495898,
+      "measured_curvature": 0.0,
+      "executor_reason": "EXECUTION_RECHECK: ENTRY_MISMATCH"
+    },
+    {
+      "elapsed_s": 25.490036208000674,
+      "pose": [
+        114.37124633789062,
+        1272.200927734375,
+        0.9778170782149352,
+        -0.02212593952814738
+      ],
+      "cross_track_to_global_m": -0.9167606993075486,
+      "heading_error_to_global_rad": -0.06798936825802926,
+      "body_min_clearance_m": -0.4924922673249501,
+      "commanded_curvature": 0.05150543744495898,
+      "measured_curvature": 0.0,
+      "executor_reason": "EXECUTION_RECHECK: ENTRY_MISMATCH"
+    }
+  ]
+}

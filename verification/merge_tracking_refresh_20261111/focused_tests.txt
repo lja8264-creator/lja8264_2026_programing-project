@@ -1,0 +1,24 @@
+.......................F..                                               [100%]
+=================================== FAILURES ===================================
+_____ test_entered_merge_can_recover_past_merge_node_on_same_checked_lane ______
+
+merging = <morai_merge.coordinator.MergeCoordinator object at 0x7e332accb950>
+
+    def test_entered_merge_can_recover_past_merge_node_on_same_checked_lane(merging):
+        n=merging;supplement(n,1000.1);n.tick();target=n.committed['section'].target_link
+        supplement(n,1000.2);feed(n,1000.2,xy=(178.,.6),speed=10.,coverage=False)
+        n.advisor.progress=n.advisor.route.project([178.,.6]).station;n.tick()
+>       assert n.output.msg.valid,json.loads(n.control_status.msg.data)
+E       AssertionError: {'committed': True, 'cruise_mps': 16.666666666666668, 'final_validator': 'local_path_executor', 'following': None, ...}
+E       assert False
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1000, nano...=1, poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='MERGE: MERGE_INPUT_UNAVAILABLE').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1000, nano...=1, poses=[], valid=False, blocked=True, terminal=False, target_speed_mps=0.0, status='MERGE: MERGE_INPUT_UNAVAILABLE') = <test_merge_node.Capture object at 0x7e332accb680>.msg
+E        +      where <test_merge_node.Capture object at 0x7e332accb680> = <morai_merge.coordinator.MergeCoordinator object at 0x7e332accb950>.output
+
+src/morai_merge/test/test_merge_only_policy.py:280: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794327187.668890482] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+[INFO] [1794327187.672700371] [merge_advisor]: Merge candidate mux enabled; final authority remains local_path_executor
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_merge_only_policy.py::test_entered_merge_can_recover_past_merge_node_on_same_checked_lane
+1 failed, 25 passed in 15.80s

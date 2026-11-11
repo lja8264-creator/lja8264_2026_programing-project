@@ -1,0 +1,42 @@
+tests/test_global_curve_seed.py:169:    capture=ROOT/'verification/stage2_age_budget_morai_result.json';history=ROOT/'verification/stage2_global_priority_morai_paths.jsonl'
+tests/test_guard_preview_near_samples.py:105:    root=Path(__file__).resolve().parents[1];fixture=root/'verification/stage2_two_latches_quadratic_replay.json'
+tests/test_guard_preview_near_samples.py:109:    paths=[json.loads(line) for line in (root/'verification/stage2_avoidance_priority_morai_paths.jsonl').open()]
+tests/test_preview_latest_inputs.py:201:    root=Path(__file__).resolve().parents[1];event_path=root/'verification/steering30_latch_exact.json'
+tests/test_preview_latest_inputs.py:202:    history=root/'verification/steering30_resume_paths.jsonl'
+tests/test_finite_return_prefix.py:27:    capture=ROOT/'verification/clear_latch_recovery_result.json'
+tests/test_distance_steering_recovery.py:21:    m=json.loads((ROOT/'verification/distance_curve_repair_20261108/scene.json').read_text())
+tests/test_guard_preview_controller_rollout.py:90:    root=Path(__file__).resolve().parents[1];fixture=root/'verification/stage2_continuous_latch_exact.json'
+tests/test_guard_preview_controller_rollout.py:92:    event=json.loads(fixture.read_text());snapshot=json.loads((root/'verification/stage2_continuous_morai_stop_2.json').read_text())['messages']
+tests/test_guard_preview_controller_rollout.py:94:    trace=[json.loads(line) for line in (root/'verification/stage2_continuous_morai.jsonl').open()]
+tests/test_guard_preview_controller_rollout.py:96:    paths=[json.loads(line) for line in (root/'verification/stage2_continuous_morai_paths.jsonl').open()]
+tests/test_offroad_comfort_filter.py:287:    paths = [root/'verification/road_wall_readonly_audit_20261101.json',
+tests/test_offroad_comfort_filter.py:288:             root/'verification/corner_acceleration_response2_20261101_inputs.jsonl',
+tests/test_offroad_comfort_filter.py:289:             root/'verification/corner_acceleration_response2_20261101.jsonl']
+tests/test_guard_controller_preview.py:24:SNAPSHOT=ROOT/'verification/corner3_guard_deadlock.json'
+tests/test_recorded_corner_crop.py:15:CAPTURE=ROOT/'verification/direct_follow30_morai_stop_3.json'
+tests/test_offroad_comfort_adapter.py:241:    files=[ROOT/'verification/road_wall_readonly_audit_20261101.json',
+tests/test_offroad_comfort_adapter.py:242:        ROOT/'verification/corner_acceleration_response2_20261101_inputs.jsonl',
+tests/test_offroad_comfort_adapter.py:243:        ROOT/'verification/corner_acceleration_response2_20261101.jsonl']
+tests/test_corner3_replay.py:18:EVIDENCE=ROOT/'verification/current_candidate3_evidence.json'
+tests/test_corner3_replay.py:19:CAPTURE=ROOT/'verification/current_candidate3_red.json'
+tests/test_blocked_global_avoidance_priority.py:88:    capture=ROOT/'verification/stage2_recovered_morai_stop_0.json'
+tests/test_short_terminal_committed_path.py:100:    capture = root/'verification/corner_hold_resume_20261101_stop_2.json'
+tests/test_short_terminal_committed_path.py:101:    inputs = root/'verification/corner_hold_resume_20261101_inputs.jsonl'
+tests/test_motion_gap_recovery.py:18:    path=Path(__file__).resolve().parents[1]/'verification/cruise30_morai_final.jsonl'
+tests/test_corner_control_60.py:22:    record=np.load(ROOT/'verification/corner_control_60_20261108/recorded_corner.npz')
+tests/test_rejected_proposal_entry_hold.py:67:    path=ROOT/f'verification/stage2_continuous_morai_stop_{index}.json'
+tests/test_global_corner_reacquire.py:21:    m=json.loads((ROOT/'verification/corner_exit_reacquire_20261108/scene.json').read_text());s=m['/vehicle/state'];p=s['pose']['position']
+tests/test_tracking_curvature_speed_profile.py:61:    path=Path(__file__).resolve().parents[1]/'verification/stage2_avoidance_after_stop_morai_paths.jsonl'
+tests/test_pursuit_geometry.py:90:    path=Path(__file__).resolve().parents[1]/'verification/current_candidate3_evidence.json'
+tests/test_recorded_smooth_prefix.py:20:SNAPSHOT=ROOT/'verification/smooth_corner_after_stop_7.json'
+tests/test_recorded_smooth_prefix.py:113:    snapshot=ROOT/f'verification/smooth_corner_after_stop_{capture}.json'
+tests/test_recorded_smooth_prefix.py:150:        scene=load_scene(ROOT/f'verification/smooth_corner_after_stop_{capture}.json')
+tests/test_recorded_smooth_prefix.py:168:    scene=load_scene(ROOT/'verification/smooth_corner_after_stop_1.json');record=records[1]
+tests/test_parking_entry.py:140:    directory=Path(__file__).resolve().parents[1]/'verification/auto_parking'
+tests/test_latch_interval_evidence.py:42:    path=Path(__file__).resolve().parents[1]/'verification/steering30_latch_exact.json'
+tests/test_swept_rejoin.py:85:    root=Path(__file__).resolve().parents[1];p=root/'verification/final_obstacle_recorded_snapshot_20261101.json'
+tests/test_mission_monitor_startup.py:29:    capture=ROOT/'verification/steering30_morai.jsonl'
+tests/test_checked_collision_prefix.py:111:    snapshot = root/'verification/corner_hold_fullapproach1_20261101_stop_0.json'
+tests/test_checked_collision_prefix.py:112:    inputs = root/'verification/corner_hold_fullapproach1_20261101_inputs.jsonl'
+tests/test_checked_collision_prefix.py:282:    capture = root/'verification/corner_prefix_fullapproach2_20261101_stop_0.json'
+tests/test_checked_collision_prefix.py:283:    inputs = root/'verification/corner_prefix_fullapproach2_20261101_inputs.jsonl'

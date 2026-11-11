@@ -1,0 +1,20 @@
+{
+  "route_stamps": [
+    [],
+    [
+      1794318795,
+      199969739
+    ]
+  ],
+  "merge_zone_samples": 1558,
+  "merge_zone_input_reasons": {
+    "None": 1558
+  },
+  "blocked_local_statuses": {
+    "BLOCKED: Canonical obstacle input stale": 4,
+    "BLOCKED: MERGE: NO_VALIDATED_RAMP_WAIT_PATH": 1220
+  },
+  "maximum_reported_actor_count": 5,
+  "actual_stop_free": false,
+  "version": "143 tests / before time-growing forecast correction"
+}

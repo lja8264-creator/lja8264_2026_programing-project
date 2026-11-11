@@ -1,0 +1,23 @@
+{
+  "real_morai": true,
+  "finished": false,
+  "reason": "INITIAL_START_BLOCKED_TEST_INTERRUPTED_AFTER_DIAGNOSIS",
+  "active_seen": false,
+  "elapsed_s": 131.68471316800014,
+  "final_pose": [
+    176.21124267578125,
+    1605.0677490234375,
+    -0.5998049304538347,
+    -4.9406878588342806e-08
+  ],
+  "last_observed_execution": {
+    "active_path_valid": false,
+    "search_status": "BLOCKED: NO_EXECUTABLE_PATH: OUTSIDE_MAPPED_ROAD",
+    "retained_while_replanning": false,
+    "reason": "BLOCKED: NO_EXECUTABLE_PATH: OUTSIDE_MAPPED_ROAD",
+    "processing_ms": 0.20311299977038288
+  },
+  "original_stream": "audit_morai_bias.jsonl",
+  "exact_snapshot": "path_audit_junction_live.json",
+  "manual_summary": true
+}

@@ -1,0 +1,34 @@
+........................................................................ [ 23%]
+........................................................................ [ 46%]
+...........................................................F............ [ 69%]
+........................................................................ [ 92%]
+........................                                                 [100%]
+=================================== FAILURES ===================================
+__ test_raw_scan_support_can_associate_after_execution_serialization_drops_it __
+
+coordinator = <morai_merge.coordinator.MergeCoordinator object at 0x7add6493c260>
+
+    def test_raw_scan_support_can_associate_after_execution_serialization_drops_it(coordinator):
+        from types import SimpleNamespace
+        from morai_common.occupancy import decode_occupancy
+        from morai_navigation.planning_occupancy import occupancy_message
+        from morai_merge.simulator_objects import parse_objects,simulator_scene,fuse_gap_objects
+        from vehicle_state_interface_msgs.msg import LidarObstacles
+        from test_merge_node import stamp
+        from test_simulator_objects import packet
+        n=coordinator
+        support=np.array([[39.,-.7,0.],[41.,-.7,1.],[41.,.7,1.],[39.,.7,0.]])
+        raw=dict(id=17,source_id=17,center=np.array([40.,0.,.5]),size=np.array([2.,1.4,1.]),
+                 yaw=0.,velocity=np.zeros(2),extra_padding=1.,support=support)
+        msg=occupancy_message([raw],stamp(1000.),n.frame,1,1000.)
+>       assert not msg.objects[0].observed_points
+E       assert not [geometry_msgs.msg.Point(x=39.0, y=-0.7, z=0.0), geometry_msgs.msg.Point(x=41.0, y=-0.7, z=1.0), geometry_msgs.msg.Point(x=41.0, y=0.7, z=1.0), geometry_msgs.msg.Point(x=39.0, y=0.7, z=0.0)]
+E        +  where [geometry_msgs.msg.Point(x=39.0, y=-0.7, z=0.0), geometry_msgs.msg.Point(x=41.0, y=-0.7, z=1.0), geometry_msgs.msg.Point(x=41.0, y=0.7, z=1.0), geometry_msgs.msg.Point(x=39.0, y=0.7, z=0.0)] = vehicle_state_interface_msgs.msg.TrackedObstacle(id=0, source_id=17, pose=geometry_msgs.msg.Pose(position=geometry_msg...rn_rate_rps=0.0, motion_verified=False, partial_observation=False, structure=False, surface_only=False, coasting=False).observed_points
+
+src/morai_merge/test/test_rolling_wait.py:135: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794336538.222474948] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+[INFO] [1794336538.229395923] [merge_advisor]: Merge candidate mux enabled; final authority remains local_path_executor
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_rolling_wait.py::test_raw_scan_support_can_associate_after_execution_serialization_drops_it
+1 failed, 311 passed in 57.04s

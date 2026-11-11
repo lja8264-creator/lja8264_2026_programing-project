@@ -1,0 +1,12 @@
+{
+  "package": "morai_merge",
+  "existing_source_settings_launchers_modified": false,
+  "tests_passed": 39,
+  "package_build": "passed",
+  "isolated_ros_domain": 188,
+  "publishes_vehicle_or_existing_planner_commands": false,
+  "live_control_integration": false,
+  "requires_fresh_target_lane_coverage": true,
+  "actual_vehicle_merge_verified": false,
+  "current_katri_merge_sections": 1
+}

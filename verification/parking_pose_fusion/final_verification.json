@@ -1,0 +1,193 @@
+{
+  "created_utc": "2026-11-05T10:59:23.885614+00:00",
+  "scope": "Camera-only marking geometry stability; source-time vehicle-pose alignment; no automatic driving",
+  "sensor_file": "/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/SaveFile/Sensor/26.R1.H3/SensorInfo_2016_Hyundai_Ioniq.json",
+  "sensor_sha256": "e7426cf837032a7375d2cf02ba5efb3e067fb5f47d25e92c59928d14a46dfd9f",
+  "sensor_mounts_changed": false,
+  "excluded_camera_ids": [
+    5
+  ],
+  "ground_plane": [
+    0.0,
+    0.0,
+    -0.4
+  ],
+  "ground_plane_source": "CONFIGURED_REFERENCE_NOT_LIVE_MEASUREMENT",
+  "tests": {
+    "passed": 217,
+    "failed": 0,
+    "ros_domain": 189,
+    "duration_sec": 29.78,
+    "scope": "Pose fusion, source timing and ownership, perception/tracking/temporal, parking mission and trajectory regressions, state delivery, camera display"
+  },
+  "real_recording_replays": [
+    {
+      "report": "verification/parking_pose_fusion/release_verified/report.json",
+      "recording": "verification/parking_pose_fusion/native_drive_1",
+      "processed_frames": 449,
+      "confirmed_observations": 15,
+      "distinct_confirmed_input_frames": 15,
+      "rejected_pose_inputs": {},
+      "tracks": [
+        {
+          "camera": "left",
+          "id": 5,
+          "confirmed_observations": 2,
+          "time_span_sec": 0.39100003242492676,
+          "estimated_centre_jitter_p95_m": 0.017180638331067078,
+          "verified_open_observations": 0
+        },
+        {
+          "camera": "left",
+          "id": 23,
+          "confirmed_observations": 11,
+          "time_span_sec": 3.3929998874664307,
+          "estimated_centre_jitter_p95_m": 0.010112055576054827,
+          "verified_open_observations": 0
+        },
+        {
+          "camera": "left",
+          "id": 28,
+          "confirmed_observations": 2,
+          "time_span_sec": 0.315000057220459,
+          "estimated_centre_jitter_p95_m": 0.019864322021100615,
+          "verified_open_observations": 0
+        }
+      ],
+      "object_detector": true
+    },
+    {
+      "report": "verification/parking_pose_fusion/second_drive_release/report.json",
+      "recording": "verification/parking_pose_fusion/native_drive_final_live",
+      "processed_frames": 357,
+      "confirmed_observations": 74,
+      "distinct_confirmed_input_frames": 61,
+      "rejected_pose_inputs": {
+        "WAIT_BRACKETED_SOURCE_POSE": 1
+      },
+      "tracks": [
+        {
+          "camera": "left",
+          "id": 13,
+          "confirmed_observations": 3,
+          "time_span_sec": 0.7209999561309814,
+          "estimated_centre_jitter_p95_m": 0.0033494582816795656,
+          "verified_open_observations": 3
+        },
+        {
+          "camera": "left",
+          "id": 12,
+          "confirmed_observations": 3,
+          "time_span_sec": 0.7150001525878906,
+          "estimated_centre_jitter_p95_m": 0.0072864912961452515,
+          "verified_open_observations": 0
+        },
+        {
+          "camera": "left",
+          "id": 11,
+          "confirmed_observations": 1,
+          "time_span_sec": 0.0,
+          "estimated_centre_jitter_p95_m": 0.0,
+          "verified_open_observations": 0
+        },
+        {
+          "camera": "left",
+          "id": 29,
+          "confirmed_observations": 2,
+          "time_span_sec": 0.3940000534057617,
+          "estimated_centre_jitter_p95_m": 0.0,
+          "verified_open_observations": 0
+        },
+        {
+          "camera": "left",
+          "id": 43,
+          "confirmed_observations": 2,
+          "time_span_sec": 0.37199997901916504,
+          "estimated_centre_jitter_p95_m": 1.099120794378905e-15,
+          "verified_open_observations": 0
+        },
+        {
+          "camera": "left",
+          "id": 57,
+          "confirmed_observations": 20,
+          "time_span_sec": 7.58299994468689,
+          "estimated_centre_jitter_p95_m": 0.031124962339497988,
+          "verified_open_observations": 0
+        },
+        {
+          "camera": "left",
+          "id": 59,
+          "confirmed_observations": 16,
+          "time_span_sec": 5.184000015258789,
+          "estimated_centre_jitter_p95_m": 0.006124063304951925,
+          "verified_open_observations": 0
+        },
+        {
+          "camera": "left",
+          "id": 56,
+          "confirmed_observations": 1,
+          "time_span_sec": 0.0,
+          "estimated_centre_jitter_p95_m": 0.0,
+          "verified_open_observations": 0
+        },
+        {
+          "camera": "left",
+          "id": 62,
+          "confirmed_observations": 26,
+          "time_span_sec": 7.9599997997283936,
+          "estimated_centre_jitter_p95_m": 0.030871800258464404,
+          "verified_open_observations": 0
+        }
+      ],
+      "object_detector": true
+    }
+  ],
+  "live_final_health": {
+    "recording": "verification/parking_pose_fusion/native_final_health",
+    "duration_sec": 20.02892809200057,
+    "source_poses": 936,
+    "detector_snapshots": 170,
+    "camera_status_counts": {
+      "LIVE": 680
+    },
+    "source_pose_age_median_sec": 0.015179276466369629,
+    "source_pose_age_p95_sec": 0.03283437490463256,
+    "source_pose_age_p99_sec": 0.0388863468170166,
+    "position_span_m": [
+      1.9073486328125e-06,
+      0.000244140625,
+      2.980232238769531e-07
+    ],
+    "note": "Stationary outside lot; verifies live timing and input reception, not a new moving-lot recognition trial",
+    "live_new_fused": 0
+  },
+  "active_launcher": "run_parking_recognition.sh --exclude-camera-id 5 --focus-camera left --output-dir verification/parking_pose_fusion/live_final",
+  "active_output": "verification/parking_pose_fusion/live_final",
+  "vehicle_commands_sent": false,
+  "limits": [
+    "Centre jitter is stability of estimated world geometry, not surveyed absolute accuracy",
+    "A U-shaped bay was verified from real recorded frames; this does not prove all partial markings are parking bays",
+    "One second-drive leading image lacked bracketed source poses and was rejected without extrapolation",
+    "Current final live probe is stationary; moving-lot evidence comes from actual previously recorded source-time image/pose pairs",
+    "Whole automatic-parking completion after this perception update was not tested",
+    "VISUALLY_CLEAR is detector-based; unseen interiors remain UNKNOWN"
+  ],
+  "source_sha256": {
+    "src/morai_common/morai_common/udp_timing.py": "52054c628e1778cd9112db4b5674d28347d623d7d674e463c81121f13097b2d1",
+    "src/morai_camera/morai_camera/lane_core.py": "fc1a8380b07daf08ab22eb2998ec05ba1d804a8ec3f4747946496c146756f2e1",
+    "tools/parking_camera_viewer.py": "7ba8a32ee4a6f74d2e6ed0342142329fc4201f28c2cf11672b1668881e193665",
+    "src/morai_vehicle_interface/morai_vehicle_interface/vehicle_state_publisher.py": "f1884bd95e30d83123e5d67ecf93834fd0c992dffab4673053091a1750f1aaf6",
+    "src/morai_camera/morai_camera/parking_pose_fusion.py": "5c513980ad5f0cac945c14b527a9325ca7c1a8d86a1eb8832a113ca415b0c17c",
+    "src/morai_camera/morai_camera/parking_core.py": "0c28b4401bc6b3c08e10fa992ad57b2d7d2a15f6d9f6588e7e0af1c0346b541a",
+    "src/morai_camera/morai_camera/parking_tracking.py": "a917a732211326ea14fc8ff585d541e722bb88cddc01eca75ee963e692fa12b6",
+    "src/morai_camera/morai_camera/parking_temporal.py": "113e2fcce17cce473110a762741438c8b369fc17b24ff74d701c8a43b319005b",
+    "src/morai_camera/morai_camera/parking_detector.py": "9e3f429442a67cc78a42871bbc0f59c547fb1d68536e27b9d8fea71cde03d913",
+    "tools/parking_pose_owner.py": "d6ae25fa8ce0e5a7d24a633a498dc247775c61e3dcef3587ced9ce83f9e92438",
+    "run_parking_recognition.sh": "0d1cdf5366117abaf0a33ee72b88f51317aaa9e0739c318433fdcaff78d8fb33",
+    "run_navigation.sh": "c2f576a119c526784475f7b2d29f0a793a7b7edd6835fec31188fe07d0923cf8",
+    "run_map_obstacles.sh": "bb8be51fbfaf53593d24e3999acf79b690c3f4f0cf65a7574a32db01bbda0598",
+    "tools/run_auto_parking.py": "855c5e33a9dfb6b8f330e65ec9053fc0882b1b7776f94424e9488ec43f74bc85",
+    "tools/record_parking_fusion.py": "c6c398bd897cce945a36d09c557c99c9fa84406833a66e3e5467d844e62e0b38",
+    "tools/replay_parking_fusion.py": "41adccf1ed52f95f9ca89651442ad0fa094957410555eb725885fb5ac61bd375"
+  }
+}

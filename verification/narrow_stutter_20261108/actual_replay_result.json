@@ -1,0 +1,22 @@
+{
+  "recorded_at": 1794139707.6354136,
+  "observed_replay_revocations": 4,
+  "recorded_event_regression": "16 passed",
+  "final_selected_regression": "137 passed in 49.81s",
+  "build": "2 packages finished in 12.9s",
+  "runtime": {
+    "owner": 283745,
+    "children": {
+      "local_path_executor": 284838,
+      "lattice_route_planner": 284839
+    }
+  },
+  "live_same_section_after_latest_fix": "NOT_YET_VERIFIED",
+  "latest_observation": "WAIT ROUTE; stationary at x=19.087, y=1025.744; awaiting user reposition and route",
+  "changes": [
+    "Shared checked narrow prefix in planner and executor",
+    "Finite-path braking in entry rollout",
+    "Retain only independently validated prefix",
+    "Curve preview checks actual capped speed and consistent static/dynamic margins"
+  ]
+}

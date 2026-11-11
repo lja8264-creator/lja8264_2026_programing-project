@@ -1,0 +1,38 @@
+{
+  "implementation": "route-bound committed merge reference update",
+  "tests": {
+    "passed": 332,
+    "log": "all_tests.txt"
+  },
+  "build": {
+    "packages": [
+      "morai_navigation",
+      "morai_merge",
+      "morai_bringup"
+    ],
+    "success": true,
+    "log": "build.txt"
+  },
+  "runtime_applied": true,
+  "runtime_parameters": {
+    "merge_advisor": true,
+    "lattice_inspector": true,
+    "local_path_executor": true
+  },
+  "live_merge_verified": true,
+  "live_blocker": null,
+  "preserved": [
+    "original destination",
+    "committed curve geometry",
+    "PID settings",
+    "Pure Pursuit settings",
+    "emergency braking settings"
+  ],
+  "reference_topics": [
+    "/planning/committed_reference",
+    "/planning/active_global_reference"
+  ],
+  "route_republished_during_reference_update": false,
+  "live_verification": "live_verification.json",
+  "remaining_limitation": "Existing collision-braking-prefix briefly reduced target speed; it did not stop the vehicle. PID/controller/emergency settings unchanged."
+}

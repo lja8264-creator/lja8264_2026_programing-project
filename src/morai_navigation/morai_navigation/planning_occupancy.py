@@ -28,7 +28,8 @@ def inherit_source_metadata(objects,message):
             raise ValueError('Invalid canonical metadata')
         result.append(dict(obj,source_velocity=velocity,source_motion_verified=bool(item.motion_verified),
             source_uncertainty_m=uncertainty,coasting=bool(item.coasting),structure=bool(item.structure),
-            partial=bool(item.partial_observation),surface_only=bool(item.surface_only)))
+            partial=bool(item.partial_observation),surface_only=bool(item.surface_only),
+            support=np.array([[p.x,p.y,p.z]for p in item.observed_points],float).reshape(-1,3)))
     return result
 
 
@@ -54,5 +55,11 @@ def occupancy_message(objects,stamp,frame,map_id,now):
         item.velocity_uncertainty_mps=rate;item.turn_rate_rps=turn
         seen=obj.get('last_observed');item.last_observed_stamp=stamp if seen is None or abs(seen-stamp_seconds(stamp))<1e-6 else Time(seconds=float(seen)).to_msg()
         item.occupied_footprint=[Point(x=float(x),y=float(y)) for x,y in polygon]
+        support=obj.get('support')
+        if support is not None:
+            support=np.asarray(support,float)
+            if support.ndim!=2 or support.shape[1]!=3 or not np.isfinite(support).all():
+                raise ValueError('Invalid measured occupancy support')
+            item.observed_points=[Point(x=float(x),y=float(y),z=float(z))for x,y,z in support]
         msg.objects.append(item)
     return msg

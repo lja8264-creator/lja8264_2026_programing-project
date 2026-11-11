@@ -8,8 +8,10 @@ from copy import deepcopy
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
+from rclpy.qos import QoSProfile,DurabilityPolicy,ReliabilityPolicy
 import numpy as np
 from nav_msgs.msg import Path as RosPath
+from geometry_msgs.msg import PoseStamped
 from std_msgs.msg import String
 from vehicle_state_interface_msgs.msg import LocalPlan,TrackedObstacles,CmdAndPoseVel
 from tf2_ros import TransformException
@@ -32,6 +34,8 @@ from .moving_guard_profile import build_guard_profile
 from .checked_collision_prefix import checked_collision_prefix,checked_forward_remainder
 from .return_confirmation import ReturnConfirmation
 from .telemetry_motion import telemetry_repositioned
+from morai_common.road_speed import RoadSpeedClient
+from .committed_reference import ReferenceInbox,decode_reference,route_key
 
 
 def guard_profile_payload(geometry,preview,deceleration):
@@ -57,11 +61,15 @@ class LatticeRoutePlanner(LatticeInspector):
         super().__init__(input_mailbox=LatestInputs())
         self.advisory_only=False;self.selector=None;self.telemetry_state=None;self.pose_recovery_stamp=None
         self.cfg.cruise_mps=parameter(self,'max_speed_kmh',30.)/3.6
+        self.road_speed=RoadSpeedClient(self,self.cfg.cruise_mps*3.6)
+        self.normal_sampling=(self.cfg.step,self.cfg.maximum_horizon_m,self.cfg.minimum_horizon_m)
         self.allow_adjacent=parameter(self,'allow_lane_changes',True)
         self.road_geometry_cache_enabled=parameter(self,'road_geometry_cache_enabled',False)
         self.maneuver_speed=parameter(self,'maneuver_speed_kmh',10.)
         self.turn_settings=TurnSettings(**{k:parameter(self,'turn_'+k,v) for k,v in TurnSettings().__dict__.items()})
         self.turn_executor=ThreadPoolExecutor(max_workers=1,thread_name_prefix='mgeo_turn_fit') if parameter(self,'turn_async_enabled',True) else None
+        self.return_executor=(ThreadPoolExecutor(max_workers=1,thread_name_prefix='world_return')
+            if self.cfg.smooth_global_return_enabled else None)
         self.maneuver_settings=ManeuverSettings(**{k:parameter(self,'return_'+k,v) for k,v in ManeuverSettings().__dict__.items()})
         self.guard_preview_enabled=parameter(self,'guard_preview_enabled',True)
         self.collision_prefix_enabled=parameter(self,'collision_prefix_enabled',False)
@@ -81,7 +89,6 @@ class LatticeRoutePlanner(LatticeInspector):
         if self.return_monitor is not None:
             self.return_group=MutuallyExclusiveCallbackGroup()
             self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.on_return_state,1,callback_group=self.return_group)
-            from rclpy.qos import QoSProfile,ReliabilityPolicy
             self.create_subscription(TrackedObstacles,'/safety/current_obstacles',self.on_return_objects,
                 QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT),callback_group=self.return_group)
             self.create_timer(.05,self.confirm_return_scan,callback_group=self.return_group)
@@ -142,7 +149,90 @@ class LatticeRoutePlanner(LatticeInspector):
         self.global_seed_context=None;self.global_seed_status='DISABLED' if self.global_seed_path is None else 'WAIT_ROUTE'
         self.global_seed_last_save=0.
         self.global_seed_writer=None;self.global_seed_save=None
+        self.committed_reference_enabled=parameter(self,'committed_reference_enabled',False)
+        self.reference_inbox=ReferenceInbox();self.reference_revision=0;self.reference_id=None
+        self.reference_update_reason='ORIGINAL_ROUTE'
+        latch=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.active_reference_pub=self.create_publisher(RosPath,'/planning/active_global_reference',latch)
+        self.reference_status_pub=self.create_publisher(String,'/planning/committed_reference_planner_status',latch)
+        if self.committed_reference_enabled:
+            self.create_subscription(String,'/planning/committed_reference',self.reference_inbox.put,latch,
+                callback_group=self.input_group)
         self.get_logger().info('Executable global/local route planning: command output is ONLY path_tracker -> command bridge')
+
+    def tick(self):
+        self.drain_inputs()
+        self.consume_committed_reference()
+        if not self.road_speed.enabled:return super().tick()
+        self.cfg.cruise_mps=self.road_speed.speed(self.state)/3.6
+        self.cfg.highway_mode=self.road_speed.highway
+        self.cfg.step=.5 if self.road_speed.highway else self.normal_sampling[0]
+        self.cfg.maximum_horizon_m=450. if self.road_speed.highway else self.normal_sampling[1]
+        self.cfg.minimum_horizon_m=450. if self.road_speed.highway else self.normal_sampling[2]
+        if self.selector is not None:
+            for field in ('cruise_mps','highway_mode','step','maximum_horizon_m','minimum_horizon_m'):
+                setattr(self.selector.cfg,field,getattr(self.cfg,field))
+        super().tick()
+
+    def reference_status(self,state,plan=None,reason=None):
+        data=dict(state=state,route=route_key(self.route)if self.route else None,
+            reference_id=self.reference_id,generation=self.reference_revision,
+            stamp=self.get_clock().now().nanoseconds/1e9,reason=reason)
+        if plan is not None:data['plan_stamp']=[plan.header.stamp.sec,plan.header.stamp.nanosec]
+        self.reference_status_pub.publish(String(data=json.dumps(data,allow_nan=False)))
+
+    def publish_active_reference(self):
+        path=RosPath();path.header.frame_id=self.frame;path.header.stamp=self.get_clock().now().to_msg()
+        if self.reference is not None:
+            yaw=np.unwrap(np.arctan2(np.gradient(self.reference[:,1]),np.gradient(self.reference[:,0])))
+            for xy,angle in zip(self.reference,yaw):
+                p=PoseStamped();p.header=path.header;p.pose.position.x=float(xy[0]);p.pose.position.y=float(xy[1])
+                p.pose.orientation.z=math.sin(angle/2);p.pose.orientation.w=math.cos(angle/2);path.poses.append(p)
+        self.active_reference_pub.publish(path)
+
+    def consume_committed_reference(self):
+        if not self.committed_reference_enabled or self.route is None or self.selector is None:return
+        raw=self.reference_inbox.peek()
+        if raw is None:return
+        try:
+            data=decode_reference(raw,self.route,self.selector.road,self.cfg,
+                self.get_clock().now().nanoseconds/1e9,minimum_stamp=self.pose_recovery_stamp or 0.)
+            if data['generation']<=self.reference_revision:
+                self.reference_inbox.discard(raw);return
+            replacement=self.new_selector(data['xy'],self.selector.road)
+            if self.selector.turn_job is not None:self.selector.turn_job.close()
+            if self.selector.smooth_return_job is not None:self.selector.smooth_return_job.close()
+            if self.return_monitor is not None:self.return_monitor.clear()
+            self.reference=data['xy'];self.route_links=tuple(data['links']);self.selector=replacement
+            self.previous=None;self.progress=None;self.last_pose=None;self.selection_context=None
+            self.global_seed_context=None
+            self.reference_revision=data['generation'];self.reference_id=data['id']
+            self.reference_update_reason='COMMITTED_MERGE_REFERENCE'
+            self.publish_active_reference();self.reference_status('APPLIED')
+        except ValueError as error:
+            if str(error)=='REFERENCE_ROUTE_MISMATCH':return
+            self.reference_update_reason=str(error);self.reference_status('REJECTED',reason=str(error))
+        self.reference_inbox.discard(raw)
+
+    def new_selector(self,reference,road):
+        selector=LocalRouteSelector(reference,road,self.cfg,self.maneuver_speed,self.turn_settings,self.maneuver_settings,
+            self.turn_executor,(self.guard_preview_settings.reaction_s+self.obstacle_timeout,self.guard_preview_settings.planning_deceleration),
+            fixed_cruise_speed=self.cfg.fixed_cruise_speed,enable_global_geometry_seed=self.global_seed_path is not None,
+            avoidance_distance_enabled=self.avoidance_distance_enabled,avoidance_trigger_min_m=self.avoidance_trigger_min_m,
+            prioritize_global_return=self.prioritize_global_return,smooth_avoidance_enabled=self.smooth_avoidance_enabled,
+            swept_rejoin_enabled=self.swept_rejoin_enabled,early_avoidance_search_enabled=self.early_avoidance_search_enabled,
+            cruise_lane_change_enabled=self.cruise_lane_change_enabled,continuous_return_enabled=self.continuous_return_enabled,
+            immediate_safe_return_enabled=self.immediate_safe_return_enabled,obstacle_follow_gap_m=self.obstacle_follow_gap_m,
+            return_executor=self.return_executor)
+        selector.external_return_confirmation=self.return_monitor
+        return selector
+
+    def choose_reference(self,pose,horizon):
+        reference,links,source,progress,metadata=super().choose_reference(pose,horizon)
+        if self.reference_id is not None and source=='GLOBAL_PATH':
+            metadata=dict(metadata,basis='COMMITTED_MERGE_REFERENCE',reference_id=self.reference_id,
+                generation=self.reference_revision)
+        return reference,links,source,progress,metadata
 
     def on_guard_feedback(self,msg):
         try:
@@ -223,6 +313,7 @@ class LatticeRoutePlanner(LatticeInspector):
         except (ValueError,KeyError,IndexError):self.return_monitor.invalidate(now)
 
     def on_route(self,msg):
+        self.reference_revision=0;self.reference_id=None;self.reference_update_reason='ORIGINAL_ROUTE'
         self.pose_recovery_stamp=None
         if getattr(self,'return_monitor',None) is not None:self.return_monitor.clear()
         previous_seed=None
@@ -232,6 +323,7 @@ class LatticeRoutePlanner(LatticeInspector):
             previous_seed=dict(context=self.global_seed_context,xy=self.selector.active['xy'].copy(),
                                yaw=self.selector.active['yaw'].copy())
         if self.selector is not None and self.selector.turn_job is not None:self.selector.turn_job.close()
+        if self.selector is not None and self.selector.smooth_return_job is not None:self.selector.smooth_return_job.close()
         super().on_route(msg);self.selector=None
         self.selection_previous_path='NONE'
         self.global_seed_context=None
@@ -239,18 +331,7 @@ class LatticeRoutePlanner(LatticeInspector):
             try:
                 road=LatticeRoad(self.map_rows,self.route_links,self.allow_adjacent,
                                  cache_static_geometry=self.road_geometry_cache_enabled)
-                self.selector=LocalRouteSelector(self.reference,road,self.cfg,self.maneuver_speed,self.turn_settings,self.maneuver_settings,
-                    self.turn_executor,(self.guard_preview_settings.reaction_s+self.obstacle_timeout,self.guard_preview_settings.planning_deceleration),
-                    fixed_cruise_speed=self.cfg.fixed_cruise_speed,enable_global_geometry_seed=self.global_seed_path is not None,
-                    avoidance_distance_enabled=self.avoidance_distance_enabled,avoidance_trigger_min_m=self.avoidance_trigger_min_m,
-                    prioritize_global_return=self.prioritize_global_return,smooth_avoidance_enabled=self.smooth_avoidance_enabled,
-                    swept_rejoin_enabled=self.swept_rejoin_enabled,
-                    early_avoidance_search_enabled=getattr(self,'early_avoidance_search_enabled',False),
-                    cruise_lane_change_enabled=getattr(self,'cruise_lane_change_enabled',False),
-                    continuous_return_enabled=getattr(self,'continuous_return_enabled',False),
-                    immediate_safe_return_enabled=getattr(self,'immediate_safe_return_enabled',False),
-                    obstacle_follow_gap_m=getattr(self,'obstacle_follow_gap_m',0.))
-                self.selector.external_return_confirmation=getattr(self,'return_monitor',None)
+                self.selector=self.new_selector(self.reference,road)
             except (ValueError,KeyError) as error:self.route_error='Road geometry: '+str(error)
             if self.selector is not None and self.global_seed_path is not None:
                 try:
@@ -262,6 +343,7 @@ class LatticeRoutePlanner(LatticeInspector):
                     if seed is not None:self.selector.set_global_geometry_seed(seed,self.global_seed_context)
                 except (ValueError,TypeError,KeyError,OSError) as error:
                     self.global_seed_status='SEED_IGNORED: '+str(error)
+        self.publish_active_reference()
 
     def save_global_geometry_seed(self,execution,msg):
         """Save only timeless geometry, after the checked path was published.
@@ -530,6 +612,7 @@ class LatticeRoutePlanner(LatticeInspector):
             planner_stop_requested=bool(msg.blocked or finished),
             planner_stop_source='lattice_route_planner' if msg.blocked or finished else None,
             target_speed_mps=float(msg.target_speed_mps),active_path_valid=bool(msg.valid and not msg.blocked),
+            committed_reference_id=self.reference_id,committed_reference_generation=self.reference_revision,
             selection_transition=bool(tracking!='NONE' and tracking!=previous),previous_tracking_path=previous,
             state_stamp_s=stamp_seconds(self.state.header.stamp) if self.state is not None else None,
             obstacle_stamp_s=stamp_seconds(msg.obstacle_stamp),published_at_s=stamp_seconds(msg.header.stamp),
@@ -545,11 +628,16 @@ class LatticeRoutePlanner(LatticeInspector):
                 guard_preview_ms=preview.get('processing_ms') if preview else None) if result is not None else None,
             priority_global_return=result.get('priority_global_return') if result is not None else None,
             swept_global_rejoin=result.get('swept_global_rejoin') if result is not None else None,
+            smooth_global_return=result.get('smooth_global_return') if result is not None else None,
+            avoidance_continuation=result.get('avoidance_continuation') if result is not None else None,
             unexecuted_avoidance=result.get('unexecuted_avoidance') if result is not None else None,
             return_guard_pass_station_m=self.selector.pass_station if self.selector is not None else None,
             fsm_stop_input=None,fsm_connection='Traffic-light constraints are enforced downstream by path_tracker when traffic_light_fsm_enabled; this planner does not grant a signal permission')
         if tracking!='NONE':self.selection_previous_path=tracking
         self.selection_pub.publish(String(data=json.dumps(trace,allow_nan=False)))
+        if self.reference_id is not None:
+            self.reference_status('READY'if msg.valid and not msg.blocked else 'WAIT_VALID_PLAN',plan=msg,
+                reason=execution.get('reason'))
         if time.monotonic()-self.selection_last_log>=self.selection_log_period:
             log_keys=('tracking_path','execution_state','selection_reason','advisory_red_count',
                       'selected_index','planner_stop_requested','target_speed_mps','active_path_valid')
@@ -573,7 +661,9 @@ class LatticeRoutePlanner(LatticeInspector):
 
     def destroy_node(self):
         if self.selector is not None and self.selector.turn_job is not None:self.selector.turn_job.close()
+        if self.selector is not None and self.selector.smooth_return_job is not None:self.selector.smooth_return_job.close()
         if self.turn_executor is not None:self.turn_executor.shutdown(wait=False,cancel_futures=True)
+        if self.return_executor is not None:self.return_executor.shutdown(wait=False,cancel_futures=True)
         if self.global_seed_writer is not None:self.global_seed_writer.shutdown(wait=False,cancel_futures=True)
         return super().destroy_node()
 

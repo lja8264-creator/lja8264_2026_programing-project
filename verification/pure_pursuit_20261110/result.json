@@ -1,0 +1,31 @@
+{
+  "changes": [
+    "Bounded 0.1s steering pose prediction anchored to observed route progress",
+    "Finite endpoint prediction clamp",
+    "Restore 1m/.4rad entry only for ordinary global tracking",
+    "Same pursuit prediction in planner preview"
+  ],
+  "cruise_kmh": 60,
+  "sharp_corner_target_kmh": 30,
+  "main_lattice_selection_preserved": true,
+  "build": "2 packages completed",
+  "planner_executor_regression": "35 passed",
+  "live_initial": "Active tracking observed, then preview target-behind rejection",
+  "live_endpoint_fix": {
+    "active_samples": 311,
+    "max_reported_cross_track_m": 0.2172327020421934,
+    "start": null,
+    "end": {
+      "stamp": 1794299193.5784483,
+      "x": 101.31036376953125,
+      "y": 1496.242431640625,
+      "yaw": -3.1103867972006807,
+      "speed_mps": 5.75139045715332,
+      "status": 1
+    },
+    "later_stop": "SAFETY: insufficient braking space; distinct from pursuit validation",
+    "validation": "Observed one turn to west; no claim of complete route validation"
+  },
+  "full_live_corner_passage": "One turn observed; later safety stop remains",
+  "tests": "190 passed; separate restored planner/executor 35 passed"
+}

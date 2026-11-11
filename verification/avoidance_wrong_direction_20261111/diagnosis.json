@@ -1,0 +1,18 @@
+{
+  "confirmed": {
+    "avoidance_direction": "right relative to northbound original route",
+    "selected_display_slots": [
+      1,
+      0
+    ],
+    "maximum_measured_route_distance_m": 3.3036377601818123,
+    "last_vehicle_heading_deg": 75.83,
+    "nearby_route_heading_deg": 83.14127924002513,
+    "stop_reason": "Canonical obstacle input invalid: MERGE_INPUT_UNAVAILABLE: Vehicle outside merge route",
+    "merge_advisor_route_departure_limit_m": 3.0,
+    "event_speed_kmh_max_after_avoidance_start": 21.78
+  },
+  "uncertain": "Execution path points, lookahead target and steering command at the event were not retained. Cannot distinguish an overly lateral selected curve from steering overshoot using periodic selection logs alone.",
+  "current_stack_running": false,
+  "code_modified": false
+}

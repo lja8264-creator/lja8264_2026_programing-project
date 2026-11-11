@@ -1,0 +1,23 @@
+{
+  "route_stamp": [
+    1794322523,
+    788154817
+  ],
+  "start_s": 1794323017.6219263,
+  "finish_s": 1794323044.240019,
+  "duration_s": 26.61809277534485,
+  "samples": 254,
+  "unintended_blocked_samples": 0,
+  "maximum_speed_kmh": 56.29386901855469,
+  "phases": {
+    "MERGING": 164,
+    "RETURNED_GLOBAL": 1,
+    "LATTICE": 89
+  },
+  "destination_arrival_confirmed": true,
+  "actual_three_metre_follow_verified": false,
+  "follow_lead_ids": [
+    null
+  ],
+  "limitation": "Mainline actors had left observation range before the repaired replay; 3 m following was not exercised."
+}

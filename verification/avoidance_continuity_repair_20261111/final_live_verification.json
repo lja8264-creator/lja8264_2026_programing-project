@@ -1,0 +1,52 @@
+{
+  "start": {
+    "at": 1794353792.1351116,
+    "position": [
+      136.56735229492188,
+      1349.446044921875
+    ],
+    "route_key": [
+      1794353717,
+      616839644
+    ],
+    "response": "ACTIVE: MGeo route following"
+  },
+  "route": {
+    "key": [
+      1794353717,
+      616839644
+    ],
+    "goal": [
+      136.95838858821648,
+      1452.654840580517
+    ]
+  },
+  "duration_s": 28.42483139038086,
+  "minimum_avoidance_speed_kmh": 14.29638385772705,
+  "maximum_avoidance_speed_kmh": 27.001169204711914,
+  "blocked_during_avoidance": [],
+  "smooth_return_seen": true,
+  "returned_to_global": true,
+  "final_local": {
+    "valid": true,
+    "blocked": true,
+    "status": "FINISHED",
+    "target_mps": 0.0,
+    "poses": 0,
+    "stamp": 1794353820.5307336
+  },
+  "final_state": {
+    "x": 137.02182006835938,
+    "y": 1452.130126953125,
+    "speed": -0.015439842310216691,
+    "stamp": 1794353820.5032725,
+    "yaw": 1.6563021735979617,
+    "global_distance_m": 0.06047838083931348
+  },
+  "final_controller": {
+    "message": "FINISHED",
+    "last_stop_reason": "FINISHED",
+    "fsm_stop_input": "CRUISE"
+  },
+  "samples": 270
+}

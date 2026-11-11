@@ -1,0 +1,227 @@
+{
+  "summary": {
+    "/vehicle/status": {
+      "count": 114,
+      "age_p50_p95_max": [
+        0.0010755062103271484,
+        0.04369859695434544,
+        0.2838253974914551
+      ],
+      "source_gap_p50_p95_max": [
+        0.10000801086425781,
+        0.1028404712677002,
+        0.10384082794189453
+      ]
+    },
+    "/localization/kinematic_state": {
+      "count": 103,
+      "age_p50_p95_max": [
+        0.005696773529052734,
+        0.014490938186645506,
+        0.27834558486938477
+      ],
+      "source_gap_p50_p95_max": [
+        0.1398770809173584,
+        0.19163167476654047,
+        0.20812487602233887
+      ]
+    },
+    "/localization/source_kinematic_state": {
+      "count": 103,
+      "age_p50_p95_max": [
+        0.0074579715728759766,
+        0.015101528167724606,
+        0.2793140411376953
+      ],
+      "source_gap_p50_p95_max": [
+        0.13949990272521973,
+        0.19175013303756708,
+        0.20799994468688965
+      ]
+    },
+    "/planning/execution_status": {
+      "count": 218,
+      "age_p50_p95_max": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "source_gap_p50_p95_max": [
+        0.04853630065917969,
+        0.07188615798950194,
+        0.3744029998779297
+      ]
+    },
+    "/planning/route": {
+      "count": 1,
+      "age_p50_p95_max": [
+        198.820086479187,
+        198.820086479187,
+        198.820086479187
+      ],
+      "source_gap_p50_p95_max": []
+    },
+    "/lidar/status": {
+      "count": 22,
+      "age_p50_p95_max": [
+        0.0007406473159790039,
+        0.010718226432800286,
+        0.250521183013916
+      ],
+      "source_gap_p50_p95_max": [
+        0.4999277591705322,
+        0.5008289813995361,
+        0.5009608268737793
+      ]
+    },
+    "/perception/lidar_obstacles": {
+      "count": 59,
+      "age_p50_p95_max": [
+        0.21295380592346191,
+        0.2677281856536865,
+        0.4328956604003906
+      ],
+      "source_gap_p50_p95_max": [
+        0.16012799739837646,
+        0.3083913326263428,
+        0.3275144100189209
+      ]
+    },
+    "/perception/planning_obstacles": {
+      "count": 82,
+      "age_p50_p95_max": [
+        0.32468700408935547,
+        0.5067113161087037,
+        0.5755364894866943
+      ],
+      "source_gap_p50_p95_max": [
+        0.1397695541381836,
+        0.30731201171875,
+        0.3275144100189209
+      ]
+    },
+    "/velodyne_points": {
+      "count": 61,
+      "age_p50_p95_max": [
+        0.011394500732421875,
+        0.02038431167602539,
+        0.031914710998535156
+      ],
+      "source_gap_p50_p95_max": [
+        0.15051066875457764,
+        0.19153950214385984,
+        0.21150755882263184
+      ]
+    },
+    "/lidar/transport_status": {
+      "count": 18,
+      "age_p50_p95_max": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "source_gap_p50_p95_max": [
+        0.499774694442749,
+        0.5047557353973389,
+        0.509387731552124
+      ]
+    }
+  },
+  "latest": {
+    "/vehicle/status": [
+      {
+        "message": "RECEIVING",
+        "map_id": "1",
+        "received_packets": "2014",
+        "invalid_packets": "0",
+        "status_age_seconds": "0.1247715240024263",
+        "udp_packets": "2933",
+        "duplicate_packets": "919",
+        "odometry_samples": "2014",
+        "kernel_dropped_packets": "0",
+        "metadata_errors": "0",
+        "clock_basis": "kernel_host_receipt",
+        "receive_period_s": "0.005"
+      }
+    ],
+    "/planning/execution_status": {
+      "active_path_valid": false,
+      "search_status": "BLOCKED: Raw obstacle input invalid: DESKEW_POSE_GAP",
+      "retained_while_replanning": false,
+      "narrow_global_enabled": true,
+      "return_full_body_checks": true,
+      "validation_attempts": 1,
+      "returning_candidate": false,
+      "candidate_age_s": 63.192970752716064,
+      "held_generation_age_s": 63.192970752716064,
+      "reason": "Canonical obstacle input invalid: Raw obstacle input invalid: DESKEW_POSE_GAP",
+      "active_candidate_index": null,
+      "candidate_handoff_enabled": true,
+      "moving_guard_profile_reason": "POLYLINE_LOCAL_PATH",
+      "nominal_guard_reason": "NOT_EVALUATED",
+      "nominal_guard_feedback": null,
+      "offroad_comfort_filter": null,
+      "road_geometry_cache": {
+        "enabled": true,
+        "hits": 126013,
+        "misses": 253,
+        "entries": 253,
+        "capacity": 16384
+      },
+      "processing_ms": 0.3213579911971465
+    },
+    "/lidar/status": [
+      {
+        "message": "DESKEW_POSE_GAP",
+        "scan_age_seconds": "0.11947345733642578",
+        "input_points": "28800",
+        "processing_ms": "92.27535099489614",
+        "publish_ms": "5.692036997061223",
+        "decode_ms": "2.474287000950426",
+        "deskew_ms": "8.95627000136301",
+        "detection_ms": "80.83956300106365",
+        "target_frame": "base_link",
+        "deskew": "POSE_COVERAGE",
+        "point_time_span_seconds": "0.0016218469536397606",
+        "scan_to_latest_pose_seconds": "-0.10201430320739746",
+        "clock_basis": "host_receive_time",
+        "compensated_scans": "840",
+        "pose_wait_attempts": "2973",
+        "pose_ready_selections": "0",
+        "pose_gap_wait_attempts": "375",
+        "pose_history_samples": "28",
+        "pose_history_max_gap_s": "0.20812487602233887"
+      }
+    ],
+    "/perception/lidar_obstacles": {
+      "valid": false,
+      "status": "DESKEW_POSE_GAP"
+    },
+    "/perception/planning_obstacles": {
+      "valid": false,
+      "status": "LIDAR INVALID: DESKEW_POSE_GAP"
+    },
+    "/lidar/transport_status": {
+      "status": "RECEIVING",
+      "error": null,
+      "timestamp_basis": "kernel_host_receipt",
+      "receive_buffer_bytes": 425984,
+      "packets": 109725,
+      "kernel_dropped_packets": 0,
+      "metadata_errors": 0,
+      "scans": 1463,
+      "superseded_scans": 0,
+      "expired_scans": 0,
+      "scan_age_s": 0.136308183,
+      "receive_age_s": 0.13247738099016715,
+      "source_stamp_ns": 1794143835960520519,
+      "packet_receive_age_s": 0.13503631899948232,
+      "assembly": {
+        "complete": 1463,
+        "incomplete": 0,
+        "invalid": 0,
+        "unsynchronized": 0
+      }
+    }
+  }
+}

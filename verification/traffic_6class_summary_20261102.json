@@ -1,0 +1,45 @@
+{
+  "epochs_completed": 20,
+  "training_seconds": 457.231,
+  "model_sha256": "b1e0c80e258d39a64f6e819121596f5b4fb44f9d9c52982c21b43945d3b4df97",
+  "test_images": 338,
+  "test_metrics": {
+    "metrics/precision(B)": 0.9901093281852585,
+    "metrics/recall(B)": 0.9920036244195266,
+    "metrics/mAP50(B)": 0.9941794932745217,
+    "metrics/mAP50-95(B)": 0.8321082600145159,
+    "fitness": 0.8321082600145159
+  },
+  "not_evaluated": [
+    "left_only",
+    "left_and_green",
+    "red_yellow"
+  ],
+  "live_model_sha256": "b1e0c80e258d39a64f6e819121596f5b4fb44f9d9c52982c21b43945d3b4df97",
+  "live_positive_detections": [
+    {
+      "class_id": 0,
+      "name": "red",
+      "confidence": 0.8589984774589539,
+      "xyxy": [
+        267.6415100097656,
+        96.4849624633789,
+        316.4986267089844,
+        114.73767852783203
+      ]
+    },
+    {
+      "class_id": 0,
+      "name": "red",
+      "confidence": 0.8296697735786438,
+      "xyxy": [
+        356.8165283203125,
+        108.62477111816406,
+        401.5322265625,
+        124.59017944335938
+      ]
+    }
+  ],
+  "live_overlay": "verification/traffic_live_detection_20261102.jpg",
+  "unit_tests": "1697 full-project tests + subsequent model adapter test passed"
+}

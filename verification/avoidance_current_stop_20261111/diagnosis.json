@@ -1,0 +1,14 @@
+{
+  "direct_initial_stop": "EXECUTION_PATH_WINDOW_EXHAUSTED",
+  "current_stop": "FINITE_PATH_BRAKING_LIMIT",
+  "all_candidate_count": 7,
+  "common_advisory_blocker_id": 1,
+  "global_return_failure": "FULL_BODY_COLLISION",
+  "raw_global_validation": "ENTRY_MISMATCH",
+  "goal_distance_m": 64.64999698367251,
+  "merge_active": false,
+  "signal_state": "CRUISE",
+  "emergency_state": "DISABLED",
+  "code_modified": false,
+  "interpretation": "Checked finite avoidance remainder cannot be extended or joined to global; planner/executor cap speed to zero at its end reserve. Not a destination-arrival stop or the merge departure input invalidation."
+}

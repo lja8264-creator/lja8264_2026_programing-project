@@ -1,0 +1,31 @@
+{
+  "tests_passed": 157,
+  "build_packages_passed": 2,
+  "margin_m": 0.05,
+  "narrow_speed_limit_mps": 1.0,
+  "maximum_entry_offset_m": 0.2,
+  "controller_prediction_s": 3.6,
+  "actuation_delay_s": 0.2,
+  "live": {
+    "start_ack": true,
+    "observed_following": true,
+    "returned_to_normal_global": true,
+    "recorded_distance_after_final_resume_m": 287.98915350906395,
+    "last_recorded_speed_kmh": 41.84033966064453,
+    "destination_reached": true,
+    "destination_evidence": "reload_v7.txt and observe.json",
+    "scope": "Initial live attempts stopped and were refined; v7 recovered and reached destination. Final additional low-speed-only gate deployed after FINISHED, validated in regression tests."
+  },
+  "sha256": {
+    "src/morai_navigation/morai_navigation/narrow_global.py": "c453add77a78a967502e8f8b5fb200ad9e90de0050e0d30e96f6b8a7a60ed57e",
+    "src/morai_navigation/morai_navigation/local_route_core.py": "398c379adb1a2194d774f179268042d693274b76c8b8b58a03c3a1c2010ca1b2",
+    "src/morai_navigation/morai_navigation/local_path_executor.py": "891204a4110f5d6c5daa3dfae11dee00e3200e945417da5954084d2fd0cf16ba",
+    "src/morai_navigation/morai_navigation/lattice_inspection.py": "0e2fcee3b994c0723a1268482b4a2118d04e86b960c3b14ea48c4e16ff4df073",
+    "src/morai_navigation/morai_navigation/lattice_inspector.py": "765462abd84f951119698941093cf7f8877943136fb81d293a5c1d272bbec3f3",
+    "src/morai_navigation/morai_navigation/lattice_route_planner.py": "040de0f1a34ebe68658187c9c6ff3a52a81e743be1055ac0f16b5bc5f7bf5afb",
+    "src/morai_bringup/config/lattice_follow.yaml": "6f266d9b5959377706cd6b5f3f29bd46d253c4ddc2e4be0249869b7b800665a5",
+    "tests/test_narrow_global.py": "32aff348bbaed071d972ffa29d2b62c0d9d2355430210291fa1add782a29f4ca",
+    "tools/record_lattice_control.py": "7ff0c223f12bd87c90204f88d5b866ceeb819a0770cabb861527809fb18db7ac",
+    "docs/NARROW_GLOBAL_PASSAGE.md": "4ae95f94591e78f755d8b0af4f2e154b9a1086041defa3f689c0a97ff6c35065"
+  }
+}

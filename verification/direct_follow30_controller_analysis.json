@@ -1,0 +1,1116 @@
+{
+  "source": "direct_follow30_morai_stop_3.json plan, accepted world curve; timestamps asynchronously captured",
+  "path_points": 146,
+  "start": [
+    139.22918982419972,
+    1590.2762524935874
+  ],
+  "end": [
+    158.86600592583792,
+    1608.5403522895447
+  ],
+  "max_abs_curvature": 0.25601914861297614,
+  "required_lateral_at30_mps2": 17.77910754256779,
+  "required_lateral_at25_mps2": 12.34660246011652,
+  "samples": [
+    {
+      "elapsed_s": 31.55978753999989,
+      "pose": [
+        139.1414794921875,
+        1595.9715576171875,
+        1.6050360562978274,
+        3.9814633793301053
+      ],
+      "projected_station": 5.695560138963304,
+      "cross_track_left_m": -0.08786035343733638,
+      "heading_error_deg": 0.41227807487089313,
+      "planned_curvature": -0.010068238995116526,
+      "actual_v2_path_k": 0.1596022344157415,
+      "shared_pp_desired_curvature": -0.008503455726196022,
+      "lookahead": 3.241345864626625,
+      "target": [
+        139.07518926230978,
+        1599.2097561830478
+      ],
+      "commanded_curvature": -0.008503455726196022,
+      "measured_curvature": -0.01217891692846753,
+      "reason": "ACTIVE: TRACK, target=20.17km/h",
+      "actual_road_min_clearance_m": 0.6069996830924997
+    },
+    {
+      "elapsed_s": 31.6701440300003,
+      "pose": [
+        139.1374053955078,
+        1596.4013671875,
+        1.6004516907973652,
+        4.151474369896783
+      ],
+      "projected_station": 6.125951491638329,
+      "cross_track_left_m": -0.09427417697669249,
+      "heading_error_deg": 0.5055137744732704,
+      "planned_curvature": -0.01899558980894489,
+      "actual_v2_path_k": 0.3273840409405553,
+      "shared_pp_desired_curvature": -0.006311679392924839,
+      "lookahead": 2.9045349449709033,
+      "target": [
+        139.07792118557035,
+        1599.303296730097
+      ],
+      "commanded_curvature": -0.006311679392924839,
+      "measured_curvature": -0.011835242005073611,
+      "reason": "ACTIVE: TRACK, target=20.17km/h",
+      "actual_road_min_clearance_m": 0.6014898745339508
+    },
+    {
+      "elapsed_s": 31.772347947000526,
+      "pose": [
+        139.1351776123047,
+        1596.834716796875,
+        1.5962798489497556,
+        4.298923015594482
+      ],
+      "projected_station": 6.560472266463252,
+      "cross_track_left_m": -0.09913724352211405,
+      "heading_error_deg": 0.8510981088601466,
+      "planned_curvature": -0.02720470387601025,
+      "actual_v2_path_k": 0.5027630344622924,
+      "shared_pp_desired_curvature": -0.004212095166043723,
+      "lookahead": 2.632857804648646,
+      "target": [
+        139.08269979475998,
+        1599.4660702359024
+      ],
+      "commanded_curvature": -0.004212095166043723,
+      "measured_curvature": -0.01119591233775593,
+      "reason": "ACTIVE: TRACK, target=18.84km/h",
+      "actual_road_min_clearance_m": 0.5902034656326558
+    },
+    {
+      "elapsed_s": 31.882258802999786,
+      "pose": [
+        139.13546752929688,
+        1597.6807861328125,
+        1.5903830776641024,
+        4.43095154232449
+      ],
+      "projected_station": 7.408733888235122,
+      "cross_track_left_m": -0.09789676477577902,
+      "heading_error_deg": 1.9008613238936474,
+      "planned_curvature": -0.024245766994986914,
+      "actual_v2_path_k": 0.47602518259191234,
+      "shared_pp_desired_curvature": -0.006864883834226065,
+      "lookahead": 2.632857804648646,
+      "target": [
+        139.10769201642728,
+        1600.3139636059116
+      ],
+      "commanded_curvature": -0.005399413043260564,
+      "measured_curvature": -0.01017376207218562,
+      "reason": "ACTIVE: TRACK, target=18.84km/h",
+      "actual_road_min_clearance_m": 0.5775215029626308
+    },
+    {
+      "elapsed_s": 31.99283540000033,
+      "pose": [
+        139.1374053955078,
+        1598.1414794921875,
+        1.5881841055520238,
+        4.403059747483995
+      ],
+      "projected_station": 7.870332436862248,
+      "cross_track_left_m": -0.09120580720174395,
+      "heading_error_deg": 2.290891365887699,
+      "planned_curvature": -0.014548463581512416,
+      "actual_v2_path_k": 0.2820501198401796,
+      "shared_pp_desired_curvature": -0.003522521710883627,
+      "lookahead": 2.1776447517960875,
+      "target": [
+        139.1078802389278,
+        1600.3203463270065
+      ],
+      "commanded_curvature": -0.006864883834226065,
+      "measured_curvature": -0.008834285532112527,
+      "reason": "ACTIVE: TRACK, target=18.84km/h",
+      "actual_road_min_clearance_m": 0.5638659482135029
+    },
+    {
+      "elapsed_s": 32.104598980000446,
+      "pose": [
+        139.13955688476562,
+        1598.4920654296875,
+        1.5863411980776891,
+        4.375056160820855
+      ],
+      "projected_station": 8.221119392946974,
+      "cross_track_left_m": -0.08465490180529348,
+      "heading_error_deg": 2.4091704564380723,
+      "planned_curvature": -0.007894852548922433,
+      "actual_v2_path_k": 0.15111629168136628,
+      "shared_pp_desired_curvature": -0.0012686077675181176,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        139.111597856785,
+        1600.4464126466842
+      ],
+      "commanded_curvature": -0.003522521710883627,
+      "measured_curvature": -0.007683767542094013,
+      "reason": "ACTIVE: TRACK, target=17.78km/h",
+      "actual_road_min_clearance_m": 0.5615991155110494
+    },
+    {
+      "elapsed_s": 32.20504578300097,
+      "pose": [
+        139.14425659179688,
+        1599.0311279296875,
+        1.5831347521252337,
+        4.409287770589192
+      ],
+      "projected_station": 8.760364754618873,
+      "cross_track_left_m": -0.07423972193335471,
+      "heading_error_deg": 2.3621884530056207,
+      "planned_curvature": -0.002143771762435132,
+      "actual_v2_path_k": 0.04167882181910785,
+      "shared_pp_desired_curvature": -0.003885391578504105,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        139.12756323534617,
+        1600.985421610614
+      ],
+      "commanded_curvature": -0.0012686077675181176,
+      "measured_curvature": -0.006957759340501909,
+      "reason": "ACTIVE: TRACK, target=17.78km/h",
+      "actual_road_min_clearance_m": 0.5765003637835957
+    },
+    {
+      "elapsed_s": 32.308992061000026,
+      "pose": [
+        139.1492156982422,
+        1599.455078125,
+        1.5817477778295204,
+        4.460245238410102
+      ],
+      "projected_station": 9.184294587934033,
+      "cross_track_left_m": -0.06680981935232438,
+      "heading_error_deg": 2.3094891753666236,
+      "planned_curvature": -0.0006177386398414147,
+      "actual_v2_path_k": 0.012289161285139134,
+      "shared_pp_desired_curvature": -0.006669827406076751,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        139.1405499634351,
+        1601.409152394967
+      ],
+      "commanded_curvature": -0.003885391578504105,
+      "measured_curvature": -0.00561543676452985,
+      "reason": "ACTIVE: TRACK, target=17.78km/h",
+      "actual_road_min_clearance_m": 0.5856519632833475
+    },
+    {
+      "elapsed_s": 32.422687086000224,
+      "pose": [
+        139.1550750732422,
+        1599.9207763671875,
+        1.5806106080440565,
+        4.545708232455783
+      ],
+      "projected_station": 9.649972340516394,
+      "cross_track_left_m": -0.058954919843233554,
+      "heading_error_deg": 2.2514018747888485,
+      "planned_curvature": -9.050198716619568e-05,
+      "actual_v2_path_k": 0.0018700844935185972,
+      "shared_pp_desired_curvature": -0.010842954730996434,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        139.15659564103493,
+        1601.8745521510493
+      ],
+      "commanded_curvature": -0.006669827406076751,
+      "measured_curvature": -0.004680894244372614,
+      "reason": "ACTIVE: TRACK, target=15.02km/h",
+      "actual_road_min_clearance_m": 0.5948480046238505
+    },
+    {
+      "elapsed_s": 32.52981787099998,
+      "pose": [
+        139.15875244140625,
+        1600.1947021484375,
+        1.579590617346556,
+        4.556963708665636
+      ],
+      "projected_station": 9.923887592603828,
+      "cross_track_left_m": -0.054554282172972555,
+      "heading_error_deg": 2.193290024720846,
+      "planned_curvature": -3.82081888694698e-05,
+      "actual_v2_path_k": 0.0007934281262419596,
+      "shared_pp_desired_curvature": -0.01397294423009794,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        139.1682358112423,
+        1602.148217757398
+      ],
+      "commanded_curvature": -0.01084295473099666,
+      "measured_curvature": -0.004115938776610561,
+      "reason": "ACTIVE: TRACK, target=15.02km/h",
+      "actual_road_min_clearance_m": 0.6004338939379144
+    },
+    {
+      "elapsed_s": 32.63638026500121,
+      "pose": [
+        139.1659393310547,
+        1600.6640625,
+        1.5767426328768255,
+        4.446878433227539
+      ],
+      "projected_station": 10.393258002692352,
+      "cross_track_left_m": -0.04789447673273592,
+      "heading_error_deg": 2.035749037307739,
+      "planned_curvature": -0.0007153171958011513,
+      "actual_v2_path_k": 0.014145202837558551,
+      "shared_pp_desired_curvature": -0.022004833294452193,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        139.19628990726315,
+        1602.6167236902218
+      ],
+      "commanded_curvature": -0.013972944230098396,
+      "measured_curvature": -0.004802707018972084,
+      "reason": "ACTIVE: TRACK, target=15.02km/h",
+      "actual_road_min_clearance_m": 0.6104001344582468
+    },
+    {
+      "elapsed_s": 32.74028906199965,
+      "pose": [
+        139.17742919921875,
+        1601.26318359375,
+        1.5703198872758812,
+        4.32432836956448
+      ],
+      "projected_station": 10.992488278753202,
+      "cross_track_left_m": -0.04145195019739604,
+      "heading_error_deg": 1.741796810794476,
+      "planned_curvature": -0.005411287609873999,
+      "actual_v2_path_k": 0.10119008180423487,
+      "shared_pp_desired_curvature": -0.04219797642395354,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        139.258676263958,
+        1603.2125771817448
+      ],
+      "commanded_curvature": -0.022004833294452193,
+      "measured_curvature": -0.007073157134075894,
+      "reason": "ACTIVE: TRACK, target=13.18km/h",
+      "actual_road_min_clearance_m": 0.6240774577148187
+    },
+    {
+      "elapsed_s": 32.8440953040008,
+      "pose": [
+        139.18504333496094,
+        1601.574462890625,
+        1.5658223408269554,
+        4.29255035188463
+      ],
+      "projected_station": 11.304001766171478,
+      "cross_track_left_m": -0.03912701775028362,
+      "heading_error_deg": 1.6373217048190516,
+      "planned_curvature": -0.01295126929954481,
+      "actual_v2_path_k": 0.2386399394777155,
+      "shared_pp_desired_curvature": -0.05926914103954802,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        139.30736361382046,
+        1603.5202334720757
+      ],
+      "commanded_curvature": -0.03850787050265285,
+      "measured_curvature": -0.008883076808393793,
+      "reason": "ACTIVE: TRACK, target=13.18km/h",
+      "actual_road_min_clearance_m": 0.6309199032774626
+    },
+    {
+      "elapsed_s": 32.95522501599953,
+      "pose": [
+        139.19992065429688,
+        1602.060791015625,
+        1.5545728820663518,
+        4.179846180809869
+      ],
+      "projected_station": 11.791018814053626,
+      "cross_track_left_m": -0.035742654487579115,
+      "heading_error_deg": 1.62005897633047,
+      "planned_curvature": -0.0363765100837891,
+      "actual_v2_path_k": 0.6355381580601948,
+      "shared_pp_desired_curvature": -0.09456708146887323,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        139.4105425382515,
+        1603.9961192387307
+      ],
+      "commanded_curvature": -0.05525066239086082,
+      "measured_curvature": -0.012937128283946272,
+      "reason": "ACTIVE: TRACK, target=11.21km/h",
+      "actual_road_min_clearance_m": 0.6436721865359405
+    },
+    {
+      "elapsed_s": 33.057807834000414,
+      "pose": [
+        139.21726989746094,
+        1602.472900390625,
+        1.5386892566929014,
+        4.073711766137017
+      ],
+      "projected_station": 12.203898079108553,
+      "cross_track_left_m": -0.0312148872328694,
+      "heading_error_deg": 1.9188610094954903,
+      "planned_curvature": -0.06834627857423267,
+      "actual_v2_path_k": 1.1342152107507533,
+      "shared_pp_desired_curvature": -0.1298478958704357,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        139.5245221716671,
+        1604.392879840178
+      ],
+      "commanded_curvature": -0.08063397459679283,
+      "measured_curvature": -0.020766259561692375,
+      "reason": "ACTIVE: TRACK, target=11.21km/h",
+      "actual_road_min_clearance_m": 0.6543592794749233
+    },
+    {
+      "elapsed_s": 33.16727978800009,
+      "pose": [
+        139.2434539794922,
+        1602.904541015625,
+        1.5149274681827785,
+        3.953906695048014
+      ],
+      "projected_station": 12.637387323920539,
+      "cross_track_left_m": -0.02152168821531117,
+      "heading_error_deg": 2.734389755575633,
+      "planned_curvature": -0.10438957969290484,
+      "actual_v2_path_k": 1.631961774587101,
+      "shared_pp_desired_curvature": -0.1691723417855905,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        139.66967426141022,
+        1604.8011916257665
+      ],
+      "commanded_curvature": -0.09830342855153257,
+      "measured_curvature": -0.03258451475432941,
+      "reason": "ACTIVE: TRACK, target=11.21km/h",
+      "actual_road_min_clearance_m": 0.6413078650401529
+    },
+    {
+      "elapsed_s": 33.269791648001046,
+      "pose": [
+        139.2760009765625,
+        1603.287353515625,
+        1.487165611715356,
+        3.8373306062486434
+      ],
+      "projected_station": 13.022086209518402,
+      "cross_track_left_m": -0.006806064602170718,
+      "heading_error_deg": 3.7263078848458333,
+      "planned_curvature": -0.12783395027811287,
+      "actual_v2_path_k": 1.8823684914653085,
+      "shared_pp_desired_curvature": -0.2052315776031676,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        139.8221321485487,
+        1605.154295666118
+      ],
+      "commanded_curvature": -0.1157500113341259,
+      "measured_curvature": -0.04452274459957199,
+      "reason": "ACTIVE: TRACK, target=11.21km/h",
+      "actual_road_min_clearance_m": 0.6446574090114054
+    },
+    {
+      "elapsed_s": 33.37184260200047,
+      "pose": [
+        139.3766326904297,
+        1604.03759765625,
+        1.4132586304079133,
+        3.576252990298801
+      ],
+      "projected_station": 13.775088407689319,
+      "cross_track_left_m": 0.04341712339513406,
+      "heading_error_deg": 5.428713755752176,
+      "planned_curvature": -0.14278264972199306,
+      "actual_v2_path_k": 1.8261308994855336,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        140.1911542663913,
+        1605.810078883108
+      ],
+      "commanded_curvature": -0.13401357806002695,
+      "measured_curvature": -0.05735445744719442,
+      "reason": "ACTIVE: TRACK, target=11.21km/h",
+      "actual_road_min_clearance_m": 0.7030502218220271
+    },
+    {
+      "elapsed_s": 33.48625724300109,
+      "pose": [
+        139.44439697265625,
+        1604.3829345703125,
+        1.3711500588321257,
+        3.4601309564378524
+      ],
+      "projected_station": 14.123485166734612,
+      "cross_track_left_m": 0.07351150612786961,
+      "heading_error_deg": 5.92894759370844,
+      "planned_curvature": -0.1504707585282859,
+      "actual_v2_path_k": 1.8015120947703407,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        140.3916182319162,
+        1606.094915959316
+      ],
+      "commanded_curvature": -0.15396729454104974,
+      "measured_curvature": -0.07489098052305303,
+      "reason": "ACTIVE: TRACK, target=9.61km/h",
+      "actual_road_min_clearance_m": 0.7020594985068505
+    },
+    {
+      "elapsed_s": 33.592388936000134,
+      "pose": [
+        139.49391174316406,
+        1604.593994140625,
+        1.3424675475758634,
+        3.3948273128933377
+      ],
+      "projected_station": 14.336213801130496,
+      "cross_track_left_m": 0.09257775623343005,
+      "heading_error_deg": 6.15518143757153,
+      "planned_curvature": -0.1574900471766083,
+      "actual_v2_path_k": 1.815049561466347,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        140.5213558148588,
+        1606.2634819088667
+      ],
+      "commanded_curvature": -0.17245367174489729,
+      "measured_curvature": -0.08896350124193628,
+      "reason": "ACTIVE: TRACK, target=9.61km/h",
+      "actual_road_min_clearance_m": 0.7185005366695971
+    },
+    {
+      "elapsed_s": 33.69773236800029,
+      "pose": [
+        139.5865020751953,
+        1604.9266357421875,
+        1.2912906461722464,
+        3.273449209001329
+      ],
+      "projected_station": 14.675728919747257,
+      "cross_track_left_m": 0.12396391507910803,
+      "heading_error_deg": 6.409661023694004,
+      "planned_curvature": -0.16961418929383454,
+      "actual_v2_path_k": 1.8174957101238656,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        140.74322412587418,
+        1606.5201160558408
+      ],
+      "commanded_curvature": -0.20339816366348468,
+      "measured_curvature": -0.1126657427435499,
+      "reason": "ACTIVE: TRACK, target=9.61km/h",
+      "actual_road_min_clearance_m": 0.7559139744462442
+    },
+    {
+      "elapsed_s": 33.79780433199994,
+      "pose": [
+        139.7163543701172,
+        1605.300048828125,
+        1.2246381156741795,
+        3.1476908259921603
+      ],
+      "projected_station": 15.057105766093754,
+      "cross_track_left_m": 0.15920928099972914,
+      "heading_error_deg": 6.492701450670474,
+      "planned_curvature": -0.188840853885398,
+      "actual_v2_path_k": 1.871027161365153,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        141.01446255616665,
+        1606.788015443948
+      ],
+      "commanded_curvature": -0.22557829178295477,
+      "measured_curvature": -0.13179203902327397,
+      "reason": "ACTIVE: TRACK, target=9.51km/h",
+      "actual_road_min_clearance_m": 0.8047459749722229
+    },
+    {
+      "elapsed_s": 33.90602388000116,
+      "pose": [
+        139.83299255371094,
+        1605.576416015625,
+        1.168334895488269,
+        3.024038473765055
+      ],
+      "projected_station": 15.345648579358945,
+      "cross_track_left_m": 0.18629777194375846,
+      "heading_error_deg": 6.437048021713762,
+      "planned_curvature": -0.17500154537510695,
+      "actual_v2_path_k": 1.6003556530516836,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        141.2356352124303,
+        1606.9730171091865
+      ],
+      "commanded_curvature": -0.24840100271350868,
+      "measured_curvature": -0.1480986888587209,
+      "reason": "ACTIVE: TRACK, target=9.51km/h",
+      "actual_road_min_clearance_m": 0.8387994116120853
+    },
+    {
+      "elapsed_s": 34.00712669399945,
+      "pose": [
+        139.97494506835938,
+        1605.859619140625,
+        1.1034940469007555,
+        2.922924359639486
+      ],
+      "projected_station": 15.657152796209234,
+      "cross_track_left_m": 0.21017084443724782,
+      "heading_error_deg": 5.555482449050921,
+      "planned_curvature": -0.16992577611024165,
+      "actual_v2_path_k": 1.451758627246264,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        141.4881429436906,
+        1607.1553339226377
+      ],
+      "commanded_curvature": -0.26045445757209906,
+      "measured_curvature": -0.1480986888587209,
+      "reason": "ACTIVE: TRACK, target=9.51km/h",
+      "actual_road_min_clearance_m": 0.684021285816899
+    },
+    {
+      "elapsed_s": 34.109666332000415,
+      "pose": [
+        140.12440490722656,
+        1606.1126708984375,
+        1.0387022670563264,
+        2.811693880293104
+      ],
+      "projected_station": 15.939662858658139,
+      "cross_track_left_m": 0.22591981315599008,
+      "heading_error_deg": 4.846453722816647,
+      "planned_curvature": -0.1744591135955016,
+      "actual_v2_path_k": 1.3792078896669724,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        141.72900651317426,
+        1607.3026369059746
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": -0.18832305711788475,
+      "reason": "ACTIVE: TRACK, target=9.51km/h",
+      "actual_road_min_clearance_m": 0.48287054292573983
+    },
+    {
+      "elapsed_s": 34.21036980600002,
+      "pose": [
+        140.2409210205078,
+        1606.28515625,
+        0.9898923832295725,
+        2.7250843577914767
+      ],
+      "projected_station": 16.13727628059087,
+      "cross_track_left_m": 0.23495296259964055,
+      "heading_error_deg": 3.8596943926566,
+      "planned_curvature": -0.18114915010131044,
+      "actual_v2_path_k": 1.3452289423252994,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        141.90349171174057,
+        1607.3953446651865
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": -0.19895467816390222,
+      "reason": "ACTIVE: TRACK, target=9.60km/h",
+      "actual_road_min_clearance_m": 0.35934147517521686
+    },
+    {
+      "elapsed_s": 34.31935214900113,
+      "pose": [
+        140.4100799560547,
+        1606.5054931640625,
+        0.9235160225365466,
+        2.667965359157986
+      ],
+      "projected_station": 16.408631020745776,
+      "cross_track_left_m": 0.23808875791505596,
+      "heading_error_deg": 3.1304981339583917,
+      "planned_curvature": -0.21882703831435724,
+      "actual_v2_path_k": 1.557619427477892,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        142.1476168724684,
+        1607.5137208759145
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": -0.21396559795811987,
+      "reason": "ACTIVE: TRACK, target=9.60km/h",
+      "actual_road_min_clearance_m": 0.21898868862094512
+    },
+    {
+      "elapsed_s": 34.427644613000666,
+      "pose": [
+        140.62745666503906,
+        1606.7498779296875,
+        0.8451029726646897,
+        2.637142605251736
+      ],
+      "projected_station": 16.71084656751344,
+      "cross_track_left_m": 0.24175067557452773,
+      "heading_error_deg": 2.712432432136298,
+      "planned_curvature": -0.21426531746841726,
+      "actual_v2_path_k": 1.4901126757105856,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        142.4279098829424,
+        1607.6265029568017
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": -0.22405264085553347,
+      "reason": "ACTIVE: TRACK, target=9.60km/h",
+      "actual_road_min_clearance_m": 0.0885750107475991
+    },
+    {
+      "elapsed_s": 34.53121856100006,
+      "pose": [
+        140.811279296875,
+        1606.931396484375,
+        0.783343201721316,
+        2.6978545718722873
+      ],
+      "projected_station": 16.954073581317775,
+      "cross_track_left_m": 0.2416826159328886,
+      "heading_error_deg": 1.816197269119341,
+      "planned_curvature": -0.2316907018061516,
+      "actual_v2_path_k": 1.6863420735647818,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        142.6564754677725,
+        1607.7096007476132
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": -0.22557294074961343,
+      "reason": "ACTIVE: TRACK, target=9.60km/h",
+      "actual_road_min_clearance_m": 0.011243816063070344
+    },
+    {
+      "elapsed_s": 34.63616852499945,
+      "pose": [
+        140.9379119873047,
+        1607.0457763671875,
+        0.7422596808490995,
+        2.763335969712999
+      ],
+      "projected_station": 17.123412854873834,
+      "cross_track_left_m": 0.24383889965875727,
+      "heading_error_deg": 2.1189766801736716,
+      "planned_curvature": -0.2486114378518997,
+      "actual_v2_path_k": 1.8984033241541538,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9529789186036606,
+      "target": [
+        142.81781462082105,
+        1607.7610348536332
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": -0.23228316983134648,
+      "reason": "BLOCKED: EXECUTION_RECHECK: STEERING_LIMIT",
+      "actual_road_min_clearance_m": 0.012165102930608018
+    },
+    {
+      "elapsed_s": 34.737094076001085,
+      "pose": [
+        141.23594665527344,
+        1607.28271484375,
+        0.6489971110550696,
+        2.978326744503445
+      ],
+      "projected_station": 17.475863251723574,
+      "cross_track_left_m": 0.24859776100037662,
+      "heading_error_deg": 1.7441280936903685,
+      "planned_curvature": -0.2419282545529505,
+      "actual_v2_path_k": 2.14600769469992,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 1.9682868768663389,
+      "target": [
+        143.17112929311315,
+        1607.8629776597732
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": -0.23228316983134648,
+      "reason": "BLOCKED: EXECUTION_RECHECK: STEERING_LIMIT",
+      "actual_road_min_clearance_m": 0.05890287182754217
+    },
+    {
+      "elapsed_s": 34.84103231100016,
+      "pose": [
+        141.4795684814453,
+        1607.4466552734375,
+        0.5754432649081714,
+        2.4841433101230197
+      ],
+      "projected_station": 17.749718293269435,
+      "cross_track_left_m": 0.2500669901506347,
+      "heading_error_deg": 1.4128945127188053,
+      "planned_curvature": -0.24589320448870816,
+      "actual_v2_path_k": 1.5173990926851746,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 2.228606220540892,
+      "target": [
+        143.69017643059968,
+        1607.9888918524052
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": -0.24965609131693642,
+      "reason": "SAFETY: insufficient braking space",
+      "actual_road_min_clearance_m": 0.05312798372959526
+    },
+    {
+      "elapsed_s": 34.949608734999856,
+      "pose": [
+        141.6510009765625,
+        1607.548828125,
+        0.5235249394570766,
+        1.8507297833760579
+      ],
+      "projected_station": 17.937452499000205,
+      "cross_track_left_m": 0.2529032989117322,
+      "heading_error_deg": 1.234953312259268,
+      "planned_curvature": -0.2230063019343572,
+      "actual_v2_path_k": 0.7638413484199348,
+      "shared_pp_desired_curvature": -0.2430645436988643,
+      "lookahead": 2.4819569442485077,
+      "target": [
+        144.12194317687886,
+        1608.0789684772499
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": -0.25888894034517984,
+      "reason": "SAFETY: insufficient braking space",
+      "actual_road_min_clearance_m": 0.025956978265836428
+    },
+    {
+      "elapsed_s": 35.05259028799992,
+      "pose": [
+        141.76858520507812,
+        1607.613037109375,
+        0.48878240514033877,
+        0.9672386116451687
+      ],
+      "projected_station": 18.07140234132102,
+      "cross_track_left_m": 0.2554101320359634,
+      "heading_error_deg": 0.6446305785982618,
+      "planned_curvature": -0.2101717910587372,
+      "actual_v2_path_k": 0.19662633090639733,
+      "shared_pp_desired_curvature": -0.2284327237866252,
+      "lookahead": 2.4819569442485077,
+      "target": [
+        144.25343031237986,
+        1608.1045359068335
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": -0.2889877134744119,
+      "reason": "BLOCKED: EXECUTION_RECHECK: CURRENT_BODY_OUTSIDE_ROAD",
+      "actual_road_min_clearance_m": -0.0004659535227888867
+    },
+    {
+      "elapsed_s": 35.15742841300016,
+      "pose": [
+        141.80877685546875,
+        1607.6395263671875,
+        0.4751193234837962,
+        0.10213317970434824
+      ],
+      "projected_station": 18.119289753097068,
+      "cross_track_left_m": 0.26029330047164767,
+      "heading_error_deg": 0.36239658389003115,
+      "planned_curvature": -0.2055834205418613,
+      "actual_v2_path_k": 0.0021444789797064557,
+      "shared_pp_desired_curvature": -0.26640282901036205,
+      "lookahead": 2.0817065437634787,
+      "target": [
+        143.9078395653187,
+        1608.0358122643645
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": 0.0,
+      "reason": "BLOCKED: EXECUTION_RECHECK: CURRENT_BODY_OUTSIDE_ROAD",
+      "actual_road_min_clearance_m": -0.0033018327940055325
+    },
+    {
+      "elapsed_s": 35.258491213000525,
+      "pose": [
+        141.8086395263672,
+        1607.642333984375,
+        0.4746687166273547,
+        -0.01920393978555997
+      ],
+      "projected_station": 18.120467267958986,
+      "cross_track_left_m": 0.26284575660316906,
+      "heading_error_deg": 0.3488881560423724,
+      "planned_curvature": -0.2054705960171015,
+      "actual_v2_path_k": 7.577576889238841e-05,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 2.015363151828448,
+      "target": [
+        143.84401775488575,
+        1608.0226453342832
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": 0.0,
+      "reason": "BLOCKED: EXECUTION_RECHECK: CURRENT_BODY_OUTSIDE_ROAD",
+      "actual_road_min_clearance_m": -0.004915403587722356
+    },
+    {
+      "elapsed_s": 35.358586074000414,
+      "pose": [
+        141.8064727783203,
+        1607.642578125,
+        0.4746644555696107,
+        -0.00745128012365765
+      ],
+      "projected_station": 18.118659460775792,
+      "cross_track_left_m": 0.2640648689573714,
+      "heading_error_deg": 0.329745655285319,
+      "planned_curvature": -0.20564381250285263,
+      "actual_v2_path_k": 1.1417668458122074e-05,
+      "shared_pp_desired_curvature": -0.27156679120808414,
+      "lookahead": 2.005961024098926,
+      "target": [
+        143.83303902839424,
+        1608.0203803386162
+      ],
+      "commanded_curvature": -0.27156679120808414,
+      "measured_curvature": 0.0,
+      "reason": "BLOCKED: EXECUTION_RECHECK: CURRENT_BODY_OUTSIDE_ROAD",
+      "actual_road_min_clearance_m": -0.0051649201309782455
+    }
+  ],
+  "steering_rate": {
+    "normalized_per_second": 0.7,
+    "tire_radians_per_second": 0.4428772976935611,
+    "max_abs_dsteer_ds": 0.26274931919245137,
+    "maximum_requested_steer_rate_at30": 2.1895776599370946,
+    "speed_at_max_dsteer_ds_under_current_rate_mps": 1.6855506954488988,
+    "location": [
+      142.40631845650705,
+      1607.6185301629182
+    ]
+  },
+  "accepted_path_min_road_clearance_m": 0.20093512408263248,
+  "bend_min_road_clearance_m": 0.20093512408263248,
+  "empirical_command_to_motion_fit": {
+    "lag_s": 0.11,
+    "gain": 0.884640837952669,
+    "rmse": 0.003938994798803769,
+    "caveat": "Coarse fit to asynchronous subscriber samples; measured_curvature itself is low-pass filtered (.7 previous/.3 new) and must not be treated as instantaneous tire response. No parameter calibration selected."
+  },
+  "actual_geometric_curvature": [
+    {
+      "midpoint_elapsed_s": 31.509628542000428,
+      "curvature": -0.012498625754692341,
+      "distance_m": 0.40714621837625703,
+      "command_at_interval_end": -0.008503455726196022
+    },
+    {
+      "midpoint_elapsed_s": 31.614965785000095,
+      "curvature": -0.010665559545317253,
+      "distance_m": 0.4298288787366099,
+      "command_at_interval_end": -0.006311679392924839
+    },
+    {
+      "midpoint_elapsed_s": 31.721245988500414,
+      "curvature": -0.009626838541288202,
+      "distance_m": 0.433355335681315,
+      "command_at_interval_end": -0.004212095166043723
+    },
+    {
+      "midpoint_elapsed_s": 31.827303375000156,
+      "curvature": -0.0069696072047392,
+      "distance_m": 0.8460693856094691,
+      "command_at_interval_end": -0.005399413043260564
+    },
+    {
+      "midpoint_elapsed_s": 31.93754710150006,
+      "curvature": -0.00477313730139061,
+      "distance_m": 0.4606974350890988,
+      "command_at_interval_end": -0.006864883834226065
+    },
+    {
+      "midpoint_elapsed_s": 32.04871719000039,
+      "curvature": -0.0052565507498223965,
+      "distance_m": 0.35059253910883553,
+      "command_at_interval_end": -0.003522521710883627
+    },
+    {
+      "midpoint_elapsed_s": 32.15482238150071,
+      "curvature": -0.005947963548754657,
+      "distance_m": 0.5390829863318166,
+      "command_at_interval_end": -0.0012686077675181176
+    },
+    {
+      "midpoint_elapsed_s": 32.2570189220005,
+      "curvature": -0.0032713262827656774,
+      "distance_m": 0.4239791985961609,
+      "command_at_interval_end": -0.003885391578504105
+    },
+    {
+      "midpoint_elapsed_s": 32.365839573500125,
+      "curvature": -0.0024416664774896814,
+      "distance_m": 0.46573510180350164,
+      "command_at_interval_end": -0.006669827406076751
+    },
+    {
+      "midpoint_elapsed_s": 32.4762524785001,
+      "curvature": -0.0037232669110551465,
+      "distance_m": 0.2739504638981962,
+      "command_at_interval_end": -0.01084295473099666
+    },
+    {
+      "midpoint_elapsed_s": 32.58309906800059,
+      "curvature": -0.006067088217887329,
+      "distance_m": 0.4694153715012882,
+      "command_at_interval_end": -0.013972944230098396
+    },
+    {
+      "midpoint_elapsed_s": 32.68833466350043,
+      "curvature": -0.010718308669550283,
+      "distance_m": 0.5992312592368858,
+      "command_at_interval_end": -0.022004833294452193
+    },
+    {
+      "midpoint_elapsed_s": 32.792192183000225,
+      "curvature": -0.014444267862150093,
+      "distance_m": 0.3113724068155283,
+      "command_at_interval_end": -0.03850787050265285
+    },
+    {
+      "midpoint_elapsed_s": 32.89966016000017,
+      "curvature": -0.02312060142271323,
+      "distance_m": 0.48655562867635094,
+      "command_at_interval_end": -0.05525066239086082
+    },
+    {
+      "midpoint_elapsed_s": 33.00651642499997,
+      "curvature": -0.0385081480319977,
+      "distance_m": 0.41247440308612654,
+      "command_at_interval_end": -0.08063397459679283
+    },
+    {
+      "midpoint_elapsed_s": 33.11254381100025,
+      "curvature": -0.05494892631614023,
+      "distance_m": 0.43243408203125,
+      "command_at_interval_end": -0.09830342855153257
+    },
+    {
+      "midpoint_elapsed_s": 33.21853571800057,
+      "curvature": -0.07226007134849659,
+      "distance_m": 0.3841935933543725,
+      "command_at_interval_end": -0.1157500113341259
+    },
+    {
+      "midpoint_elapsed_s": 33.32081712500076,
+      "curvature": -0.0976361849081041,
+      "distance_m": 0.7569630191614332,
+      "command_at_interval_end": -0.13401357806002695
+    },
+    {
+      "midpoint_elapsed_s": 33.42904992250078,
+      "curvature": -0.11965290207309663,
+      "distance_m": 0.35192269344259647,
+      "command_at_interval_end": -0.15396729454104974
+    },
+    {
+      "midpoint_elapsed_s": 33.53932308950061,
+      "curvature": -0.13230557832345693,
+      "distance_m": 0.21678988610850478,
+      "command_at_interval_end": -0.17245367174489729
+    },
+    {
+      "midpoint_elapsed_s": 33.64506065200021,
+      "curvature": -0.14821536480358585,
+      "distance_m": 0.3452874232805506,
+      "command_at_interval_end": -0.20339816366348468
+    },
+    {
+      "midpoint_elapsed_s": 33.747768350000115,
+      "curvature": -0.16859263959507217,
+      "distance_m": 0.395346621644658,
+      "command_at_interval_end": -0.22557829178295477
+    },
+    {
+      "midpoint_elapsed_s": 33.85191410600055,
+      "curvature": -0.18769482764352316,
+      "distance_m": 0.29997214570474623,
+      "command_at_interval_end": -0.24840100271350868
+    },
+    {
+      "midpoint_elapsed_s": 33.956575287000305,
+      "curvature": -0.20468226161256914,
+      "distance_m": 0.31678782556275814,
+      "command_at_interval_end": -0.26045445757209906
+    },
+    {
+      "midpoint_elapsed_s": 34.058396512999934,
+      "curvature": -0.22046000509474784,
+      "distance_m": 0.2938935786406396,
+      "command_at_interval_end": -0.27156679120808414
+    },
+    {
+      "midpoint_elapsed_s": 34.160018069000216,
+      "curvature": -0.2344916897894439,
+      "distance_m": 0.20815187041630998,
+      "command_at_interval_end": -0.27156679120808414
+    },
+    {
+      "midpoint_elapsed_s": 34.264860977500575,
+      "curvature": -0.23895086130912527,
+      "distance_m": 0.2777824709623293,
+      "command_at_interval_end": -0.27156679120808414
+    },
+    {
+      "midpoint_elapsed_s": 34.3734983810009,
+      "curvature": -0.23974196338320325,
+      "distance_m": 0.32707269418045865,
+      "command_at_interval_end": -0.27156679120808414
+    },
+    {
+      "midpoint_elapsed_s": 34.47943158700036,
+      "curvature": -0.2390635712595257,
+      "distance_m": 0.25834036786946313,
+      "command_at_interval_end": -0.27156679120808414
+    },
+    {
+      "midpoint_elapsed_s": 34.583693542999754,
+      "curvature": -0.24075895030246106,
+      "distance_m": 0.17064171787011023,
+      "command_at_interval_end": -0.27156679120808414
+    }
+  ],
+  "causal_classification": "Straight30km/h was achieved. This run did not test30km/h through the corner: observed entry speeds were10\u201316km/h. Independent path audit identified the first stop as full-path versus cropped one-sided curvature acceptance inconsistency (full-gradient peak.256 versus interval.273817 above.271567 limit), before the later braking/coasting road overrun. Correct that stage-consistency defect before controller or vehicle calibration. No physical30 infeasibility conclusion follows from this run.",
+  "hypothetical_demand_caveat": "v\u00b2*k and steering-slew demands at30/25 are calculations on the saved accepted geometry, not observed corner performance limits. Tire/friction/model parameters have not been verified.",
+  "runtime_config_finding": "PathTracker reports fixed_speed=True, but LatticeInspector constructs InspectionConfig from a manual fields dict omitting fixed_cruise_speed. LatticeRoutePlanner passes cfg.fixed_cruise_speed to selector, leaving legacy comfort speed caps enabled unless separately initialized. Source inspection only; no changes made.",
+  "scripted_verification_comparison": {
+    "synthetic_vehicle_only": true,
+    "fixed_speed": false,
+    "peak_speed_kmh": 25.195186614990234,
+    "model": "Ideal2.7m bicycle integrating requested tire angle immediately; no empirical steering gain/lag or tire dynamics",
+    "speed_policy": "Variable comfort slowdown and1m/s\u00b2 acceleration, not fixed30 actualMORAI"
+  }
+}

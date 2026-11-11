@@ -1,0 +1,26 @@
+{
+  "highway_only": true,
+  "target_rise_mps2": {
+    "normal": 3.0,
+    "highway": 4.0
+  },
+  "pid_kp": {
+    "normal": 1.2,
+    "highway": 1.8
+  },
+  "highway_acceleration_feedforward": true,
+  "max_actual_acceleration_mps2": 2.0,
+  "normal_response_identical_in_model": true,
+  "tests_passed": 218,
+  "build_passed": true,
+  "comparison": "response_comparison.json",
+  "live_morai_verified": false,
+  "runtime_state": "Driving stack stopped; next launch reads new profile",
+  "unchanged": [
+    "maximum cruise speed",
+    "braking settings",
+    "steering settings",
+    "lattice/merge path selection",
+    "front following gap"
+  ]
+}

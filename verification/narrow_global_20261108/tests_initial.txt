@@ -1,0 +1,26 @@
+..........F............................................................. [ 77%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+____________ test_executor_rechecks_and_caps_a_high_speed_proposal _____________
+
+executor = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7a69b729b740>
+
+    def test_executor_rechecks_and_caps_a_high_speed_proposal(executor):
+        from geometry_msgs.msg import Point,PoseStamped
+        from vehicle_state_interface_msgs.msg import TrackedObstacle
+        n=executor;n.cfg.narrow_global_enabled=True;n.state.pose.position.y=.1
+        ob=TrackedObstacle();ob.id=5;ob.pose.position=Point(x=3.,y=1.7,z=1.);ob.pose.orientation.w=1.;ob.size.x=2.;ob.size.y=1.;ob.size.z=2.
+        ob.occupied_footprint=[Point(x=x,y=y)for x,y in [(2.,1.2),(4.,1.2),(4.,2.2),(2.,2.2)]]
+        n.objects.objects.append(ob);fresh(n);now=n.get_clock().now().nanoseconds/1e9
+        n.guard_feedback=dict(input_valid=True,map_id=1,sent_map_id=1,stamp_s=now,state_stamp_s=now,sent_stamp_s=now,sent_curvature=0.)
+        n.guard_feedback_rx=time.monotonic();n.tick()
+>       assert n.output.msg.valid and n.output.msg.target_speed_mps<=1.
+E       AssertionError: assert (False)
+E        +  where False = vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794134622...=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: EXECUTION_RECHECK: CURRENT_BODY_OCCUPIED').valid
+E        +    where vehicle_state_interface_msgs.msg.LocalPlan(header=std_msgs.msg.Header(stamp=builtin_interfaces.msg.Time(sec=1794134622...=False, blocked=True, terminal=False, target_speed_mps=0.0, status='BLOCKED: EXECUTION_RECHECK: CURRENT_BODY_OCCUPIED') = <test_local_path_executor.Capture object at 0x7a6999516150>.msg
+E        +      where <test_local_path_executor.Capture object at 0x7a6999516150> = <morai_navigation.local_path_executor.LocalPathExecutor object at 0x7a69b729b740>.output
+
+tests/test_narrow_global.py:76: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_narrow_global.py::test_executor_rechecks_and_caps_a_high_speed_proposal
+1 failed, 92 passed in 12.93s

@@ -1,0 +1,35 @@
+{
+  "files": [
+    {
+      "path": "src/morai_navigation/morai_navigation/path_tracker.py",
+      "sha256": "7273813ad2fef331ec9950314dd56cb13d0f95c2eae9581b2fbe7542769b66d6"
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/curve_speed_preview.py",
+      "sha256": "ff02254949b3c4af11cac1ce40c487af8fe7ac6957cfc73926134969a7b16ac9"
+    },
+    {
+      "path": "src/morai_bringup/config/lattice_follow.yaml",
+      "sha256": "227df9fd5299a863f2f8ffd592876026d03213e3e42706321a63d08943354935"
+    }
+  ],
+  "tests": {
+    "log": "tests_final.log",
+    "passed": 165
+  },
+  "changes": [
+    "Use local curvature instead of event maximum for bend speed",
+    "Schedule corner braking at 1.5m/s2 with 0.7s response reserve",
+    "Recover checked speed profile through stable mild bends even when optional bridge governor is disabled",
+    "Keep corner-exit hold until cross-track error <=0.25m"
+  ],
+  "cruise_kmh": 60,
+  "acceleration_limit_mps2": 2,
+  "applied_log": "applied_final.log",
+  "runtime": "runtime.json",
+  "parameters": "live_after.json",
+  "read_only_drive_record": "drive_trace.jsonl",
+  "record_duration_s": 300,
+  "actual_new_corner_drive_verified": false,
+  "limitation": "Current vehicle remains stopped with route entry/road boundary failures; no new start sent"
+}

@@ -1,0 +1,36 @@
+{
+  "problem": "Distance candidate early stop skipped low-speed steering recovery",
+  "files": [
+    {
+      "path": "src/morai_navigation/morai_navigation/local_route_core.py",
+      "sha256": "9d09332950815544b575e5f19a679141628e121440406e46cc7a37b87822c561"
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/local_path_executor.py",
+      "sha256": "d5177b9fb5d748e00659a62b065bce4d0bf8844069c4cd591cf99b162d7ddfa0"
+    },
+    {
+      "path": "src/morai_navigation/morai_navigation/plan_contract.py",
+      "sha256": "e547de47045211c6abf706352470c3463a1844f30e8d55d8afa41d0d74c6eff1"
+    }
+  ],
+  "tests": {
+    "log": "tests.log",
+    "passed": 111
+  },
+  "replay": {
+    "log": "replay_after.log",
+    "offset_m": -2.85,
+    "body_collision": false
+  },
+  "closed_loop": {
+    "log": "closed_loop.log",
+    "distance_m": 25.025,
+    "body_collision": false,
+    "road_exit": false
+  },
+  "runtime": "runtime.json",
+  "live": "live_after.json",
+  "vehicle_started": false,
+  "post_fix_morai_drive_verified": false
+}

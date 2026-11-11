@@ -1,0 +1,35 @@
+{
+  "observed_control_stops_before_goal": 5,
+  "stop_times": [
+    1794136486.8337917,
+    1794136489.8106678,
+    1794136494.3131208,
+    1794136496.0603766,
+    1794136498.2610676
+  ],
+  "observed_reason": "CURRENT_BODY_OCCUPIED",
+  "old_log_limitation": "Per-frame rejection inputs were not captured in the old log, so the individual causes of all five stops are not established.",
+  "changes": [
+    "Use physical steering and normal geometry limits instead of straight-only and small-steering narrow gates",
+    "Reproduce valid gentle bends and heading corrections that crossed the old gates without body/road/rollout failure",
+    "Persist at most 12 asynchronous stop snapshots, each at most 8MiB, without blocking control"
+  ],
+  "tests_passed": 164,
+  "build_packages_passed": 2,
+  "runtime_parameters": {
+    "stop_snapshot_directory": "~/.ros/morai_navigation/path_stops",
+    "narrow_global_enabled": true,
+    "narrow_global_speed_mps": 2.5
+  },
+  "live": "Applied to running planning/execution nodes. Current vehicle was relocated outside the previous global route and waits for a fresh user route. No post-change same-section drive has been observed; do not claim repeated stopping resolved.",
+  "deployment_note": "A shell preflight failure originally did not prevent reload; the reload script now independently requires a fresh stopped-state record. Subsequent observation confirmed the vehicle was stationary at the relocated pose.",
+  "sha256": {
+    "src/morai_navigation/morai_navigation/narrow_global.py": "64ffaa1690671d0e8cf3c0d1c3f8adfd9148650375f6905a49981a0bcf066f08",
+    "src/morai_navigation/morai_navigation/local_route_core.py": "6993696a7830ed6b7b58a5eee176795f9c951cf3b159eac5985d63aa58cfba46",
+    "src/morai_navigation/morai_navigation/local_path_executor.py": "3657a4781bf4844fbee4ad601c37425e62ff77aec4bff2c0bafd10ffd7e5503d",
+    "src/morai_navigation/morai_navigation/stop_snapshot.py": "7334245221d872cb7ce18bcaf807f719d5dca5046b67075d6b739ebba30ac300",
+    "src/morai_bringup/config/lattice_follow.yaml": "b0321d417fca709829f5e600b45c5be3b1e273bf59f113fb15b90677ee6e9bd2",
+    "tests/test_narrow_global.py": "0ceefdd72c3517bfedc86faf1e02ae2f0f21fed5423331015d4508b9672bae0a",
+    "tests/test_stop_snapshot.py": "713519373c3146f91cfb6da19975922bc43b63c87cb5b9f33a5f8ecb67b6f7aa"
+  }
+}

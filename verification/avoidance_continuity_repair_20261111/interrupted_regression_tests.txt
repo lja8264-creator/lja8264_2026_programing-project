@@ -1,0 +1,78 @@
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+...................F.................................................... [ 47%]
+.................................................................Warning: A plugin raised an exception during an old-style hookwrapper teardown.
+Plugin: terminalreporter, Hook: pytest_sessionfinish
+RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:333
+For more information see https://pluggy.readthedocs.io/en/stable/api_reference.html#pluggy.PluggyTeardownRaisedWarning
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/usr/lib/python3/dist-packages/pytest/__main__.py", line 5, in <module>
+    raise SystemExit(pytest.console_main())
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/_pytest/config/__init__.py", line 192, in console_main
+    code = main()
+           ^^^^^^
+  File "/usr/lib/python3/dist-packages/_pytest/config/__init__.py", line 169, in main
+    ret: Union[ExitCode, int] = config.hook.pytest_cmdline_main(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/pluggy/_hooks.py", line 501, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/pluggy/_manager.py", line 119, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 138, in _multicall
+    raise exception.with_traceback(exception.__traceback__)
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 102, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 318, in pytest_cmdline_main
+    return wrap_session(config, _main)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/_pytest/main.py", line 306, in wrap_session
+    config.hook.pytest_sessionfinish(
+  File "/usr/lib/python3/dist-packages/pluggy/_hooks.py", line 501, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/pluggy/_manager.py", line 119, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 155, in _multicall
+    teardown[0].send(outcome)
+  File "/usr/lib/python3/dist-packages/_pytest/terminal.py", line 857, in pytest_sessionfinish
+    outcome.get_result()
+  File "/usr/lib/python3/dist-packages/pluggy/_result.py", line 99, in get_result
+    raise exc.with_traceback(exc.__traceback__)
+  File "/usr/lib/python3/dist-packages/pluggy/_callers.py", line 102, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 108, in pytest_sessionfinish
+    session._setupstate.teardown_exact(None)
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 537, in teardown_exact
+    raise exceptions[0]
+  File "/usr/lib/python3/dist-packages/_pytest/runner.py", line 526, in teardown_exact
+    fin()
+  File "/usr/lib/python3/dist-packages/_pytest/fixtures.py", line 701, in <lambda>
+    subrequest.node.addfinalizer(lambda: fixturedef.finish(request=subrequest))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/_pytest/fixtures.py", line 1031, in finish
+    raise exc
+  File "/usr/lib/python3/dist-packages/_pytest/fixtures.py", line 1024, in finish
+    func()
+  File "/usr/lib/python3/dist-packages/_pytest/fixtures.py", line 911, in _teardown_yield_fixture
+    next(it)
+  File "/home/a/morai_ws/src/morai_merge/test/test_coordinator.py", line 33, in coordinator
+    n.destroy_node();rclpy.shutdown()
+                     ^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 134, in shutdown
+    _shutdown(context=context)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/utilities.py", line 82, in shutdown
+    context.shutdown()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py", line 129, in shutdown
+    self.__context.shutdown()
+rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:333
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py:188: KeyboardInterrupt
+(to show a full traceback on KeyboardInterrupt use --full-trace)

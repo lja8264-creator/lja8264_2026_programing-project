@@ -1,0 +1,16 @@
+{
+  "restored_state": "Before recent ordinary-avoidance experiments",
+  "source_backups_match": true,
+  "vehicle_margin_m": 0.25,
+  "early_avoidance_search_enabled": false,
+  "early_search_fallback_removed": true,
+  "merge_departure_separation_removed": true,
+  "control_and_merge_reference_sources_unchanged": true,
+  "tests_passed": 351,
+  "build_passed": true,
+  "installed_sources_verified": true,
+  "runtime_applied": false,
+  "runtime_reason": "Driving stack exited before node reload; reload made no process changes",
+  "activation": "Next run_lattice_follow.sh launch",
+  "live_driving_verified": false
+}

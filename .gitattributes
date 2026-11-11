@@ -6,3 +6,5 @@
 *.msg text eol=lf
 *.json text eol=lf
 *.csv text eol=lf
+
+verification/** -whitespace

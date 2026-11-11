@@ -1,0 +1,112 @@
+{
+  "at": 1794355322.6851227,
+  "changed_files_sha256": {
+    "src/morai_merge/morai_merge/coordinator.py": "85bd11b1b3b79233c7438af99ee5f21b224b06b037df8243731eeb04b0587826",
+    "src/morai_merge/morai_merge/executor.py": "fdf3b742aa3b0e5fc6d35b1c774f2051d62656e833bc26801615441d27708148",
+    "src/morai_merge/test/test_return_relay_continuity.py": "6b5b2ec1c622c5161b7240ffadac2a3cc92337ba6e14684a569f9fec89d91827"
+  },
+  "fixes": [
+    "Drain proposal/state/occupancy mailboxes before ordinary forwarding expiry checks; recalculate the decision time.",
+    "Retry ordinary forwarding after final input refresh so a pre-refresh WAIT does not hide a newly received proposal.",
+    "For an unscoped ordinary candidate wait, restore only the executor's last checked world curve and rerun all current-input, collision, road and finite-end validation.",
+    "Keep committed merge, explicit stop and observation evidence-barrier behavior."
+  ],
+  "focused_tests": {
+    "passed": 79,
+    "log": "focused_tests.txt"
+  },
+  "before_fix_reproduction": {
+    "expected_failed": 6,
+    "passed": 11,
+    "log": "before_expected_failures.txt"
+  },
+  "build": "passed",
+  "live": {
+    "start": {
+      "at": 1794355118.4013896,
+      "position": [
+        135.25453186035156,
+        1335.876953125
+      ],
+      "route_key": [
+        1794355079,
+        219890159
+      ],
+      "response": "ACTIVE: MGeo route following"
+    },
+    "recording_end": "2026-11-11T09:00:43.580023+09:00",
+    "route": {
+      "key": [
+        1794355079,
+        219890159
+      ],
+      "goal": [
+        136.95154009165833,
+        1453.8699343013323
+      ]
+    },
+    "minimum_avoidance_return_speed_kmh": 13.515450477600098,
+    "minimum_return_speed_kmh": 14.892768859863281,
+    "blocked_in_avoidance_return": [],
+    "mux_wait_revalidation": {
+      "samples": 4,
+      "local_statuses": {
+        "RETURN_GLOBAL_SMOOTH": 4
+      },
+      "minimum_actual_speed_kmh": 20.937108993530273,
+      "maximum_actual_speed_kmh": 22.0766658782959,
+      "first": "2026-11-11T09:00:31.676208+09:00",
+      "last": "2026-11-11T09:00:31.990393+09:00",
+      "all_outputs_valid": true
+    },
+    "final_local": {
+      "valid": true,
+      "blocked": true,
+      "status": "FINISHED",
+      "target_mps": 0.0,
+      "poses": 0,
+      "stamp": 1794355243.5261533
+    },
+    "final_state": {
+      "x": 137.01419067382812,
+      "y": 1453.3470458984375,
+      "speed": -0.012365855897466341,
+      "stamp": 1794355243.5553763,
+      "yaw": 1.655885655203473,
+      "global_distance_m": 0.05970883507716129
+    },
+    "final_controller": {
+      "message": "FINISHED",
+      "last_stop_reason": "FINISHED",
+      "fsm_stop_input": "CRUISE"
+    },
+    "samples": 1195,
+    "tracker_stop_events": [
+      {
+        "at": 1794355226.6855567,
+        "kst": "2026-11-11T09:00:26.685557+09:00",
+        "reason": "BLOCKED: Canonical obstacle input stale"
+      },
+      {
+        "at": 1794355243.1665547,
+        "kst": "2026-11-11T09:00:43.166555+09:00",
+        "reason": "FINISHED"
+      }
+    ],
+    "limitations": "10 Hz samples can miss sub-100 ms stop outputs; tracker event log is included separately."
+  },
+  "regression_status": "passed",
+  "live_verified_source_sha256": {
+    "src/morai_merge/morai_merge/coordinator.py": "85bd11b1b3b79233c7438af99ee5f21b224b06b037df8243731eeb04b0587826",
+    "src/morai_merge/morai_merge/executor.py": "a2aeebc225a75f650cd9046e21d1f8fbf39d8e7ffeb2e8b574e20b7955b298ce",
+    "src/morai_merge/test/test_return_relay_continuity.py": "bb621b512b8a789e47b066b1655f4df4d39498b20e72ce4a13eac220420c5ce4"
+  },
+  "after_live_guard": "Explicit merge scope tokens always prohibit ordinary WAIT retention, including invalid or old-route scopes. Ordinary unscoped behavior is unchanged.",
+  "completed_at": 1794355600.974579,
+  "regression_tests": {
+    "passed": 475,
+    "seconds": 94.21,
+    "log": "regression_tests.txt"
+  },
+  "strict_scope_guard_deployment": "Source is installed by symlink and loads on next node start. Inactive-standstill reload was not attempted further without live telemetry."
+}

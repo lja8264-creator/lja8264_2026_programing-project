@@ -1,0 +1,16 @@
+....F.............................................................       [100%]
+=================================== FAILURES ===================================
+_ test_blue_marker_is_exact_final_xy_above_candidates_and_clears_on_rejection __
+
+    def test_blue_marker_is_exact_final_xy_above_candidates_and_clears_on_rejection():
+        plan=LocalPlan();plan.header.frame_id='mgeo_local';plan.valid=True
+        for x in (10.,10.5,11.):
+            p=PoseStamped();p.pose.position.x=x;p.pose.position.y=3.5;plan.poses.append(p)
+        original=copy.deepcopy(plan)
+>       markers=execution_markers(plan,-.2);line=markers.markers[1]
+E       IndexError: list index out of range
+
+src/morai_merge/test/test_merge_cruise_continuity.py:78: IndexError
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_merge_cruise_continuity.py::test_blue_marker_is_exact_final_xy_above_candidates_and_clears_on_rejection
+1 failed, 65 passed in 6.09s

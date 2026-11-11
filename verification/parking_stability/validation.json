@@ -1,0 +1,48 @@
+{
+  "checked_at": "2026-11-05T01:44:30.797398+09:00",
+  "full_tests": "2066 passed in 105.73s; domain 188",
+  "parking_tests": "66 passed; domain 189",
+  "dds_preview_integration": "passed; published camera image -> confirmed marking + selected preview -> input loss clears both",
+  "changed_files": [
+    "src/morai_camera/morai_camera/parking_core.py",
+    "src/morai_camera/morai_camera/parking_tracking.py",
+    "src/morai_camera/morai_camera/parking_selection.py",
+    "src/morai_camera/morai_camera/parking_detector.py",
+    "tests/test_parking_recognition.py",
+    "tests/test_parking_tracking_selection.py",
+    "docs/PARKING_CAMERA_RECOGNITION.md"
+  ],
+  "replay_summary": {
+    "frames": 81,
+    "motion_valid_frames": 80,
+    "paint_recheck_observations": 35,
+    "smoothed_observations": 215,
+    "baseline": {
+      "unique_confirmed_ids": 6,
+      "mean_confirmed": 2.5185185185185186,
+      "count_changes": 34,
+      "motion_compensated_corner_change_m": 0.13785518140101483
+    },
+    "improved": {
+      "unique_confirmed_ids": 5,
+      "mean_confirmed": 3.049382716049383,
+      "count_changes": 12,
+      "motion_compensated_corner_change_m": 0.04425907534225123
+    },
+    "replay_processing_ms_p95": 39.62977199989837
+  },
+  "live_cameras": {
+    "right": "LIVE",
+    "left": "LIVE",
+    "rear_mount": "LIVE",
+    "front": "LIVE",
+    "front_original": "LIVE"
+  },
+  "live_selected_preview_id": "right:134",
+  "limits": [
+    "Camera markings and nearest preview only",
+    "Occupancy UNKNOWN",
+    "Metric calibration unverified",
+    "No parking path or vehicle command output"
+  ]
+}

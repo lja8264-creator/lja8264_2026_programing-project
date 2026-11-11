@@ -1,0 +1,45 @@
+{
+  "read_only": true,
+  "elapsed_s": 2.0051353030003156,
+  "output": "/home/a/morai_ws/verification/smooth_latency_live_smoke.jsonl",
+  "topics": {
+    "cloud": {
+      "messages": 5,
+      "metrics": {
+        "stamp_age_s": {
+          "min": 0.003502368927001953,
+          "median": 0.0036461353302001953,
+          "p95": 0.015307188034057617,
+          "max": 0.049430131912231445,
+          "over_half_second": 0
+        },
+        "receive_gap_s": {
+          "min": 0.08379106899974431,
+          "median": 0.1002570939999714,
+          "p95": 0.1181408319998809,
+          "max": 0.5147706349998771,
+          "over_half_second": 1
+        },
+        "stamp_gap_s": {
+          "min": 0.111979776,
+          "median": 0.118224896,
+          "p95": 0.12957568,
+          "max": 0.468839168,
+          "over_half_second": 0
+        }
+      }
+    },
+    "safety": {
+      "messages": 5,
+      "metrics": {
+        "receive_gap_s": {
+          "min": 0.02194114299982175,
+          "median": 0.04856061000009504,
+          "p95": 0.04972981399987475,
+          "max": 0.3274718450002183,
+          "over_half_second": 0
+        }
+      }
+    }
+  }
+}

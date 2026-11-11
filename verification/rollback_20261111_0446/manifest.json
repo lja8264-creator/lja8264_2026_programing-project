@@ -1,0 +1,57 @@
+{
+  "requested_local_time": "2026-11-11 04:46 Asia/Seoul",
+  "prepared_at": "2026-11-11T05:21:08.174690",
+  "method": "Reverse this session edits after 04:46, retaining the committed-curve tracking changes from 04:39.",
+  "before": {
+    "src/morai_merge/morai_merge/coordinator.py": "afff66f8b235ec4de60298edc46535edfe2e0da0e27252d9065ebc9bc32c940e",
+    "src/morai_merge/morai_merge/connector.py": "a27883ff64f41d1ef95993b133e07723ad5d0321877f5d40512ac4da9c8742cf",
+    "src/morai_merge/morai_merge/map_sections.py": "4b39a6cd929448976545702b5cb867564412c5f4accec2d5e231f3bf258df11f",
+    "src/morai_merge/morai_merge/executor.py": "3ed31284991c8e433e0c383d9fc9a49bfb7703f289dbda75993ca4c05bb32fb4",
+    "src/morai_navigation/morai_navigation/local_path_executor.py": "eb04dcb38c31ac442ef2a2d1bea1ff7b89be572becd470772cbf5656f3b34e5c",
+    "src/morai_bringup/rviz/map_obstacles_3d.rviz": "4fed0c9342487e3c9b21b7feb49432fc08261a5b7bd4f66f652f054aa8e6aa6c",
+    "src/morai_merge/morai_merge/execution_display.py": "e1f04fbab64f68659dc9a940d1b67d269eb9949081ce26164e909503a51fe089",
+    "src/morai_merge/test/test_merge_cruise_continuity.py": "50e12c8d0463d020d63c02741ecb78c3bafc54a6fbe387c3e1b7362e9e430b2d"
+  },
+  "guard_hashes": {
+    "src/morai_bringup/config/lattice_follow.yaml": "9ee54b8082e45390b8cb9d87470dbf4686e548f932b9047c55d8c666a3e35329",
+    "src/morai_bringup/config/vehicle.yaml": "3dacacf394bdd020950c1e0222e6e3666287d59885779c117ddb39c65bdcb662",
+    "src/morai_merge/config/merge_advisor.yaml": "ca19a3de7d0c39cd1aeb52ad65ce189a2fbe149c5ca53f2760a36b2efbd4e6c7",
+    "src/morai_navigation/morai_navigation/path_tracker.py": "2f8d5c42dbc56a229ebe1852045213af5754759bff028a3a66cbff739a961580",
+    "src/morai_navigation/morai_navigation/local_route_core.py": "bf264179001d2b3dde6573d413385a2adf82dd964609f7a1d9f7aa52250af8d2",
+    "src/morai_merge/morai_merge/merge_motion.py": "f16fa1641bd00c752ec1a98441e132aab5d8f0e1fcd27c3bca6010120463e052",
+    "src/morai_merge/morai_merge/rear_yield.py": "54516b4845a3341eef569f34a235e95da40def220fd2f1f64d46516988bfc67d",
+    "src/morai_merge/morai_merge/execution_context.py": "43a2238ad47cb951728275b96415d2d1deefef9b5b497846e78a1b0b41fffab0",
+    "src/morai_merge/morai_merge/live_sources.py": "848d3be2f41453f2b9f39ce10cbd0f4ae5092e8662b0719ae6778c65d1a2a061"
+  },
+  "remove_after_backup": [
+    "src/morai_merge/morai_merge/execution_display.py",
+    "src/morai_merge/test/test_merge_cruise_continuity.py"
+  ],
+  "stage_hashes": {
+    "src/morai_merge/morai_merge/coordinator.py": "7bc93bb4009f613fc6f9cb7294af89b8e3023425f3e32156ab524025e6f6c495",
+    "src/morai_merge/morai_merge/connector.py": "d9b91a9403976c6816de43e84d1b3543e3fb6b08512bd5f3684abe8edb641dca",
+    "src/morai_merge/morai_merge/map_sections.py": "8aa5c07e3aedc2c00ca986b847c02bf69cafe114ca6300074c9fe066d5eda0d4",
+    "src/morai_merge/morai_merge/executor.py": "237f04047e566ab2625923df8f7ef942cdac221e7649b38b0ffc6bd83a04cbde",
+    "src/morai_navigation/morai_navigation/local_path_executor.py": "54ce3904528c286023b90b3cbaf8c2c88d37aba8aa9039e7f0eeda460e4b1a00",
+    "src/morai_bringup/rviz/map_obstacles_3d.rviz": "e69c20ead94424019897b8265d134d05c851b9f61b04bfcdf9b0e7ed9ca93930"
+  },
+  "applied_at": "2026-11-11T05:21:33.347115",
+  "applied_hashes": {
+    "src/morai_merge/morai_merge/coordinator.py": "7bc93bb4009f613fc6f9cb7294af89b8e3023425f3e32156ab524025e6f6c495",
+    "src/morai_merge/morai_merge/connector.py": "d9b91a9403976c6816de43e84d1b3543e3fb6b08512bd5f3684abe8edb641dca",
+    "src/morai_merge/morai_merge/map_sections.py": "8aa5c07e3aedc2c00ca986b847c02bf69cafe114ca6300074c9fe066d5eda0d4",
+    "src/morai_merge/morai_merge/executor.py": "237f04047e566ab2625923df8f7ef942cdac221e7649b38b0ffc6bd83a04cbde",
+    "src/morai_navigation/morai_navigation/local_path_executor.py": "54ce3904528c286023b90b3cbaf8c2c88d37aba8aa9039e7f0eeda460e4b1a00",
+    "src/morai_bringup/rviz/map_obstacles_3d.rviz": "e69c20ead94424019897b8265d134d05c851b9f61b04bfcdf9b0e7ed9ca93930"
+  },
+  "guards_unchanged": true,
+  "status": "RESTORED_AND_VERIFIED",
+  "checks": {
+    "build": "3 packages succeeded",
+    "tests": "296 passed",
+    "installed_source_and_visual_config": "verified",
+    "unchanged_control_config_hashes": true,
+    "running_nodes_started_after_restore": true
+  },
+  "completed_at": "2026-11-11T05:23:52.876436"
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "scope": "Original wide preset, current real input; not the corrected side preset",
+  "samples": 1055,
+  "left_distinct_frames": 265,
+  "left_median_input_age_ms": 155.7,
+  "left_p95_input_age_ms": 279.3,
+  "left_frame_gap_median_s": 0.325,
+  "left_frame_gap_over_045_count": 36,
+  "max_left_viewpoint_span_m": 0.001,
+  "confirmed_left_samples": 0,
+  "fused_left_samples": 0
+}

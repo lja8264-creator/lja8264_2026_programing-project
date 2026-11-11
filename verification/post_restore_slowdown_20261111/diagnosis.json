@@ -1,0 +1,162 @@
+{
+  "status": "SHORT_DESTINATION_BRAKING_CONSTRAINT_CONFIRMED",
+  "route": [
+    1794342218,
+    680804483
+  ],
+  "goal": [
+    202.26857507745072,
+    1551.254335146504,
+    0.0
+  ],
+  "after_merge_to_goal_m": 52.44784991660748,
+  "terminal_speed_limit_at_merge_end_kmh": 38.28754039254006,
+  "planner_speed_history": [
+    {
+      "time": "05:23:55",
+      "stamp": 1794342235.7463593,
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path",
+      "target_kmh": 60.0,
+      "stop": false
+    },
+    {
+      "time": "05:23:57",
+      "stamp": 1794342237.9611754,
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path",
+      "target_kmh": 60.0,
+      "stop": false
+    },
+    {
+      "time": "05:24:00",
+      "stamp": 1794342240.151936,
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path",
+      "target_kmh": 60.0,
+      "stop": false
+    },
+    {
+      "time": "05:24:02",
+      "stamp": 1794342242.1896157,
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path",
+      "target_kmh": 60.0,
+      "stop": false
+    },
+    {
+      "time": "05:24:04",
+      "stamp": 1794342244.392385,
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path",
+      "target_kmh": 60.0,
+      "stop": false
+    },
+    {
+      "time": "05:24:06",
+      "stamp": 1794342246.4313738,
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path",
+      "target_kmh": 88.61,
+      "stop": false
+    },
+    {
+      "time": "05:24:08",
+      "stamp": 1794342248.4932458,
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path",
+      "target_kmh": 82.52,
+      "stop": false
+    },
+    {
+      "time": "05:24:10",
+      "stamp": 1794342250.8071797,
+      "state": "STOPPED",
+      "reason": "RETURN_PATH_CONFIRMATION: need 0.3s and 3 distinct safe scans",
+      "target_kmh": 0.0,
+      "stop": true
+    },
+    {
+      "time": "05:24:12",
+      "stamp": 1794342252.9318225,
+      "state": "STOPPED",
+      "reason": "RETURN_PATH_CONFIRMATION: need 0.3s and 3 distinct safe scans",
+      "target_kmh": 0.0,
+      "stop": true
+    },
+    {
+      "time": "05:24:14",
+      "stamp": 1794342254.9916706,
+      "state": "STOPPED",
+      "reason": "RETURN_PATH_CONFIRMATION: need 0.3s and 3 distinct safe scans",
+      "target_kmh": 0.0,
+      "stop": true
+    },
+    {
+      "time": "05:24:17",
+      "stamp": 1794342257.006264,
+      "state": "STOPPED",
+      "reason": "RETURN_PATH_CONFIRMATION: need 0.3s and 3 distinct safe scans",
+      "target_kmh": 0.0,
+      "stop": true
+    },
+    {
+      "time": "05:24:19",
+      "stamp": 1794342259.2949226,
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path",
+      "target_kmh": 38.63,
+      "stop": false
+    },
+    {
+      "time": "05:24:21",
+      "stamp": 1794342261.5111663,
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path",
+      "target_kmh": 29.64,
+      "stop": false
+    },
+    {
+      "time": "05:24:23",
+      "stamp": 1794342263.6598914,
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path",
+      "target_kmh": 20.32,
+      "stop": false
+    },
+    {
+      "time": "05:24:25",
+      "stamp": 1794342265.8950093,
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path",
+      "target_kmh": 11.57,
+      "stop": false
+    },
+    {
+      "time": "05:24:28",
+      "stamp": 1794342268.0883965,
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path",
+      "target_kmh": 5.2,
+      "stop": false
+    }
+  ],
+  "current_controller_state": "FINISHED",
+  "rollback_source_hashes_unchanged": true,
+  "limitations": [
+    "Controller, merge and executor time series were not recorded during the just-completed drive.",
+    "The ordinary planner logged RETURN_PATH_CONFIRMATION while merge mux could independently keep executing; this alone does not prove a final stop command.",
+    "Cannot identify concurrent object or curvature constraints at the user-observed slowdown instant from post-arrival messages."
+  ],
+  "user_clarified_segment": "merge target / global reference convergence and handoff",
+  "handoff_analysis": {
+    "reference_samples_file": "handoff_reference_analysis.json",
+    "curve_comparison_file": "handoff_curve_comparison.json",
+    "destination_excluded": true,
+    "merge_reference_limit_5m_before_end_kmh": 53.22448093675748,
+    "global_reference_limit_5m_before_end_kmh": 69.93057251113305,
+    "ordinary_planner_return_confirmation_observed": true,
+    "final_handoff_command_causality": "No contemporaneous final executor/controller capture; not established.",
+    "conclusion": "Destination braking is not a complete explanation for this segment. The two reference geometries also produce different curvature caps at the same junction."
+  }
+}

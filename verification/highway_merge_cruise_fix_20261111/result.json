@@ -1,0 +1,23 @@
+{
+  "status": "ROLLED_BACK_TO_20261111_0446_AT_USER_REQUEST",
+  "changes": [
+    "Merge proposal delegates curve speed to the existing final executor road-turn policy.",
+    "Target reference follows explicit global-route links through forks.",
+    "Committed world curve only appends its reference tail; existing XY/yaw are retained.",
+    "One elevated blue marker uses the final validated execution output; rejected/finished paths clear it."
+  ],
+  "checks": {
+    "full_suite_before_last_tail_extension": "301 passed",
+    "final_target_suite": "82 passed",
+    "build": "3 packages built"
+  },
+  "remaining": [],
+  "preserved": [
+    "PID and Pure Pursuit configuration",
+    "Emergency setting OFF",
+    "23m highway following",
+    "Current-body, road and timed forward collision checks",
+    "Real destination and finite checked-path braking"
+  ],
+  "rollback_manifest": "/home/a/morai_ws/verification/rollback_20261111_0446/manifest.json"
+}

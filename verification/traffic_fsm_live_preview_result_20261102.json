@@ -1,0 +1,32 @@
+{
+  "stamp": 1793628198.444844,
+  "frame_id": "mgeo_local",
+  "map_id": 1,
+  "route_stamp": [
+    1793622949,
+    78848969
+  ],
+  "state_stamp": 1793628198.3963706,
+  "input_valid": true,
+  "state": "STOPPED_UNKNOWN",
+  "speed_limit_mps": 0.0,
+  "stop": true,
+  "remaining_m": -97.0179759515849,
+  "late_braking": false,
+  "target": {
+    "key": "A119BS010155@135.284",
+    "station_m": 135.2843785614683,
+    "node_id": "A119BS010155",
+    "link_id": "A219BS010476",
+    "signal_ids": [
+      "C119BS010073"
+    ],
+    "maneuver": "right_unprotected"
+  },
+  "distance_to_stop_line_m": -92.5179759515849,
+  "signal": "UNKNOWN",
+  "association": {
+    "reason": "NO_UNAMBIGUOUS_ROUTE_SIGNAL",
+    "matches": []
+  }
+}

@@ -2,6 +2,7 @@
   "synthetic_only": true,
   "domain": 105,
   "sparse_45m_object_detected": true,
+  "three_point_45m_single_ring_detected": true,
   "objects_detected": 2,
   "rviz_boxes_and_labels": 4,
   "stale_scan_invalidates_and_clears": true,

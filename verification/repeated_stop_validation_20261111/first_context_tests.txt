@@ -1,0 +1,1394 @@
+E.E.EEEEEEEEEEEEEEEEEEEEE.E...........E.EEE                              [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_snapshot_overlap_with_departing_front_car_is_not_a_merge_collision _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_snapshot_overlap_with_dep0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+        rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+>       n=MergeCoordinator();n.output=Capture();n.status=Capture();n.intent=Capture();n.target_pub=Capture()
+
+src/morai_merge/test/test_coordinator.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <morai_merge.coordinator.MergeCoordinator object at 0x7b9fe38b1580>
+
+    def __init__(self):
+        super().__init__()
+        def param(k,v):return self.declare_parameter(k,v,ParameterDescriptor(read_only=True)).value
+        self.max_speed=float(param('max_speed_kmh',60.))/3.6
+        if not 0<self.max_speed<=60./3.6:raise ValueError('Invalid merge cruise')
+        self.road_speed=RoadSpeedClient(self,self.max_speed*3.6)
+        if self.road_speed.enabled:self.map.downstream_preview=500.
+        self.local_horizon=float(param('merge_local_horizon_m',100.))
+        if not 35.<=self.local_horizon<=100.:raise ValueError('Invalid merge local horizon')
+        self.dynamic_merge=bool(param('merge_dynamic_policy_enabled',False))
+        self.follow_gap=float(param('merge_follow_gap_m',3.))
+        if not .5<=self.follow_gap<=10.:raise ValueError('Invalid merge following gap')
+        self.follow_section=None;self.follow_reference=None;self.follow_report=None
+        self.adjacent=bool(param('allow_lane_changes',True))
+        self.coverage_source=param('coverage_source','morai_rays')
+        if self.coverage_source not in ('morai_rays','lidar_ground','external'):raise ValueError('Invalid merge coverage source')
+        self.ray_frames=deque(maxlen=5);self.ray_cache=None;self.ray_cache_stamp=None
+        self.simulator_enabled=bool(param('simulator_objects_enabled',False))
+        self.simulator_feed=None;self.simulator_transform=None;self.simulator_transform_at=0.
+        self.simulator_transform_future=None;self.simulator_transform_query_at=0.
+        self.simulator_publisher_gid=None;self.simulator_transform_query_gid=None
+        self.simulator_route_ns=0;self.simulator_audit=dict(enabled=self.simulator_enabled)
+        self.support_buffer=None
+        if self.simulator_enabled:
+            from .simulator_objects import ObjectReceiver
+            port=int(param('simulator_object_port',7505));peer_port=int(param('simulator_object_peer_port',7605))
+            if not 1<=port<=65535 or not 1<=peer_port<=65535:raise ValueError('Invalid simulator object port')
+            self.simulator_feed=ObjectReceiver(port=port,peer_port=peer_port)
+            self.simulator_transform_client=self.create_client(GetParameters,'/vehicle_state_publisher/get_parameters')
+            self.simulator_pub=self.create_publisher(String,'/merge_advisor/simulator_objects',1)
+            self.lidar_coverage_pub=self.create_publisher(String,'/merge_advisor/lidar_coverage',1)
+            self.create_timer(.01,self.simulator_feed.receive)
+            self.support_buffer=ScanObstacleBuffer(self.frame,cache_geometry=True)
+            self.create_subscription(Odometry,'/localization/kinematic_state',self.support_buffer.add_pose,256)
+        self.ray_max_range=float(param('ray_max_range_m',100.))
+        self.mount_buffer=None
+        self.cfg=InspectionConfig(**{k:param(k,v)for k,v in dict(front=3.5,rear=1.2,half_width=1.05,
+            wheelbase=2.7,max_steer_deg=36.25,steering_command_limit=1.,margin=.25,step=.25,max_curvature=.13,
+            continuous_polygon_sweep=True,global_entry_distance_m=.5,global_entry_heading_rad=.25).items()})
+        self.cfg.cruise_mps=self.max_speed;self.cfg.validate()
+        self.policy=replace(self.policy,front_m=self.cfg.front,rear_m=self.cfg.rear,
+            ego_half_width_m=self.cfg.half_width,lane_margin_m=self.cfg.margin)
+        self.normal_policy=self.policy;self.normal_follow_gap=self.follow_gap
+        self.normal_local_horizon=self.local_horizon;self.road_highway=False
+        self.base=None;self.base_rx=0.;self.validator=None;self.committed=None;self.merge_in_progress=False
+        self.merge_zone_active=False
+        self.history=deque(maxlen=160);self.raw_history=deque(maxlen=16)
+        self.ground=None;self.ground_rx=0.;self.raw=None;self.raw_rx=0.
+        self.roi=None;self.roi_future=None;self.roi_query_at=0.
+        self.roi_client=self.create_client(GetParameters,'/lidar_obstacle_detector/get_parameters')
+        q=QoSProfile(depth=1,reliability=ReliabilityPolicy.BEST_EFFORT)
+        self.create_subscription(LocalPlan,'/planning/lattice_plan_candidate',self.on_base,q)
+        self.create_subscription(PointCloud2,'/lidar/ground_points',self.on_ground,q)
+        self.create_subscription(LidarObstacles,'/perception/lidar_obstacles',self.on_raw,q)
+        if self.coverage_source=='morai_rays':
+            self.mount_buffer=Buffer();self.mount_listener=TransformListener(self.mount_buffer,self)
+            try:
+                from velodyne_msgs.msg import VelodyneScan
+                self.create_subscription(VelodyneScan,'/velodyne_packets',lambda m:self.ray_frames.append(m),1)
+            except ImportError:self.get_logger().warning('MORAI ray message type unavailable; merge coverage withheld')
+        self.output=self.create_publisher(LocalPlan,'/planning/local_plan_candidate',1)
+        self.execution_obstacles_pub=self.create_publisher(TrackedObstacles,'/merge_advisor/execution_obstacles',1)
+        self.execution_bundle_pub=self.create_publisher(String,'/merge_advisor/execution_bundle',1)
+        self.candidate_markers_pub=self.create_publisher(MarkerArray,'/merge_advisor/candidate_paths',1)
+        self.candidate_status_pub=self.create_publisher(String,'/merge_advisor/local_candidates',1)
+        self.control_status=self.create_publisher(String,'/merge_advisor/execution_status',1)
+        self.merge_inputs=LatestInputs();self.merge_sensor_group=ReentrantCallbackGroup()
+        for topic,key in [('/vehicle/state','state'),('/safety/current_obstacles','objects')]:
+            previous=[s for s in self.subscriptions if s.topic_name==topic]
+            if len(previous)!=1:raise RuntimeError('Expected one coordinator input subscription: '+topic)
+            self.destroy_subscription(previous[0])
+>           self.create_subscription(CmdAndPoseVel if key=='state'else TrackedObstacles,topic,
+                self.queue_merge_state if key=='state'else self.queue_merge_objects,q,callback_group=self.merge_sensor_group)
+E           NameError: name 'CmdAndPoseVel' is not defined
+
+build/morai_merge/morai_merge/coordinator.py:120: NameError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794328777.633144002] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+_ ERROR at setup of test_faster_lead_uncertainty_does_not_invent_current_overlap _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_faster_lead_uncertainty_d0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_faster_lead_uncertainty_d0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_merge_only_passer_replay_uses_new_executor_and_returns_global _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_merge_only_passer_replay_0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_merge_only_passer_replay_0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_orange_corridor_outline_hidden_without_removing_other_candidates _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_orange_corridor_outline_h0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_orange_corridor_outline_h0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_private_motion_proxy_keeps_source_geometry_and_unmatched_static_obstacles _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_private_motion_proxy_keep0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_private_motion_proxy_keep0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_merge_only_candidate_reaches_merge_executor_with_front_snapshot_overlap _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_merge_only_candidate_reac0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_merge_only_candidate_reac0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_post_merge_global_follow_targets_three_metres_without_affecting_pre_merge _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_post_merge_global_follow_0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_post_merge_global_follow_0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_follow_continues_on_downstream_global_route_past_original_merge_lane _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_follow_continues_on_downs0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_follow_continues_on_downs0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+___ ERROR at setup of test_moving_away_from_target_does_not_latch_departure ____
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_moving_away_from_target_d0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_moving_away_from_target_d0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_ramp_wait_recovers_entry_error_only_on_permitted_road _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_ramp_wait_recovers_entry_0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_ramp_wait_recovers_entry_0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_tracking_error_reanchors_same_merge_only_after_full_validation _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_tracking_error_reanchors_0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_tracking_error_reanchors_0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+____ ERROR at setup of test_failed_recovery_does_not_replace_selected_curve ____
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_failed_recovery_does_not_0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_failed_recovery_does_not_0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_departure_uses_padded_body_including_rotated_front_corner _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_departure_uses_padded_bod0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_departure_uses_padded_bod0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_recovery_can_reanchor_aligned_lane_without_allowing_extra_lanes _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_recovery_can_reanchor_ali0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_recovery_can_reanchor_ali0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_candidate_reception_is_independent_of_validation_lock _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_candidate_reception_is_in0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_candidate_reception_is_in0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+__ ERROR at setup of test_queued_old_candidate_does_not_renew_source_deadline __
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_queued_old_candidate_does0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_queued_old_candidate_does0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_____ ERROR at setup of test_old_route_queue_cannot_refresh_current_source _____
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_old_route_queue_cannot_re0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_old_route_queue_cannot_re0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+___ ERROR at setup of test_fresh_blocked_candidate_is_not_bypassed_by_queue ____
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_fresh_blocked_candidate_i0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_fresh_blocked_candidate_i0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_tracking_refresh_precedes_hard_entry_failure[xy0-0.0] _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_tracking_refresh_precedes0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_tracking_refresh_precedes0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_tracking_refresh_precedes_hard_entry_failure[xy1--0.08] _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_tracking_refresh_precedes1')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_tracking_refresh_precedes1', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+__ ERROR at setup of test_failed_preemptive_refresh_retains_still_valid_curve __
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_failed_preemptive_refresh0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_failed_preemptive_refresh0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_entered_merge_can_recover_past_merge_node_on_same_checked_lane _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_entered_merge_can_recover0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_entered_merge_can_recover0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_following_global_reference_is_reanchored_before_entry_limit _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_following_global_referenc0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_following_global_referenc0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_refreshed_curve_survives_executor_pose_delay_that_rejects_old_curve _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_refreshed_curve_survives_0')
+
+    @pytest.fixture
+    def coordinator(tmp_path):
+        m,route,_=scene();rows=list(m.rows.values())
+        rows[0].update(can_move_left_lane=True,left_lane_change_dst_link_idx='main')
+        rows[1].update(can_move_right_lane=True,right_lane_change_dst_link_idx='ramp')
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','coverage_source:=external','-p','max_speed_kmh:=60.0'])
+
+src/morai_merge/test/test_coordinator.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_refreshed_curve_survives_0', '-p', 'coverage_source:=external', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_real_sign_udp_to_merge_executor_tracker_and_bridge_110 _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_real_sign_udp_to_merge_ex0')
+
+    @pytest.fixture
+    def highway_nodes(tmp_path):
+        rows=[dict(idx='ramp',points=[[0.,3.5,0.],[200.,3.5,0.],[250.,0.,0.]],from_node_idx='a',to_node_idx='join',
+            width_start=3.5,width_end=3.5,can_move_left_lane=True,left_lane_change_dst_link_idx='main'),
+            dict(idx='main',points=[[-250.,0.,0.],[250.,0.,0.]],from_node_idx='b',to_node_idx='join',width_start=3.5,width_end=3.5),
+            dict(idx='out',points=[[250.,0.,0.],[1500.,0.,0.]],from_node_idx='join',to_node_idx='end',width_start=3.5,width_end=3.5)]
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM)as probe:probe.bind(('127.0.0.1',0));port=probe.getsockname()[1]
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','max_speed_kmh:=60.0',
+            '-p','speed_sign_highway_enabled:=true','-p','coverage_source:=external','-p','lattice_enabled:=true',
+            '-p','merge_dynamic_policy_enabled:=true','-p','confirm_s:=0.0','-p','confirm_scans:=1',
+            '-p','minimum_acceleration_distance_m:=0.0','-p','front_headway_s:=0.0','-p','rear_headway_s:=0.0',
+            '-p','minimum_gap_m:=3.0','-p','sign_port:='+str(port)])
+
+src/morai_merge/test/test_highway_sign_policy.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_real_sign_udp_to_merge_ex0', '-p', 'max_speed_kmh:=60.0', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_ordinary_highway_lattice_has_enough_reference_for_110 _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_ordinary_highway_lattice_0')
+
+    @pytest.fixture
+    def highway_nodes(tmp_path):
+        rows=[dict(idx='ramp',points=[[0.,3.5,0.],[200.,3.5,0.],[250.,0.,0.]],from_node_idx='a',to_node_idx='join',
+            width_start=3.5,width_end=3.5,can_move_left_lane=True,left_lane_change_dst_link_idx='main'),
+            dict(idx='main',points=[[-250.,0.,0.],[250.,0.,0.]],from_node_idx='b',to_node_idx='join',width_start=3.5,width_end=3.5),
+            dict(idx='out',points=[[250.,0.,0.],[1500.,0.,0.]],from_node_idx='join',to_node_idx='end',width_start=3.5,width_end=3.5)]
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM)as probe:probe.bind(('127.0.0.1',0));port=probe.getsockname()[1]
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','max_speed_kmh:=60.0',
+            '-p','speed_sign_highway_enabled:=true','-p','coverage_source:=external','-p','lattice_enabled:=true',
+            '-p','merge_dynamic_policy_enabled:=true','-p','confirm_s:=0.0','-p','confirm_scans:=1',
+            '-p','minimum_acceleration_distance_m:=0.0','-p','front_headway_s:=0.0','-p','rear_headway_s:=0.0',
+            '-p','minimum_gap_m:=3.0','-p','sign_port:='+str(port)])
+
+src/morai_merge/test/test_highway_sign_policy.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_ordinary_highway_lattice_0', '-p', 'max_speed_kmh:=60.0', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_road_context_resets_on_map_change_or_vehicle_reposition[map] _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_road_context_resets_on_ma0')
+
+    @pytest.fixture
+    def highway_nodes(tmp_path):
+        rows=[dict(idx='ramp',points=[[0.,3.5,0.],[200.,3.5,0.],[250.,0.,0.]],from_node_idx='a',to_node_idx='join',
+            width_start=3.5,width_end=3.5,can_move_left_lane=True,left_lane_change_dst_link_idx='main'),
+            dict(idx='main',points=[[-250.,0.,0.],[250.,0.,0.]],from_node_idx='b',to_node_idx='join',width_start=3.5,width_end=3.5),
+            dict(idx='out',points=[[250.,0.,0.],[1500.,0.,0.]],from_node_idx='join',to_node_idx='end',width_start=3.5,width_end=3.5)]
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM)as probe:probe.bind(('127.0.0.1',0));port=probe.getsockname()[1]
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','max_speed_kmh:=60.0',
+            '-p','speed_sign_highway_enabled:=true','-p','coverage_source:=external','-p','lattice_enabled:=true',
+            '-p','merge_dynamic_policy_enabled:=true','-p','confirm_s:=0.0','-p','confirm_scans:=1',
+            '-p','minimum_acceleration_distance_m:=0.0','-p','front_headway_s:=0.0','-p','rear_headway_s:=0.0',
+            '-p','minimum_gap_m:=3.0','-p','sign_port:='+str(port)])
+
+src/morai_merge/test/test_highway_sign_policy.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_road_context_resets_on_ma0', '-p', 'max_speed_kmh:=60.0', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+_ ERROR at setup of test_road_context_resets_on_map_change_or_vehicle_reposition[teleport] _
+
+tmp_path = PosixPath('/tmp/pytest-of-a/pytest-152/test_road_context_resets_on_ma1')
+
+    @pytest.fixture
+    def highway_nodes(tmp_path):
+        rows=[dict(idx='ramp',points=[[0.,3.5,0.],[200.,3.5,0.],[250.,0.,0.]],from_node_idx='a',to_node_idx='join',
+            width_start=3.5,width_end=3.5,can_move_left_lane=True,left_lane_change_dst_link_idx='main'),
+            dict(idx='main',points=[[-250.,0.,0.],[250.,0.,0.]],from_node_idx='b',to_node_idx='join',width_start=3.5,width_end=3.5),
+            dict(idx='out',points=[[250.,0.,0.],[1500.,0.,0.]],from_node_idx='join',to_node_idx='end',width_start=3.5,width_end=3.5)]
+        (tmp_path/'link_set.json').write_text(json.dumps(rows))
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM)as probe:probe.bind(('127.0.0.1',0));port=probe.getsockname()[1]
+>       rclpy.init(args=['--ros-args','-p','map_path:='+str(tmp_path),'-p','max_speed_kmh:=60.0',
+            '-p','speed_sign_highway_enabled:=true','-p','coverage_source:=external','-p','lattice_enabled:=true',
+            '-p','merge_dynamic_policy_enabled:=true','-p','confirm_s:=0.0','-p','confirm_scans:=1',
+            '-p','minimum_acceleration_distance_m:=0.0','-p','front_headway_s:=0.0','-p','rear_headway_s:=0.0',
+            '-p','minimum_gap_m:=3.0','-p','sign_port:='+str(port)])
+
+src/morai_merge/test/test_highway_sign_policy.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py:88: in init
+    context.init(args, domain_id=domain_id)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <rclpy.context.Context object at 0x7ba004dce300>
+args = ['--ros-args', '-p', 'map_path:=/tmp/pytest-of-a/pytest-152/test_road_context_resets_on_ma1', '-p', 'max_speed_kmh:=60.0', '-p', ...]
+
+    def init(self,
+             args: Optional[List[str]] = None,
+             *,
+             initialize_logging: bool = True,
+             domain_id: Optional[int] = None) -> None:
+        """
+        Initialize ROS communications for a given context.
+    
+        :param args: List of command line arguments.
+        """
+        # imported locally to avoid loading extensions on module import
+        from rclpy.impl.implementation_singleton import rclpy_implementation as _rclpy
+    
+        global g_logging_ref_count
+        with self._lock:
+            if domain_id is not None and domain_id < 0:
+                raise RuntimeError(
+                    'Domain id ({}) should not be lower than zero.'
+                    .format(domain_id))
+    
+            if self.__context is not None:
+>               raise RuntimeError('Context.init() must only be called once')
+E               RuntimeError: Context.init() must only be called once
+
+/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py:97: RuntimeError
+=========================== short test summary info ============================
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_snapshot_overlap_with_departing_front_car_is_not_a_merge_collision
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_faster_lead_uncertainty_does_not_invent_current_overlap
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_merge_only_passer_replay_uses_new_executor_and_returns_global
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_orange_corridor_outline_hidden_without_removing_other_candidates
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_private_motion_proxy_keeps_source_geometry_and_unmatched_static_obstacles
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_merge_only_candidate_reaches_merge_executor_with_front_snapshot_overlap
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_post_merge_global_follow_targets_three_metres_without_affecting_pre_merge
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_follow_continues_on_downstream_global_route_past_original_merge_lane
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_moving_away_from_target_does_not_latch_departure
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_ramp_wait_recovers_entry_error_only_on_permitted_road
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_tracking_error_reanchors_same_merge_only_after_full_validation
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_failed_recovery_does_not_replace_selected_curve
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_departure_uses_padded_body_including_rotated_front_corner
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_recovery_can_reanchor_aligned_lane_without_allowing_extra_lanes
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_candidate_reception_is_independent_of_validation_lock
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_queued_old_candidate_does_not_renew_source_deadline
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_old_route_queue_cannot_refresh_current_source
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_fresh_blocked_candidate_is_not_bypassed_by_queue
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_tracking_refresh_precedes_hard_entry_failure[xy0-0.0]
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_tracking_refresh_precedes_hard_entry_failure[xy1--0.08]
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_failed_preemptive_refresh_retains_still_valid_curve
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_entered_merge_can_recover_past_merge_node_on_same_checked_lane
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_following_global_reference_is_reanchored_before_entry_limit
+ERROR src/morai_merge/test/test_merge_only_policy.py::test_refreshed_curve_survives_executor_pose_delay_that_rejects_old_curve
+ERROR src/morai_merge/test/test_highway_sign_policy.py::test_real_sign_udp_to_merge_executor_tracker_and_bridge_110
+ERROR src/morai_merge/test/test_highway_sign_policy.py::test_ordinary_highway_lattice_has_enough_reference_for_110
+ERROR src/morai_merge/test/test_highway_sign_policy.py::test_road_context_resets_on_map_change_or_vehicle_reposition[map]
+ERROR src/morai_merge/test/test_highway_sign_policy.py::test_road_context_resets_on_map_change_or_vehicle_reposition[teleport]
+15 passed, 28 errors in 2.03s

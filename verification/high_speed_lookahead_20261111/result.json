@@ -1,0 +1,51 @@
+{
+  "changed_parameter": "path_tracker.maximum_lookahead_m",
+  "old": 12.0,
+  "new": 22.0,
+  "tests_passed": 38,
+  "build_passed": true,
+  "installed_configuration_matches": true,
+  "unchanged_below_60_kmh": true,
+  "lookahead_table": [
+    {
+      "speed_kmh": 30,
+      "before_m": 6.583333333333334,
+      "after_m": 6.583333333333334
+    },
+    {
+      "speed_kmh": 60,
+      "before_m": 11.166666666666668,
+      "after_m": 11.166666666666668
+    },
+    {
+      "speed_kmh": 70,
+      "before_m": 12.0,
+      "after_m": 12.694444444444445
+    },
+    {
+      "speed_kmh": 80,
+      "before_m": 12.0,
+      "after_m": 14.222222222222223
+    },
+    {
+      "speed_kmh": 90,
+      "before_m": 12.0,
+      "after_m": 15.750000000000002
+    },
+    {
+      "speed_kmh": 100,
+      "before_m": 12.0,
+      "after_m": 17.27777777777778
+    },
+    {
+      "speed_kmh": 110,
+      "before_m": 12.0,
+      "after_m": 18.805555555555557
+    }
+  ],
+  "offline_validation": "offline_comparison.json",
+  "long_delay_stress_unstable": true,
+  "live_morai_verified": false,
+  "runtime_state": "Stack stopped; configuration will be read by next run_lattice_follow.sh launch",
+  "source_sha256": "2c0dfbb65f9e2a8222cc2287ff8510a46ecc06b708a21f247c16b97e50298ee5"
+}

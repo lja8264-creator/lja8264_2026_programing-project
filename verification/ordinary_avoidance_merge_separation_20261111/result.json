@@ -1,0 +1,24 @@
+{
+  "scope": "Only ordinary lattice avoidance versus merge-route departure coupling",
+  "production_files_changed": [
+    "src/morai_merge/morai_merge/coordinator.py"
+  ],
+  "condition": "Vehicle outside merge route, with no active merge zone, commitment, post-merge following or merge-in-progress",
+  "behavior": "Forward the unchanged canonical occupancy only when its receipt, stamp, frame and map remain valid; keep merge intent withdrawn. The ordinary executor still validates its selected path.",
+  "before_reproduced": true,
+  "before_log": "before_test.txt",
+  "tests_passed": 343,
+  "regression_log": "regression_tests.txt",
+  "build_passed": true,
+  "installed_source_matches": true,
+  "live_morai_verified": false,
+  "application": "Next run_lattice_follow.sh launch; stack is stopped",
+  "untouched": [
+    "avoidance path generation and selection",
+    "steering and lookahead",
+    "speed and PID",
+    "road/body/collision checks",
+    "merge route deviation threshold",
+    "merge input failure handling during active merge"
+  ]
+}

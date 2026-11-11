@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_ordinary_adjacent_lane_avoidance_does_not_lose_canonical_collision_input _
+
+coordinator = <morai_merge.coordinator.MergeCoordinator object at 0x76734ca5b620>
+
+    def test_ordinary_adjacent_lane_avoidance_does_not_lose_canonical_collision_input(coordinator):
+        n=coordinator;n.execution_bundle_pub=Capture();ordinary_departure(n);canonical=copy.deepcopy(n.objects);base=copy.deepcopy(n.base)
+        n.tick()
+>       assert n.last_report['state']=='NO_MERGE_AHEAD'
+E       AssertionError: assert 'WAIT_INPUT' == 'NO_MERGE_AHEAD'
+E         - NO_MERGE_AHEAD
+E         + WAIT_INPUT
+
+src/morai_merge/test/test_no_global_distance_stop.py:38: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794350506.193361662] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+[INFO] [1794350506.217323208] [merge_advisor]: Merge candidate mux enabled; final authority remains local_path_executor
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_no_global_distance_stop.py::test_ordinary_adjacent_lane_avoidance_does_not_lose_canonical_collision_input
+1 failed in 1.59s

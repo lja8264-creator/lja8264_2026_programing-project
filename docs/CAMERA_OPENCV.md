@@ -1,5 +1,8 @@
 # MORAI 카메라 OpenCV 원본 영상
 
+1번 카메라의 차선인식과 버드아이뷰는 `./run_lane_camera1.sh`로 실행한다.
+설정과 출력 토픽은 [LANE_CAMERA1.md](LANE_CAMERA1.md)를 참고한다.
+
 실행:
 
 ```bash

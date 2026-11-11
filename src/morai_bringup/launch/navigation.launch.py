@@ -39,6 +39,9 @@ def start(context):
     speed=30. if boolean('fixed_speed') and not follow_requested else float(value('max_speed_kmh'));drive=boolean('drive_enabled')
     inspection=boolean('inspection_only')
     follow_local=context.launch_configurations.get('follow_lattice_route','false').lower() in ('true','1','yes')
+    merge_enabled=boolean('merge_enabled') and follow_local
+    highway_enabled=boolean('speed_sign_highway_enabled') and follow_local and not inspection
+    road_policy={'speed_sign_highway_enabled':highway_enabled}
     recover=context.launch_configurations.get('auto_safety_recovery','false').lower() in ('true','1','yes')
     if recover and not (follow_local and drive and boolean('auto_start') and boolean('lattice_enabled')):
         raise ValueError('Conditional safety recovery requires explicit automatic lattice simulation driving')
@@ -52,7 +55,7 @@ def start(context):
     executor_braking=({} if boolean('emergency_braking_enabled') else
         {'nominal_guard_enabled':False,'moving_guard_profile_enabled':False,'nominal_cap_carry_enabled':False})
     planner_braking={} if boolean('emergency_braking_enabled') else {'guard_preview_enabled':False}
-    common={'frame_id':frame,'max_speed_kmh':speed,'drive_enabled':drive,'auto_safety_recovery':recover}
+    common={'frame_id':frame,'max_speed_kmh':speed,'drive_enabled':drive,'auto_safety_recovery':recover,**road_policy}
     nodes=[LogInfo(msg='Stage 1: MANUAL DRIVING; no tracker or UDP command bridge' if inspection else f'Effective driving profile: {speed:.1f}km/h, fixed_speed={boolean("fixed_speed")}, drive_enabled={drive}'),
         Node(package='morai_vehicle_interface',executable='vehicle_state_publisher',
              parameters=[str(config),{'frame_id':frame,'status_port':int(value('status_port'))}],output='screen'),
@@ -60,6 +63,9 @@ def start(context):
         Node(package='morai_navigation',executable='map_publisher',
              parameters=[{'map_path':map_path,'frame_id':frame}],output='screen'),
     ]
+    if highway_enabled:
+        nodes.append(Node(package='morai_merge',executable='road_speed_mode',
+            parameters=[{'normal_cruise_kmh':speed,'sign_port':int(value('speed_sign_port'))}],output='screen'))
     # Manual inspection previews the destination without vehicle controllers.
     # Explicit follow mode executes the global-referenced lattice local plan.
     nodes.append(Node(package='morai_navigation',executable='global_planner',
@@ -78,16 +84,26 @@ def start(context):
              parameters=[{'frame_id':frame,'recorded_route':value('recorded_route')}],output='screen'),
         ]
     if follow_local:
+        if merge_enabled:
+            merge_share=Path(get_package_share_directory('morai_merge'))
+            nodes.append(Node(package='morai_merge',executable='merge_coordinator',output='screen',
+                parameters=[str(merge_share/'config/merge_advisor.yaml'),geometry,
+                    {**road_policy,'map_path':map_path,'frame_id':frame,'max_speed_kmh':speed,
+                     'allow_lane_changes':boolean('allow_lane_changes'),
+                     'simulator_objects_enabled':boolean('merge_simulator_objects')}],
+                additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1'}))
         nodes.append(Node(package='morai_navigation',executable='execution_obstacle_bridge',parameters=[{'frame_id':frame,'immediate_scan_updates':True}],additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1'},output='screen'))
-        nodes.append(Node(package='morai_navigation',executable='local_path_executor',
-            parameters=[str(config.with_name('lattice_follow.yaml')),geometry,guard_policy,{'map_path':map_path,'frame_id':frame,'max_speed_kmh':speed,'allow_lane_changes':boolean('allow_lane_changes')},executor_braking],
+        nodes.append(Node(package='morai_merge'if merge_enabled else 'morai_navigation',
+            executable='merge_path_executor'if merge_enabled else 'local_path_executor',
+            parameters=[str(config.with_name('lattice_follow.yaml')),geometry,guard_policy,{**road_policy,'map_path':map_path,'frame_id':frame,'max_speed_kmh':speed,'allow_lane_changes':boolean('allow_lane_changes')},executor_braking],
+            remappings=[('/safety/current_obstacles','/merge_advisor/execution_obstacles')]if merge_enabled else [],
             additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1'},output='screen'))
     if inspection or follow_local:
         nodes.append(Node(package='morai_navigation',executable='lattice_route_planner' if follow_local else 'lattice_inspector',
-            remappings=[('/planning/local_plan','/planning/local_plan_candidate'),('/planning/local_path','/planning/proposed_local_path')] if follow_local else [],
+            remappings=[('/planning/local_plan','/planning/lattice_plan_candidate' if merge_enabled else '/planning/local_plan_candidate'),('/planning/local_path','/planning/proposed_local_path')] if follow_local else [],
             additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1'},
             parameters=[str(config.with_name('lattice_stage1.yaml')),*([str(config.with_name('lattice_follow.yaml'))] if follow_local else []),geometry,*([guard_policy,pursuit_policy,planner_braking] if follow_local else []),
-                {'map_path':map_path,'frame_id':frame,'candidate_count':int(value('candidate_count')),
+                {**road_policy,'map_path':map_path,'frame_id':frame,'candidate_count':int(value('candidate_count')),
                  'candidate_spacing_m':float(value('candidate_spacing_m')),
                  'minimum_horizon_m':float(value('minimum_horizon_m')),
                  'maximum_horizon_m':float(value('maximum_horizon_m')),
@@ -100,7 +116,7 @@ def start(context):
     if traffic_fsm:
         nodes.append(Node(package='morai_navigation',executable='traffic_light_fsm',
             parameters=[str(config.with_name('traffic_fsm.yaml')),*([str(config.with_name('lattice_follow.yaml'))] if follow_local else []),
-                {'frame_id':frame,'map_path':map_path,'max_speed_kmh':speed,'front_m':geometry['front'],'rear':geometry['rear'],
+                {**road_policy,'frame_id':frame,'map_path':map_path,'max_speed_kmh':speed,'front_m':geometry['front'],'rear':geometry['rear'],
                  'signal_source':value('traffic_signal_source'),
                  'simulator_three_lamp_left_on_green':boolean('simulator_three_lamp_left_on_green')}],
             additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1'},output='screen'))
@@ -120,5 +136,6 @@ def generate_launch_description():
               'rviz':'true','camera':'true','lane_window':'false','traffic_signal_source':'camera','simulator_three_lamp_left_on_green':'false','traffic_light_fsm':'false',
               'allow_lane_changes':'true','append_goals':'true','map_path':'','status_port':'9094','camera_port':'9092','command_port':'9093','recorded_route':'','save_path':'',
               'global_curve_seed_path':'~/.ros/morai_navigation/global_curve_seed.json',
-              'emergency_braking_enabled':'true','safety_latch_enabled':'true','safety_latch_restore_path':'','auto_safety_recovery':'false','follow_lattice_route':'false','inspection_only':'false','candidate_count':'7','candidate_spacing_m':'1.3','minimum_horizon_m':'35.0','maximum_horizon_m':'35.0','horizon_time_s':'3.0'}
+              'speed_sign_highway_enabled':'false','speed_sign_port':'9211',
+              'merge_enabled':'false','merge_simulator_objects':'false','emergency_braking_enabled':'true','safety_latch_enabled':'true','safety_latch_restore_path':'','auto_safety_recovery':'false','follow_lattice_route':'false','inspection_only':'false','candidate_count':'7','candidate_spacing_m':'1.3','minimum_horizon_m':'35.0','maximum_horizon_m':'35.0','horizon_time_s':'3.0'}
     return LaunchDescription([DeclareLaunchArgument(k,default_value=v) for k,v in defaults.items()]+[OpaqueFunction(function=start)])

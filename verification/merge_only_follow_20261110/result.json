@@ -1,0 +1,88 @@
+{
+  "updated_at": 1794323099.2680743,
+  "tests_passed": 160,
+  "build_passed": true,
+  "emergency_off_confirmed": true,
+  "orange_prediction_outline_hidden": true,
+  "merge_motion_policy_enabled": true,
+  "follow_target_gap_m": 3.0,
+  "controller_and_original_lattice_sources_unchanged": true,
+  "existing_changed_files_since_merge_addition": [
+    "src/morai_bringup/package.xml",
+    "src/morai_bringup/launch/map_obstacles.launch.py",
+    "src/morai_bringup/launch/navigation.launch.py",
+    "src/morai_bringup/rviz/map_obstacles_3d.rviz",
+    "src/morai_lidar_perception/launch/lidar.launch.py",
+    "run_lattice_follow.sh"
+  ],
+  "reload": {
+    "owner": 157512,
+    "executor": 160981,
+    "coordinator": 160982,
+    "verified_standstill": true,
+    "controller_untouched": true,
+    "pre_entry_reload_proof": {
+      "route_stamp": [
+        1794322523,
+        788154817
+      ],
+      "pose": [
+        196.93345642089844,
+        1765.030517578125,
+        -1.4834257345965578,
+        -4.891973996260882e-07
+      ],
+      "route_distance": 0.19638983923211356,
+      "target_link": "A219BS010310",
+      "actual_padded_body_outside_target": true,
+      "old_reason": "COMMITTED_RECHECK: ENTRY_MISMATCH"
+    }
+  },
+  "runtime_parameters": {
+    "merge_advisor": {
+      "merge_dynamic_policy_enabled": true,
+      "merge_follow_gap_m": 3.0,
+      "minimum_gap_m": 3.0,
+      "front_headway_s": 0.0,
+      "rear_headway_s": 0.0
+    },
+    "vehicle_command_bridge": {
+      "safety_enabled": false,
+      "speed_pid_kp": 1.2,
+      "speed_pid_ki": 0.25,
+      "speed_pid_kd": 0.08
+    },
+    "path_tracker": {
+      "safety_enabled": false,
+      "max_speed_kmh": 60.0
+    }
+  },
+  "actual_new_policy_replay_verified": true,
+  "actual_three_metre_follow_verified": false,
+  "waiting_for_external_scenario": true,
+  "scenario_requirement": "Longer replay with a continuing 40-50 km/h lead and at least 200 m after merge, to measure actual 3 m following.",
+  "actual_rolling_wait_with_traffic_verified": false,
+  "actual_replay": {
+    "route_stamp": [
+      1794322523,
+      788154817
+    ],
+    "start_s": 1794323017.6219263,
+    "finish_s": 1794323044.240019,
+    "duration_s": 26.61809277534485,
+    "samples": 254,
+    "unintended_blocked_samples": 0,
+    "maximum_speed_kmh": 56.29386901855469,
+    "phases": {
+      "MERGING": 164,
+      "RETURNED_GLOBAL": 1,
+      "LATTICE": 89
+    },
+    "destination_arrival_confirmed": true,
+    "actual_three_metre_follow_verified": false,
+    "follow_lead_ids": [
+      null
+    ],
+    "limitation": "Mainline actors had left observation range before the repaired replay; 3 m following was not exercised."
+  }
+}

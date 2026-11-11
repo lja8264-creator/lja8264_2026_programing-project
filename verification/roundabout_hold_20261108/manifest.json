@@ -1,0 +1,16 @@
+{
+  "tracker_sha256": "77f67d74e501a5956edeb1b3eab8a5f6e606074012ec88b5ab7d262217250b1f",
+  "recorded_cap_mps": 0.1910440016,
+  "requested_cap_mps": 6.126254808,
+  "tests_passed": 117,
+  "tests_log": "tests.log",
+  "observed_plan_messages": 291,
+  "observed_invalid_plan_messages": 0,
+  "observed_path_points": 141,
+  "plan_events": "plan_events.json",
+  "runtime": "runtime.json",
+  "parameters": "parameters_after.json",
+  "resume_start_sent": false,
+  "departure_not_retested_reason": "Prior mission already FINISHED at preflight",
+  "future_read_only_trace": "next_drive_trace.jsonl"
+}

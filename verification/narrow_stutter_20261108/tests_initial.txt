@@ -1,0 +1,19 @@
+.....................F..                                                 [100%]
+=================================== FAILURES ===================================
+__ test_small_heading_corrections_do_not_toggle_the_old_seven_hundredths_gate __
+
+    def test_small_heading_corrections_do_not_toggle_the_old_seven_hundredths_gate():
+        reference=np.c_[np.arange(0.,50.,.25),np.zeros(200)]
+        ob=dict(id=1,center=np.array([-.8,1.25,1.]),size=np.array([.3,.2,2.]),yaw=0.,
+            polygon=np.array([[-.95,1.15],[-.65,1.15],[-.65,1.35],[-.95,1.35]]))
+        core,objects=narrow_synthetic(reference,ob)
+        for heading in (.069,.071,.12,.09):
+            path=core.global_window(0.,30.);pose=np.array([0.,0.,heading,0.])
+>           assert core.validate(path,pose,objects)[0],(heading,path.get('narrow_global_check'))
+E           AssertionError: (0.069, {'heading_error_rad': 0.06899999999999995, 'initial_curvature': 0.0, 'reason': 'BODY_CLEARANCE', 'speed_mps': 0.0, ...})
+E           assert False
+
+tests/test_narrow_global.py:194: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_narrow_global.py::test_small_heading_corrections_do_not_toggle_the_old_seven_hundredths_gate
+1 failed, 23 passed in 13.52s

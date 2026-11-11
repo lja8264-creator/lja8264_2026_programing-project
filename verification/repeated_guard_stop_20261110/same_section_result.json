@@ -1,0 +1,814 @@
+{
+  "finished": false,
+  "reason": "Route changed",
+  "expected_route": [
+    1794300815,
+    519031246,
+    1
+  ],
+  "max_speed_kmh": 35.41986083984375,
+  "active_to_inactive_events": [
+    {
+      "time": 1794300963.8619602,
+      "message": "BLOCKED: Canonical obstacle input invalid: Canonical obstacle input stale",
+      "state": {
+        "x": 136.96395874023438,
+        "y": 1359.7718505859375,
+        "speed_mps": 6.410444047715929
+      },
+      "safety": {
+        "speed_cap_mps": 6.84447995049061,
+        "safe_speed_limit_mps": 16.666666666666668,
+        "clearance_m": null,
+        "required_stopping_m": 15.766424108017127,
+        "emergency": false,
+        "sensor_age_s": 0.35088372230529785,
+        "reason": "CLEAR",
+        "anticipatory_braking": {
+          "speed_cap_mps": 6.84447995049061,
+          "model": "ANTICIPATORY_PID_BRAKING",
+          "curvature_rate": -0.0006769239063059099,
+          "hypotheses": [
+            0.00045252973994058376,
+            0.00028329876336410627
+          ],
+          "limiting": null,
+          "planning_deceleration_mps2": 1.2,
+          "speed_reserve_mps": 0.5
+        },
+        "steering_alignment_ready": false,
+        "safety_latch_enabled": false,
+        "input_valid": true,
+        "emergency_latched": false,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794300963.823798,
+        "state_stamp_s": 1794300963.7534783,
+        "obstacle_stamp_s": 1794300963.4618623,
+        "map_id": 1,
+        "measured_curvature": 0.00045252973994058376,
+        "sent_curvature": 0.0002118800811117585,
+        "sent_stamp_s": 1794300963.7871442,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 6.84447995049061,
+        "sent_stop": false,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "TRACK",
+          "p": 0.5805062201297485,
+          "i": 0.29792441510960727,
+          "d": -0.05095425807298998,
+          "feedforward": 0.0,
+          "acceleration_mps2": 0.8274763771663658,
+          "target_mps": 6.84447995049061,
+          "measured_mps": 6.360724767049153,
+          "source_stamp_s": 1794300963.6177192,
+          "dt_s": 0.0,
+          "saturated": false
+        },
+        "sent_acceleration_mps2": 0.8274763771663658,
+        "commanded_curvature": 0.0002007486765662693,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    },
+    {
+      "time": 1794300988.0989807,
+      "message": "BLOCKED: INPUT_AGED_DURING_EXECUTION_RECHECK",
+      "state": {
+        "x": 137.02886962890625,
+        "y": 1454.372314453125,
+        "speed_mps": 0.7576790783140395
+      },
+      "safety": {
+        "input_valid": false,
+        "reason": "Canonical obstacle input stale",
+        "emergency": false,
+        "emergency_latched": false,
+        "safe_speed_limit_mps": 0.0,
+        "speed_cap_mps": 0.0,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794300988.0607905,
+        "state_stamp_s": 1794300987.9126291,
+        "obstacle_stamp_s": 1794300987.5487573,
+        "map_id": 1,
+        "measured_curvature": 0.0006205392054715287,
+        "sent_curvature": 0.0019623439298368864,
+        "sent_stamp_s": 1794300988.033954,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 0.6757256221557433,
+        "sent_stop": false,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "TRACK",
+          "p": -0.09834414738995542,
+          "i": -0.19441872582193248,
+          "d": 0.01291791704223477,
+          "feedforward": -0.2593542370990027,
+          "acceleration_mps2": -0.5391991932686557,
+          "target_mps": 0.6757256221557433,
+          "measured_mps": 0.7576790783140395,
+          "source_stamp_s": 1794300987.9126291,
+          "dt_s": 0.0,
+          "saturated": false
+        },
+        "sent_acceleration_mps2": -0.5391991932686557,
+        "commanded_curvature": 0.001962395619212143,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    },
+    {
+      "time": 1794300992.7931058,
+      "message": "BLOCKED: INPUT_AGED_DURING_EXECUTION_RECHECK",
+      "state": {
+        "x": 137.02340698242188,
+        "y": 1454.775146484375,
+        "speed_mps": -0.00011624776460747751
+      },
+      "safety": {
+        "speed_cap_mps": 0.0,
+        "safe_speed_limit_mps": 16.666666666666668,
+        "clearance_m": null,
+        "required_stopping_m": 1.0,
+        "emergency": false,
+        "sensor_age_s": 0.25061821937561035,
+        "reason": "CLEAR",
+        "anticipatory_braking": {
+          "speed_cap_mps": 0.0,
+          "model": "ANTICIPATORY_PID_BRAKING",
+          "curvature_rate": 0.0,
+          "hypotheses": [
+            0.0
+          ],
+          "limiting": null,
+          "planning_deceleration_mps2": 1.2,
+          "speed_reserve_mps": 0.5
+        },
+        "steering_alignment_ready": false,
+        "safety_latch_enabled": false,
+        "input_valid": true,
+        "emergency_latched": false,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794300992.7745643,
+        "state_stamp_s": 1794300992.7485394,
+        "obstacle_stamp_s": 1794300992.5142303,
+        "map_id": 1,
+        "measured_curvature": 0.0,
+        "sent_curvature": 0.0007288156235601299,
+        "sent_stamp_s": 1794300992.7170143,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 0.0,
+        "sent_stop": true,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "RESET",
+          "p": 0.0,
+          "i": 0.0,
+          "d": 0.0,
+          "acceleration_mps2": 0.0
+        },
+        "sent_acceleration_mps2": null,
+        "commanded_curvature": 0.0007288156235601299,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    },
+    {
+      "time": 1794301024.7444444,
+      "message": "BLOCKED: Canonical obstacle input stale",
+      "state": {
+        "x": 137.02340698242188,
+        "y": 1454.775146484375,
+        "speed_mps": 7.902322825733183e-07
+      },
+      "safety": {
+        "input_valid": false,
+        "reason": "Canonical obstacle input stale",
+        "emergency": false,
+        "emergency_latched": false,
+        "safe_speed_limit_mps": 0.0,
+        "speed_cap_mps": 0.0,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794301024.710786,
+        "state_stamp_s": 1794301024.6966064,
+        "obstacle_stamp_s": 1794301024.199415,
+        "map_id": 1,
+        "measured_curvature": 0.0,
+        "sent_curvature": 0.0007288156235601299,
+        "sent_stamp_s": 1794301024.6694224,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 0.0,
+        "sent_stop": true,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "RESET",
+          "p": 0.0,
+          "i": 0.0,
+          "d": 0.0,
+          "acceleration_mps2": 0.0
+        },
+        "sent_acceleration_mps2": null,
+        "commanded_curvature": 0.0007288156235601299,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    },
+    {
+      "time": 1794301036.9433732,
+      "message": "BLOCKED: INPUT_AGED_DURING_EXECUTION_RECHECK",
+      "state": {
+        "x": 137.02340698242188,
+        "y": 1454.775146484375,
+        "speed_mps": -3.962509885645381e-07
+      },
+      "safety": {
+        "input_valid": false,
+        "reason": "Canonical obstacle input stale",
+        "emergency": false,
+        "emergency_latched": false,
+        "safe_speed_limit_mps": 0.0,
+        "speed_cap_mps": 0.0,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794301036.9102366,
+        "state_stamp_s": 1794301036.8578522,
+        "obstacle_stamp_s": 1794301036.400861,
+        "map_id": 1,
+        "measured_curvature": 0.0,
+        "sent_curvature": 0.0007288156235601299,
+        "sent_stamp_s": 1794301036.8721173,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 0.0,
+        "sent_stop": true,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "RESET",
+          "p": 0.0,
+          "i": 0.0,
+          "d": 0.0,
+          "acceleration_mps2": 0.0
+        },
+        "sent_acceleration_mps2": null,
+        "commanded_curvature": 0.0007288156235601299,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    },
+    {
+      "time": 1794301038.2939622,
+      "message": "BLOCKED: Canonical obstacle input stale",
+      "state": {
+        "x": 137.02340698242188,
+        "y": 1454.775146484375,
+        "speed_mps": -3.4982371567417027e-07
+      },
+      "safety": {
+        "input_valid": false,
+        "reason": "Canonical obstacle input invalid: Canonical obstacle input stale",
+        "emergency": false,
+        "emergency_latched": false,
+        "safe_speed_limit_mps": 0.0,
+        "speed_cap_mps": 0.0,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794301038.2617862,
+        "state_stamp_s": 1794301038.0952582,
+        "obstacle_stamp_s": 1794301038.2524705,
+        "map_id": 1,
+        "measured_curvature": 0.0,
+        "sent_curvature": 0.0007288156235601299,
+        "sent_stamp_s": 1794301038.2333913,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 0.0,
+        "sent_stop": true,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "RESET",
+          "p": 0.0,
+          "i": 0.0,
+          "d": 0.0,
+          "acceleration_mps2": 0.0
+        },
+        "sent_acceleration_mps2": null,
+        "commanded_curvature": 0.0007288156235601299,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    },
+    {
+      "time": 1794301038.7967398,
+      "message": "Safety input missing/stale",
+      "state": {
+        "x": 137.02340698242188,
+        "y": 1454.775146484375,
+        "speed_mps": 1.7769540110950604e-07
+      },
+      "safety": {
+        "input_valid": false,
+        "reason": "Canonical obstacle input stale",
+        "emergency": false,
+        "emergency_latched": false,
+        "safe_speed_limit_mps": 0.0,
+        "speed_cap_mps": 0.0,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794301038.7604942,
+        "state_stamp_s": 1794301038.5598152,
+        "obstacle_stamp_s": 1794301038.2600324,
+        "map_id": 1,
+        "measured_curvature": 0.0,
+        "sent_curvature": 0.0007288156235601299,
+        "sent_stamp_s": 1794301038.2640486,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 0.0,
+        "sent_stop": true,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "RESET",
+          "p": 0.0,
+          "i": 0.0,
+          "d": 0.0,
+          "acceleration_mps2": 0.0
+        },
+        "sent_acceleration_mps2": null,
+        "commanded_curvature": 0.0007288156235601299,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    },
+    {
+      "time": 1794301041.7417161,
+      "message": "BLOCKED: Canonical obstacle input stale",
+      "state": {
+        "x": 137.02340698242188,
+        "y": 1454.775146484375,
+        "speed_mps": -1.4251020906562593e-07
+      },
+      "safety": {
+        "speed_cap_mps": 0.0,
+        "safe_speed_limit_mps": 16.666666666666668,
+        "clearance_m": null,
+        "required_stopping_m": 1.0,
+        "emergency": false,
+        "sensor_age_s": 0.2929074764251709,
+        "reason": "CLEAR",
+        "anticipatory_braking": {
+          "speed_cap_mps": 0.0,
+          "model": "ANTICIPATORY_PID_BRAKING",
+          "curvature_rate": 0.0,
+          "hypotheses": [
+            0.0
+          ],
+          "limiting": null,
+          "planning_deceleration_mps2": 1.2,
+          "speed_reserve_mps": 0.5
+        },
+        "steering_alignment_ready": false,
+        "safety_latch_enabled": false,
+        "input_valid": true,
+        "emergency_latched": false,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794301041.7205005,
+        "state_stamp_s": 1794301041.642803,
+        "obstacle_stamp_s": 1794301041.4186754,
+        "map_id": 1,
+        "measured_curvature": 0.0,
+        "sent_curvature": 0.0007288156235601299,
+        "sent_stamp_s": 1794301041.675871,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 0.0,
+        "sent_stop": true,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "RESET",
+          "p": 0.0,
+          "i": 0.0,
+          "d": 0.0,
+          "acceleration_mps2": 0.0
+        },
+        "sent_acceleration_mps2": null,
+        "commanded_curvature": 0.0007288156235601299,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    },
+    {
+      "time": 1794301055.9478025,
+      "message": "BLOCKED: INPUT_AGED_DURING_EXECUTION_RECHECK",
+      "state": {
+        "x": 137.02340698242188,
+        "y": 1454.775146484375,
+        "speed_mps": 4.681246284437495e-07
+      },
+      "safety": {
+        "speed_cap_mps": 0.0,
+        "safe_speed_limit_mps": 16.666666666666668,
+        "clearance_m": null,
+        "required_stopping_m": 1.0000003379586824,
+        "emergency": false,
+        "sensor_age_s": 0.37194156646728516,
+        "reason": "CLEAR",
+        "anticipatory_braking": {
+          "speed_cap_mps": 0.0,
+          "model": "ANTICIPATORY_PID_BRAKING",
+          "curvature_rate": 0.0,
+          "hypotheses": [
+            0.0
+          ],
+          "limiting": null,
+          "planning_deceleration_mps2": 1.2,
+          "speed_reserve_mps": 0.5
+        },
+        "steering_alignment_ready": false,
+        "safety_latch_enabled": false,
+        "input_valid": true,
+        "emergency_latched": false,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794301055.9213634,
+        "state_stamp_s": 1794301055.8358471,
+        "obstacle_stamp_s": 1794301055.5382574,
+        "map_id": 1,
+        "measured_curvature": 0.0,
+        "sent_curvature": 0.0007288156235601299,
+        "sent_stamp_s": 1794301055.8901825,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 0.0,
+        "sent_stop": true,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "RESET",
+          "p": 0.0,
+          "i": 0.0,
+          "d": 0.0,
+          "acceleration_mps2": 0.0
+        },
+        "sent_acceleration_mps2": null,
+        "commanded_curvature": 0.0007288156235601299,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    },
+    {
+      "time": 1794301082.9504666,
+      "message": "BLOCKED: Canonical obstacle input stale",
+      "state": {
+        "x": 137.02340698242188,
+        "y": 1454.775146484375,
+        "speed_mps": -2.6755297236983705e-07
+      },
+      "safety": {
+        "speed_cap_mps": 0.0,
+        "safe_speed_limit_mps": 16.666666666666668,
+        "clearance_m": null,
+        "required_stopping_m": 1.0,
+        "emergency": false,
+        "sensor_age_s": 0.2700462341308594,
+        "reason": "CLEAR",
+        "anticipatory_braking": {
+          "speed_cap_mps": 0.0,
+          "model": "ANTICIPATORY_PID_BRAKING",
+          "curvature_rate": 0.0,
+          "hypotheses": [
+            0.0
+          ],
+          "limiting": null,
+          "planning_deceleration_mps2": 1.2,
+          "speed_reserve_mps": 0.5
+        },
+        "steering_alignment_ready": false,
+        "safety_latch_enabled": false,
+        "input_valid": true,
+        "emergency_latched": false,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794301082.9197109,
+        "state_stamp_s": 1794301082.7838335,
+        "obstacle_stamp_s": 1794301082.64012,
+        "map_id": 1,
+        "measured_curvature": 0.0,
+        "sent_curvature": 0.0007288156235601299,
+        "sent_stamp_s": 1794301082.87671,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 0.0,
+        "sent_stop": true,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "RESET",
+          "p": 0.0,
+          "i": 0.0,
+          "d": 0.0,
+          "acceleration_mps2": 0.0
+        },
+        "sent_acceleration_mps2": null,
+        "commanded_curvature": 0.0007288156235601299,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    },
+    {
+      "time": 1794301124.2941961,
+      "message": "BLOCKED: Canonical obstacle input stale",
+      "state": {
+        "x": 137.01132202148438,
+        "y": 1455.64697265625,
+        "speed_mps": 1.8456060356563992
+      },
+      "safety": {
+        "speed_cap_mps": 8.378190535483055,
+        "safe_speed_limit_mps": 16.666666666666668,
+        "clearance_m": null,
+        "required_stopping_m": 3.4115819278074175,
+        "emergency": false,
+        "sensor_age_s": 0.49525976181030273,
+        "reason": "CLEAR",
+        "anticipatory_braking": {
+          "speed_cap_mps": 8.378190535483055,
+          "model": "ANTICIPATORY_PID_BRAKING",
+          "curvature_rate": -0.0016105083351916423,
+          "hypotheses": [
+            -0.0014807610855396142,
+            -0.0018833881693375246
+          ],
+          "limiting": null,
+          "planning_deceleration_mps2": 1.2,
+          "speed_reserve_mps": 0.5
+        },
+        "steering_alignment_ready": false,
+        "safety_latch_enabled": false,
+        "input_valid": true,
+        "emergency_latched": false,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794301124.2824714,
+        "state_stamp_s": 1794301124.2494404,
+        "obstacle_stamp_s": 1794301123.7657783,
+        "map_id": 1,
+        "measured_curvature": -0.0014807610855396142,
+        "sent_curvature": -0.005232365484593968,
+        "sent_stamp_s": 1794301124.2279053,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 8.378190535483055,
+        "sent_stop": false,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "TRACK",
+          "p": 7.944831456554683,
+          "i": 0.11988980217405787,
+          "d": -0.04321174269413053,
+          "feedforward": 0.0,
+          "acceleration_mps2": 2.0,
+          "target_mps": 8.378190535483055,
+          "measured_mps": 1.7574976550208197,
+          "source_stamp_s": 1794301124.0968175,
+          "dt_s": 0.0,
+          "saturated": true
+        },
+        "sent_acceleration_mps2": 2.0,
+        "commanded_curvature": -0.005233041675191984,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    },
+    {
+      "time": 1794301125.1936617,
+      "message": "BLOCKED: Canonical obstacle input stale",
+      "state": {
+        "x": 137.00714111328125,
+        "y": 1456.007080078125,
+        "speed_mps": 0.3174877497884962
+      },
+      "safety": {
+        "speed_cap_mps": 3.274034183872573,
+        "safe_speed_limit_mps": 16.666666666666668,
+        "clearance_m": null,
+        "required_stopping_m": 1.2578248494980517,
+        "emergency": false,
+        "sensor_age_s": 0.3827061653137207,
+        "reason": "CLEAR",
+        "anticipatory_braking": {
+          "speed_cap_mps": 3.274034183872573,
+          "model": "ANTICIPATORY_PID_BRAKING",
+          "curvature_rate": 0.0,
+          "hypotheses": [
+            0.0
+          ],
+          "limiting": null,
+          "planning_deceleration_mps2": 1.2,
+          "speed_reserve_mps": 0.5
+        },
+        "steering_alignment_ready": false,
+        "safety_latch_enabled": false,
+        "input_valid": true,
+        "emergency_latched": false,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794301125.183305,
+        "state_stamp_s": 1794301125.0899649,
+        "obstacle_stamp_s": 1794301124.786074,
+        "map_id": 1,
+        "measured_curvature": 0.0,
+        "sent_curvature": 0.0026704852591079064,
+        "sent_stamp_s": 1794301125.1266954,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 3.120621041853156,
+        "sent_stop": false,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "TRACK",
+          "p": 3.3637599504775917,
+          "i": 0.0,
+          "d": 0.028390556972049428,
+          "feedforward": 0.0,
+          "acceleration_mps2": 2.0,
+          "target_mps": 3.120621041853156,
+          "measured_mps": 0.3174877497884962,
+          "source_stamp_s": 1794301125.0899649,
+          "dt_s": 0.13353538513183594,
+          "saturated": true
+        },
+        "sent_acceleration_mps2": 2.0,
+        "commanded_curvature": 0.0017773179451998162,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    },
+    {
+      "time": 1794301169.2931974,
+      "message": "SAFETY: insufficient braking space",
+      "state": {
+        "x": 77.44840240478516,
+        "y": 1603.7679443359375,
+        "speed_mps": 4.545503722296821
+      },
+      "safety": {
+        "speed_cap_mps": 3.8380242897704826,
+        "safe_speed_limit_mps": 3.9574863199275905,
+        "clearance_m": 7.0,
+        "required_stopping_m": 8.559710177206224,
+        "emergency": true,
+        "sensor_age_s": 0.1767423152923584,
+        "reason": "EMERGENCY_BRAKE",
+        "steering_alignment_ready": false,
+        "safety_latch_enabled": false,
+        "input_valid": true,
+        "emergency_latched": false,
+        "source_node": "vehicle_command_bridge",
+        "stamp_s": 1794301169.267103,
+        "state_stamp_s": 1794301169.2189426,
+        "obstacle_stamp_s": 1794301169.0832796,
+        "map_id": 1,
+        "measured_curvature": -0.10415739417327258,
+        "sent_curvature": -0.08743452045923329,
+        "sent_stamp_s": 1794301169.2196743,
+        "sent_map_id": 1,
+        "sent_target_speed_mps": 3.8380242897704826,
+        "sent_stop": false,
+        "longitudinal_mode": "acceleration",
+        "speed_pid": {
+          "state": "TRACK",
+          "p": -0.8953912837939756,
+          "i": -0.012283830701937887,
+          "d": -0.07032968129304625,
+          "feedforward": -0.6382125827628672,
+          "acceleration_mps2": -1.616217378551827,
+          "target_mps": 3.8380242897704826,
+          "measured_mps": 4.584183692932129,
+          "source_stamp_s": 1794301169.1965504,
+          "dt_s": 0.06585097312927246,
+          "saturated": false
+        },
+        "sent_acceleration_mps2": -1.616217378551827,
+        "commanded_curvature": -0.08380528145151857,
+        "auto_recovery_enabled": false,
+        "recovery_count": 0
+      }
+    }
+  ],
+  "last_controller": {
+    "source_node": "path_tracker",
+    "message": "PREVIEW: TRACK, target=16.21km/h; TRAFFIC: APPROACH_RED",
+    "active": false,
+    "started": false,
+    "last_stop_reason": "SAFETY: insufficient braking space",
+    "data_hold": false,
+    "obstacle_wait": false,
+    "active_target_speed_mps": 0.0,
+    "controller_inhibited": true,
+    "fsm_stop_input": "APPROACH_RED",
+    "traffic_light_constraint": {
+      "stamp": 1794301177.9789777,
+      "frame_id": "mgeo_local",
+      "map_id": 1,
+      "route_stamp": [
+        1794300815,
+        519031246
+      ],
+      "state_stamp": 1794301177.922796,
+      "input_valid": true,
+      "state": "APPROACH_RED",
+      "speed_limit_mps": 8.481462314964736,
+      "stop": false,
+      "signal_source": "simulator_udp",
+      "remaining_m": 40.20833265756585,
+      "late_braking": false,
+      "target": {
+        "key": "A119BS010149@627.217",
+        "station_m": 627.2165798708521,
+        "node_id": "A119BS010149",
+        "link_id": "A219BS010612",
+        "signal_ids": [
+          "C119BS010072"
+        ],
+        "maneuver": "left"
+      },
+      "distance_to_stop_line_m": 44.70833265756585,
+      "signal": "STOP",
+      "association": {
+        "reason": "MATCHED_SIMULATOR_SIGNAL",
+        "permission_reason": "SIMULATOR_RED",
+        "source": "simulator_udp",
+        "simulator_status": {
+          "signal_id": "C119BS010072",
+          "light_type": 2,
+          "status": 1
+        },
+        "matches": []
+      }
+    },
+    "safety_recovery_state": "DISABLED",
+    "safety_recovery_count": 0,
+    "safety_recovery_last_response": null,
+    "restart_speed_ceiling_kmh": null,
+    "corner_speed_hold": {
+      "state": "IDLE",
+      "cap_mps": null,
+      "reason": "RESET",
+      "confirmed_scans": 0
+    },
+    "corner_hold_context": null,
+    "speed_hold_requested_mps": 3.8380242897704826,
+    "speed_hold_ceiling_mps": null,
+    "fixed_speed": true,
+    "max_speed_kmh": 60.0,
+    "drive_enabled": true,
+    "auto_start": false,
+    "lattice_enabled": true,
+    "hold_steering_on_stop": true,
+    "last_emitted_steer": -0.35172017095941993,
+    "steering_rate_per_second": 2.0,
+    "safety": {
+      "speed_cap_mps": 3.2542400901452955,
+      "safe_speed_limit_mps": 4.627876333337148,
+      "clearance_m": 9.1,
+      "required_stopping_m": 1.0000003858616553,
+      "emergency": false,
+      "sensor_age_s": 0.24329376220703125,
+      "reason": "CLEAR",
+      "anticipatory_braking": {
+        "speed_cap_mps": 3.2542400901452955,
+        "model": "ANTICIPATORY_PID_BRAKING",
+        "curvature_rate": 0.0,
+        "hypotheses": [
+          0.0
+        ],
+        "limiting": {
+          "curvature": 0.0,
+          "clearance_m": 9.1,
+          "limit_mps": 3.7542400901452955
+        },
+        "planning_deceleration_mps2": 1.2,
+        "speed_reserve_mps": 0.5
+      },
+      "steering_alignment_ready": false,
+      "safety_latch_enabled": false,
+      "input_valid": true,
+      "emergency_latched": false,
+      "source_node": "vehicle_command_bridge",
+      "stamp_s": 1794301177.972155,
+      "state_stamp_s": 1794301177.922796,
+      "obstacle_stamp_s": 1794301177.717082,
+      "map_id": 1,
+      "measured_curvature": 0.0,
+      "sent_curvature": -0.08743452045923329,
+      "sent_stamp_s": 1794301169.3203275,
+      "sent_map_id": 1,
+      "sent_target_speed_mps": 0.0,
+      "sent_stop": true,
+      "longitudinal_mode": "acceleration",
+      "speed_pid": {
+        "state": "RESET",
+        "p": 0.0,
+        "i": 0.0,
+        "d": 0.0,
+        "acceleration_mps2": 0.0
+      },
+      "sent_acceleration_mps2": null,
+      "commanded_curvature": -0.08380528145151857,
+      "auto_recovery_enabled": false,
+      "recovery_count": 0
+    },
+    "route_stamp": [
+      1794300815,
+      519031246
+    ]
+  },
+  "last_state": {
+    "x": 78.43292999267578,
+    "y": 1604.7618408203125,
+    "speed_mps": 6.553669133306054e-07
+  }
+}

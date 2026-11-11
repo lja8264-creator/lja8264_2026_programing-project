@@ -1,0 +1,11 @@
+{
+  "real_morai": true,
+  "finished": false,
+  "reason": "TIMEOUT",
+  "active_seen": false,
+  "peak_speed_kmh": 0.0,
+  "elapsed_s": 8.010199103002378,
+  "positions": [],
+  "events": [],
+  "last_messages": {}
+}

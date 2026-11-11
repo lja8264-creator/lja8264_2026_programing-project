@@ -1,0 +1,71 @@
+{
+  "stamp_sec": 1793863029.5576518,
+  "mode": "PLANNING",
+  "drive_enabled": true,
+  "command": {
+    "speed_mps": 0.0,
+    "steering_rad": 0.0,
+    "gear": 2,
+    "stop": true,
+    "done": false,
+    "reason": "PLANNING_LOCKED_SLOT_FORWARD_REVERSE"
+  },
+  "reason": "PLANNING_LOCKED_SLOT_FORWARD_REVERSE",
+  "grid_reason": "OBSERVED_GRID_VALID",
+  "frame_id": "mgeo_local",
+  "vehicle_state_valid": true,
+  "gear_feedback_valid": true,
+  "parking_grid_fresh": true,
+  "control_owner": "PARKING",
+  "proxy_configuration_verified": true,
+  "entrance": {
+    "xy": [
+      4.214701022980078,
+      1068.5796239810684
+    ],
+    "map_id": 1,
+    "frame": "mgeo_local",
+    "yaw": -0.49300302076382235
+  },
+  "calibration_cameras": [
+    "front_original",
+    "right",
+    "left",
+    "rear_mount"
+  ],
+  "ground_plane": [
+    0.011232747687581153,
+    -0.005062413684158974,
+    -0.41002261024282466
+  ],
+  "calibration_source": "MORAI_SENSOR_PRESET_AND_MEASURED_LIDAR_PLANE",
+  "selected_slot": "camera:angled_06",
+  "road_status": "WAIT GOAL",
+  "start_status": "WAIT_NEW_ENTRANCE",
+  "start_attempts": 0,
+  "road_endpoint": null,
+  "entry_connector_target": null,
+  "search": {
+    "strategy": "CAMERA_MARKINGS_AND_VISUAL_OCCUPANCY",
+    "distance_m": 0.0,
+    "visited_cells": 1,
+    "confirmed_candidates": 0,
+    "target": null,
+    "limit_reason": null
+  },
+  "parking_marking_display": {
+    "projected": 2,
+    "eligible": 0,
+    "rejections": [],
+    "selection_rejections": []
+  },
+  "parking_space_mode": "camera_markings",
+  "geometry": {
+    "wheelbase": 2.7,
+    "front": 3.58,
+    "rear": 0.89,
+    "half_width": 0.91,
+    "max_steer": 0.6326818538479445,
+    "margin": 0.15
+  }
+}

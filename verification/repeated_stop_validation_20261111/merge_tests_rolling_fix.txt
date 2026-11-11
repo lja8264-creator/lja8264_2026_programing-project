@@ -1,0 +1,25 @@
+..................................F..................................... [ 36%]
+........................................................................ [ 72%]
+.......................................................                  [100%]
+=================================== FAILURES ===================================
+____________ test_simulator_socket_drained_before_scene_calculation ____________
+
+merging = <morai_merge.coordinator.MergeCoordinator object at 0x71979eb30c80>
+
+    def test_simulator_socket_drained_before_scene_calculation(merging):
+        n=merging;supplement(n,1000.2)
+        original=n.simulator_feed.receive;calls=[]
+        def receive():calls.append(n.latest_scene);original()
+        n.simulator_feed.receive=receive
+        n.tick()
+>       assert len(calls)==1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([None, {'coverage': {'enumeration_horizon_m': 150.0, 'frame_id': 'mgeo_local', 'front_m': 150.0, 'map_id': 1, ...}, 'gap_objects': [], 'now': 1000.2, 'objects': [], ...}])
+
+src/morai_merge/test/test_execution_bundle.py:146: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+[INFO] [1794329691.292502899] [merge_advisor]: Merge advisor only: no vehicle/planner/safety command publishers
+[INFO] [1794329691.297629640] [merge_advisor]: Merge candidate mux enabled; final authority remains local_path_executor
+=========================== short test summary info ============================
+FAILED src/morai_merge/test/test_execution_bundle.py::test_simulator_socket_drained_before_scene_calculation
+1 failed, 198 passed in 34.58s

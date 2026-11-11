@@ -1,0 +1,330 @@
+{
+  "passed": false,
+  "error": "Recorded-world body collision",
+  "synthetic_recorded_world_only": true,
+  "domain": 115,
+  "elapsed_s": 41.31816003899439,
+  "pose": [
+    141.88692359906076,
+    1386.4245033837262,
+    1.4639110890338265,
+    13.888354280022222
+  ],
+  "events": [
+    {
+      "elapsed_s": 1.7817592739957036,
+      "pose": [
+        13.823321637756433,
+        1099.8719948396174,
+        1.0642566103954247,
+        0.0
+      ],
+      "state": "STOPPED",
+      "reason": "WAIT_VALID_GLOBAL_PATH"
+    },
+    {
+      "elapsed_s": 4.347799360999488,
+      "pose": [
+        13.823321637756433,
+        1099.8719948396174,
+        1.0642566103954247,
+        0.0
+      ],
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path"
+    },
+    {
+      "elapsed_s": 24.14115940899501,
+      "pose": [
+        79.14076840891694,
+        1217.5291851346822,
+        1.0637234239436117,
+        11.622250447835823
+      ],
+      "state": "FOLLOW_LOCAL",
+      "reason": "Select safe non-red candidate with smallest global deviation"
+    },
+    {
+      "elapsed_s": 30.041741506996914,
+      "pose": [
+        109.96611792484673,
+        1268.5466533640072,
+        0.9114139731535639,
+        8.607028716769756
+      ],
+      "state": "RETURN_GLOBAL",
+      "reason": "PRIORITY_GLOBAL_RETURN: passed blocker and checked full join on fresh scans"
+    },
+    {
+      "elapsed_s": 30.400031532000867,
+      "pose": [
+        111.81898499684993,
+        1270.9872825123487,
+        0.9349685864774849,
+        8.430364631233365
+      ],
+      "state": "FOLLOW_GLOBAL",
+      "reason": "Follow safe immutable global path"
+    },
+    {
+      "elapsed_s": 37.70380531299452,
+      "pose": [
+        138.82680950437054,
+        1338.5967432126695,
+        1.426423466759815,
+        12.704610461064254
+      ],
+      "state": "FOLLOW_LOCAL",
+      "reason": "Select safe non-red candidate with smallest global deviation"
+    },
+    {
+      "elapsed_s": 38.9888667080013,
+      "pose": [
+        140.21582287551146,
+        1354.569930842368,
+        1.5291545135634945,
+        13.026559771814524
+      ],
+      "state": "STOPPED",
+      "reason": "POST_PREVIEW_RECHECK: ENTRY_MISMATCH"
+    }
+  ],
+  "stops": [],
+  "controller": {
+    "source_node": "path_tracker",
+    "message": "ACTIVE: TRACK, target=50.00km/h",
+    "active": true,
+    "started": true,
+    "last_stop_reason": "",
+    "data_hold": false,
+    "obstacle_wait": false,
+    "active_target_speed_mps": 13.88888888888889,
+    "controller_inhibited": false,
+    "fsm_stop_input": null,
+    "safety_recovery_state": "DISABLED",
+    "safety_recovery_count": 0,
+    "safety_recovery_last_response": null,
+    "restart_speed_ceiling_kmh": null,
+    "corner_speed_hold": {
+      "state": "IDLE",
+      "cap_mps": 13.88888888888889,
+      "reason": "NO_CORNER_EPISODE",
+      "confirmed_scans": 0
+    },
+    "corner_hold_context": {
+      "future_heading_span_rad": 0.03849409482086985,
+      "future_path_max_curvature": 0.007002919138148211,
+      "commanded_curvature": -0.0016441618809622475,
+      "measured_curvature": -0.003991839888452198,
+      "curvature_threshold": 0.007776,
+      "feedback_fresh": true,
+      "sufficient_path_window": true,
+      "heading_aligned": true,
+      "turning": false,
+      "release_ready": true,
+      "ramp_ready": false,
+      "ramp_limit_mps": 13.88888888888889,
+      "curvature_limit_mps": 14.635449776612674,
+      "finite_clearance_recovery": false,
+      "finite_clearance_headroom_mps": null,
+      "finite_clearance_reserve_s": null,
+      "low_speed_ramp": false
+    },
+    "speed_hold_requested_mps": 13.88888888888889,
+    "speed_hold_ceiling_mps": 13.88888888888889,
+    "fixed_speed": true,
+    "max_speed_kmh": 50.0,
+    "drive_enabled": true,
+    "auto_start": false,
+    "lattice_enabled": false,
+    "hold_steering_on_stop": true,
+    "last_emitted_steer": -0.007016493188247986,
+    "steering_rate_per_second": 2.0,
+    "safety": {
+      "input_valid": true,
+      "reason": "DISABLED",
+      "emergency": false,
+      "emergency_latched": false,
+      "safe_speed_limit_mps": 13.88888888888889,
+      "speed_cap_mps": 13.88888888888889,
+      "source_node": "vehicle_command_bridge",
+      "stamp_s": 1793567554.83623,
+      "state_stamp_s": 1793567554.833288,
+      "map_id": 1,
+      "measured_curvature": -0.003991839888452198,
+      "sent_curvature": -0.002409534812273166,
+      "sent_stamp_s": 1793567554.7867136,
+      "sent_map_id": 1,
+      "sent_target_speed_mps": 13.88888888888889,
+      "sent_stop": false,
+      "longitudinal_mode": "acceleration",
+      "sent_acceleration_mps2": 0.0029150644938180648,
+      "commanded_curvature": -0.002409534812273166
+    },
+    "route_stamp": [
+      1793567517,
+      592132688
+    ]
+  },
+  "selection": {
+    "source_node": "lattice_inspector",
+    "source_executable": "lattice_route_planner",
+    "tracking_curvature_speed_profile": true,
+    "tracking_path": "NONE",
+    "execution_state": "STOPPED",
+    "selection_reason": "NO_EXECUTABLE_PATH: FULL_BODY_COLLISION",
+    "global_path_safety": {
+      "blocked": true,
+      "execution_valid": false,
+      "reason": "FULL_BODY_COLLISION",
+      "source": "GLOBAL_PATH",
+      "evaluated_horizon_m": 100.0,
+      "input_state_stamp_s": 1793567553.9332674,
+      "input_obstacle_stamp_s": 1793567553.8814342,
+      "evaluated_at_s": 1793567554.0328407
+    },
+    "advisory_candidates": [
+      {
+        "index": 0,
+        "state": "YELLOW",
+        "blocking_obstacle_ids": []
+      },
+      {
+        "index": 1,
+        "state": "BLUE",
+        "blocking_obstacle_ids": []
+      },
+      {
+        "index": 2,
+        "state": "RED",
+        "blocking_obstacle_ids": [
+          11
+        ]
+      },
+      {
+        "index": 3,
+        "state": "RED",
+        "blocking_obstacle_ids": [
+          11
+        ]
+      },
+      {
+        "index": 4,
+        "state": "RED",
+        "blocking_obstacle_ids": [
+          11
+        ]
+      },
+      {
+        "index": 5,
+        "state": "RED",
+        "blocking_obstacle_ids": [
+          11
+        ]
+      },
+      {
+        "index": 6,
+        "state": "YELLOW",
+        "blocking_obstacle_ids": []
+      }
+    ],
+    "advisory_red_count": 4,
+    "advisory_blue_count": 1,
+    "selected_index": 1,
+    "selected_executable_blue_count": 0,
+    "planner_stop_requested": true,
+    "planner_stop_source": "lattice_route_planner",
+    "target_speed_mps": 0.0,
+    "active_path_valid": false,
+    "selection_transition": false,
+    "previous_tracking_path": "LOCAL",
+    "state_stamp_s": 1793567554.3332264,
+    "obstacle_stamp_s": 1793567554.2951272,
+    "published_at_s": 1793567554.4561884,
+    "global_geometry_cache_status": "GLOBAL_GEOMETRY_SAVED_WITHOUT_SENSOR_DATA",
+    "guard_speed_preview": null,
+    "guard_speed_profile": null,
+    "collision_prefix": null,
+    "forward_remainder": null,
+    "obstacle_interaction": {
+      "enabled": true,
+      "trigger_distance_m": 111.51756897517402,
+      "decision": "AVOID_NEAR_OR_UNCERTAIN",
+      "encounter_blocker_ids": [
+        9
+      ]
+    },
+    "lane_change_profile": null,
+    "decision_timing": {
+      "classification_ms": 66.18663999688579,
+      "geometry_selection_ms": 378.31332800124073,
+      "guard_preview_ms": null
+    },
+    "priority_global_return": {
+      "eligible": false,
+      "confirmed": false,
+      "confirmed_scans": 0,
+      "passed_blocker": false,
+      "global_blocked": true,
+      "connector_valid": false,
+      "confirmation_reason": "NOT_ELIGIBLE",
+      "callback_gap_s": 0.5487790107727051,
+      "clear_duration_s": null,
+      "continuity_return": false,
+      "preparing_speed_mps": null
+    },
+    "swept_global_rejoin": null,
+    "unexecuted_avoidance": {
+      "eligible": false,
+      "departed": false,
+      "remembered_blocker_ids": [
+        7,
+        15
+      ],
+      "confirmed_scans": 0,
+      "reason": "GLOBAL_NOT_VALID",
+      "confirmation_restarted_reason": "CALLBACK_GAP",
+      "canceled": false
+    },
+    "return_guard_pass_station_m": 325.44047794267686,
+    "fsm_stop_input": null,
+    "fsm_connection": "No traffic-light/stop-line FSM input in this follow stack; manual stop and safety authority are preserved"
+  },
+  "safety": {
+    "input_valid": true,
+    "reason": "DISABLED",
+    "emergency": false,
+    "emergency_latched": false,
+    "safe_speed_limit_mps": 13.88888888888889,
+    "speed_cap_mps": 13.88888888888889,
+    "source_node": "vehicle_command_bridge",
+    "stamp_s": 1793567554.8869367,
+    "state_stamp_s": 1793567554.833288,
+    "map_id": 1,
+    "measured_curvature": -0.003991839888452198,
+    "sent_curvature": -0.002409534812273166,
+    "sent_stamp_s": 1793567554.8369815,
+    "sent_map_id": 1,
+    "sent_target_speed_mps": 13.88888888888889,
+    "sent_stop": false,
+    "longitudinal_mode": "acceleration",
+    "sent_acceleration_mps2": 0.001955032348634589,
+    "commanded_curvature": -0.0016441618809622475
+  },
+  "conditioning": [
+    {
+      "accepted": true,
+      "reason": "FULL_BODY_ROAD_CERTIFIED",
+      "sigma_m": 6.0,
+      "max_deviation_m": 0.75,
+      "actual_max_deviation_m": 0.5325229863077839
+    },
+    {
+      "accepted": true,
+      "reason": "FULL_BODY_ROAD_CERTIFIED",
+      "sigma_m": 6.0,
+      "max_deviation_m": 0.75,
+      "actual_max_deviation_m": 0.48961068023573934
+    }
+  ]
+}

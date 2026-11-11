@@ -1,0 +1,89 @@
+FF..F.........FF.                                                        [100%]
+=================================== FAILURES ===================================
+_ test_recorded_global_line_can_crawl_with_reduced_margin_and_checked_entry[None] _
+
+initial = None
+
+    @pytest.mark.parametrize('initial',[None,.0354678])
+    def test_recorded_global_line_can_crawl_with_reduced_margin_and_checked_entry(initial):
+        core,pose,objects=scene();station=projection(core.reference,pose)[0];path=core.global_window(station,50.);before=path['xy'].copy()
+        if initial is not None:core.narrow_initial_curvature=initial
+        core.cfg.narrow_global_enabled=False
+        assert core.validate(path,pose,objects)==(False,'CURRENT_BODY_OCCUPIED')
+        core.cfg.narrow_global_enabled=True
+        assert core.validate(path,pose,objects)==(True,'VALIDATED')
+        assert path['narrow_global']['margin_m']==.05
+        out=core.update(inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH'),pose,objects,0.,0)
+>       assert out['state']=='FOLLOW_GLOBAL' and 0<out['speed_mps']<=1.
+E       AssertionError: assert ('FOLLOW_GLOBAL' == 'FOLLOW_GLOBAL'
+E           FOLLOW_GLOBAL and 2.5 <= 1.0)
+
+tests/test_narrow_global.py:42: AssertionError
+_ test_recorded_global_line_can_crawl_with_reduced_margin_and_checked_entry[0.0354678] _
+
+initial = 0.0354678
+
+    @pytest.mark.parametrize('initial',[None,.0354678])
+    def test_recorded_global_line_can_crawl_with_reduced_margin_and_checked_entry(initial):
+        core,pose,objects=scene();station=projection(core.reference,pose)[0];path=core.global_window(station,50.);before=path['xy'].copy()
+        if initial is not None:core.narrow_initial_curvature=initial
+        core.cfg.narrow_global_enabled=False
+        assert core.validate(path,pose,objects)==(False,'CURRENT_BODY_OCCUPIED')
+        core.cfg.narrow_global_enabled=True
+        assert core.validate(path,pose,objects)==(True,'VALIDATED')
+        assert path['narrow_global']['margin_m']==.05
+        out=core.update(inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH'),pose,objects,0.,0)
+>       assert out['state']=='FOLLOW_GLOBAL' and 0<out['speed_mps']<=1.
+E       AssertionError: assert ('FOLLOW_GLOBAL' == 'FOLLOW_GLOBAL'
+E           FOLLOW_GLOBAL and 2.5 <= 1.0)
+
+tests/test_narrow_global.py:42: AssertionError
+__________ test_narrow_policy_does_not_authorize_other_failures[fast] __________
+
+fault = 'fast'
+
+    @pytest.mark.parametrize('fault',['physical_block','return','fast','heading','missing_feedback','large_steer','moving_actor','off_reference'])
+    def test_narrow_policy_does_not_authorize_other_failures(fault):
+        core,pose,objects=scene();path=core.global_window(projection(core.reference,pose)[0],50.)
+        if fault=='physical_block':objects.append(dict(id=99,center=np.r_[pose[:2],1.],size=np.array([2.,2.,2.]),yaw=0.))
+        if fault=='return':path['return_path']=True
+        if fault=='fast':pose[3]=3.
+        if fault=='heading':pose[2]+=.15
+        if fault=='missing_feedback':core.narrow_initial_curvature=None
+        if fault=='large_steer':core.narrow_initial_curvature=.1
+        if fault=='moving_actor':objects[0]['velocity']=np.array([.2,0.])
+        if fault=='off_reference':path['xy'][:,0]+=.03
+>       assert not core.validate(path,pose,objects)[0]
+E       assert not True
+
+tests/test_narrow_global.py:57: AssertionError
+__ test_recorded_midpass_uses_small_checked_entry_instead_of_snapping_to_line __
+
+    def test_recorded_midpass_uses_small_checked_entry_instead_of_snapping_to_line():
+        core,pose,objects=scene('narrow_global_entry.json')
+        station=projection(core.reference,pose)[0];raw=core.global_window(station,50.)
+        assert not core.validate(raw,pose,objects)[0]
+        out=core.update(inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH'),pose,objects,0.,0)
+>       assert out['path']is not None and out['state']=='FOLLOW_GLOBAL' and out['speed_mps']<=1.
+E       AssertionError: assert ({'end_station': 830.8254957711357, 'global_follow': True, 'narrow_global': {'actuation_delay_s': 0.2, 'heading_error_rad': 5.9876708009554136e-05, 'margin_m': 0.05, 'maximum_speed_mps': 2.5, ...}, 'offset': 0.0, ...} is not None and 'FOLLOW_GLOBAL' == 'FOLLOW_GLOBAL'
+E           FOLLOW_GLOBAL and 2.5 <= 1.0)
+
+tests/test_narrow_global.py:121: AssertionError
+_ test_distant_obstruction_keeps_checked_low_speed_prefix_instead_of_stopping_now _
+
+    def test_distant_obstruction_keeps_checked_low_speed_prefix_instead_of_stopping_now():
+        core,pose,objects=scene('narrow_global_distant_block.json')
+        result=inspect_candidates(pose,objects,core.cfg,core.reference,reference_source='GLOBAL_PATH')
+        out=core.update(result,pose,objects,0.,0)
+>       assert out['path']is not None and out['state']=='FOLLOW_GLOBAL' and 0<out['speed_mps']<=1.
+E       AssertionError: assert ({'braking_prefix': True, 'end_station': 806.4306527496443, 'global_follow': True, 'narrow_prefix_speed_mps': 2.5, ...} is not None and 'FOLLOW_GLOBAL' == 'FOLLOW_GLOBAL'
+E           FOLLOW_GLOBAL and 2.5 <= 1.0)
+
+tests/test_narrow_global.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_narrow_global.py::test_recorded_global_line_can_crawl_with_reduced_margin_and_checked_entry[None]
+FAILED tests/test_narrow_global.py::test_recorded_global_line_can_crawl_with_reduced_margin_and_checked_entry[0.0354678]
+FAILED tests/test_narrow_global.py::test_narrow_policy_does_not_authorize_other_failures[fast]
+FAILED tests/test_narrow_global.py::test_recorded_midpass_uses_small_checked_entry_instead_of_snapping_to_line
+FAILED tests/test_narrow_global.py::test_distant_obstruction_keeps_checked_low_speed_prefix_instead_of_stopping_now
+5 failed, 12 passed in 8.11s

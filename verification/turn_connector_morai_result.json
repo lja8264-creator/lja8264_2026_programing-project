@@ -1,0 +1,25 @@
+{
+  "observed_morai": true,
+  "corner_passed": true,
+  "initial": [
+    139.73,
+    1604.74,
+    -0.06,
+    75.72,
+    0.0,
+    0.0
+  ],
+  "last": [
+    176.48,
+    1604.84,
+    -0.05,
+    -37.66,
+    0.0,
+    0.0
+  ],
+  "max_speed_kmh": 22.42,
+  "sampled_vehicle_messages": 174,
+  "all_sampled_body_on_road": true,
+  "current_stop_reason": "NO_EXECUTABLE_PATH: OUTSIDE_MAPPED_ROAD",
+  "destination_complete": false
+}

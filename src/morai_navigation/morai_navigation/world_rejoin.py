@@ -9,7 +9,7 @@ from scipy.interpolate import BPoly
 from .lattice_inspection import resample_curve
 
 
-def world_rejoin_candidates(spline,reference,pose,cfg):
+def world_rejoin_candidates(spline,reference,pose,cfg,*,start_curvature=0.):
     station=reference['station'];samples=reference['samples']
     length=float(samples[-1]);pose=np.asarray(pose,float)
     # Start near the configured transition. A long, slow merge can hug the
@@ -21,6 +21,7 @@ def world_rejoin_candidates(spline,reference,pose,cfg):
     # route corridor. Reject overshoot before the caller's exact road check.
     route_error=np.linalg.norm(tail-reference['xy'],axis=1)
     forward=np.array([math.cos(pose[2]),math.sin(pose[2])])
+    normal=np.array([-forward[1],forward[0]])
     for merge in lengths:
         if merge+cfg.front+cfg.rear>length:continue
         after=samples>=merge
@@ -30,7 +31,7 @@ def world_rejoin_candidates(spline,reference,pose,cfg):
         if not np.isfinite([*end,*direction,*acceleration]).all():continue
         for scale in (1.,.8,1.2):
             curve=BPoly.from_derivatives([0.,merge],
-                [[pose[:2],forward*scale,np.zeros(2)],
+                [[pose[:2],forward*scale,normal*start_curvature*scale**2],
                  [end,direction*scale,acceleration*scale**2]])
             xy=tail.copy();xy[~after]=curve(samples[~after]);xy[0]=pose[:2]
             try:xy,yaw,_=resample_curve(xy,cfg.step)

@@ -1,0 +1,187 @@
+{
+  "trace": "verification/stage2_avoidance_after_stop_morai.jsonl",
+  "capture": "verification/stage2_avoidance_after_stop_morai_stop_4.json",
+  "first_executor_age_error": {
+    "elapsed_s": 17.885425257998577,
+    "processing_ms": 16.98108300115564,
+    "candidate_generation_stamp_s": 1793263066.8308265,
+    "estimated_attempt_start_s": 1793263067.105501,
+    "estimated_attempt_end_s": 1793263067.122482,
+    "estimation_note": "Generation+reported candidate age identifies attempt start; end estimate adds monotonic processing duration. Original failure status did not record checked sensor/state stamps."
+  },
+  "subsequent_fresh_valid_output": {
+    "plan_stamp_s": 1793263067.166996,
+    "obstacle_stamp_s": 1793263066.7675576,
+    "valid": true,
+    "status": "RETURN_GLOBAL",
+    "latest_captured_occupancy_stamp_s": 1793263066.7675576
+  },
+  "historical_limit": "New data is proven by the later valid output, not proven queued during the first failed check. Stop also contained ENTRY_MISMATCH; do not attribute the whole deceleration to input aging.",
+  "timeline": [
+    {
+      "elapsed_s": 17.36179196699959,
+      "wall": 1793263066.6530178,
+      "pose": [
+        140.56704711914062,
+        1442.61279296875,
+        1.5960076738863498,
+        6.14857620663113
+      ],
+      "execution_reason": "FRESH_PATH_VALIDATED",
+      "execution_processing_ms": 13.727505000133533,
+      "candidate_age_s": 0.18873095512390137,
+      "selection_reason": "Keep safe committed world curve",
+      "selection_state_stamp_s": 1793263066.2769322,
+      "selection_obstacle_stamp_s": 1793263066.098924,
+      "selection_publish_stamp_s": 1793263066.415495,
+      "controller_active": true,
+      "controller_message": "ACTIVE: TRACK, target=17.81km/h"
+    },
+    {
+      "elapsed_s": 17.578674575997866,
+      "wall": 1793263066.8698452,
+      "pose": [
+        140.56602478027344,
+        1443.306884765625,
+        1.5964425680923595,
+        5.9552489386664496
+      ],
+      "execution_reason": "FRESH_PATH_VALIDATED",
+      "execution_processing_ms": 13.648378000652883,
+      "candidate_age_s": 0.38881564140319824,
+      "selection_reason": "Passed blocker; safe full global connector confirmed",
+      "selection_state_stamp_s": 1793263066.6370986,
+      "selection_obstacle_stamp_s": 1793263066.4653137,
+      "selection_publish_stamp_s": 1793263066.8308265,
+      "controller_active": true,
+      "controller_message": "ACTIVE: TRACK, target=16.73km/h"
+    },
+    {
+      "elapsed_s": 17.784524257996964,
+      "wall": 1793263067.0754542,
+      "pose": [
+        140.563232421875,
+        1444.60693359375,
+        1.5974862609235616,
+        5.615946981641981
+      ],
+      "execution_reason": "FRESH_PATH_VALIDATED",
+      "execution_processing_ms": 10.148976998607395,
+      "candidate_age_s": 0.22337555885314941,
+      "selection_reason": "Canonical obstacle input stale",
+      "selection_state_stamp_s": 1793263066.8570442,
+      "selection_obstacle_stamp_s": 1793263066.4653137,
+      "selection_publish_stamp_s": 1793263066.968807,
+      "controller_active": true,
+      "controller_message": "ACTIVE: TRACK, target=17.82km/h"
+    },
+    {
+      "elapsed_s": 17.885425257998577,
+      "wall": 1793263067.1763716,
+      "pose": [
+        140.56173706054688,
+        1445.1444091796875,
+        1.5948225672012644,
+        5.459551811218262
+      ],
+      "execution_reason": "INPUT_AGED_DURING_EXECUTION_RECHECK",
+      "execution_processing_ms": 16.98108300115564,
+      "candidate_age_s": 0.2746744155883789,
+      "selection_reason": "Canonical obstacle input stale",
+      "selection_state_stamp_s": 1793263066.8570442,
+      "selection_obstacle_stamp_s": 1793263066.4653137,
+      "selection_publish_stamp_s": 1793263066.968807,
+      "controller_active": false,
+      "controller_message": "BLOCKED: INPUT_AGED_DURING_EXECUTION_RECHECK"
+    },
+    {
+      "elapsed_s": 18.10892817599961,
+      "wall": 1793263067.3999772,
+      "pose": [
+        140.60850524902344,
+        1446.7593994140625,
+        1.4900162593461772,
+        4.021790292527941
+      ],
+      "execution_reason": "EXECUTION_RECHECK: ENTRY_MISMATCH",
+      "execution_processing_ms": 4.710216002422385,
+      "candidate_age_s": 0.5234057903289795,
+      "selection_reason": "Canonical obstacle input stale",
+      "selection_state_stamp_s": 1793263067.2371323,
+      "selection_obstacle_stamp_s": 1793263066.7675576,
+      "selection_publish_stamp_s": 1793263067.2975278,
+      "controller_active": false,
+      "controller_message": "BLOCKED: EXECUTION_RECHECK: ENTRY_MISMATCH"
+    },
+    {
+      "elapsed_s": 18.625973965998128,
+      "wall": 1793263067.91712,
+      "pose": [
+        140.7040557861328,
+        1447.66796875,
+        1.3742249446267307,
+        0.03591525057951609
+      ],
+      "execution_reason": "INPUT_AGED_DURING_EXECUTION_RECHECK",
+      "execution_processing_ms": 16.22795900038909,
+      "candidate_age_s": 0.022360563278198242,
+      "selection_reason": "Follow global-based central local path",
+      "selection_state_stamp_s": 1793263067.6769164,
+      "selection_obstacle_stamp_s": 1793263067.3669548,
+      "selection_publish_stamp_s": 1793263067.831947,
+      "controller_active": false,
+      "controller_message": "BLOCKED: INPUT_AGED_DURING_EXECUTION_RECHECK"
+    },
+    {
+      "elapsed_s": 18.733610997998767,
+      "wall": 1793263068.0247386,
+      "pose": [
+        140.70262145996094,
+        1447.6668701171875,
+        1.3741216139764358,
+        -0.02186069678929117
+      ],
+      "execution_reason": "FRESH_PATH_VALIDATED",
+      "execution_processing_ms": 12.968252998689422,
+      "candidate_age_s": 0.12246942520141602,
+      "selection_reason": "Follow global-based central local path",
+      "selection_state_stamp_s": 1793263067.6769164,
+      "selection_obstacle_stamp_s": 1793263067.3669548,
+      "selection_publish_stamp_s": 1793263067.831947,
+      "controller_active": false,
+      "controller_message": "HOLD: waiting for fresh safe plans (0.3s, >=2 scans)"
+    },
+    {
+      "elapsed_s": 19.0563758199969,
+      "wall": 1793263068.3473473,
+      "pose": [
+        140.7024383544922,
+        1447.6663818359375,
+        1.374124010821417,
+        0.0029502705567412907
+      ],
+      "execution_reason": "FRESH_PATH_VALIDATED",
+      "execution_processing_ms": 15.641739999409765,
+      "candidate_age_s": 0.055269479751586914,
+      "selection_reason": "Keep validated return curve until aligned",
+      "selection_state_stamp_s": 1793263068.157126,
+      "selection_obstacle_stamp_s": 1793263067.9343903,
+      "selection_publish_stamp_s": 1793263068.2490196,
+      "controller_active": true,
+      "controller_message": "ACTIVE: ALIGN_STEERING, target=0.00km/h"
+    }
+  ],
+  "implementation": "Sensor-only reentrant callbacks queue immutable inputs in LatestInputs; route/candidate/timer stay mutually exclusive. A final .3/.5 age crossing may consume strictly newer genuinely fresh observations and rerun all checks once, preserving candidate origin/identity/evidence. No fresh data or second expiration still stops.",
+  "verification": {
+    "tests": "122 relevant tests passed in7.53s",
+    "focused": "13 fresh-input retry cases including actual isolated ROS2 callback integration",
+    "integration": "At identical synthetic age crossing .29/.49\u2192.31/.51, one-thread execution cannot consume fresh DDS callbacks during full validation and stops; two threads plus sensor mailbox consume fresh inputs and perform a second full validation before output.",
+    "unsafe_cases": [
+      "fresh wall blocks",
+      "map change clears candidate",
+      "missing/partial/same-stamp/future/old-receive input stops",
+      "second expiration stops",
+      "pending ENTRY proposal retains original validated backup and obstacle evidence barrier"
+    ]
+  }
+}

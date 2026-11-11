@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-11-05T01:13:03.942212+09:00",
+  "implementation_files": [
+    "src/morai_camera/morai_camera/parking_core.py",
+    "src/morai_camera/morai_camera/parking_detector.py",
+    "src/morai_camera/setup.py",
+    "tools/parking_camera_viewer.py",
+    "run_parking_camera.sh",
+    "run_parking_recognition.sh",
+    "tests/test_parking_recognition.py",
+    "docs/PARKING_CAMERA_RECOGNITION.md"
+  ],
+  "build": "morai_camera: passed",
+  "full_suite_before_extra_dds_test": "2023 passed",
+  "focused_suite_final": "24 passed",
+  "isolated_ros_domain": 189,
+  "actual_simulator": "Existing live camera input; camera marking recognition only; no commands sent",
+  "lifecycle": "Own detector + receiver exit; existing front receiver preserved; isolated detector SIGTERM returned 0 with no traceback",
+  "limits": [
+    "Occupancy UNKNOWN",
+    "Ground metric calibration unverified",
+    "No parking control",
+    "Current visual observations only; not all-scene accuracy"
+  ]
+}

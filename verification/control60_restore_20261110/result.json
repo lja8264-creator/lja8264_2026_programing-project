@@ -1,0 +1,11 @@
+{
+  "cruise_kmh": 60,
+  "command_rise_mps2": 3,
+  "actual_accel_max_mps2": 2,
+  "sharp_corner_target_kmh": 30,
+  "lattice_selection": "retains restored main geometry and selection",
+  "tests": "110 passed",
+  "build": "2 packages passed",
+  "current_status": "WAIT ROUTE; no new driving verification",
+  "parameter_service_note": "A separate drive_enabled=false bridge shares the node name; active bridge effective process YAML checked separately."
+}

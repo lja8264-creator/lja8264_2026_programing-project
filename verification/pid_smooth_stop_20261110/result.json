@@ -1,0 +1,24 @@
+{
+  "initial_stop": "Previous SAFETY: insufficient braking space disengagement; current safety CLEAR and global path valid",
+  "changes": [
+    "Separate non-driving bridge preview safety topics from authoritative driving safety",
+    "PID negative target-rate feedforward for scheduled deceleration",
+    "Planning deceleration 1.2 m/s2, below actual maximum 2.0 m/s2"
+  ],
+  "tests": "160 passed",
+  "build": "morai_vehicle_interface and morai_bringup built",
+  "cruise_kmh": 60,
+  "manual_stop_emergency_invalid_input": "Original immediate braking preserved",
+  "post_restart_sources": "Only acceleration bridge observed on /safety/status; no velocity/DISABLED interference",
+  "driving_observation": "ACTIVE at 1794299536.9 through destination FINISHED at 1794299559.1; no intervening inactive controller states recorded",
+  "last_active_measured_speed_mps": 0.8795402447382609,
+  "destination_stop": "FINISHED; final full brake still present",
+  "terminal_stop_change": "At a verified finished terminal path, active low-speed <=1m/s and fresh enabled guardian: zero-target PID to <=0.15m/s then brake hold. Maximum3s; manual stop, state failure and emergency still immediate.",
+  "terminal_tests": "53 passed",
+  "terminal_actual_stop_test": "Not yet observed after last low-speed-terminal change",
+  "terminal_pid_runtime_enabled": true,
+  "final_start": {
+    "success": true,
+    "message": "ACTIVE: MGeo route following"
+  }
+}
