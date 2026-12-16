@@ -40,3 +40,27 @@ def test_invalid_observation_clears_memory(bad):
     pid=SpeedPID();pid.update(2,1.8,1);pid.update(2,1.8,1.1)
     with pytest.raises(ValueError):pid.update(2,bad,1.2)
     assert pid.last_stamp is None
+
+
+def test_acceleration_feedforward_uses_distinct_source_samples_and_keeps_output_bound():
+    normal=SpeedPID(max_accel=2.)
+    highway=SpeedPID(kp=1.8,max_accel=2.,acceleration_feedforward=True)
+    normal.update(20.,20.,1.);highway.update(20.,20.,1.)
+    a=highway.update(20.2,20.,1.05)
+    assert a>normal.update(20.2,20.,1.05)
+    before=(highway.integral,highway.target_acceleration)
+    highway.update(20.2,20.,1.05)
+    assert (highway.integral,highway.target_acceleration)==before
+    assert highway.update(30.,20.,1.1)==2.
+    assert highway.update(19.,20.,1.15)<=0.
+    assert highway.target_acceleration==0.
+    highway.reset();assert highway.target_acceleration==0.
+
+
+def test_acceleration_feedforward_is_removed_when_highway_mode_ends():
+    pid=SpeedPID(max_accel=2.,acceleration_feedforward=True)
+    pid.update(20.,20.,1.);pid.update(20.2,20.,1.05)
+    assert pid.target_acceleration>0.
+    pid.acceleration_feedforward=False;pid.update(20.4,20.,1.1)
+    assert pid.target_acceleration==0.
+    assert pid.diagnostics['acceleration_feedforward']==0.

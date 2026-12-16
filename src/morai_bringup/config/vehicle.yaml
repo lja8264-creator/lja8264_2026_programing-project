@@ -33,6 +33,6 @@ path_tracker:
     steering_rate_per_second: 0.7
     front: 3.5
     rear: 1.2
-    half_width: 1.05
+    half_width: 1.00
     max_speed_kmh: 30.0
     corner_speed_kmh: 30.0

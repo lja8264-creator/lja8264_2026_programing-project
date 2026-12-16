@@ -28,6 +28,7 @@ setup(
             'vehicle_state_publisher = morai_vehicle_interface.vehicle_state_publisher:main',
             'vehicle_command_bridge = morai_vehicle_interface.vehicle_command_bridge:main',
             'vehicle_state_subscriber = morai_vehicle_interface.vehicle_state_subscriber:main',
+            'gnss_localizer = morai_vehicle_interface.gnss_localizer:main',
         ],
     },
 )

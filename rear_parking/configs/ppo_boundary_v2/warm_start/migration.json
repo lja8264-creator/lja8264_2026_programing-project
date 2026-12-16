@@ -1,0 +1,10 @@
+{
+  "source": "/home/a/morai_ws/rear_parking/runs/parking_direct_ppo_v1/final",
+  "old_inputs": 45,
+  "new_inputs": 61,
+  "new_weights": "zero",
+  "old_stats": "copied",
+  "new_stats": "mean0 variance1 prior; updated only during training",
+  "optimizer_reset": true,
+  "timesteps": 699990
+}

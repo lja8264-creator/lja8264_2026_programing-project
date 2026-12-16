@@ -1,4 +1,6 @@
 """Manual-driving lattice inspection adapter. Publishes visualization only."""
+from morai_common.obstacle_age import age_limit, age_stop_enabled, receive_expired, retain_observation
+
 import json
 import math
 import time
@@ -9,7 +11,7 @@ from geometry_msgs.msg import Point,PoseStamped
 from nav_msgs.msg import Path as RosPath
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
-from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.callback_groups import MutuallyExclusiveCallbackGroup,ReentrantCallbackGroup
 from rclpy.qos import QoSProfile,DurabilityPolicy,ReliabilityPolicy
 from rclpy.duration import Duration
 from std_msgs.msg import String
@@ -30,16 +32,18 @@ class LatticeInspector(Node):
     def __init__(self,input_mailbox=None):
         super().__init__('lattice_inspector')
         self.input_mailbox=input_mailbox
-        self.input_group=ReentrantCallbackGroup() if input_mailbox is not None else None
+        self.input_group=MutuallyExclusiveCallbackGroup() if input_mailbox is not None else None
         self.frame=parameter(self,'frame_id','mgeo_local')
+        self.obstacle_age_stop_enabled=parameter(self,'obstacle_age_stop_enabled',True)
         self.state_timeout=parameter(self,'state_timeout',.3);self.obstacle_timeout=parameter(self,'obstacle_timeout',.5)
         self.period=parameter(self,'update_period_s',.1)
         self.show_occupancy_outline=parameter(self,'show_occupancy_outline',False)
+        self.execution_path_color_authority=parameter(self,'execution_path_color_authority',False)
         self.prefer_global_path=parameter(self,'prefer_global_path',True)
         if not all(math.isfinite(x) and x>0 for x in (self.state_timeout,self.obstacle_timeout,self.period)):
             raise ValueError('Invalid inspection timing')
-        fields={'candidate_count':7,'candidate_spacing_m':1.3,'minimum_horizon_m':35.,'maximum_horizon_m':35.,
-                'horizon_time_s':3.,'switch_improvement':.75,'transition':16.,'step':.25,'margin':.25,
+        fields={'avoidance_continuity_enabled':False,'avoidance_road_margin_m':0.,'smooth_global_return_enabled':False,'return_lateral_acceleration_mps2':1.5,'return_curvature_ratio':.98,'candidate_count':7,'candidate_spacing_m':1.3,'minimum_horizon_m':35.,'maximum_horizon_m':35.,
+                'horizon_time_s':3.,'switch_improvement':.75,'global_entry_distance_m':.5,'global_entry_heading_rad':.25,'transition':16.,'outer_candidate_transition_scale':1.,'step':.25,'margin':.25,
                 'front':3.5,'rear':1.2,'half_width':1.05,'wheelbase':2.7,'max_steer_deg':36.25,
                 'steering_command_limit':1.,'max_curvature':.13,
                 'fixed_cruise_speed':False,'continuous_polygon_sweep':True}
@@ -80,27 +84,44 @@ class LatticeInspector(Node):
             self.route=None;self.reference=None;self.route_links=();self.route_error=None;self.previous=None;self.progress=None
             self.scan_buffer.clear();self.raw=None
         self.state=msg;self.state_rx=time.monotonic()
+        sel=getattr(self,'selector',None)
+        if (sel is not None and getattr(sel,'junction_merges',())
+                and abs(float(msg.twist.linear.x))<=.45 and len(sel.reference)>=3):
+            px,py=float(msg.pose.position.x),float(msg.pose.position.y)
+            ri=int(np.argmin(np.linalg.norm(sel.reference-np.array([px,py]),axis=1)))
+            st_s=float(sel.arc[ri])
+            for jm in sel.junction_merges:
+                m_st=jm['merge_station'];y_st=jm.get('yield_station',max(0.,m_st-10.))
+                if y_st-8.5<=st_s<=min(m_st-1.0,y_st+3.0):
+                    sel._junction_stop_state[(jm['node'],round(m_st,1))]={'done':True}
 
     def on_obstacles(self,msg):
         if self.objects is not None and stamp_seconds(msg.header.stamp)<stamp_seconds(self.objects.header.stamp):return
+        retained=retain_observation(self,self.objects,msg)
+        if retained is not msg:return
         self.objects=msg;self.objects_rx=time.monotonic()
 
-    def on_raw(self,msg):self.raw=msg;self.raw_rx=time.monotonic()
+    def on_raw(self,msg):
+        retained=retain_observation(self,self.raw,msg)
+        if retained is not msg:return
+        self.raw=msg;self.raw_rx=time.monotonic()
 
     def obstacle_snapshot(self,now):
         canonical_error=None;canonical=None
-        if (self.raw is not None and time.monotonic()-self.raw_rx<=self.obstacle_timeout and not self.raw.valid
+        if (self.raw is not None and not receive_expired(self,self.raw_rx,self.obstacle_timeout) and not self.raw.valid
                 and (self.objects is None or stamp_seconds(self.raw.header.stamp)>=stamp_seconds(self.objects.header.stamp))):
             raise ValueError('Raw obstacle input invalid: '+self.raw.status)
-        if self.raw is not None and time.monotonic()-self.raw_rx<=self.obstacle_timeout:
+        if self.raw is not None and not receive_expired(self,self.raw_rx,self.obstacle_timeout):
             try:
-                objects=self.scan_buffer.decode(self.raw,now,self.obstacle_timeout)
+                objects=self.scan_buffer.decode(self.raw,now,age_limit(self,self.obstacle_timeout))
                 self.effective_obstacle_stamp=self.raw.header.stamp
+                scan_time = stamp_seconds(self.effective_obstacle_stamp)
+                self.scan_buffer.motion.update(objects, scan_time, now - scan_time, self.state.map_id)
                 return objects,'FRESH_SCAN_OCCUPANCY',None
             except (ValueError,TransformException) as error:canonical_error=str(error)
         try:
-            if self.objects is None or time.monotonic()-self.objects_rx>self.obstacle_timeout:raise ValueError('Tracked obstacle input missing/stale')
-            canonical,_=decode_occupancy(self.objects,now,self.frame,self.state.map_id,self.obstacle_timeout)
+            if self.objects is None or receive_expired(self,self.objects_rx,self.obstacle_timeout):raise ValueError('Tracked obstacle input missing/stale')
+            canonical,_=decode_occupancy(self.objects,now,self.frame,self.state.map_id,age_limit(self,self.obstacle_timeout))
         except ValueError as error:canonical_error=str(error)
         if canonical is not None:
             self.effective_obstacle_stamp=self.objects.header.stamp
@@ -158,18 +179,23 @@ class LatticeInspector(Node):
                           total_count=len(result['paths']),vehicle_speed_mps=float(self.state.twist.linear.x),
                           obstacle_count=len(objects),obstacle_age_s=(stamp_seconds(stamp)-stamp_seconds(self.effective_obstacle_stamp)) if self.effective_obstacle_stamp else None)
             for path in result['paths']:
-                is_selected=path['index']==result['selected_index'];color=COLORS[path['state']]
+                is_selected=path['index']==result['selected_index']
+                display_state=('YELLOW'if self.execution_path_color_authority and path['state']=='BLUE'else path['state'])
+                color=COLORS[display_state]
                 line=marker('lattice_candidates',path['index'],Marker.LINE_STRIP,color,.28 if is_selected else .11)
                 line.points=[Point(x=float(p[0]),y=float(p[1]),z=float(self.state.pose.position.z+.3)) for p in path['xy']]
-                if is_selected:selected=self.path_message(path['xy'],path['yaw'],stamp)
+                if is_selected and not self.execution_path_color_authority:selected=self.path_message(path['xy'],path['yaw'],stamp)
                 label=marker('lattice_candidate_labels',path['index'],Marker.TEXT_VIEW_FACING,color,.1)
                 label.pose.position=Point(x=line.points[-1].x,y=line.points[-1].y,z=line.points[-1].z+.5);label.scale.z=.3
-                label.text=f"{path['index']}: {path['state']}"+(' SELECTED' if is_selected else '')
+                label.text=f"{path['index']}: {display_state}"+((' PROPOSED'if self.execution_path_color_authority else ' SELECTED')if is_selected else '')
                 if path['blocking_obstacle_ids']:label.text+='\nOBSTACLE '+','.join(map(str,path['blocking_obstacle_ids'][:5]))
                 elif path['reasons']:label.text+='\n'+path['reasons'][0]
                 if path.get('first_collision_distance_m') is not None:label.text+=f" at {path['first_collision_distance_m']:.1f}m"
-                report[path['state'].lower()+'_count']+=1
+                report[display_state.lower()+'_count']+=1
                 item={k:v for k,v in path.items() if k not in ('xy','yaw')}
+                item['display_state']=display_state
+                if self.execution_path_color_authority:
+                    item['planner_state']=path['state'];item['state']=display_state
                 if not math.isfinite(item['clearance_lower_bound_m']):item['clearance_lower_bound_m']=None
                 report['candidates'].append(item)
             ref_line=marker('lattice_reference',0,Marker.LINE_STRIP,(1.,1.,1.) if ref['source']=='GLOBAL_PATH' else (0.,1.,1.),.06)
@@ -188,6 +214,8 @@ class LatticeInspector(Node):
                 label.text+='\n'+report['execution_state']+': '+str(report.get('execution_reason',''))
             if report.get('current_occupancy_warning'):
                 label.text+='\nCURRENT AREA WARNING: '+','.join(map(str,report['current_occupancy_obstacle_ids'][:8]))
+        from morai_common.marker_updates import incremental_markers
+        self._display_keys=incremental_markers(array,getattr(self,"_display_keys",None))
         self.last_report=report
         self.markers.publish(array);self.reference_pub.publish(reference);self.selected_pub.publish(selected)
         self.status_pub.publish(String(data=json.dumps(report,allow_nan=False)))
@@ -203,6 +231,18 @@ class LatticeInspector(Node):
                 callbacks[key](msg)
                 if key in ('state','objects','raw'):setattr(self,key+'_rx',received)
 
+    def filter_height_objects(self,objects,pose,z):
+        out=[]
+        for o in objects:
+            cz,sz=float(o['center'][2]),float(o['size'][2])
+            if not (cz-sz/2<=z+self.max_height and cz+sz/2>=z+self.min_height):
+                continue
+            if sz<.045 and cz+sz/2<z+.26 and np.linalg.norm(np.asarray(o.get('velocity',[0.,0.]))[:2])<.3:
+                if float(np.linalg.norm(np.asarray(o['center'])[:2]-pose[:2]))>8.:
+                    continue
+            out.append(o)
+        return out
+
     def tick(self):
         self.drain_inputs()
         start=time.monotonic();stamp=self.get_clock().now().to_msg()
@@ -210,7 +250,8 @@ class LatticeInspector(Node):
             pose=np.array(fresh_state(self,self.state,self.state_rx,self.frame,self.state_timeout))
             if self.last_pose is not None:
                 previous,when=self.last_pose
-                if np.linalg.norm(pose[:2]-previous[:2])>max(2.,abs(pose[3])*(start-when)+1.):
+                batch_slack=.25 if abs(pose[3])>13. else 0.
+                if np.linalg.norm(pose[:2]-previous[:2])>max(2.,abs(pose[3])*(max(0.,start-when)+batch_slack)+1.):
                     self.previous=None;self.progress=None
             self.last_pose=(pose.copy(),start)
         except ValueError as error:
@@ -221,9 +262,14 @@ class LatticeInspector(Node):
         try:
             objects,obstacle_source,obstacle_warning=self.obstacle_snapshot(stamp_seconds(stamp))
             z=self.state.pose.position.z
-            objects=[o for o in objects if o['center'][2]-o['size'][2]/2<=z+self.max_height and o['center'][2]+o['size'][2]/2>=z+self.min_height]
+            objects=self.filter_height_objects(objects,pose,z)
         except (ValueError,TransformException) as failure:error=str(failure)
         horizon=float(np.clip(abs(pose[3])*self.cfg.horizon_time_s,self.cfg.minimum_horizon_m,self.cfg.maximum_horizon_m))
+        if objects and not getattr(self.cfg,'highway_mode',False):
+            cull_r=max(58.,horizon+20.)
+            objects=[o for o in objects if float(np.linalg.norm(np.asarray(o['center'])[:2]-pose[:2]))
+                     -.5*float(np.hypot(o['size'][0],o['size'][1]))
+                     -5.*float(np.linalg.norm(np.asarray(o.get('velocity',[0.,0.]))[:2]))<=cull_r]
         reference,links,source,progress,metadata=self.choose_reference(pose,horizon)
         context=(source,links[0] if links else None)
         if context!=self.selection_context:self.previous=None;self.selection_context=context

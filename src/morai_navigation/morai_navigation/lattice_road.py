@@ -4,7 +4,7 @@ from collections import OrderedDict
 from threading import RLock
 import numpy as np
 from scipy.spatial import cKDTree
-from .road_corridor import LaneChangeBridges,JunctionBodySurface
+from .road_corridor import LaneChangeBridges,JunctionBodySurface,EndpointBodySurface
 
 
 class LatticeRoad:
@@ -40,6 +40,7 @@ class LatticeRoad:
         self.allowed_links=frozenset(allowed)
         self.bridges=LaneChangeBridges(links,allowed)
         self.junction=JunctionBodySurface(links,link_ids)
+        self.endcaps=EndpointBodySurface(links,link_ids)
         starts=[];ends=[];widths=[]
         for key in allowed:
             row=links[key];xy=np.asarray(row['points'],float)[:,:2]
@@ -57,7 +58,7 @@ class LatticeRoad:
         self.tree=cKDTree(self.a+self.v/2)
         if self.cache_enabled:
             # Certificates live only in this immutable route/map instance.
-            for component in (self,self.bridges,self.junction):
+            for component in (self,self.bridges,self.junction,self.endcaps):
                 for value in vars(component).values():
                     if isinstance(value,np.ndarray):value.flags.writeable=False
                 tree=getattr(component,'tree',None)
@@ -98,7 +99,11 @@ class LatticeRoad:
             if not self._contains_full(footprints[index],yaw[index]):return False
         return self._contains_full(footprints,yaw)
 
-    def clearance(self,footprints,yaw):
+    def body_surface_clearance(self,points,include_endcaps=True):
+        base=self.junction.clearance(points)
+        return np.maximum(base,self.endcaps.clearance(points)) if include_endcaps else base
+
+    def clearance(self,footprints,yaw,*,include_endcaps=True):
         """Signed lane/seam margin for fitting; contains remains the final gate."""
         shape=np.asarray(footprints).shape[:-1];points=np.asarray(footprints).reshape(-1,2)
         heading=np.repeat(yaw,np.asarray(footprints).shape[1])
@@ -112,7 +117,7 @@ class LatticeRoad:
         margin=np.max(np.where(aligned,self.width[index]-distance,-50.),axis=1)
         margin=np.maximum(margin,self.bridges.clearance(points,heading))
         body=np.tile(np.arange(shape[1])!=4,shape[0]) if shape[1]==9 else np.zeros(len(points),bool)
-        if body.any():margin[body]=np.maximum(margin[body],self.junction.clearance(points[body]))
+        if body.any():margin[body]=np.maximum(margin[body],self.body_surface_clearance(points[body],include_endcaps))
         return margin.reshape(shape)
 
     def _contains_full(self,footprints,yaw):
@@ -147,7 +152,7 @@ class LatticeRoad:
             covered_far=self.bridges.contains(points[far],heading[far])
             candidates=np.flatnonzero(far & body)
             if len(candidates):
-                surface=np.zeros(len(points),bool);surface[candidates]=self.junction.clearance(points[candidates])>=0.
+                surface=np.zeros(len(points),bool);surface[candidates]=self.body_surface_clearance(points[candidates])>=0.
                 covered_far|=surface[far]
             if not covered_far.all():return False
         inside=covered(points,heading,nearest)
@@ -159,5 +164,5 @@ class LatticeRoad:
         missing=np.flatnonzero(~inside)
         if len(missing):inside[missing]=self.bridges.contains(points[missing],heading[missing])
         missing=np.flatnonzero(~inside & body)
-        if len(missing):inside[missing]=self.junction.clearance(points[missing])>=0.
+        if len(missing):inside[missing]=self.body_surface_clearance(points[missing])>=0.
         return bool(inside.all())

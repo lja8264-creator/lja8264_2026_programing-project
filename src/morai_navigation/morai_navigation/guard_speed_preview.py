@@ -72,7 +72,8 @@ def _controller_rollouts(xy,arc,curvature,progress,pose,stations,settings,held,b
                 if steps>=max_steps:reason='STEP_BUDGET';break
                 if arc[-1]-at<.65 and np.linalg.norm(xy[-1]-current[:2])<.8:
                     reason='CONTROLLER_ENDPOINT';break
-                geometry=pursuit_geometry(xy,arc,curvature,at,current,settings)
+                geometry=pursuit_geometry(xy,arc,curvature,at,current,settings,
+                    **({"current_curvature":math.tan(steer*settings.max_steer_rad)/settings.wheelbase} if settings.control_prediction_s else {}))
                 if not geometry.trackable:reason='CONTROLLER_TARGET_UNTRACKABLE';break
                 dt=min(.05,.1/speed,(station-travel)/speed)
                 steer=float(np.clip(geometry.desired_steer,
@@ -158,7 +159,8 @@ def guard_speed_preview(xy,yaw,pose,objects,envelope,requested_mps,sensor_age,se
     tracking_heading=np.unwrap(np.arctan2(np.gradient(xy[:,1]),np.gradient(xy[:,0])))
     tracking_curvature=np.abs(np.gradient(tracking_heading,arc))
     def controller_k(at,position,heading,velocity):
-        geometry=pursuit_geometry(xy,arc,tracking_curvature,at,[*position,heading,velocity],pursuit_settings)
+        geometry=pursuit_geometry(xy,arc,tracking_curvature,at,[*position,heading,velocity],pursuit_settings,
+            **({"current_curvature":float(np.clip(commanded_curvature,-physical_limit,physical_limit)) if commanded_curvature is not None else nominal_current} if pursuit_settings.control_prediction_s else {}))
         if not geometry.trackable:
             if arc[-1]-at<.65 and np.linalg.norm(xy[-1]-position)<.8:return 0.
             raise ValueError('Guard preview controller target behind vehicle')

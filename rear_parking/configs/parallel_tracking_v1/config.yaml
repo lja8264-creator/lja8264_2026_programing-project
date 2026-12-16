@@ -1,0 +1,2563 @@
+provenance: map_based_bays_unvalidated_dynamics
+vehicle:
+  wheelbase: 2.7
+  front: 3.58
+  rear: 0.89
+  width: 1.82
+  max_steer: 0.6326818538479445
+  steer_rate: 0.45
+  steer_tau: 0.18
+  max_speed: 1.4
+  acceleration: 0.8
+  deceleration: 1.5
+  speed_gain: 2.0
+  gear_stop_speed: 0.03
+  gear_dwell: 0.35
+  speed_deadband_mps: 0.05
+simulation:
+  dt: 0.5
+  sub_dt: 0.02
+  sweep_resolution: 0.03
+  horizon: 180.0
+  stage: 3
+  bounds: &id002
+  - -35.243005476346
+  - 12.543050865163538
+  - -16.29047274600208
+  - 25.795394710693564
+  success_position: 0.25
+  success_angle: 0.0872664626
+  success_speed: 0.05
+  success_hold: 0.6
+  containment_margin: 0.04
+  initial_gear: -1
+  start_mode: aisle
+  aisle_probability: 1.0
+  aisle_start:
+    stand_off_m:
+    - 5.5
+    - 7.6
+    lateral_offset_m:
+    - -1.0
+    - 1.0
+    heading_jitter_rad: 0.08726646259971647
+    both_directions: false
+    random_gear: true
+    clearance: 0.1
+    goal_distance_m:
+    - 9.5
+    - 11.5
+    min_entrance_body_gap_m: 2.5
+    heading_blend: 0.0
+    target_ids:
+    - parallel_right_01
+    - parallel_rotated_02
+    - parallel_left_03
+    target_weights:
+      parallel_right_01: 1.0
+      parallel_rotated_02: 1.0
+      parallel_left_03: 1.0
+  retention_stage: 1
+  retention_stages:
+  - 1
+  - 2
+  parallel_curriculum_band: null
+  parallel_start_outside: true
+layout:
+  bays:
+  - id: angled_01
+    x: 0.00022638161011544002
+    y: 0.008913465228882783
+    yaw: -0.0035804497901228416
+    width: 2.5790747746202283
+    depth: 5.1111012353979905
+    polygon:
+    - - 2.5285218878210647
+      - 1.2715939680005035
+    - - -2.502585084008752
+      - 1.3073499080354576
+    - - -2.5680821425353892
+      - -1.2715068881216913
+    - - 2.543050865163538
+      - -1.2717831269987347
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.3176833227296299
+      minimum_end_clearance_m: 0.23565579553804122
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: &id001
+    - -35.243005476346
+    - 12.543050865163538
+    - -16.29047274600208
+    - 25.795394710693564
+  - id: angled_02
+    x: -5.049374294333631
+    y: 0.026955807786797487
+    yaw: 3.1380122037996694
+    width: 2.6145372358488927
+    depth: 5.065738996877638
+    polygon:
+    - - -2.502585084008752
+      - 1.3073499080354576
+    - - -7.54924086197085
+      - 1.343216353011532
+    - - -7.577589088819529
+      - -1.2712361417781115
+    - - -2.5680821425353892
+      - -1.2715068881216913
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.3354527519920389
+      minimum_end_clearance_m: 0.21414408536422258
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id001
+  - id: angled_03
+    x: -1.4307257161725717
+    y: -2.4965947793545817
+    yaw: 0.004643097860483003
+    width: 2.4735370755082675
+    depth: 5.099889887646551
+    polygon:
+    - - 1.1029292823571737
+      - -1.2717052934600188
+    - - -3.9227575858608486
+      - -1.2714336726482038
+    - - -3.9855304052461995
+      - -3.7452888735324272
+    - - 1.0824558440593606
+      - -3.697951277777677
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.2592894384505433
+      minimum_end_clearance_m: 0.21600736432712897
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id001
+  - id: angled_04
+    x: -6.495473467007257
+    y: -2.520162424691651
+    yaw: -3.13694955572931
+    width: 2.521285907118001
+    depth: 5.157579097207828
+    polygon:
+    - - -3.9227575858608486
+      - -1.2714336726482038
+    - - -9.004920485745155
+      - -1.2711589995042425
+    - - -9.068685391176826
+      - -3.792768153081721
+    - - -3.9855304052461995
+      - -3.7452888735324272
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.2830281041086849
+      minimum_end_clearance_m: 0.23391191384662724
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id001
+  - id: angled_05
+    x: -2.900049282228925
+    y: -4.9946055219422405
+    yaw: 0.007069014088007197
+    width: 2.530387441243384
+    depth: 5.139721976777827
+    polygon:
+    - - -0.40052980450758874
+      - -3.7118031257679083
+    - - -5.377374591661946
+      - -3.7582894134331024
+    - - -5.48098440554747
+      - -6.266494401726011
+    - - -0.3413083271984706
+      - -6.2418351468419395
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.29932681932265115
+      minimum_end_clearance_m: 0.2048684633041068
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id001
+  - id: angled_06
+    x: -7.93826340935102
+    y: -5.030152225953752
+    yaw: -3.1345236395017864
+    width: 2.5074099067140057
+    depth: 5.119137572635954
+    polygon:
+    - - -5.377374591661946
+      - -3.7582894134331024
+    - - -10.415954906941726
+      - -3.8053523426538054
+    - - -10.478739733252937
+      - -6.290472746002079
+    - - -5.48098440554747
+      - -6.266494401726011
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.2878145166846314
+      minimum_end_clearance_m: 0.18484031500202763
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id001
+  - id: angled_07
+    x: -17.44775876382579
+    y: 14.592291311986907
+    yaw: -3.1254293196268326
+    width: 2.3273954787086337
+    depth: 4.894780931407782
+    polygon:
+    - - -15.019427374274166
+      - 15.795394710693563
+    - - -19.898554291556383
+      - 15.69650794219857
+    - - -19.876275564060627
+      - 13.409201292011714
+    - - -14.99677782541199
+      - 13.468061303043777
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18949224078935384
+      minimum_end_clearance_m: 0.15411786957228762
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id001
+  - id: angled_08
+    x: -18.750985979606565
+    y: 12.263810096561615
+    yaw: -3.1397219573966906
+    width: 2.367282122395441
+    depth: 4.865640908452274
+    polygon:
+    - - -16.338416313236163
+      - 13.451877494704473
+    - - -21.16905636887381
+      - 13.393606840183066
+    - - -21.181098199058233
+      - 11.125121714193911
+    - - -16.31537303725761
+      - 11.084634337165005
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18113885593138046
+      minimum_end_clearance_m: 0.13693337736242273
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id001
+  - id: angled_09
+    x: -20.052570302531212
+    y: 9.967935351144913
+    yaw: 3.129394481578535
+    width: 2.3140024204184044
+    depth: 4.95305781716111
+    polygon:
+    - - -17.65697078991315
+      - 11.095797683269986
+    - - -22.514625070419743
+      - 11.136217903029824
+    - - -22.448753462304907
+      - 8.858920515185531
+    - - -17.589931887486586
+      - 8.780805303094303
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.1837307745998482
+      minimum_end_clearance_m: 0.11170045857169401
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id001
+  - id: angled_10
+    x: -21.420430273522797
+    y: 7.665079698065436
+    yaw: 3.124994505526953
+    width: 2.3567698475068344
+    depth: 4.9161036410510075
+    polygon:
+    - - -19.050465914966423
+      - 8.804286289906894
+    - - -23.858550495074144
+      - 8.881585803985411
+    - - -23.790506142590917
+      - 6.528388152582834
+    - - -18.98219854145924
+      - 6.446058545786603
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.22093255260686573
+      minimum_end_clearance_m: 0.082827739372394
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id001
+  - id: angled_11
+    x: -22.788980786584066
+    y: 5.332885916104324
+    yaw: 3.140613279102574
+    width: 2.4360099851459482
+    depth: 4.914962524195124
+    polygon:
+    - - -20.396319111590753
+      - 6.4702716369944095
+    - - -25.243005476346003
+      - 6.553258379061625
+    - - -25.18624425275807
+      - 4.117191635124
+    - - -20.330354305640974
+      - 4.190822013237257
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18722531947359156
+      minimum_end_clearance_m: 0.11834678609017145
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id001
+  - &id003
+    id: parallel_right_01
+    x: 0.0
+    y: 60.0
+    yaw: 0.0
+    width: 2.2
+    depth: 5.5
+    polygon: &id006
+    - - 2.75
+      - 61.1
+    - - -2.75
+      - 61.1
+    - - -2.75
+      - 58.9
+    - - 2.75
+      - 58.9
+    entrance_edge: 0
+    centering_edges:
+    - 0
+    - 2
+    boundary_line_width: 0.09
+    source: SYNTHETIC_PARALLEL_EXAMPLE_NOT_MORAI_MEASURED
+    occupancy: SYNTHETIC_FREE_TARGET
+    parking_style: parallel
+    road_side: 1.0
+    region_id: parallel_right_01
+    episode_bounds:
+    - -19.0
+    - 19.0
+    - 56.5
+    - 68.5
+    start_rules:
+      forward_offset_m:
+      - 9.0
+      - 10.8
+      road_offset_m:
+      - 2.7243829328546516
+      - 2.725382932854652
+      heading_jitter_rad: 0.0
+      goal_distance_m:
+      - 9.5
+      - 11.5
+      min_entrance_body_gap_m: 0.15
+  - &id004
+    id: parallel_rotated_02
+    x: -70.0
+    y: -20.0
+    yaw: 1.5707963267948966
+    width: 2.2
+    depth: 5.5
+    polygon: &id009
+    - - -71.1
+      - -17.25
+    - - -71.1
+      - -22.75
+    - - -68.9
+      - -22.75
+    - - -68.9
+      - -17.25
+    entrance_edge: 0
+    centering_edges:
+    - 0
+    - 2
+    boundary_line_width: 0.09
+    source: SYNTHETIC_PARALLEL_EXAMPLE_NOT_MORAI_MEASURED
+    occupancy: SYNTHETIC_FREE_TARGET
+    parking_style: parallel
+    road_side: 1.0
+    region_id: parallel_rotated_02
+    episode_bounds:
+    - -78.5
+    - -66.5
+    - -39.0
+    - -1.0
+    start_rules:
+      forward_offset_m:
+      - 9.0
+      - 10.8
+      road_offset_m:
+      - 2.7243829328546516
+      - 2.725382932854652
+      heading_jitter_rad: 0.0
+      goal_distance_m:
+      - 9.5
+      - 11.5
+      min_entrance_body_gap_m: 0.15
+  - &id005
+    id: parallel_left_03
+    x: 70.0
+    y: 40.0
+    yaw: 3.141592653589793
+    width: 2.2
+    depth: 5.5
+    polygon: &id012
+    - - 67.25
+      - 38.9
+    - - 72.75
+      - 38.9
+    - - 72.75
+      - 41.1
+    - - 67.25
+      - 41.1
+    entrance_edge: 2
+    centering_edges:
+    - 0
+    - 2
+    boundary_line_width: 0.09
+    source: SYNTHETIC_PARALLEL_EXAMPLE_NOT_MORAI_MEASURED
+    occupancy: SYNTHETIC_FREE_TARGET
+    parking_style: parallel
+    road_side: -1.0
+    region_id: parallel_left_03
+    episode_bounds:
+    - 51.0
+    - 89.0
+    - 36.5
+    - 48.5
+    start_rules:
+      forward_offset_m:
+      - 9.0
+      - 10.8
+      road_offset_m:
+      - 2.7243829328546516
+      - 2.725382932854652
+      heading_jitter_rad: 0.0
+      goal_distance_m:
+      - 9.5
+      - 11.5
+      min_entrance_body_gap_m: 0.15
+  obstacles:
+  - x: -5.3500000000000005
+    y: 60.0
+    yaw: 0.0
+    width: 1.82
+    depth: 4.47
+    kind: vehicle
+    stage: 1
+    region_id: parallel_right_01
+    source: SYNTHETIC_PARKED_VEHICLE
+  - x: 5.3500000000000005
+    y: 60.0
+    yaw: 0.0
+    width: 1.82
+    depth: 4.47
+    kind: vehicle
+    stage: 1
+    region_id: parallel_right_01
+    source: SYNTHETIC_PARKED_VEHICLE
+  - x: 0.0
+    y: 58.72
+    yaw: 0.0
+    width: 0.16
+    depth: 35.0
+    kind: wall
+    stage: 1
+    region_id: parallel_right_01
+    source: SYNTHETIC_CURB_BOUNDARY
+  - x: -70.0
+    y: -25.35
+    yaw: 1.5707963267948966
+    width: 1.82
+    depth: 4.47
+    kind: vehicle
+    stage: 1
+    region_id: parallel_rotated_02
+    source: SYNTHETIC_PARKED_VEHICLE
+  - x: -70.0
+    y: -14.649999999999999
+    yaw: 1.5707963267948966
+    width: 1.82
+    depth: 4.47
+    kind: vehicle
+    stage: 1
+    region_id: parallel_rotated_02
+    source: SYNTHETIC_PARKED_VEHICLE
+  - x: -68.72
+    y: -20.0
+    yaw: 1.5707963267948966
+    width: 0.16
+    depth: 35.0
+    kind: wall
+    stage: 1
+    region_id: parallel_rotated_02
+    source: SYNTHETIC_CURB_BOUNDARY
+  - x: 75.35
+    y: 40.0
+    yaw: 3.141592653589793
+    width: 1.82
+    depth: 4.47
+    kind: vehicle
+    stage: 1
+    region_id: parallel_left_03
+    source: SYNTHETIC_PARKED_VEHICLE
+  - x: 64.65
+    y: 40.0
+    yaw: 3.141592653589793
+    width: 1.82
+    depth: 4.47
+    kind: vehicle
+    stage: 1
+    region_id: parallel_left_03
+    source: SYNTHETIC_PARKED_VEHICLE
+  - x: 70.0
+    y: 38.72
+    yaw: 3.141592653589793
+    width: 0.16
+    depth: 35.0
+    kind: wall
+    stage: 1
+    region_id: parallel_left_03
+    source: SYNTHETIC_CURB_BOUNDARY
+  geometry_source: MIXED_RVIZ_AND_SYNTHETIC_PARALLEL
+  occupancy_source: RVIZ_UNKNOWN_PLUS_SYNTHETIC_PARKED_CARS
+  stage4_neighbor_vehicles: SYNTHETIC_NOT_LIVE_OCCUPANCY
+  world_frame: training_composite_m
+  world_origin:
+  - 20.13814099592897
+  - 1053.5410312608826
+  world_yaw: 1.5886898073756677
+  target_id: angled_01
+  reference_bays:
+  - id: angled_01
+    x: 0.00022638161011544002
+    y: 0.008913465228882783
+    yaw: -0.0035804497901228416
+    width: 2.5790747746202283
+    depth: 5.1111012353979905
+    polygon:
+    - - 2.5285218878210647
+      - 1.2715939680005035
+    - - -2.502585084008752
+      - 1.3073499080354576
+    - - -2.5680821425353892
+      - -1.2715068881216913
+    - - 2.543050865163538
+      - -1.2717831269987347
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.3176833227296299
+      minimum_end_clearance_m: 0.23565579553804122
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id002
+  - id: angled_02
+    x: -5.049374294333631
+    y: 0.026955807786797487
+    yaw: 3.1380122037996694
+    width: 2.6145372358488927
+    depth: 5.065738996877638
+    polygon:
+    - - -2.502585084008752
+      - 1.3073499080354576
+    - - -7.54924086197085
+      - 1.343216353011532
+    - - -7.577589088819529
+      - -1.2712361417781115
+    - - -2.5680821425353892
+      - -1.2715068881216913
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.3354527519920389
+      minimum_end_clearance_m: 0.21414408536422258
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id002
+  - id: angled_03
+    x: -1.4307257161725717
+    y: -2.4965947793545817
+    yaw: 0.004643097860483003
+    width: 2.4735370755082675
+    depth: 5.099889887646551
+    polygon:
+    - - 1.1029292823571737
+      - -1.2717052934600188
+    - - -3.9227575858608486
+      - -1.2714336726482038
+    - - -3.9855304052461995
+      - -3.7452888735324272
+    - - 1.0824558440593606
+      - -3.697951277777677
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.2592894384505433
+      minimum_end_clearance_m: 0.21600736432712897
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id002
+  - id: angled_04
+    x: -6.495473467007257
+    y: -2.520162424691651
+    yaw: -3.13694955572931
+    width: 2.521285907118001
+    depth: 5.157579097207828
+    polygon:
+    - - -3.9227575858608486
+      - -1.2714336726482038
+    - - -9.004920485745155
+      - -1.2711589995042425
+    - - -9.068685391176826
+      - -3.792768153081721
+    - - -3.9855304052461995
+      - -3.7452888735324272
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.2830281041086849
+      minimum_end_clearance_m: 0.23391191384662724
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id002
+  - id: angled_05
+    x: -2.900049282228925
+    y: -4.9946055219422405
+    yaw: 0.007069014088007197
+    width: 2.530387441243384
+    depth: 5.139721976777827
+    polygon:
+    - - -0.40052980450758874
+      - -3.7118031257679083
+    - - -5.377374591661946
+      - -3.7582894134331024
+    - - -5.48098440554747
+      - -6.266494401726011
+    - - -0.3413083271984706
+      - -6.2418351468419395
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 3
+    centered_clearance:
+      minimum_side_clearance_m: 0.29932681932265115
+      minimum_end_clearance_m: 0.2048684633041068
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id002
+  - id: angled_06
+    x: -7.93826340935102
+    y: -5.030152225953752
+    yaw: -3.1345236395017864
+    width: 2.5074099067140057
+    depth: 5.119137572635954
+    polygon:
+    - - -5.377374591661946
+      - -3.7582894134331024
+    - - -10.415954906941726
+      - -3.8053523426538054
+    - - -10.478739733252937
+      - -6.290472746002079
+    - - -5.48098440554747
+      - -6.266494401726011
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.2878145166846314
+      minimum_end_clearance_m: 0.18484031500202763
+      fully_inside_paint: true
+    aisle_heading: -2.08169282813949
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id002
+  - id: angled_07
+    x: -17.44775876382579
+    y: 14.592291311986907
+    yaw: -3.1254293196268326
+    width: 2.3273954787086337
+    depth: 4.894780931407782
+    polygon:
+    - - -15.019427374274166
+      - 15.795394710693563
+    - - -19.898554291556383
+      - 15.69650794219857
+    - - -19.876275564060627
+      - 13.409201292011714
+    - - -14.99677782541199
+      - 13.468061303043777
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18949224078935384
+      minimum_end_clearance_m: 0.15411786957228762
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id002
+  - id: angled_08
+    x: -18.750985979606565
+    y: 12.263810096561615
+    yaw: -3.1397219573966906
+    width: 2.367282122395441
+    depth: 4.865640908452274
+    polygon:
+    - - -16.338416313236163
+      - 13.451877494704473
+    - - -21.16905636887381
+      - 13.393606840183066
+    - - -21.181098199058233
+      - 11.125121714193911
+    - - -16.31537303725761
+      - 11.084634337165005
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18113885593138046
+      minimum_end_clearance_m: 0.13693337736242273
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id002
+  - id: angled_09
+    x: -20.052570302531212
+    y: 9.967935351144913
+    yaw: 3.129394481578535
+    width: 2.3140024204184044
+    depth: 4.95305781716111
+    polygon:
+    - - -17.65697078991315
+      - 11.095797683269986
+    - - -22.514625070419743
+      - 11.136217903029824
+    - - -22.448753462304907
+      - 8.858920515185531
+    - - -17.589931887486586
+      - 8.780805303094303
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.1837307745998482
+      minimum_end_clearance_m: 0.11170045857169401
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id002
+  - id: angled_10
+    x: -21.420430273522797
+    y: 7.665079698065436
+    yaw: 3.124994505526953
+    width: 2.3567698475068344
+    depth: 4.9161036410510075
+    polygon:
+    - - -19.050465914966423
+      - 8.804286289906894
+    - - -23.858550495074144
+      - 8.881585803985411
+    - - -23.790506142590917
+      - 6.528388152582834
+    - - -18.98219854145924
+      - 6.446058545786603
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.22093255260686573
+      minimum_end_clearance_m: 0.082827739372394
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id002
+  - id: angled_11
+    x: -22.788980786584066
+    y: 5.332885916104324
+    yaw: 3.140613279102574
+    width: 2.4360099851459482
+    depth: 4.914962524195124
+    polygon:
+    - - -20.396319111590753
+      - 6.4702716369944095
+    - - -25.243005476346003
+      - 6.553258379061625
+    - - -25.18624425275807
+      - 4.117191635124
+    - - -20.330354305640974
+      - 4.190822013237257
+    source: LIVE_RVIZ_PAINT_BOUNDARIES
+    occupancy: UNKNOWN
+    nominal_dimensions: null
+    boundary_line_width: 0.09
+    entrance_edge: 1
+    centered_clearance:
+      minimum_side_clearance_m: 0.18722531947359156
+      minimum_end_clearance_m: 0.11834678609017145
+      fully_inside_paint: true
+    aisle_heading: 1.0598998254503034
+    parking_style: rviz_rear
+    region_id: rviz
+    episode_bounds: *id002
+  - *id003
+  - id: parallel_right_01_neighbor_-1
+    x: -5.3500000000000005
+    y: 60.0
+    yaw: 0.0
+    width: 2.2
+    depth: 4.9
+    polygon: &id007
+    - - -2.9000000000000004
+      - 61.1
+    - - -7.800000000000001
+      - 61.1
+    - - -7.800000000000001
+      - 58.9
+    - - -2.9000000000000004
+      - 58.9
+    source: SYNTHETIC_PARALLEL_EXAMPLE_NOT_MORAI_MEASURED
+    region_id: parallel_right_01
+  - id: parallel_right_01_neighbor_1
+    x: 5.3500000000000005
+    y: 60.0
+    yaw: 0.0
+    width: 2.2
+    depth: 4.9
+    polygon: &id008
+    - - 7.800000000000001
+      - 61.1
+    - - 2.9000000000000004
+      - 61.1
+    - - 2.9000000000000004
+      - 58.9
+    - - 7.800000000000001
+      - 58.9
+    source: SYNTHETIC_PARALLEL_EXAMPLE_NOT_MORAI_MEASURED
+    region_id: parallel_right_01
+  - *id004
+  - id: parallel_rotated_02_neighbor_-1
+    x: -70.0
+    y: -25.35
+    yaw: 1.5707963267948966
+    width: 2.2
+    depth: 4.9
+    polygon: &id010
+    - - -71.1
+      - -22.9
+    - - -71.1
+      - -27.8
+    - - -68.9
+      - -27.8
+    - - -68.9
+      - -22.9
+    source: SYNTHETIC_PARALLEL_EXAMPLE_NOT_MORAI_MEASURED
+    region_id: parallel_rotated_02
+  - id: parallel_rotated_02_neighbor_1
+    x: -70.0
+    y: -14.649999999999999
+    yaw: 1.5707963267948966
+    width: 2.2
+    depth: 4.9
+    polygon: &id011
+    - - -71.1
+      - -12.2
+    - - -71.1
+      - -17.1
+    - - -68.9
+      - -17.1
+    - - -68.9
+      - -12.2
+    source: SYNTHETIC_PARALLEL_EXAMPLE_NOT_MORAI_MEASURED
+    region_id: parallel_rotated_02
+  - *id005
+  - id: parallel_left_03_neighbor_-1
+    x: 75.35
+    y: 40.0
+    yaw: 3.141592653589793
+    width: 2.2
+    depth: 4.9
+    polygon: &id013
+    - - 72.9
+      - 38.9
+    - - 77.8
+      - 38.9
+    - - 77.8
+      - 41.1
+    - - 72.9
+      - 41.1
+    source: SYNTHETIC_PARALLEL_EXAMPLE_NOT_MORAI_MEASURED
+    region_id: parallel_left_03
+  - id: parallel_left_03_neighbor_1
+    x: 64.65
+    y: 40.0
+    yaw: 3.141592653589793
+    width: 2.2
+    depth: 4.9
+    polygon: &id014
+    - - 62.2
+      - 38.9
+    - - 67.1
+      - 38.9
+    - - 67.1
+      - 41.1
+    - - 62.2
+      - 41.1
+    source: SYNTHETIC_PARALLEL_EXAMPLE_NOT_MORAI_MEASURED
+    region_id: parallel_left_03
+  paint_lines:
+  - points:
+    - - 14.644334319430587
+      - 4.297082690698861
+    - - 7.445667969502488
+      - -8.329385074919033
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 7.445667969502488
+      - -8.329385074919033
+    - - 0.2470016195743886
+      - -20.955852840536934
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.2470016195743886
+      - -20.955852840536934
+    - - -1.8588362699090148
+      - -19.758946562209758
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -1.8588362699090148
+      - -19.758946562209758
+    - - 5.405273887554082
+      - -7.183998731893795
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 5.405273887554082
+      - -7.183998731893795
+    - - 12.669384045017178
+      - 5.390949098422168
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 12.669384045017178
+      - 5.390949098422166
+    - - 14.644334319430587
+      - 4.297082690698861
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 12.112791544813673
+      - -0.207706008699273
+    - - 10.063491908019538
+      - 0.9325974144489307
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 9.073391491108426
+      - -5.432181356978941
+    - - 7.0295796023833494
+      - -4.288784978604696
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 6.164087948562073
+      - -10.609421903869148
+    - - 4.047190130464813
+      - -9.418865910411734
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 3.1408495979450053
+      - -15.805877222645176
+    - - 1.029605158094975
+      - -14.612152425756602
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 11.206005227086537
+      - 17.706463663352796
+    - - 8.73370089234268
+      - 13.469486292586932
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 8.73370089234268
+      - 13.469486292586932
+    - - 4.301905448787293
+      - 16.01426557877514
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 4.301905448787293
+      - 16.01426557877514
+    - - 6.764537671482107
+      - 20.245884960376006
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 6.764537671482107
+      - 20.245884960376006
+    - - 11.206005227086537
+      - 17.706463663352796
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 8.922046449139833
+      - 18.96006443353576
+    - - 6.498103293106962
+      - 14.803588190770776
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 5.046390277189857
+      - 21.39194933059962
+    - - 2.501025022897412
+      - 17.007020041112728
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.501025022897412
+      - 17.007020041112728
+    - - 0.23437447110248472
+      - 18.25653523240729
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.23437447110248472
+      - 18.25653523240729
+    - - 2.6963728624945853
+      - 22.681495954349174
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.6963728624945853
+      - 22.681495954349174
+    - - 5.046390277189857
+      - 21.39194933059962
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.628628148407798
+      - 23.917502026447874
+    - - -1.9068053045178148
+      - 19.538117749075695
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -1.9068053045178148
+      - 19.538117749075695
+    - - -12.835344452489336
+      - 25.763609989166497
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -12.835344452489336
+      - 25.763609989166497
+    - - -10.40181742114203
+      - 30.171583224066126
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -10.40181742114203
+      - 30.171583224066126
+    - - 0.628628148407798
+      - 23.917502026447874
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -1.5133629188671622
+      - 25.194060591145114
+    - - -4.043988611619332
+      - 20.81730821803287
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -3.6943524116815243
+      - 26.390662009318863
+    - - -6.220085942109293
+      - 22.016712467640712
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -11.828072156652974
+      - 31.054838643606082
+    - - -14.4207811818121
+      - 26.53670731457338
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.4207811818121
+      - 26.53670731457338
+    - - -16.688553835725028
+      - 27.887221254145494
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.688553835725028
+      - 27.887221254145494
+    - - -14.101090827196106
+      - 32.4024332483034
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.101090827196106
+      - 32.4024332483034
+    - - -11.828072156652974
+      - 31.054838643606082
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.719286417274954
+      - 33.29004264111434
+    - - -19.980872804286548
+      - 35.72804187363268
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.719286417274954
+      - 33.29004264111434
+    - - -18.26057738038335
+      - 28.8541187054717
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -17.873305193078725
+      - 34.47156069085831
+    - - -20.367353773224924
+      - 30.115547117183006
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.980872804286548
+      - 35.72804187363268
+    - - -22.55478770104605
+      - 31.220587946602137
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -17.799518724320134
+      - 28.600036802989848
+    - - -18.26057738038335
+      - 28.8541187054717
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.907149499618725
+      - 29.861956407871887
+    - - -20.367353773224924
+      - 30.115547117183006
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -22.095470245886
+      - 30.967465591527798
+    - - -22.55478770104605
+      - 31.220587946602137
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.5285218878210647
+      - 1.2715939680005035
+    - - -7.54924086197085
+      - 1.343216353011532
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.543050865163538
+      - -1.2717831269987347
+    - - -9.004920485745155
+      - -1.2711589995042425
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 1.0824558440593606
+      - -3.697951277777677
+    - - -10.415954906941726
+      - -3.8053523426538054
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -0.3413083271984706
+      - -6.2418351468419395
+    - - -10.478739733252937
+      - -6.290472746002079
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.5285218878210647
+      - 1.2715939680005035
+    - - 2.543050865163538
+      - -1.2717831269987347
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 1.102883169931883
+      - -1.2771699391619882
+    - - 1.0824558440593606
+      - -3.697951277777677
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -0.39895955489048385
+      - -3.778886589280488
+    - - -0.3413083271984706
+      - -6.2418351468419395
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -7.54924086197085
+      - 1.343216353011532
+    - - -7.577530062413412
+      - -1.2657923538572862
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -9.004920485745155
+      - -1.2711589995042425
+    - - -9.0678055557959
+      - -3.757974704631629
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -10.415954906941726
+      - -3.8053523426538054
+    - - -10.478739733252937
+      - -6.290472746002079
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -2.50411415475559
+      - 1.247144845763806
+    - - -2.567458598229013
+      - -1.2469556867655816
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -3.923380187927404
+      - -1.2959702057430877
+    - - -3.9866234528254845
+      - -3.788365502324976
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -5.375595990789599
+      - -3.7152327239831147
+    - - -5.48165623898055
+      - -6.282758266168992
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.2310808534484166
+      - 4.681370335261286
+    - - 0.2538219280178522
+      - 2.3385193165579623
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.2538219280178522
+      - 2.3385193165579623
+    - - -4.578533116887969
+      - 2.1041995471730144
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -4.578533116887969
+      - 2.1041995471730144
+    - - -4.60124476746142
+      - 4.442066527720013
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -4.60124476746142
+      - 4.442066527720013
+    - - 0.2310808534484166
+      - 4.681370335261286
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -7.6952718522786565
+      - 12.227716106718763
+    - - -15.719876671017913
+      - -2.2247764425575083
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.719876671017913
+      - -2.2247764425575083
+    - - -20.099615204173965
+      - 0.2459678887158605
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.099615204173965
+      - 0.2459678887158605
+    - - -12.106433815785538
+      - 14.679512598635002
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -12.106433815785538
+      - 14.679512598635002
+    - - -7.6952718522786565
+      - 12.227716106718763
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -8.808538067356073
+      - 10.222698782850829
+    - - -13.215333912582606
+      - 12.677136029375243
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -9.32197534961763
+      - 9.297986767241541
+    - - -13.72675827221512
+      - 11.753640614743164
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -10.51906869934919
+      - 7.141994901151513
+    - - -14.919160218611925
+      - 9.600482070072522
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -11.75754909145632
+      - 4.911464047151941
+    - - -16.15278963673199
+      - 7.372877753751412
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -12.952006251749076
+      - 2.7602200171348903
+    - - -17.34257078551045
+      - 5.224451667630011
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.145171630096659
+      - 0.6113025152592757
+    - - -18.53106768851691
+      - 3.0783445854036717
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.019427374274166
+      - 15.795394710693563
+    - - -19.898554291556383
+      - 15.69650794219857
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.99677782541199
+      - 13.468061303043777
+    - - -21.16905636887381
+      - 13.393606840183066
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.31537303725761
+      - 11.084634337165005
+    - - -22.514625070419743
+      - 11.136217903029824
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -17.589931887486586
+      - 8.780805303094303
+    - - -23.858550495074144
+      - 8.881585803985411
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -18.98219854145924
+      - 6.446058545786603
+    - - -25.243005476346003
+      - 6.553258379061625
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.330354305640974
+      - 4.190822013237257
+    - - -25.18624425275807
+      - 4.117191635124
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -15.019427374274166
+      - 15.795394710693563
+    - - -14.99677782541199
+      - 13.468061303043777
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.33801418152103
+      - 13.410566374189754
+    - - -16.31537303725761
+      - 11.084634337165005
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -17.655024529141752
+      - 11.028589261108397
+    - - -17.589931887486586
+      - 8.780805303094303
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.047228689603678
+      - 8.692459596246094
+    - - -18.98219854145924
+      - 6.446058545786603
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.395323968172015
+      - 6.4358839167760555
+    - - -20.330354305640974
+      - 4.190822013237257
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.898554291556383
+      - 15.69650794219857
+    - - -19.87593468868322
+      - 13.374204386657567
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -21.16905636887381
+      - 13.393606840183066
+    - - -21.18074209453288
+      - 11.192206020052925
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -22.514625070419743
+      - 11.136217903029824
+    - - -22.449747230269914
+      - 8.893276822186882
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -23.858550495074144
+      - 8.881585803985411
+    - - -23.793732891460273
+      - 6.639979748125445
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -25.243005476346003
+      - 6.553258379061625
+    - - -25.18624425275807
+      - 4.117191635124
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -25.417095451317294
+      - 22.37834406620358
+    - - -29.60004379749363
+      - 24.902735530006655
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -29.60004379749363
+      - 24.902735530006655
+    - - -36.11798651204388
+      - 13.369651448871451
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -36.11798651204388
+      - 13.369651448871453
+    - - -32.00143187325695
+      - 10.755221943914451
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -26.76559147196996
+      - 19.923817272337065
+    - - -30.943486555914294
+      - 22.451187153553157
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -28.188583401962347
+      - 17.51483802109529
+    - - -32.36115391030116
+      - 20.045013700187937
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -28.3988632364339
+      - 17.132070166616735
+    - - -32.61254024026024
+      - 19.58625677393838
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -29.575684906407062
+      - 14.989927022688944
+    - - -33.74306396715255
+      - 17.5231549732714
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -30.827215281301314
+      - 12.89272018751987
+    - - -34.9481148734967
+      - 15.504656288286139
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -9.695583889851717
+      - -18.02744394773989
+    - - -12.00195691804351
+      - -22.153455936599528
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -12.00195691804351
+      - -22.153455936599528
+    - - -16.395542336279178
+      - -19.640516404587213
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.395542336279178
+      - -19.640516404587213
+    - - -14.098202813258835
+      - -15.519848390977437
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -14.098202813258835
+      - -15.519848390977437
+    - - -9.695583889851717
+      - -18.02744394773989
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -10.849372510479244
+      - -20.091527087426435
+    - - -15.24747116590857
+      - -17.581256072499198
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -16.985408737323148
+      - -26.338589534153762
+    - - -19.29341651074335
+      - -27.019346787443453
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -19.29341651074335
+      - -27.019346787443453
+    - - -20.53940422080258
+      - -21.986891698119
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.53940422080258
+      - -21.986891698119
+    - - -18.199506447709688
+      - -21.42147622926323
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -18.199506447709688
+      - -21.42147622926323
+    - - -16.985408737323148
+      - -26.338589534153762
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -18.833397243425807
+      - -12.923263568035857
+    - - -24.79669742215845
+      - -23.64950501784562
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -24.79669742215845
+      - -23.64950501784562
+    - - -26.780329665863135
+      - -22.507236988241022
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -26.780329665863135
+      - -22.507236988241022
+    - - -20.827649632684015
+      - -11.787310923042265
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -20.827649632684015
+      - -11.787310923042265
+    - - -18.833397243425807
+      - -12.923263568035857
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -21.75565154121429
+      - -18.179548550571187
+    - - -23.74469609794738
+      - -17.040494743116025
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -22.546613238472904
+      - -10.707895139393957
+    - - -28.490150286366738
+      - -21.422650948052336
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -28.490150286366738
+      - -21.422650948052336
+    - - -30.46732454586799
+      - -20.284189127640303
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -30.46732454586799
+      - -20.284189127640303
+    - - -24.534355481079682
+      - -9.575738642939195
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -24.534355481079682
+      - -9.575738642939195
+    - - -22.546613238472904
+      - -10.707895139393957
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -24.531371915924144
+      - -14.285933670430236
+    - - -26.51558200365102
+      - -13.151665954248847
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -26.51254770088088
+      - -17.857513115259255
+    - - -28.493235138960852
+      - -16.721143638038978
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -29.26032461730137
+      - -6.883972806841237
+    - - -31.526689237351974
+      - -10.986159292381094
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -31.526689237351974
+      - -10.986159292381094
+    - - -35.84537025852858
+      - -8.516061813628903
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -35.84537025852858
+      - -8.516061813628903
+    - - -33.58780779591571
+      - -4.419172246210438
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -33.58780779591571
+      - -4.419172246210438
+    - - -29.26032461730137
+      - -6.883972806841237
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -30.39409351653032
+      - -8.936127793287604
+    - - -34.71717222056043
+      - -6.468675374370245
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -31.87125892544877
+      - -14.683239827701607
+    - - -36.53945391903269
+      - -16.09038874154872
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -36.53945391903269
+      - -16.09038874154872
+    - - -37.182159946262345
+      - -13.827938537676097
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -37.182159946262345
+      - -13.827938537676097
+    - - -32.398853295583905
+      - -12.38405369769558
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -32.398853295583905
+      - -12.38405369769558
+    - - -31.87125892544877
+      - -14.683239827701607
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 0.3935712302438595
+      - 1.855243769841176
+    - - -4.560074575564463
+      - 1.58840206348802
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -0.03172133290001162
+      - 2.194017049794758
+    - - 0.4203032316451665
+      - 1.5363647292993061
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -0.9064250303625504
+      - 2.277361482212414
+    - - -0.4198302844995876
+      - 1.499192257140723
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -1.8235195215289772
+      - 2.283483211836249
+    - - -1.3373132515405135
+      - 1.5056293726501229
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -2.7398741057786378
+      - 2.2896000024814542
+    - - -2.2540558432842555
+      - 1.5120612936420395
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -3.655489678179151
+      - 2.2957118601227235
+    - - -3.1700589555535634
+      - 1.5184880264016312
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -4.492617215487544
+      - 2.258325577719745
+    - - -4.085323482725721
+      - 1.5249095772038939
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -9.62565937620062
+      - 10.576930720088011
+    - - -9.279198018763232
+      - 9.37502969576126
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -10.476810905215522
+      - 11.051031172918323
+    - - -10.130602969120776
+      - 9.849647859009234
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -11.327327424335829
+      - 11.524777918484467
+    - - -10.98137262792677
+      - 10.323911877135936
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -12.177209643928975
+      - 11.998171352468953
+    - - -11.831507705967294
+      - 10.79782214637142
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -13.026458273304359
+      - 12.471211869964357
+    - - -12.681008912969718
+      - 11.271379062354907
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -28.67946659846121
+      - 17.88903370616023
+    - - -28.3988632364339
+      - 17.132070166616735
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -29.28823808660978
+      - 18.229014385703643
+    - - -29.007783562646907
+      - 17.472295546551752
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -29.896681959808305
+      - 18.56881210209017
+    - - -29.616376154363508
+      - 17.81233780960141
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -30.504798482448226
+      - 18.90842700297459
+    - - -30.224641276103377
+      - 18.15219710356231
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -31.11258791863707
+      - 19.247859235852836
+    - - -30.832579192101687
+      - 18.491873576072056
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -31.720050532197863
+      - 19.587108948062205
+    - - -31.440190166310153
+      - 18.831367374609464
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -32.32718658666983
+      - 19.926176286781594
+    - - -32.047474462395435
+      - 19.170678646494753
+    width: 0.09
+    kind: access_hatching
+  - points:
+    - - -2.75
+      - 61.1
+    - - -2.75
+      - 58.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -2.75
+      - 58.9
+    - - 2.75
+      - 58.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.75
+      - 58.9
+    - - 2.75
+      - 61.1
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -7.800000000000001
+      - 61.1
+    - - -7.800000000000001
+      - 58.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -7.800000000000001
+      - 58.9
+    - - -2.9000000000000004
+      - 58.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -2.9000000000000004
+      - 58.9
+    - - -2.9000000000000004
+      - 61.1
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.9000000000000004
+      - 61.1
+    - - 2.9000000000000004
+      - 58.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 2.9000000000000004
+      - 58.9
+    - - 7.800000000000001
+      - 58.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 7.800000000000001
+      - 58.9
+    - - 7.800000000000001
+      - 61.1
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -71.1
+      - -22.75
+    - - -68.9
+      - -22.75
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -68.9
+      - -22.75
+    - - -68.9
+      - -17.25
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -68.9
+      - -17.25
+    - - -71.1
+      - -17.25
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -71.1
+      - -27.8
+    - - -68.9
+      - -27.8
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -68.9
+      - -27.8
+    - - -68.9
+      - -22.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -68.9
+      - -22.9
+    - - -71.1
+      - -22.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -71.1
+      - -17.1
+    - - -68.9
+      - -17.1
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -68.9
+      - -17.1
+    - - -68.9
+      - -12.2
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - -68.9
+      - -12.2
+    - - -71.1
+      - -12.2
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 67.25
+      - 38.9
+    - - 72.75
+      - 38.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 72.75
+      - 38.9
+    - - 72.75
+      - 41.1
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 67.25
+      - 41.1
+    - - 67.25
+      - 38.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 72.9
+      - 38.9
+    - - 77.8
+      - 38.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 77.8
+      - 38.9
+    - - 77.8
+      - 41.1
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 72.9
+      - 41.1
+    - - 72.9
+      - 38.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 62.2
+      - 38.9
+    - - 67.1
+      - 38.9
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 67.1
+      - 38.9
+    - - 67.1
+      - 41.1
+    width: 0.09
+    kind: parking_paint
+  - points:
+    - - 62.2
+      - 41.1
+    - - 62.2
+      - 38.9
+    width: 0.09
+    kind: parking_paint
+  render_near_half_extent:
+  - 9.0
+  - 7.0
+  rviz_topic: /parking/paint_map
+  live_geometry_alignment_verified: false
+  aisle_polygons:
+  - - - 18.793045524188525
+      - 16.30042503927321
+    - - -2.279000413019498
+      - -21.240020159794078
+    - - -8.493507984176565
+      - -17.703176466314655
+    - - 12.4618668679644
+      - 19.76786891915132
+  - - - 11.735110858440306
+      - 12.0184700117241
+    - - 6.733909809485488
+      - 3.090102983651184
+    - - -26.15985448268814
+      - 21.389002370600465
+    - - -21.303258639068805
+      - 30.22976067427125
+  - - - -1.2646258436923639
+      - -11.189239378244984
+    - - -5.778819381680184
+      - -19.24817889065179
+    - - -38.31215831166928
+      - -0.7325791742057688
+    - - -33.92776918864085
+      - 7.248592369409628
+  - - - -1.6148099464292942
+      - 9.253035035726585
+    - - -10.836739619021099
+      - -7.297963193473383
+    - - -16.69761443907989
+      - -3.9857040056270905
+    - - -7.5239006002079805
+      - 12.53635956015444
+  - - - -13.229347784207985
+      - 25.779288704931258
+    - - -30.360989963716392
+      - -5.257803305844626
+    - - -38.31215831166928
+      - -0.7325791742057688
+    - - -21.303258639068805
+      - 30.22976067427125
+  - - - 18.0
+      - 67.1
+    - - -18.0
+      - 67.1
+    - - -18.0
+      - 61.1
+    - - 18.0
+      - 61.1
+  - - - -77.1
+      - -2.0
+    - - -77.1
+      - -38.0
+    - - -71.1
+      - -38.0
+    - - -71.1
+      - -2.0
+  - - - 52.0
+      - 41.1
+    - - 88.0
+      - 41.099999999999994
+    - - 88.0
+      - 47.099999999999994
+    - - 52.0
+      - 47.1
+  aisle_exclusions:
+  - - - 2.5285218878210647
+      - 1.2715939680005035
+    - - -2.50411415475559
+      - 1.247144845763806
+    - - -2.567458598229013
+      - -1.2469556867655816
+    - - 2.543050865163538
+      - -1.2717831269987347
+  - - - -2.50411415475559
+      - 1.247144845763806
+    - - -7.54924086197085
+      - 1.343216353011532
+    - - -7.577530062413412
+      - -1.2657923538572862
+    - - -2.567458598229013
+      - -1.2469556867655816
+  - - - 1.102883169931883
+      - -1.2771699391619882
+    - - -3.923380187927404
+      - -1.2959702057430877
+    - - -3.9866234528254845
+      - -3.788365502324976
+    - - 1.0824558440593606
+      - -3.697951277777677
+  - - - -3.923380187927404
+      - -1.2959702057430877
+    - - -9.004920485745155
+      - -1.2711589995042425
+    - - -9.0678055557959
+      - -3.757974704631629
+    - - -3.9866234528254845
+      - -3.788365502324976
+  - - - -0.39895955489048385
+      - -3.778886589280488
+    - - -5.375595990789599
+      - -3.7152327239831147
+    - - -5.48165623898055
+      - -6.282758266168992
+    - - -0.3413083271984706
+      - -6.2418351468419395
+  - - - -5.375595990789599
+      - -3.7152327239831147
+    - - -10.415954906941726
+      - -3.8053523426538054
+    - - -10.478739733252937
+      - -6.290472746002079
+    - - -5.48165623898055
+      - -6.282758266168992
+  - - - -15.019427374274166
+      - 15.795394710693563
+    - - -19.898554291556383
+      - 15.69650794219857
+    - - -19.87593468868322
+      - 13.374204386657567
+    - - -14.99677782541199
+      - 13.468061303043777
+  - - - -16.33801418152103
+      - 13.410566374189754
+    - - -21.16905636887381
+      - 13.393606840183066
+    - - -21.18074209453288
+      - 11.192206020052925
+    - - -16.31537303725761
+      - 11.084634337165005
+  - - - -17.655024529141752
+      - 11.028589261108397
+    - - -22.514625070419743
+      - 11.136217903029824
+    - - -22.449747230269914
+      - 8.893276822186882
+    - - -17.589931887486586
+      - 8.780805303094303
+  - - - -19.047228689603678
+      - 8.692459596246094
+    - - -23.858550495074144
+      - 8.881585803985411
+    - - -23.793732891460273
+      - 6.639979748125445
+    - - -18.98219854145924
+      - 6.446058545786603
+  - - - -20.395323968172015
+      - 6.4358839167760555
+    - - -25.243005476346003
+      - 6.553258379061625
+    - - -25.18624425275807
+      - 4.117191635124
+    - - -20.330354305640974
+      - 4.190822013237257
+  - - - 0.2310808534484166
+      - 4.681370335261286
+    - - 0.2538219280178522
+      - 2.3385193165579623
+    - - -4.578533116887969
+      - 2.1041995471730144
+    - - -4.60124476746142
+      - 4.442066527720013
+  - - - -7.6952718522786565
+      - 12.227716106718763
+    - - -8.808538067356073
+      - 10.222698782850829
+    - - -13.215333912582606
+      - 12.677136029375243
+    - - -12.106433815785538
+      - 14.679512598635002
+  - - - -14.145171630096659
+      - 0.6113025152592757
+    - - -15.719876671017913
+      - -2.2247764425575083
+    - - -20.099615204173965
+      - 0.2459678887158605
+    - - -18.53106768851691
+      - 3.0783445854036717
+  - - - -12.952006251749076
+      - 2.7602200171348903
+    - - -14.145171630096659
+      - 0.6113025152592757
+    - - -18.53106768851691
+      - 3.0783445854036717
+    - - -17.34257078551045
+      - 5.224451667630011
+  - - - 14.644334319430587
+      - 4.297082690698861
+    - - 0.2470016195743886
+      - -20.955852840536934
+    - - -1.8588362699090148
+      - -19.758946562209758
+    - - 12.669384045017178
+      - 5.390949098422166
+  - - - 11.33671521266712
+      - 17.94020159796212
+    - - 8.768893992803497
+      - 13.348377754426464
+    - - 0.11315275757732801
+      - 18.222036336662324
+    - - 2.6613605163337395
+      - 22.802152061151908
+  - - - 0.8362451421702385
+      - 24.107672532542836
+    - - -1.793988537330974
+      - 19.37469188451678
+    - - -12.997820298168769
+      - 25.65166696061528
+    - - -10.393698783918264
+      - 30.368862015863247
+  - - - -11.665422072975732
+      - 31.167235407048548
+    - - -14.309187264669008
+      - 26.374513921752357
+    - - -16.80798124310129
+      - 27.85246551070593
+    - - -14.212709125954685
+      - 32.564355495768275
+  - - - -15.557195967817988
+      - 33.40240948602987
+    - - -18.191800882705483
+      - 28.61518836008251
+    - - -22.715868329485552
+      - 31.108728352596863
+    - - -20.091918856903355
+      - 35.889385359904836
+  - - - -25.332759376823187
+      - 22.53185223483318
+    - - -31.891561633658633
+      - 10.593547910228425
+    - - -36.43620209597718
+      - 13.149882822155018
+    - - -29.90423467930234
+      - 25.071742563315865
+  - - - -7.5748873001020005
+      - 12.261775556394289
+    - - -15.727949303248174
+      - -2.421397619444435
+    - - -21.334011837599988
+      - 0.7416493381415246
+    - - -13.22180572687023
+      - 15.40017609250056
+  - - - 0.7223800008491418
+      - 2.076967972543768
+    - - -4.6030306023691265
+      - 1.5113531450010118
+    - - -4.72585110094794
+      - 2.3887963417917537
+    - - 0.43461038741475033
+      - 2.8455171238866206
+  - *id006
+  - *id007
+  - *id008
+  - *id009
+  - *id010
+  - *id011
+  - *id012
+  - *id013
+  - *id014
+  aisle_source: EXISTING_ParkingCorridor_USER_LAYOUT_NOT_LIVE_FREE_SPACE
+  aisle_geometry_live_verified: false
+  provenance_note: Original RViz geometry plus separate synthetic parallel regions;
+    not a measured unified MORAI map
+  morai_connectable: false
+  synthetic_regions:
+  - id: parallel_right_01
+    source: SYNTHETIC_PARALLEL_EXAMPLE_NOT_MORAI_MEASURED
+    slot_depth_m: 5.5
+    slot_width_m: 2.2
+    road_width_m: 6.0
+    origin:
+    - 0.0
+    - 60.0
+    yaw: 0.0
+  - id: parallel_rotated_02
+    source: SYNTHETIC_PARALLEL_EXAMPLE_NOT_MORAI_MEASURED
+    slot_depth_m: 5.5
+    slot_width_m: 2.2
+    road_width_m: 6.0
+    origin:
+    - -70.0
+    - -20.0
+    yaw: 1.5707963267948966
+  - id: parallel_left_03
+    source: SYNTHETIC_PARALLEL_EXAMPLE_NOT_MORAI_MEASURED
+    slot_depth_m: 5.5
+    slot_width_m: 2.2
+    road_width_m: 6.0
+    origin:
+    - 70.0
+    - 40.0
+    yaw: 3.141592653589793
+  resize_note: Synthetic slot, road edge, paint, parked cars and curb rebuilt together;
+    old starts require revalidation
+  compact_start_note: Outside-only full aisle starts; no internal curriculum banks.
+    Whole-body aisle containment and bay exclusion enforced at reset.
+reward:
+  position_progress: 2.0
+  angle_progress: 2.0
+  time: -0.02
+  steering_change: -0.02
+  gear_change: -0.05
+  success: 100.0
+  collision: -50.0
+  out_of_bounds: -30.0
+  line_contact: -2.0
+  line_entry: -1.0
+  center_progress: 4.0
+  centered_success: 20.0
+perception:
+  source: truth
+  position_std: 0.05
+  yaw_std: 0.02
+  bias_std: 0.04
+  delay_s: 0.15
+  dropout: 0.1
+  observe_period: 0.2
+  memory_ttl: 5.0
+  uncertainty_growth: 0.02
+training:
+  seed: 4301
+  device: cpu
+  threads: 1
+  learning_rate: 3.0e-05
+  n_steps: 512
+  batch_size: 128
+  n_epochs: 4
+  gamma: 0.99
+  gae_lambda: 0.95
+  ent_coef: 0.0001
+  net_arch:
+  - 64
+  - 64
+  vec_normalize: true
+  eval_every: 32768
+  eval_episodes: 22
+  checkpoint_every: 4096
+  curriculum: false
+  promotion_success: 0.8
+  retention_success: 0.7
+  promotion_checks: 2
+  eval_deterministic: true
+  selection_stage: 3
+  target_kl: 0.01
+  freeze_obs_normalization: true
+  activation: tanh
+line_rules:
+  enabled: true
+  kinds:
+  - parking_paint
+  exclude_target_entrance: true
+  entrance_tolerance_m: 0.08
+centering:
+  enabled: true
+  lateral_scale_m: 0.15
+observation:
+  paint_rays: true
+  control_history: true
+bootstrap:
+  train_episodes: 24
+  dev_episodes: 6
+  max_attempt_multiplier: 8
+  train_seed: 33000000
+  dev_seed: 33100000
+  epochs: 600
+  batch_size: 256
+  actor_learning_rate: 0.0008
+  critic_learning_rate: 0.001
+  policy_std:
+  - 0.04
+  - 0.04
+  teacher_stop_position: 0.05
+  teacher_stop_angle: 0.01
+  collection_profile: 2
+  terminal_weight: 4.0
+  dev_selection: weighted_action_mse
+  actor_lr_decay: true
+  demo_kinds:
+  - aisle
+  recovery_steps: 5
+  recovery_steer_norm: 0.12
+  teacher_min_creep_speed: 0.07
+  teacher_approach_gain: 0.5
+  balanced_targets: true
+  actor_imitation_inputs: null
+  recalibrate_observations: true
+  allow_architecture_change: true
+  style_weights: {}
+  source_weights: {}
+  stop_action_weight: 1.0
+  action_loss_weights:
+  - 1.0
+  - 8.0
+  parallel_plan: /home/a/morai_ws/rear_parking/configs/parallel_tracking_v1/reference_plan.json
+  parallel_follower: {}
+  allow_observation_change: true
+  command_change_weight: 10.0
+path_tracking:
+  plan: /home/a/morai_ws/rear_parking/configs/parallel_tracking_v1/reference_plan.json
+  max_steer_residual_rad: 0.005
+  max_speed_residual_mps: 0.03
+  initial_policy_std: 0.2
+  path_distance_weight: 2.0
+  cross_track_weight: 4.0
+  path_angle_weight: 1.0
+  segment_bonus: 0.5
+  residual_penalty: 0.01
+  prefix_feedback: false
+  scope: Three mapped synthetic parallel bays, fixed known path, narrow lateral start
+    band; not MORAI or arbitrary-layout planning

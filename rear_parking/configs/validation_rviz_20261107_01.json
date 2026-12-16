@@ -1,0 +1,776 @@
+{
+  "split": "validation",
+  "purpose": "RViz 11-bay independent episode starts",
+  "cases": [
+    {
+      "name": "validation_rviz_s1_0",
+      "stage": 1,
+      "seed": 91100,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": -0.2947180208657496,
+          "y": 0.02496959951316753,
+          "yaw": 0.008419550209877169,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s1_1",
+      "stage": 1,
+      "seed": 91101,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": -0.11484449010528452,
+          "y": -0.010674655728932642,
+          "yaw": -0.015580449790122852,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s1_2",
+      "stage": 1,
+      "seed": 91102,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 0.06531547602639098,
+          "y": 0.03368057624468702,
+          "yaw": 0.008419550209877169,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s1_3",
+      "stage": 1,
+      "seed": 91103,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 0.24517110457615554,
+          "y": -0.006963646948395644,
+          "yaw": -0.015580449790122852,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s1_4",
+      "stage": 1,
+      "seed": 91104,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 0.42529526628642955,
+          "y": 0.027391649123259032,
+          "yaw": 0.008419550209877169,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s1_5",
+      "stage": 1,
+      "seed": 91105,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 0.6051329926254934,
+          "y": -0.018252542020806117,
+          "yaw": -0.015580449790122852,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s1_6",
+      "stage": 1,
+      "seed": 91106,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": -0.2947180208657496,
+          "y": 0.02496959951316753,
+          "yaw": 0.008419550209877169,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s1_7",
+      "stage": 1,
+      "seed": 91107,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": -0.11484449010528452,
+          "y": -0.010674655728932642,
+          "yaw": -0.015580449790122852,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s1_8",
+      "stage": 1,
+      "seed": 91108,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 0.06531547602639098,
+          "y": 0.03368057624468702,
+          "yaw": 0.008419550209877169,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s1_9",
+      "stage": 1,
+      "seed": 91109,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 0.24517110457615554,
+          "y": -0.006963646948395644,
+          "yaw": -0.015580449790122852,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s1_10",
+      "stage": 1,
+      "seed": 91110,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 0.42529526628642955,
+          "y": 0.027391649123259032,
+          "yaw": 0.008419550209877169,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s2_0",
+      "stage": 2,
+      "seed": 91200,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 1.4556467084028346,
+          "y": 0.12370315273857864,
+          "yaw": 0.05641955020987721,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s2_1",
+      "stage": 2,
+      "seed": 91201,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 1.7547854793481534,
+          "y": -0.11736944155061872,
+          "yaw": -0.0635804497901229,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s2_2",
+      "stage": 2,
+      "seed": 91202,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 2.0556428625207337,
+          "y": 0.12155488745450282,
+          "yaw": 0.05641955020987721,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s2_3",
+      "stage": 2,
+      "seed": 91203,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 2.354781633466052,
+          "y": -0.11951770683469455,
+          "yaw": -0.0635804497901229,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s2_4",
+      "stage": 2,
+      "seed": 91204,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 1.4556467084028346,
+          "y": 0.12370315273857864,
+          "yaw": 0.05641955020987721,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s2_5",
+      "stage": 2,
+      "seed": 91205,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 1.7547854793481534,
+          "y": -0.11736944155061872,
+          "yaw": -0.0635804497901229,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s2_6",
+      "stage": 2,
+      "seed": 91206,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 2.0556428625207337,
+          "y": 0.12155488745450282,
+          "yaw": 0.05641955020987721,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s2_7",
+      "stage": 2,
+      "seed": 91207,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 2.354781633466052,
+          "y": -0.11951770683469455,
+          "yaw": -0.0635804497901229,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s2_8",
+      "stage": 2,
+      "seed": 91208,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 1.4556467084028346,
+          "y": 0.12370315273857864,
+          "yaw": 0.05641955020987721,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s2_9",
+      "stage": 2,
+      "seed": 91209,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 1.7547854793481534,
+          "y": -0.11736944155061872,
+          "yaw": -0.0635804497901229,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s2_10",
+      "stage": 2,
+      "seed": 91210,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 2.0556428625207337,
+          "y": 0.12155488745450282,
+          "yaw": 0.05641955020987721,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s3_0",
+      "stage": 3,
+      "seed": 91300,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 1.4556467084028346,
+          "y": 0.12370315273857864,
+          "yaw": 0.05641955020987721,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s3_1",
+      "stage": 3,
+      "seed": 91301,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": -6.803933392071668,
+          "y": 0.15323871456630078,
+          "yaw": 3.0780122037996698,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s3_2",
+      "stage": 3,
+      "seed": 91302,
+      "options": {
+        "bay_index": 2,
+        "state": {
+          "x": 0.6236949629133348,
+          "y": -2.367054541033809,
+          "yaw": 0.06464309786048306,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s3_3",
+      "stage": 3,
+      "seed": 91303,
+      "options": {
+        "bay_index": 3,
+        "state": {
+          "x": -8.85100525182793,
+          "y": -2.411098174363978,
+          "yaw": 3.0862357514502765,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s3_4",
+      "stage": 3,
+      "seed": 91304,
+      "options": {
+        "bay_index": 4,
+        "state": {
+          "x": -1.4459339105767377,
+          "y": -4.864323190351116,
+          "yaw": 0.06706901408800725,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s3_5",
+      "stage": 3,
+      "seed": 91305,
+      "options": {
+        "bay_index": 5,
+        "state": {
+          "x": -9.694067834641734,
+          "y": -4.922561240599301,
+          "yaw": 3.0886616676777994,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s3_6",
+      "stage": 3,
+      "seed": 91306,
+      "options": {
+        "bay_index": 6,
+        "state": {
+          "x": -19.500550816215448,
+          "y": 14.439092781818198,
+          "yaw": -3.0654293196268325,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s3_7",
+      "stage": 3,
+      "seed": 91307,
+      "options": {
+        "bay_index": 7,
+        "state": {
+          "x": -21.106206342353758,
+          "y": 12.37940439962617,
+          "yaw": 3.083463349782896,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s3_8",
+      "stage": 3,
+      "seed": 91308,
+      "options": {
+        "bay_index": 8,
+        "state": {
+          "x": -21.50892579956063,
+          "y": 9.86569217889266,
+          "yaw": -3.093790825601051,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s3_9",
+      "stage": 3,
+      "seed": 91309,
+      "options": {
+        "bay_index": 9,
+        "state": {
+          "x": -23.17319684280887,
+          "y": 7.814191580868668,
+          "yaw": 3.0649945055269523,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s3_10",
+      "stage": 3,
+      "seed": 91310,
+      "options": {
+        "bay_index": 10,
+        "state": {
+          "x": -24.84409732595214,
+          "y": 5.214898587904276,
+          "yaw": -3.0825720280770117,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s4_0",
+      "stage": 4,
+      "seed": 91400,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 1.4556467084028346,
+          "y": 0.12370315273857864,
+          "yaw": 0.05641955020987721,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s4_1",
+      "stage": 4,
+      "seed": 91401,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": -6.803933392071668,
+          "y": 0.15323871456630078,
+          "yaw": 3.0780122037996698,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s4_2",
+      "stage": 4,
+      "seed": 91402,
+      "options": {
+        "bay_index": 2,
+        "state": {
+          "x": 0.6236949629133348,
+          "y": -2.367054541033809,
+          "yaw": 0.06464309786048306,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s4_3",
+      "stage": 4,
+      "seed": 91403,
+      "options": {
+        "bay_index": 3,
+        "state": {
+          "x": -8.85100525182793,
+          "y": -2.411098174363978,
+          "yaw": 3.0862357514502765,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s4_4",
+      "stage": 4,
+      "seed": 91404,
+      "options": {
+        "bay_index": 4,
+        "state": {
+          "x": -1.4459339105767377,
+          "y": -4.864323190351116,
+          "yaw": 0.06706901408800725,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s4_5",
+      "stage": 4,
+      "seed": 91405,
+      "options": {
+        "bay_index": 5,
+        "state": {
+          "x": -9.694067834641734,
+          "y": -4.922561240599301,
+          "yaw": 3.0886616676777994,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s4_6",
+      "stage": 4,
+      "seed": 91406,
+      "options": {
+        "bay_index": 6,
+        "state": {
+          "x": -19.500550816215448,
+          "y": 14.439092781818198,
+          "yaw": -3.0654293196268325,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s4_7",
+      "stage": 4,
+      "seed": 91407,
+      "options": {
+        "bay_index": 7,
+        "state": {
+          "x": -21.106206342353758,
+          "y": 12.37940439962617,
+          "yaw": 3.083463349782896,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s4_8",
+      "stage": 4,
+      "seed": 91408,
+      "options": {
+        "bay_index": 8,
+        "state": {
+          "x": -21.50892579956063,
+          "y": 9.86569217889266,
+          "yaw": -3.093790825601051,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s4_9",
+      "stage": 4,
+      "seed": 91409,
+      "options": {
+        "bay_index": 9,
+        "state": {
+          "x": -23.17319684280887,
+          "y": 7.814191580868668,
+          "yaw": 3.0649945055269523,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s4_10",
+      "stage": 4,
+      "seed": 91410,
+      "options": {
+        "bay_index": 10,
+        "state": {
+          "x": -24.84409732595214,
+          "y": 5.214898587904276,
+          "yaw": -3.0825720280770117,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s5_0",
+      "stage": 5,
+      "seed": 91500,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 4.6,
+          "y": 0.5089134652288828,
+          "yaw": 1.4964195502098772,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s5_1",
+      "stage": 5,
+      "seed": 91501,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": 4.6,
+          "y": -0.4730441922132025,
+          "yaw": 1.6380122037996694,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s5_2",
+      "stage": 5,
+      "seed": 91502,
+      "options": {
+        "bay_index": 2,
+        "state": {
+          "x": 4.6,
+          "y": -1.9965947793545817,
+          "yaw": 1.504643097860483,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s5_3",
+      "stage": 5,
+      "seed": 91503,
+      "options": {
+        "bay_index": 3,
+        "state": {
+          "x": 4.6,
+          "y": -3.020162424691651,
+          "yaw": 1.6462357514502761,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s5_4",
+      "stage": 5,
+      "seed": 91504,
+      "options": {
+        "bay_index": 4,
+        "state": {
+          "x": 4.6,
+          "y": -4.4946055219422405,
+          "yaw": 1.5070690140880068,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s5_5",
+      "stage": 5,
+      "seed": 91505,
+      "options": {
+        "bay_index": 5,
+        "state": {
+          "x": 4.6,
+          "y": -5.530152225953752,
+          "yaw": 1.6486616676777999,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s5_6",
+      "stage": 5,
+      "seed": 91506,
+      "options": {
+        "bay_index": 6,
+        "state": {
+          "x": 4.6,
+          "y": 15.092291311986907,
+          "yaw": -1.6254293196268326,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s5_7",
+      "stage": 5,
+      "seed": 91507,
+      "options": {
+        "bay_index": 7,
+        "state": {
+          "x": 4.6,
+          "y": 11.763810096561615,
+          "yaw": 1.6434633497828957,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s5_8",
+      "stage": 5,
+      "seed": 91508,
+      "options": {
+        "bay_index": 8,
+        "state": {
+          "x": 4.6,
+          "y": 10.467935351144913,
+          "yaw": -1.6537908256010514,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s5_9",
+      "stage": 5,
+      "seed": 91509,
+      "options": {
+        "bay_index": 9,
+        "state": {
+          "x": 4.6,
+          "y": 7.165079698065436,
+          "yaw": 1.6249945055269528,
+          "gear": -1
+        }
+      }
+    },
+    {
+      "name": "validation_rviz_s5_10",
+      "stage": 5,
+      "seed": 91510,
+      "options": {
+        "bay_index": 10,
+        "state": {
+          "x": 4.6,
+          "y": 5.832885916104324,
+          "yaw": -1.6425720280770122,
+          "gear": -1
+        }
+      }
+    }
+  ]
+}

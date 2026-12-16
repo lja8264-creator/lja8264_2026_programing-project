@@ -33,5 +33,6 @@ while True:
         for handle in acquired:fcntl.flock(handle,fcntl.LOCK_UN)
 for handle in handles:handle.close()
 if record.exists() and record.read_text().strip()==str(pid):record.unlink()
-print('종료 완료. 이제 run_map_obstacles.sh로 다시 실행할 수 있습니다.')
+print('종료 완료. 주행 모드는 ./run_lattice_follow.sh 로 실행하세요.')
 PY
+pkill -INT -f "$workspace/install/(morai_merge/lib/morai_merge/(merge_path_executor|merge_coordinator)|morai_navigation/lib/morai_navigation/(lattice_route_planner|path_tracker)|morai_vehicle_interface/lib/morai_vehicle_interface/vehicle_command_bridge)" 2>/dev/null || true

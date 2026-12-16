@@ -4,6 +4,7 @@ import math
 import time
 
 import rclpy
+from morai_common.executor import spin as morai_spin
 from rcl_interfaces.msg import ParameterDescriptor
 from rclpy.executors import ExternalShutdownException
 from vehicle_state_interface_msgs.msg import CmdAndPoseVel
@@ -41,7 +42,7 @@ def run(cls, args=None, threads=1):
         if threads>1:
             from rclpy.executors import MultiThreadedExecutor
             executor=MultiThreadedExecutor(num_threads=threads);executor.add_node(node);executor.spin()
-        else:rclpy.spin(node)
+        else:morai_spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:

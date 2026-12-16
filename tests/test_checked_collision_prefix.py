@@ -175,7 +175,8 @@ def test_long_parent_guard_profile_keeps_all_constraints_for_exact_published_pre
                    geometry_digest=hashlib.sha256(np.asarray(prefix['xy'], dtype='<f8').tobytes()).hexdigest())
     source = SimpleNamespace(header=SimpleNamespace(stamp=SimpleNamespace(sec=100, nanosec=0), frame_id='map'),
         route_header=SimpleNamespace(stamp=SimpleNamespace(sec=90, nanosec=0), frame_id='map'), map_id=1)
-    executor = SimpleNamespace(moving_guard_profile_enabled=True, guard_profile_caps={}, last_moving_output=None,
+    executor = SimpleNamespace(cfg=SimpleNamespace(polyline_local_paths=False),
+        moving_guard_profile_enabled=True, guard_profile_caps={}, last_moving_output=None,
         guard_profiles={100000000000: profile}, candidate_timeout=.8, last_validated=None)
     result = LocalPathExecutor.moving_speed_limit(executor, source, (prefix['xy'], prefix['yaw']), pose, 100.1)
     assert result is not None and executor.moving_guard_profile_reason == 'MOVING_ENVELOPE'

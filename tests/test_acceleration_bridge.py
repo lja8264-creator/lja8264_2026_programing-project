@@ -115,3 +115,29 @@ def test_pid_adapter_source_clock_and_stop_reset():
     VehicleCommandBridge.send(node,0.,.1,True)
     assert fields(packets[-1])[2:7]==(1,0.,0.,0.,1.)
     assert node.speed_pid.last_stamp is None and node.speed_pid.integral==0
+
+
+def test_highway_response_uses_validated_mode_and_preserves_braking_packets():
+    from morai_vehicle_interface.longitudinal_control import SpeedPID
+    packets=[];state=CmdAndPoseVel();state.header.stamp.sec=1;state.twist.linear.x=20.
+    node=SimpleNamespace(layout=181,state=state,last_sent_angle=0.,speed_pid=SpeedPID(max_accel=2.),
+        road_speed=SimpleNamespace(highway=False),
+        cfg=dict(hold_steering_on_stop=True,steer_sign=-1,max_steer_deg=36.25,steering_command_limit=1.,
+            sim_ip='127.0.0.1',command_port=12345,longitudinal_control_mode='acceleration',longitudinal_pid_enabled=True,
+            speed_pid_kp=1.2,speed_pid_highway_response_enabled=True,speed_pid_highway_kp=1.8),
+        get_clock=lambda:SimpleNamespace(now=lambda:SimpleNamespace(nanoseconds=1000000000)),
+        sock=SimpleNamespace(sendto=lambda packet,address:packets.append(packet)))
+    VehicleCommandBridge.send(node,20.,0.,False)
+    assert node.speed_pid.kp==1.2 and not node.speed_pid.acceleration_feedforward
+    node.road_speed.highway=True;state.header.stamp.nanosec=50000000
+    VehicleCommandBridge.send(node,20.2,0.,False)
+    assert node.speed_pid.kp==1.8 and node.speed_pid.acceleration_feedforward
+    assert 0.<fields(packets[-1])[4]<=2.
+    state.header.stamp.nanosec=100000000
+    VehicleCommandBridge.send(node,19.,0.,False)
+    assert fields(packets[-1])[4]<=0.
+    node.road_speed.highway=False;state.header.stamp.nanosec=150000000
+    VehicleCommandBridge.send(node,20.4,0.,False)
+    assert node.speed_pid.kp==1.2 and node.speed_pid.target_acceleration==0.
+    VehicleCommandBridge.send(node,0.,0.,True)
+    assert fields(packets[-1])[2:7]==(1,0.,0.,0.,1.)

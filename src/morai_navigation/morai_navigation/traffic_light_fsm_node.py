@@ -22,6 +22,9 @@ from .traffic_light_fsm import TrafficLightFSM, TrafficFsmSettings
 from .simulator_signal import parse_traffic_status, simulator_permission
 
 
+from morai_common.road_speed import RoadSpeedClient
+
+
 class TrafficLightFsmNode(Node):
     def __init__(self):
         super().__init__('traffic_light_fsm')
@@ -29,6 +32,7 @@ class TrafficLightFsmNode(Node):
         self.base = parameter(self, 'base_frame', 'base_link')
         self.camera_frame = parameter(self, 'camera_frame', 'camera_link')
         self.cruise = float(parameter(self, 'max_speed_kmh', 50.))/3.6
+        self.road_speed=RoadSpeedClient(self,self.cruise*3.6)
         self.rear = float(parameter(self, 'rear', 1.))
         self.settings = TrafficFsmSettings(**{name: parameter(self, name, value) for name, value in asdict(TrafficFsmSettings()).items()})
         self.fsm = TrafficLightFSM(self.settings)
@@ -42,14 +46,18 @@ class TrafficLightFsmNode(Node):
         self.camera.validate()
         self.confidence = float(parameter(self, 'minimum_confidence', .5))
         self.height_uncertainty = float(parameter(self, 'signal_height_uncertainty_m', 1.5))
+        self.left_on_green = bool(parameter(self, 'left_turn_on_green', False))
+        # Confirmed left arrow survives detector arrow/green flicker this long.
+        self.arrow_hold_s = float(parameter(self, 'left_arrow_hold_s', .60))
         if not math.isfinite(self.height_uncertainty) or not 0 <= self.height_uncertainty <= 1.5:
             raise ValueError('Invalid map signal altitude uncertainty')
-        if not 0 < self.confidence < 1 or not 0 < self.cruise <= 50/3.6:raise ValueError('Invalid traffic settings')
+        if not 0 < self.confidence < 1 or not 0 < self.cruise <= 60/3.6:raise ValueError('Invalid traffic settings')
         root = Path(parameter(self, 'map_path', ''))
         self.map = TrafficStopMap(*[json.loads((root/(key+'_set.json')).read_text()) for key in ('link', 'node', 'traffic_light')])
         self.state = None;self.rx = 0.;self.route = None;self.reference = None
         self.targets = [];self.index = 0;self.progress = None;self.route_error = None
         self.detections = None;self.detected_rx = 0.;self.last_detection_key = None
+        self.last_arrow_go_at = None
         self.association = dict(reason='WAITING_FOR_DETECTIONS', matches=[])
         self.poses = ScanObstacleBuffer(self.frame, self.base)
         qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -126,13 +134,20 @@ class TrafficLightFsmNode(Node):
             self.fsm.observe('UNKNOWN',now,now);return
         if value['signal_id'] not in target.signal_ids:
             self.association=dict(reason='SIMULATOR_SIGNAL_ID_MISMATCH',matches=[],received_id=value['signal_id'])
-            self.fsm.observe('UNKNOWN',now,now);return
+            # An unrelated head is no new observation of our route signal.
+            # Preserve its confirmation and original timestamp; update() still
+            # expires that evidence after signal_timeout_s. Never renew a green
+            # permission using another head's packets.
+            return
         color,reason=simulator_permission(value,target.maneuver,self.three_lamp_left)
         self.association=dict(reason='MATCHED_SIMULATOR_SIGNAL',permission_reason=reason,
             source='simulator_udp',simulator_status=value.copy(),matches=[])
-        self.fsm.observe(color,self.simulator_status_stamp,now)
+        self.fsm.observe(color,self.simulator_status_stamp,now,debounce_red=reason=='SIMULATOR_RED')
 
     def observe_target(self, target, now):
+        if target.maneuver=='unknown':
+            self.association=dict(reason='TERMINAL_ROUTE_MANEUVER_UNRESOLVED',matches=[])
+            self.fsm.observe('UNKNOWN',now,now);return
         if self.signal_source=='simulator_udp':
             self.observe_simulator_target(target,now);return
         data = self.detections
@@ -142,13 +157,36 @@ class TrafficLightFsmNode(Node):
             return
         if time.monotonic()-self.detected_rx > self.settings.signal_timeout_s:return
         if any(a < t < b for a, b in self.poses.gaps):return
-        tf = self.poses.buffer.lookup_transform(self.frame, self.base, Time(seconds=key[0], nanoseconds=key[1]))
+        try:
+            tf = self.poses.buffer.lookup_transform(self.frame, self.base, Time(seconds=key[0], nanoseconds=key[1]))
+        except TransformException:
+            if abs(now-t) <= .15:
+                tf = self.poses.buffer.lookup_transform(self.frame, self.base, Time())
+            else:
+                raise
         p = tf.transform.translation;q = tf.transform.rotation
         color, self.association = associate_signal(data['detections'], target.signal_ids, self.map.all_signals,
-            self.camera, np.array([p.x, p.y, p.z]), [q.x, q.y, q.z, q.w], target.maneuver, self.confidence, self.height_uncertainty)
-        self.fsm.observe(color, t, now);self.last_detection_key = key
+            self.camera, np.array([p.x, p.y, p.z]), [q.x, q.y, q.z, q.w], target.maneuver, self.confidence, self.height_uncertainty,
+            left_on_green=self.left_on_green)
+        perm = self.association.get('permission_reason')
+        obs_cls = set(self.association.get('observed_classes', []))
+        if color == 'GO' and perm == 'LEFT_ARROW_CONFIRMED':
+            self.last_arrow_go_at = t
+        elif obs_cls & {'red', 'yellow', 'red_yellow'}:
+            self.last_arrow_go_at = None
+        # Hold confirmed green/left-arrow across brief 1-3 frame YOLO arrow/detection flickers
+        # as long as no red/yellow lamp is lit.
+        if color == 'UNKNOWN' and self.fsm.green_ready and self.fsm.color == 'GO':
+            self.last_detection_key = key
+            return
+        if (color == 'STOP' and perm == 'WAIT_LEFT_ARROW' and not (obs_cls & {'red', 'yellow', 'red_yellow'})
+                and self.last_arrow_go_at is not None and 0. <= t-self.last_arrow_go_at <= self.arrow_hold_s):
+            color = 'GO'
+            self.association = dict(self.association, permission_reason='LEFT_ARROW_HELD')
+        self.fsm.observe(color, t, now, debounce_red=(color == 'STOP'));self.last_detection_key = key
 
     def tick(self):
+        if self.road_speed.enabled:self.cruise=self.road_speed.speed(self.state)/3.6
         now = self.get_clock().now().nanoseconds/1e9
         route_stamp = [] if self.route is None else [self.route.header.stamp.sec, self.route.header.stamp.nanosec]
         payload = dict(stamp=now, frame_id=self.frame, map_id=self.route.map_id if self.route else -1,
@@ -178,7 +216,9 @@ class TrafficLightFsmNode(Node):
                 target = self.targets[self.index]
                 changed = self.fsm.target != target.key
                 self.fsm.set_target(target.key)
-                if changed:self.last_detection_key = None
+                if changed:
+                    self.last_detection_key = None
+                    self.last_arrow_go_at = None
                 try:self.observe_target(target, now)
                 except (ValueError, TransformException) as error:
                     self.association = dict(reason='WAIT_SCAN_POSE: '+str(error), matches=[])

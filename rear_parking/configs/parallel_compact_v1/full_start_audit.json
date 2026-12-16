@@ -1,0 +1,457 @@
+{
+  "attempts": 90,
+  "minimum_distance_m": 9.709241238022631,
+  "maximum_distance_m": 11.116879911010889,
+  "starts": [
+    {
+      "target": "parallel_right_01",
+      "seed": 0,
+      "goal_distance_m": 9.839837704468254
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 1,
+      "goal_distance_m": 11.035631204678607
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 2,
+      "goal_distance_m": 9.97594361026837
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 3,
+      "goal_distance_m": 9.868319739665349
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 4,
+      "goal_distance_m": 10.361332197619776
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 5,
+      "goal_distance_m": 10.824352995895001
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 6,
+      "goal_distance_m": 10.002660385363844
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 7,
+      "goal_distance_m": 11.006707025836535
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 8,
+      "goal_distance_m": 11.116879911010887
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 9,
+      "goal_distance_m": 9.931372889893872
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 10,
+      "goal_distance_m": 9.821487370828093
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 11,
+      "goal_distance_m": 10.298216803636532
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 12,
+      "goal_distance_m": 11.033515386247599
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 13,
+      "goal_distance_m": 10.937740577287862
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 14,
+      "goal_distance_m": 10.070625593979063
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 15,
+      "goal_distance_m": 10.820546451890007
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 16,
+      "goal_distance_m": 10.124937092818694
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 17,
+      "goal_distance_m": 9.709241238022631
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 18,
+      "goal_distance_m": 10.642769451292871
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 19,
+      "goal_distance_m": 11.00532850085031
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 20,
+      "goal_distance_m": 10.18065357629564
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 21,
+      "goal_distance_m": 10.494555021068363
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 22,
+      "goal_distance_m": 9.722721581024036
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 23,
+      "goal_distance_m": 10.495076591433525
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 24,
+      "goal_distance_m": 10.132519820345525
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 25,
+      "goal_distance_m": 9.81604596306554
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 26,
+      "goal_distance_m": 9.781304402057371
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 27,
+      "goal_distance_m": 9.924771827667485
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 28,
+      "goal_distance_m": 10.98426374979769
+    },
+    {
+      "target": "parallel_right_01",
+      "seed": 29,
+      "goal_distance_m": 10.301388238807826
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 0,
+      "goal_distance_m": 9.839837704468254
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 1,
+      "goal_distance_m": 11.035631204678607
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 2,
+      "goal_distance_m": 9.975943610268372
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 3,
+      "goal_distance_m": 9.868319739665349
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 4,
+      "goal_distance_m": 10.361332197619774
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 5,
+      "goal_distance_m": 10.824352995895003
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 6,
+      "goal_distance_m": 10.002660385363843
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 7,
+      "goal_distance_m": 11.006707025836535
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 8,
+      "goal_distance_m": 11.116879911010887
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 9,
+      "goal_distance_m": 9.931372889893872
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 10,
+      "goal_distance_m": 9.82148737082809
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 11,
+      "goal_distance_m": 10.298216803636535
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 12,
+      "goal_distance_m": 11.0335153862476
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 13,
+      "goal_distance_m": 10.937740577287858
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 14,
+      "goal_distance_m": 10.070625593979067
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 15,
+      "goal_distance_m": 10.820546451890007
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 16,
+      "goal_distance_m": 10.124937092818694
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 17,
+      "goal_distance_m": 9.709241238022631
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 18,
+      "goal_distance_m": 10.642769451292873
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 19,
+      "goal_distance_m": 11.00532850085031
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 20,
+      "goal_distance_m": 10.180653576295642
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 21,
+      "goal_distance_m": 10.494555021068363
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 22,
+      "goal_distance_m": 9.722721581024038
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 23,
+      "goal_distance_m": 10.495076591433525
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 24,
+      "goal_distance_m": 10.132519820345525
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 25,
+      "goal_distance_m": 9.816045963065537
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 26,
+      "goal_distance_m": 9.781304402057371
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 27,
+      "goal_distance_m": 9.924771827667485
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 28,
+      "goal_distance_m": 10.984263749797691
+    },
+    {
+      "target": "parallel_rotated_02",
+      "seed": 29,
+      "goal_distance_m": 10.301388238807828
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 0,
+      "goal_distance_m": 9.839837704468255
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 1,
+      "goal_distance_m": 11.035631204678607
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 2,
+      "goal_distance_m": 9.975943610268372
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 3,
+      "goal_distance_m": 9.868319739665347
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 4,
+      "goal_distance_m": 10.361332197619774
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 5,
+      "goal_distance_m": 10.824352995895005
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 6,
+      "goal_distance_m": 10.002660385363843
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 7,
+      "goal_distance_m": 11.006707025836539
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 8,
+      "goal_distance_m": 11.116879911010889
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 9,
+      "goal_distance_m": 9.931372889893877
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 10,
+      "goal_distance_m": 9.82148737082809
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 11,
+      "goal_distance_m": 10.298216803636535
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 12,
+      "goal_distance_m": 11.033515386247602
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 13,
+      "goal_distance_m": 10.937740577287858
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 14,
+      "goal_distance_m": 10.070625593979063
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 15,
+      "goal_distance_m": 10.820546451890003
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 16,
+      "goal_distance_m": 10.124937092818694
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 17,
+      "goal_distance_m": 9.709241238022631
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 18,
+      "goal_distance_m": 10.642769451292873
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 19,
+      "goal_distance_m": 11.00532850085031
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 20,
+      "goal_distance_m": 10.18065357629564
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 21,
+      "goal_distance_m": 10.494555021068367
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 22,
+      "goal_distance_m": 9.722721581024032
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 23,
+      "goal_distance_m": 10.495076591433525
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 24,
+      "goal_distance_m": 10.132519820345527
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 25,
+      "goal_distance_m": 9.81604596306554
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 26,
+      "goal_distance_m": 9.781304402057373
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 27,
+      "goal_distance_m": 9.924771827667481
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 28,
+      "goal_distance_m": 10.98426374979769
+    },
+    {
+      "target": "parallel_left_03",
+      "seed": 29,
+      "goal_distance_m": 10.301388238807828
+    }
+  ]
+}

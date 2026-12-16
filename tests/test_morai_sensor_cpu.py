@@ -22,6 +22,14 @@ def test_only_verified_unnamed_five_thread_group_selected():
     assert module.select_group(100,*samples(),.5,100)==list(range(200,205))
 
 
+def test_loaded_simulator_sensor_startup_spread_is_recognized():
+    observations=samples()
+    for snapshot in observations:
+        for tid,birth in zip(range(200,205),(200,201,203,205,206)):
+            snapshot[tid]['start']=birth
+    assert module.select_group(100,*observations,.5,100)==list(range(200,205))
+
+
 @pytest.mark.parametrize('fault',['slow','births','names','extra','pid_reused'])
 def test_ambiguous_or_changed_threads_are_untouched(fault):
     a,b,c=samples()

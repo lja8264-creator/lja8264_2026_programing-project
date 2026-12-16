@@ -1,0 +1,2118 @@
+{
+  "meta": {
+    "source_config": "rear_parking/configs/ppo_parking_recovery_v7/config.yaml",
+    "source_sha256": "71950023be8047e4ee4b59d4d47ae6bdcf07fde6c0618fe3276113548be8072b",
+    "map_corrections_applied": [
+      "connect_surveyed_entrances",
+      "remove_triangular_fragments"
+    ],
+    "world_frame": "mgeo_local",
+    "world_origin": [
+      20.13814099592897,
+      1053.5410312608826
+    ],
+    "world_yaw": 1.5886898073756677
+  },
+  "bays": [
+    {
+      "id": "angled_01",
+      "x": 0.00022638161011544002,
+      "y": 0.008913465228882783,
+      "yaw": -0.0035804497901232857,
+      "width": 2.5790747746202283,
+      "depth": 5.1111012353979905,
+      "polygon": [
+        [
+          2.5285218878210647,
+          1.2715939680005035
+        ],
+        [
+          -2.502585084008752,
+          1.3073499080354576
+        ],
+        [
+          -2.5680821425353892,
+          -1.2715068881216913
+        ],
+        [
+          2.543050865163538,
+          -1.2717831269987347
+        ]
+      ],
+      "entrance_edge": 3,
+      "aisle_heading": -2.08169282813949,
+      "parking_style": "angled",
+      "catalog_state": "selectable",
+      "catalog_reason": "Existing surveyed target retained",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "angled_02",
+      "x": -5.049374294333631,
+      "y": 0.026955807786797487,
+      "yaw": 3.1380122037996703,
+      "width": 2.6145372358488927,
+      "depth": 5.065738996877638,
+      "polygon": [
+        [
+          -2.502585084008752,
+          1.3073499080354576
+        ],
+        [
+          -7.54924086197085,
+          1.343216353011532
+        ],
+        [
+          -7.577589088819529,
+          -1.2712361417781115
+        ],
+        [
+          -2.5680821425353892,
+          -1.2715068881216913
+        ]
+      ],
+      "entrance_edge": 1,
+      "aisle_heading": -2.08169282813949,
+      "parking_style": "angled",
+      "catalog_state": "selectable",
+      "catalog_reason": "Existing surveyed target retained",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "angled_03",
+      "x": -1.4307257161725717,
+      "y": -2.4965947793545817,
+      "yaw": 0.004643097860483447,
+      "width": 2.4735370755082675,
+      "depth": 5.099889887646551,
+      "polygon": [
+        [
+          1.1029292823571737,
+          -1.2717052934600188
+        ],
+        [
+          -3.9227575858608486,
+          -1.2714336726482038
+        ],
+        [
+          -3.9855304052461995,
+          -3.7452888735324272
+        ],
+        [
+          1.0824558440593606,
+          -3.697951277777677
+        ]
+      ],
+      "entrance_edge": 3,
+      "aisle_heading": -2.08169282813949,
+      "parking_style": "angled",
+      "catalog_state": "selectable",
+      "catalog_reason": "Existing surveyed target retained",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "angled_04",
+      "x": -6.495473467007257,
+      "y": -2.520162424691651,
+      "yaw": -3.13694955572931,
+      "width": 2.521285907118001,
+      "depth": 5.157579097207828,
+      "polygon": [
+        [
+          -3.9227575858608486,
+          -1.2714336726482038
+        ],
+        [
+          -9.004920485745155,
+          -1.2711589995042425
+        ],
+        [
+          -9.068685391176826,
+          -3.792768153081721
+        ],
+        [
+          -3.9855304052461995,
+          -3.7452888735324272
+        ]
+      ],
+      "entrance_edge": 1,
+      "aisle_heading": -2.08169282813949,
+      "parking_style": "angled",
+      "catalog_state": "selectable",
+      "catalog_reason": "Existing surveyed target retained",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "angled_05",
+      "x": -2.900049282228925,
+      "y": -4.9946055219422405,
+      "yaw": 0.007069014088007197,
+      "width": 2.530387441243384,
+      "depth": 5.139721976777827,
+      "polygon": [
+        [
+          -0.40052980450758874,
+          -3.7118031257679083
+        ],
+        [
+          -5.377374591661946,
+          -3.7582894134331024
+        ],
+        [
+          -5.48098440554747,
+          -6.266494401726011
+        ],
+        [
+          -0.3413083271984706,
+          -6.2418351468419395
+        ]
+      ],
+      "entrance_edge": 3,
+      "aisle_heading": -2.08169282813949,
+      "parking_style": "angled",
+      "catalog_state": "selectable",
+      "catalog_reason": "Existing surveyed target retained",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "angled_06",
+      "x": -7.93826340935102,
+      "y": -5.030152225953752,
+      "yaw": -3.1345236395017864,
+      "width": 2.5074099067140057,
+      "depth": 5.119137572635954,
+      "polygon": [
+        [
+          -5.377374591661946,
+          -3.7582894134331024
+        ],
+        [
+          -10.415954906941726,
+          -3.8053523426538054
+        ],
+        [
+          -10.478739733252937,
+          -6.290472746002079
+        ],
+        [
+          -5.48098440554747,
+          -6.266494401726011
+        ]
+      ],
+      "entrance_edge": 1,
+      "aisle_heading": -2.08169282813949,
+      "parking_style": "angled",
+      "catalog_state": "selectable",
+      "catalog_reason": "Existing surveyed target retained",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "angled_07",
+      "x": -17.44775876382579,
+      "y": 14.592291311986905,
+      "yaw": -3.1254293196268326,
+      "width": 2.3273954787086337,
+      "depth": 4.894780931407782,
+      "polygon": [
+        [
+          -15.019427374274166,
+          15.79539471069356
+        ],
+        [
+          -19.898554291556383,
+          15.696507942198568
+        ],
+        [
+          -19.876275564060627,
+          13.409201292011714
+        ],
+        [
+          -14.99677782541199,
+          13.468061303043777
+        ]
+      ],
+      "entrance_edge": 1,
+      "aisle_heading": 1.0598998254503034,
+      "parking_style": "angled",
+      "catalog_state": "selectable",
+      "catalog_reason": "Existing surveyed target retained",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "angled_08",
+      "x": -18.75098597960657,
+      "y": 12.263810096561611,
+      "yaw": -3.1397219573966906,
+      "width": 2.367282122395441,
+      "depth": 4.865640908452274,
+      "polygon": [
+        [
+          -16.338416313236163,
+          13.451877494704473
+        ],
+        [
+          -21.16905636887381,
+          13.393606840183065
+        ],
+        [
+          -21.181098199058233,
+          11.125121714193911
+        ],
+        [
+          -16.31537303725761,
+          11.084634337165005
+        ]
+      ],
+      "entrance_edge": 1,
+      "aisle_heading": 1.0598998254503034,
+      "parking_style": "angled",
+      "catalog_state": "selectable",
+      "catalog_reason": "Existing surveyed target retained",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "angled_09",
+      "x": -20.052570302531212,
+      "y": 9.967935351144911,
+      "yaw": 3.129394481578535,
+      "width": 2.3140024204184044,
+      "depth": 4.95305781716111,
+      "polygon": [
+        [
+          -17.65697078991315,
+          11.095797683269984
+        ],
+        [
+          -22.514625070419743,
+          11.136217903029822
+        ],
+        [
+          -22.448753462304907,
+          8.858920515185531
+        ],
+        [
+          -17.589931887486586,
+          8.7808053030943
+        ]
+      ],
+      "entrance_edge": 1,
+      "aisle_heading": 1.0598998254503034,
+      "parking_style": "angled",
+      "catalog_state": "selectable",
+      "catalog_reason": "Existing surveyed target retained",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "angled_10",
+      "x": -21.420430273522797,
+      "y": 7.665079698065436,
+      "yaw": 3.124994505526953,
+      "width": 2.3567698475068344,
+      "depth": 4.9161036410510075,
+      "polygon": [
+        [
+          -19.050465914966423,
+          8.804286289906894
+        ],
+        [
+          -23.858550495074144,
+          8.881585803985411
+        ],
+        [
+          -23.790506142590917,
+          6.528388152582834
+        ],
+        [
+          -18.98219854145924,
+          6.446058545786603
+        ]
+      ],
+      "entrance_edge": 1,
+      "aisle_heading": 1.0598998254503034,
+      "parking_style": "angled",
+      "catalog_state": "selectable",
+      "catalog_reason": "Existing surveyed target retained",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "angled_11",
+      "x": -22.788980786584066,
+      "y": 5.332885916104324,
+      "yaw": 3.140613279102574,
+      "width": 2.4360099851459482,
+      "depth": 4.914962524195124,
+      "polygon": [
+        [
+          -20.396319111590753,
+          6.470271636994408
+        ],
+        [
+          -25.243005476346003,
+          6.553258379061625
+        ],
+        [
+          -25.18624425275807,
+          4.117191635124
+        ],
+        [
+          -20.330354305640974,
+          4.190822013237257
+        ]
+      ],
+      "entrance_edge": 1,
+      "aisle_heading": 1.0598998254503034,
+      "parking_style": "angled",
+      "catalog_state": "selectable",
+      "catalog_reason": "Existing surveyed target retained",
+      "source": "LIVE_RVIZ_PAINT_BOUNDARIES",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_12",
+      "x": -14.259624500346664,
+      "y": 29.47030011515709,
+      "yaw": -2.091464922029828,
+      "width": 2.6421883781008138,
+      "depth": 5.247472910291215,
+      "polygon": [
+        [
+          -11.828072156652974,
+          31.054838643606082
+        ],
+        [
+          -14.4207811818121,
+          26.53670731457338
+        ],
+        [
+          -16.688553835725028,
+          27.887221254145494
+        ],
+        [
+          -14.101090827196106,
+          32.4024332483034
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_13",
+      "x": -3.886159525422521,
+      "y": 23.573177199581735,
+      "yaw": 1.0468430060750435,
+      "width": 2.4870531064575694,
+      "depth": 5.070592095514072,
+      "polygon": [
+        [
+          -4.0708392913438844,
+          20.770869593568975
+        ],
+        [
+          -6.229434435001287,
+          22.000523176210045
+        ],
+        [
+          -3.703966868402965,
+          26.374012133920917
+        ],
+        [
+          -1.5403975069428575,
+          25.147303894627022
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_14",
+      "x": -1.7223534885991898,
+      "y": 22.343448315929894,
+      "yaw": -2.095311097999355,
+      "width": 2.493313369736823,
+      "depth": 5.077082035277908,
+      "polygon": [
+        [
+          0.628628148407798,
+          23.917502026447874
+        ],
+        [
+          -1.9068053045178148,
+          19.538117749075695
+        ],
+        [
+          -4.0708392913438844,
+          20.770869593568975
+        ],
+        [
+          -1.5403975069428575,
+          25.147303894627022
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_15",
+      "x": 2.6195406584209713,
+      "y": 19.834250139617204,
+      "yaw": -2.087635386108212,
+      "width": 2.6802804697392753,
+      "depth": 5.103666591100431,
+      "polygon": [
+        [
+          5.046390277189857,
+          21.39194933059962
+        ],
+        [
+          2.501025022897412,
+          17.007020041112728
+        ],
+        [
+          0.23437447110248472,
+          18.25653523240729
+        ],
+        [
+          2.6963728624945853,
+          22.681495954349174
+        ]
+      ],
+      "entrance_edge": 1,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "selectable",
+      "catalog_reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_16",
+      "x": 6.621857338275728,
+      "y": 17.506309385623677,
+      "yaw": -2.0982980917379437,
+      "width": 2.5115049062605648,
+      "depth": 4.916406657641071,
+      "polygon": [
+        [
+          6.476084460120367,
+          14.76583121780947
+        ],
+        [
+          4.301905448787293,
+          16.01426557877514
+        ],
+        [
+          6.764537671482107,
+          20.245884960376006
+        ],
+        [
+          8.944901772712916,
+          18.999255785534096
+        ]
+      ],
+      "entrance_edge": 0,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "selectable",
+      "catalog_reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_17",
+      "x": 8.84017308806557,
+      "y": 16.235259239820824,
+      "yaw": -2.098875457249198,
+      "width": 2.60449384310299,
+      "depth": 4.9233384807645795,
+      "polygon": [
+        [
+          11.206005227086537,
+          17.706463663352796
+        ],
+        [
+          8.73370089234268,
+          13.469486292586932
+        ],
+        [
+          6.476084460120367,
+          14.76583121780947
+        ],
+        [
+          8.944901772712916,
+          18.999255785534096
+        ]
+      ],
+      "entrance_edge": 1,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "selectable",
+      "catalog_reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_18",
+      "x": -10.45639441200072,
+      "y": 12.451765879394939,
+      "yaw": 2.633855740733127,
+      "width": 2.293349530069932,
+      "depth": 5.048763397532003,
+      "polygon": [
+        [
+          -7.6952718522786565,
+          12.227716106718763
+        ],
+        [
+          -8.808538067356073,
+          10.222698782850799
+        ],
+        [
+          -13.215333912582608,
+          12.677136029375188
+        ],
+        [
+          -12.106433815785538,
+          14.679512598635002
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "특수 표시 칸: accessible",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_19",
+      "x": -12.12174063494841,
+      "y": 9.448526088302165,
+      "yaw": -0.5090530457489986,
+      "width": 2.4660300281704095,
+      "depth": 5.048463265839696,
+      "polygon": [
+        [
+          -9.321975349617402,
+          9.297986767241468
+        ],
+        [
+          -10.519068699349416,
+          7.141994901151592
+        ],
+        [
+          -14.9191602186117,
+          9.600482070072447
+        ],
+        [
+          -13.72675827221512,
+          11.753640614743151
+        ]
+      ],
+      "entrance_edge": 0,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "selectable",
+      "catalog_reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_20",
+      "x": -13.33714191153747,
+      "y": 7.256704693031869,
+      "yaw": -0.5100135787324667,
+      "width": 2.5512813909977337,
+      "depth": 5.048385265754519,
+      "polygon": [
+        [
+          -10.519068699349416,
+          7.141994901151592
+        ],
+        [
+          -11.75754909145632,
+          4.911464047151974
+        ],
+        [
+          -16.15278963673199,
+          7.37287775375146
+        ],
+        [
+          -14.9191602186117,
+          9.600482070072447
+        ]
+      ],
+      "entrance_edge": 0,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "selectable",
+      "catalog_reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_21",
+      "x": -14.551228941362073,
+      "y": 5.0672533714171,
+      "yaw": -0.5109730663541456,
+      "width": 2.460584530721066,
+      "depth": 5.047655066357769,
+      "polygon": [
+        [
+          -11.75754909145632,
+          4.911464047151973
+        ],
+        [
+          -12.952006251749076,
+          2.760220017134869
+        ],
+        [
+          -17.342570785510677,
+          5.22445166763009
+        ],
+        [
+          -16.15278963673199,
+          7.372877753751462
+        ]
+      ],
+      "entrance_edge": 0,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "selectable",
+      "catalog_reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_22",
+      "x": -2.173718775720837,
+      "y": 3.391538931678071,
+      "yaw": -3.092626227812943,
+      "width": 2.341155944411452,
+      "depth": 4.929993508906378,
+      "polygon": [
+        [
+          0.2310808534484166,
+          4.681370335261286
+        ],
+        [
+          0.2538219280178522,
+          2.3385193165579623
+        ],
+        [
+          -4.578533116887969,
+          2.1041995471730144
+        ],
+        [
+          -4.60124476746142,
+          4.442066527720013
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "특수 표시 칸: accessible",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_23",
+      "x": 12.371287743656525,
+      "y": 2.603905594192309,
+      "yaw": -2.0917952869420544,
+      "width": 2.286686359307582,
+      "depth": 5.197844165244972,
+      "polygon": [
+        [
+          14.644334319430587,
+          4.297082690698861
+        ],
+        [
+          12.084891963371124,
+          -0.19218168631512747
+        ],
+        [
+          10.08654064680721,
+          0.919772273963342
+        ],
+        [
+          12.669384045017178,
+          5.390949098422166
+        ]
+      ],
+      "entrance_edge": 2,
+      "aisle_heading": null,
+      "parking_style": "parallel",
+      "catalog_state": "selectable",
+      "catalog_reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_24",
+      "x": -15.74270408896833,
+      "y": 2.91857969635697,
+      "yaw": 2.62967797808878,
+      "width": 2.4579128421225898,
+      "depth": 5.047257822399119,
+      "polygon": [
+        [
+          -12.952006251749076,
+          2.760220017134869
+        ],
+        [
+          -14.145171630096659,
+          0.6113025152592935
+        ],
+        [
+          -18.53106768851691,
+          3.0783445854036326
+        ],
+        [
+          -17.342570785510677,
+          5.22445166763009
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "특수 표시 칸: pregnancy",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_25",
+      "x": -17.12393279845142,
+      "y": 0.42770963670531886,
+      "yaw": 2.628586422542371,
+      "width": 3.2438622013401113,
+      "depth": 5.052079762794966,
+      "polygon": [
+        [
+          -14.145171630096659,
+          0.6113025152592935
+        ],
+        [
+          -15.719876671017913,
+          -2.2247764425575083
+        ],
+        [
+          -20.099615204173965,
+          0.2459678887158605
+        ],
+        [
+          -18.53106768851691,
+          3.0783445854036326
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "특수 표시 칸: accessible",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_26",
+      "x": 9.5822576252939,
+      "y": -2.2559840826809316,
+      "yaw": -2.091795286942023,
+      "width": 2.320951466522863,
+      "depth": 6.068885293041651,
+      "polygon": [
+        [
+          12.084891963371124,
+          -0.19218168631512747
+        ],
+        [
+          9.091621921764403,
+          -5.4423802449016545
+        ],
+        [
+          7.065975969232181,
+          -4.30914667347026
+        ],
+        [
+          10.08654064680721,
+          0.9197722739633385
+        ]
+      ],
+      "entrance_edge": 2,
+      "aisle_heading": null,
+      "parking_style": "parallel",
+      "catalog_state": "selectable",
+      "catalog_reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_27",
+      "x": -31.98984953757696,
+      "y": -6.676987055177358,
+      "yaw": 2.623399014686761,
+      "width": 2.3443074903478824,
+      "depth": 5.011729565918789,
+      "polygon": [
+        [
+          -29.26032461730137,
+          -6.883972806841237
+        ],
+        [
+          -30.39409351653032,
+          -8.936127793287593
+        ],
+        [
+          -34.71717222056054,
+          -6.468675374370169
+        ],
+        [
+          -33.58780779591571,
+          -4.419172246210438
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_28",
+      "x": -33.120831308242884,
+      "y": -8.726756068416943,
+      "yaw": 2.6224986379791817,
+      "width": 2.341852382955161,
+      "depth": 5.011292761533701,
+      "polygon": [
+        [
+          -30.39409351653032,
+          -8.936127793287593
+        ],
+        [
+          -31.526689237351974,
+          -10.986159292381094
+        ],
+        [
+          -35.84537025852858,
+          -8.516061813628903
+        ],
+        [
+          -34.71717222056054,
+          -6.468675374370169
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_29",
+      "x": 3.6285736152889045,
+      "y": -12.630289750080028,
+      "yaw": -2.09179528694204,
+      "width": 2.388704890973865,
+      "depth": 6.026722707425092,
+      "polygon": [
+        [
+          6.150211186469999,
+          -10.601617529875634
+        ],
+        [
+          3.172824682832378,
+          -15.823956347445822
+        ],
+        [
+          1.0934385409025178,
+          -14.648244642502522
+        ],
+        [
+          4.097820050950724,
+          -9.447340480496118
+        ]
+      ],
+      "entrance_edge": 2,
+      "aisle_heading": null,
+      "parking_style": "parallel",
+      "catalog_state": "selectable",
+      "catalog_reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_30",
+      "x": -34.49793152158182,
+      "y": -14.2464052011555,
+      "yaw": -2.84862631127445,
+      "width": 2.353586888079892,
+      "depth": 5.034540801856892,
+      "polygon": [
+        [
+          -31.87125892544877,
+          -14.683239827701607
+        ],
+        [
+          -36.53945391903269,
+          -16.09038874154872
+        ],
+        [
+          -37.182159946262345,
+          -13.827938537676097
+        ],
+        [
+          -32.398853295583905,
+          -12.38405369769558
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_31",
+      "x": -21.29034862881776,
+      "y": -14.982654446191342,
+      "yaw": -2.0779461245843853,
+      "width": 2.294958862700196,
+      "depth": 6.038380969664952,
+      "polygon": [
+        [
+          -18.833397243425807,
+          -12.923263568035857
+        ],
+        [
+          -21.75565154121429,
+          -18.179548550571223
+        ],
+        [
+          -23.74469609794738,
+          -17.040494743116025
+        ],
+        [
+          -20.827649632684015,
+          -11.787310923042265
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_32",
+      "x": 0.6636071433500106,
+      "y": -17.796750098173764,
+      "yaw": -2.0917952869420358,
+      "width": 2.422196614922416,
+      "depth": 5.917398262195421,
+      "polygon": [
+        [
+          3.172824682832378,
+          -15.823956347445822
+        ],
+        [
+          0.2470016195743886,
+          -20.955852840536934
+        ],
+        [
+          -1.8588362699090148,
+          -19.758946562209758
+        ],
+        [
+          1.0934385409025178,
+          -14.648244642502522
+        ]
+      ],
+      "entrance_edge": 2,
+      "aisle_heading": null,
+      "parking_style": "parallel",
+      "catalog_state": "selectable",
+      "catalog_reason": "Mapped individual goal and aisle access verified; PPO success not certified",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_33",
+      "x": -12.472657594874422,
+      "y": -17.805018874660757,
+      "yaw": 2.6233990146867647,
+      "width": 2.364585662572698,
+      "depth": 5.086714717139097,
+      "polygon": [
+        [
+          -9.695583889851717,
+          -18.02744394773989
+        ],
+        [
+          -10.849372510479245,
+          -20.091527087426492
+        ],
+        [
+          -15.24747116590857,
+          -17.581256072499205
+        ],
+        [
+          -14.098202813258835,
+          -15.519848390977437
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_34",
+      "x": -13.623585732677741,
+      "y": -19.86668887527811,
+      "yaw": 2.6224986379791897,
+      "width": 2.3620987447140314,
+      "depth": 5.08621893839685,
+      "polygon": [
+        [
+          -10.849372510479245,
+          -20.091527087426492
+        ],
+        [
+          -12.00195691804351,
+          -22.153455936599528
+        ],
+        [
+          -16.395542336279178,
+          -19.640516404587213
+        ],
+        [
+          -15.24747116590857,
+          -17.581256072499205
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_35",
+      "x": -24.269343681795757,
+      "y": -20.344196324943475,
+      "yaw": -2.0779461245843764,
+      "width": 2.291912724417471,
+      "depth": 6.2880939559276285,
+      "polygon": [
+        [
+          -21.75565154121429,
+          -18.179548550571223
+        ],
+        [
+          -24.79669742215845,
+          -23.64950501784562
+        ],
+        [
+          -26.780329665863135,
+          -22.507236988241022
+        ],
+        [
+          -23.74469609794738,
+          -17.040494743116025
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "bay_36",
+      "x": -18.75443397914458,
+      "y": -24.191576062244863,
+      "yaw": 1.8131865321884213,
+      "width": 2.407208721584072,
+      "depth": 5.18440805287006,
+      "polygon": [
+        [
+          -16.985408737323148,
+          -26.338589534153762
+        ],
+        [
+          -19.29341651074335,
+          -27.019346787443453
+        ],
+        [
+          -20.53940422080258,
+          -21.986891698119
+        ],
+        [
+          -18.199506447709688,
+          -21.42147622926323
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "PAINT_SUPPORTED_INDIVIDUAL",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000000",
+      "x": 69.3464326130292,
+      "y": -13.314533529772302,
+      "yaw": 1.5946997828785712,
+      "width": 2.2780347771147165,
+      "depth": 4.899724778577807,
+      "polygon": [
+        [
+          70.5456407964599,
+          -15.817731865207573
+        ],
+        [
+          70.42897259459428,
+          -10.984681682143107
+        ],
+        [
+          68.1521912897916,
+          -10.97382957677015
+        ],
+        [
+          68.25892577127078,
+          -15.481890994968365
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "차체 전체와 안전 여유가 칸에 들어가지 않음",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000002",
+      "x": 66.8057987862413,
+      "y": -11.800248260682212,
+      "yaw": 1.594751679878648,
+      "width": 2.2665036618762784,
+      "depth": 4.587773024336633,
+      "polygon": [
+        [
+          67.99395818939433,
+          -14.078297362730202
+        ],
+        [
+          67.88507186980236,
+          -9.540418669442914
+        ],
+        [
+          65.6183708782335,
+          -9.546126577328092
+        ],
+        [
+          65.72579420753434,
+          -14.036150433227625
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "차체 전체와 안전 여유가 칸에 들어가지 않음",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000005",
+      "x": 64.24742842266546,
+      "y": -10.306583191116026,
+      "yaw": 1.5947548069842998,
+      "width": 2.3047396815788277,
+      "depth": 4.538094844724843,
+      "polygon": [
+        [
+          65.45379582452068,
+          -12.547866444623633
+        ],
+        [
+          65.34645656854929,
+          -8.066781523989285
+        ],
+        [
+          63.04104337877986,
+          -8.066285779765542
+        ],
+        [
+          63.14841791881203,
+          -12.545399016085637
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "차체 전체와 안전 여유가 칸에 들어가지 않음",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000009",
+      "x": 61.68979711830079,
+      "y": -8.836422857919251,
+      "yaw": 1.5971377117055319,
+      "width": 2.2638706448098924,
+      "depth": 4.516321793231599,
+      "polygon": [
+        [
+          62.870039833704304,
+          -11.065648244529608
+        ],
+        [
+          62.76208529917362,
+          -6.557522986280976
+        ],
+        [
+          60.49881783770931,
+          -6.610234853276212
+        ],
+        [
+          60.628245502615925,
+          -11.112285347590209
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "차체 전체와 안전 여유가 칸에 들어가지 않음",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000014",
+      "x": 59.160678743847726,
+      "y": -7.362581353758369,
+      "yaw": 1.6017409215571687,
+      "width": 2.240136183903621,
+      "depth": 4.51376751157021,
+      "polygon": [
+        [
+          60.332041958290084,
+          -9.584838998244736
+        ],
+        [
+          60.21099703801526,
+          -5.09187594715966
+        ],
+        [
+          57.971338947913665,
+          -5.14198382858339
+        ],
+        [
+          58.12833703117146,
+          -9.631626641045687
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "차체 전체와 안전 여유가 칸에 들어가지 않음",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000020",
+      "x": 56.64448760538886,
+      "y": -5.843502158667513,
+      "yaw": 1.6076847558481084,
+      "width": 2.251879554569013,
+      "depth": 4.618922218681709,
+      "polygon": [
+        [
+          57.828812131119655,
+          -8.112386177888876
+        ],
+        [
+          57.68556400960848,
+          -3.5229944187555984
+        ],
+        [
+          55.43420701724488,
+          -3.5786928722307842
+        ],
+        [
+          55.62936726358197,
+          -8.15993516579479
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "차체 전체와 안전 여유가 칸에 들어가지 않음",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000090",
+      "x": 42.45348738659897,
+      "y": 2.0666602190173915,
+      "yaw": -2.0959870289224893,
+      "width": 2.27764787833509,
+      "depth": 4.795714490986453,
+      "polygon": [
+        [
+          42.237758554545444,
+          -0.5768205264099552
+        ],
+        [
+          44.6410826608547,
+          3.5704068400943205
+        ],
+        [
+          42.66909434446717,
+          4.710121141908464
+        ],
+        [
+          40.26601398652857,
+          0.5629334204767346
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000104",
+      "x": 44.62328888137978,
+      "y": 0.8141899893892531,
+      "yaw": -2.095237570966048,
+      "width": 2.27754439053367,
+      "depth": 4.7953021320839255,
+      "polygon": [
+        [
+          44.409550971387795,
+          -1.828865810635365
+        ],
+        [
+          46.80959822931189,
+          2.3194053540584676
+        ],
+        [
+          44.836723612628475,
+          3.4573782352498084
+        ],
+        [
+          42.43728271219142,
+          -0.6911578211159056
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000119",
+      "x": 46.77863505297311,
+      "y": -0.4307636447094524,
+      "yaw": -2.0950318146439963,
+      "width": 2.279505834440653,
+      "depth": 4.798164035182451,
+      "polygon": [
+        [
+          46.56429550337408,
+          -3.078460672868515
+        ],
+        [
+          48.96578642650725,
+          1.07547956853716
+        ],
+        [
+          46.99195668561065,
+          2.214627727456301
+        ],
+        [
+          44.592501596400446,
+          -1.9347012019627563
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000135",
+      "x": 48.9262991309726,
+      "y": -1.6717834470069763,
+      "yaw": -2.095701735538638,
+      "width": 2.3457469183706054,
+      "depth": 4.799159991693269,
+      "polygon": [
+        [
+          48.73799793175691,
+          -4.332981528324067
+        ],
+        [
+          51.143688706121644,
+          -0.18316709334051495
+        ],
+        [
+          49.11285520681364,
+          0.9908205840451615
+        ],
+        [
+          46.71065467919801,
+          -3.1618057504084875
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000350",
+      "x": 36.12978997837446,
+      "y": 5.868885563372006,
+      "yaw": 1.9033092623442283,
+      "width": 2.2820321873211347,
+      "depth": 5.014594931065112,
+      "polygon": [
+        [
+          36.392192315543795,
+          8.60469723261565
+        ],
+        [
+          38.026008898870764,
+          3.8637251733080644
+        ],
+        [
+          35.834761065868335,
+          3.2372038355107047
+        ],
+        [
+          34.26619763321518,
+          7.769916012053603
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000377",
+      "x": 32.89294139122383,
+      "y": 7.761985015099045,
+      "yaw": 1.9069410321557854,
+      "width": 2.2883556119473916,
+      "depth": 4.806480187271814,
+      "polygon": [
+        [
+          33.18471142999303,
+          10.395756887041337
+        ],
+        [
+          34.74603218284632,
+          5.8608359467454045
+        ],
+        [
+          32.62001240362417,
+          5.140622515706182
+        ],
+        [
+          31.021009548431568,
+          9.650724710903258
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P000405",
+      "x": 29.563021365593606,
+      "y": 9.697236747843654,
+      "yaw": 1.905005349084405,
+      "width": 2.2589769309807193,
+      "depth": 4.768403040322751,
+      "polygon": [
+        [
+          29.846458211326944,
+          12.315619008025507
+        ],
+        [
+          31.412528755103054,
+          7.814177441487001
+        ],
+        [
+          29.276011793952915,
+          7.080466670836913
+        ],
+        [
+          27.717086701991743,
+          11.578683871025193
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P001769",
+      "x": 72.08557771773418,
+      "y": 1.1284168319292713,
+      "yaw": 2.609887355967947,
+      "width": 2.854375249811403,
+      "depth": 4.860031804462029,
+      "polygon": [
+        [
+          74.88303680397311,
+          1.0967979115084552
+        ],
+        [
+          73.43441527905318,
+          -1.2788098874776674
+        ],
+        [
+          69.26508517371579,
+          1.1316568360746038
+        ],
+        [
+          70.75977361419466,
+          3.564022467611686
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P001829",
+      "x": 67.72651993012093,
+      "y": 3.6275764612419676,
+      "yaw": 2.6322492222472587,
+      "width": 2.852797255481028,
+      "depth": 4.894351392560154,
+      "polygon": [
+        [
+          70.57645881913282,
+          3.6699633917551804
+        ],
+        [
+          69.08115884808535,
+          1.2375176892264566
+        ],
+        [
+          64.94094220255069,
+          3.6170105410266182
+        ],
+        [
+          66.3075198507148,
+          5.985814222959618
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P002079",
+      "x": 40.99306441493056,
+      "y": 19.171376066870884,
+      "yaw": 2.6179800238387863,
+      "width": 2.852135525317605,
+      "depth": 4.797830825718823,
+      "polygon": [
+        [
+          43.74835004786247,
+          19.22724049073761
+        ],
+        [
+          42.367529639866355,
+          16.731094262240774
+        ],
+        [
+          38.21453805248537,
+          19.133563368148746
+        ],
+        [
+          39.64183991950802,
+          21.593606146356414
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    },
+    {
+      "id": "map_P002144",
+      "x": 36.64874696510674,
+      "y": 21.6601530422128,
+      "yaw": 2.6249870956824948,
+      "width": 2.843718425188059,
+      "depth": 4.845048432994354,
+      "polygon": [
+        [
+          39.45731245886641,
+          21.69996783550779
+        ],
+        [
+          38.03243411157495,
+          19.238870525597218
+        ],
+        [
+          33.86029847048741,
+          21.656318564867448
+        ],
+        [
+          35.24494281949797,
+          24.045455242878738
+        ]
+      ],
+      "entrance_edge": null,
+      "aisle_heading": null,
+      "parking_style": "perpendicular",
+      "catalog_state": "blocked",
+      "catalog_reason": "연결 통로/진입 자세 미확인",
+      "source": "MGEO_INDIVIDUAL_POLYGON",
+      "boundary_line_width": 0.09
+    }
+  ],
+  "aisle_polygons": [
+    [
+      [
+        18.793045524188525,
+        16.30042503927321
+      ],
+      [
+        -2.279000413019498,
+        -21.240020159794078
+      ],
+      [
+        -8.493507984176565,
+        -17.703176466314655
+      ],
+      [
+        12.4618668679644,
+        19.76786891915132
+      ]
+    ],
+    [
+      [
+        11.735110858440306,
+        12.0184700117241
+      ],
+      [
+        6.733909809485488,
+        3.090102983651184
+      ],
+      [
+        -26.15985448268814,
+        21.389002370600465
+      ],
+      [
+        -21.303258639068805,
+        30.22976067427125
+      ]
+    ],
+    [
+      [
+        -1.2646258436923639,
+        -11.189239378244984
+      ],
+      [
+        -5.778819381680184,
+        -19.24817889065179
+      ],
+      [
+        -38.31215831166928,
+        -0.7325791742057688
+      ],
+      [
+        -33.92776918864085,
+        7.248592369409628
+      ]
+    ],
+    [
+      [
+        -1.6148099464292942,
+        9.253035035726585
+      ],
+      [
+        -10.836739619021099,
+        -7.297963193473383
+      ],
+      [
+        -16.69761443907989,
+        -3.9857040056270905
+      ],
+      [
+        -7.5239006002079805,
+        12.53635956015444
+      ]
+    ],
+    [
+      [
+        -13.229347784207985,
+        25.779288704931258
+      ],
+      [
+        -30.360989963716392,
+        -5.257803305844626
+      ],
+      [
+        -38.31215831166928,
+        -0.7325791742057688
+      ],
+      [
+        -21.303258639068805,
+        30.22976067427125
+      ]
+    ],
+    [
+      [
+        -19.898553291603815,
+        15.696507951938264
+      ],
+      [
+        -19.87627456410806,
+        13.40920130175141
+      ],
+      [
+        -20.076266077668393,
+        13.407253352869386
+      ],
+      [
+        -20.09854480516415,
+        15.69456000305624
+      ]
+    ],
+    [
+      [
+        -21.1690553688879,
+        13.393606834874825
+      ],
+      [
+        -21.181097199072322,
+        11.125121708885672
+      ],
+      [
+        -21.38109538129858,
+        11.126183361933325
+      ],
+      [
+        -21.369053551114156,
+        13.394668487922479
+      ]
+    ],
+    [
+      [
+        -22.51462407083782,
+        11.136217931943072
+      ],
+      [
+        -22.448752462722982,
+        8.858920544098781
+      ],
+      [
+        -22.64866984722335,
+        8.853137865175315
+      ],
+      [
+        -22.714541455338185,
+        11.130435253019606
+      ]
+    ],
+    [
+      [
+        -23.858549495491943,
+        8.881585832889028
+      ],
+      [
+        -23.790505143008716,
+        6.528388181486451
+      ],
+      [
+        -23.990422583227616,
+        6.52260742917196
+      ],
+      [
+        -24.058466935710843,
+        8.875805080574537
+      ]
+    ]
+  ],
+  "forbidden_regions": [
+    {
+      "id": "unresolved_A5256W000005",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              6.285906815408716,
+              -10.33374314740651
+            ],
+            [
+              4.316360606298257,
+              -9.226058575820336
+            ],
+            [
+              6.944473778500268,
+              -4.5849286872647825
+            ],
+            [
+              8.923136953484844,
+              -5.691878063355502
+            ],
+            [
+              6.285906815408716,
+              -10.33374314740651
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "unresolved_A5256W000010",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -22.294473907794327,
+              31.328780093339535
+            ],
+            [
+              -19.77947554581983,
+              35.69773527494256
+            ],
+            [
+              -15.44341733733083,
+              33.11290256176026
+            ],
+            [
+              -17.95415176081077,
+              28.80572356491923
+            ],
+            [
+              -22.294473907794327,
+              31.328780093339535
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "unresolved_A5256W000014",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -24.534883534972614,
+              -9.684873766364323
+            ],
+            [
+              -22.536851836899764,
+              -10.824114445796516
+            ],
+            [
+              -28.45532724386006,
+              -21.358966384809612
+            ],
+            [
+              -30.474119316135702,
+              -20.216709905025155
+            ],
+            [
+              -24.534883534972614,
+              -9.684873766364323
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "unresolved_A5256W000016",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -36.17322276703268,
+              13.260983797620957
+            ],
+            [
+              -29.557648064821684,
+              25.00309724446941
+            ],
+            [
+              -25.26528004776602,
+              22.438808487199463
+            ],
+            [
+              -31.96670211263148,
+              10.747980817393762
+            ],
+            [
+              -36.17322276703268,
+              13.260983797620957
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "unresolved_A5256W000059",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -1.7994273470258368,
+              19.490370017655003
+            ],
+            [
+              -3.765043610450816,
+              20.70040646777025
+            ],
+            [
+              -1.280685175420456,
+              24.997138971711042
+            ],
+            [
+              -1.276583273430654,
+              25.00511740975737
+            ],
+            [
+              0.6858768142568852,
+              23.838898119124412
+            ],
+            [
+              -1.7994273470258368,
+              19.490370017655003
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "unresolved_P001710",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              59.1736574542441,
+              6.973412138263811
+            ],
+            [
+              48.07206997497531,
+              13.436653239932328
+            ],
+            [
+              49.485686957862065,
+              15.868824413482368
+            ],
+            [
+              60.58115845795403,
+              9.40491263476406
+            ],
+            [
+              59.1736574542441,
+              6.973412138263811
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "obstacles": []
+}

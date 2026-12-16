@@ -3,12 +3,14 @@ import math
 import struct
 
 
-def parking_packet(speed,steering,gear,stop,packet_length,max_steer=math.radians(36.25)):
+def parking_packet(speed,steering,gear,stop,packet_length,max_steer=math.radians(36.25),speed_limit_mps=5./3.6):
     if (not all(math.isfinite(v) for v in [speed,steering,max_steer]) or
-            not 0<=speed<=.6 or gear not in (1,2,3,4) or packet_length not in (181,245) or
+            not 0<speed_limit_mps<=8./3.6 or not 0<=speed<=speed_limit_mps or gear not in (1,2,3,4) or packet_length not in (181,245) or
             max_steer<=0 or abs(steering)>max_steer+1e-6 or gear in (1,3) and not stop):
         raise ValueError('Invalid low-speed parking command')
-    payload=struct.pack('<BBBfffff',2,gear,1 if stop else 2,0. if stop else speed*3.6,
+    # The simulator velocity loop requires a signed target even with R gear.
+    velocity=0. if stop else speed*3.6*(-1 if gear==2 else 1)
+    payload=struct.pack('<BBBfffff',2,gear,1 if stop else 2,velocity,
                         0.,0.,1. if stop else 0.,-steering/max_steer)
     if packet_length==245:payload+=struct.pack('<f',0.)
     return b'#MoraiCtrlCmd$'+struct.pack('<I',len(payload))+bytes(12)+payload+b'\r\n'

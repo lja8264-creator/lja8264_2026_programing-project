@@ -1,0 +1,35 @@
+{
+  "target_id": "angled_10",
+  "local_pose": [
+    2.8036117430494905,
+    0.006061285399700536,
+    -0.007939357012425303
+  ],
+  "position_tolerance_m": 0.04,
+  "yaw_tolerance_rad": 0.013089969389957472,
+  "stop_speed_mps": 0.01,
+  "steer_tolerance_rad": 0.03,
+  "stop_hold_s": 0.5,
+  "max_age_s": 0.5,
+  "max_position_sigma_m": 0.1,
+  "max_yaw_sigma_rad": 0.03,
+  "rear_identity": {
+    "bundle": "/home/a/morai_ws/rear_parking/runs/parking_far_curriculum_ongoing/round_003/final",
+    "model_sha256": "76caa124ce77627ec226a1e753df0f04c67389ce777564bfd56d98e3d4ec0a7b",
+    "norm_sha256": "358ce73de509e1ef60dcd1f1770a3a78030995fd57483e0dc753956816521567"
+  },
+  "evidence": "Empirical finite grid, not a guaranteed safe region",
+  "certificate": {
+    "accepted": true,
+    "clean_successes": 54,
+    "attempts": 54,
+    "connected": {
+      "reason": "success",
+      "elapsed": 48.90425531914828,
+      "line_crossings": 0,
+      "position_error": 0.029861861392054448,
+      "angle_error": 0.006213217941366089,
+      "gear_switches": 3
+    }
+  }
+}

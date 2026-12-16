@@ -4,7 +4,7 @@ import math
 import numpy as np
 from morai_common.collision import collides,trajectory_collides
 from morai_common.safety import VehicleEnvelope
-from .lattice_geometry import frenet_curve
+from .lattice_geometry import frenet_curve,candidate_transition
 
 
 @dataclass
@@ -108,12 +108,12 @@ def plan(reference,pose,obstacles,road,cfg=None,progress=None,previous_offset=0.
     tangent=np.gradient(reference,axis=0);angles=np.unwrap(np.arctan2(tangent[:,1],tangent[:,0]))
     ref_yaw=np.interp(station+samples,arc,angles)
     normals=np.column_stack([-np.sin(ref_yaw),np.cos(ref_yaw)])
-    transition=min(cfg.transition,horizon)
     slope=float(np.clip(math.tan(float(wrap(pose[2]-heading))),-.8,.8))
     # Near the destination rejoin its centerline rather than offset the goal.
     targets=(0.,) if terminal else cfg.offsets
     paths=[];best=None
     def make_candidate(offset,diagnostic=True):
+        transition=min(candidate_transition(cfg,offset,cfg.transition),horizon)
         xy=frenet_curve(samples,positions,ref_yaw,d0,slope,offset,transition,cfg.initial_curvature);xy[0]=pose[:2]
         retained=False
         if previous_path is not None and not previous_path.get('global_follow') and abs(offset-previous_offset)<.01:

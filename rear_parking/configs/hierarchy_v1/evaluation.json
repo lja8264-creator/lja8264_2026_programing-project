@@ -1,0 +1,39 @@
+{
+  "split": "validation",
+  "scope": "One demonstration reference plus four independently sampled starts at SAME bay, not unseen-map evaluation",
+  "cases": [
+    {
+      "name": "development_reference",
+      "seed": 42001000,
+      "options": {
+        "stage": 3,
+        "bay_index": 9,
+        "start_kind": "aisle",
+        "state": {
+          "x": -29.925707801403036,
+          "y": 8.243257541007491,
+          "yaw": -0.018391102706624807,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        }
+      }
+    },
+    {
+      "name": "new_front_start_62000001",
+      "seed": 62000001
+    },
+    {
+      "name": "new_front_start_62000002",
+      "seed": 62000002
+    },
+    {
+      "name": "new_front_start_62000003",
+      "seed": 62000003
+    },
+    {
+      "name": "new_front_start_62000004",
+      "seed": 62000004
+    }
+  ]
+}

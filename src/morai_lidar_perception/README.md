@@ -296,6 +296,16 @@ clear pose history. /lidar/status reports deskew state, point-time span, pose la
 compensated scan count and wait attempts. Vehicle and driver stamps still use
 host receipt time: network/processing skew and simulator acquisition timing are
 not calibrated. This is ego-motion compensation, not moving-object deskew.
+The pose publisher and deskew subscriber retain 256 historical samples so a
+catch-up burst does not lose intermediate poses behind cloud processing.
+An exactly observed pose remains usable beside a large interval; queries inside
+an interval over 0.15 s still fail. A transient pose-gap scan is never decoded
+or published uncompensated. If the last valid observation is at most 0.3 s old,
+the detector may wait up to 0.2 s for a covered scan, without republishing or
+restamping the old observation. Consecutive bad scans cannot renew this deadline;
+persistent gaps, invalid point times and stale data still invalidate the output.
+Diagnostics include pose-history sample count, largest interval and gap waits.
+Tests: `test/test_transient_pose_gap.py`.
 For a standalone cloud-only diagnostic without odometry/time fields, explicitly
 launch with deskew_enabled:=false; that is not the normal driving setup.
 

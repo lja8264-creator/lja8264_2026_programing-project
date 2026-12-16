@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -eo pipefail
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 workspace="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# Keep desktop software recording from occupying every CPU during this session.
+/usr/bin/python3 "$workspace/tools/recording_cpu_budget.py" start || true
 # The supported simulator's five sensor spin threads otherwise consume five
 # logical CPUs continuously. The helper verifies the signature and saves undo.
 if ! python3 "$workspace/tools/morai_sensor_cpu.py" --apply; then
@@ -12,4 +15,4 @@ fi
 # The complete-frame receiver is used here. The cut angle also fixes the
 # native-driver fallback (morai_lidar_bursts:=false). Generic defaults stay native.
 # Mount translation matches parking_sensor_low_latency.json loaded in MORAI.
-exec "$workspace/run_map_obstacles.sh" morai_lidar_bursts:=true lidar_cut_angle:=6.19591884457987 lidar_sensor_x:=1.066 lidar_sensor_y:=-0.005 lidar_sensor_z:=1.535 auto_safety_recovery:=false safety_latch_enabled:=false traffic_light_fsm:=true traffic_signal_source:=simulator_udp simulator_three_lamp_left_on_green:=true append_goals:=true auto_start:=false "$@" max_speed_kmh:=50.0 lidar_x_max:=90.0 minimum_horizon_m:=35.0 maximum_horizon_m:=100.0 horizon_time_s:=8.0 inspection_only:=false follow_lattice_route:=true lattice_enabled:=true fixed_speed:=true drive_enabled:=true
+exec "$workspace/run_map_obstacles.sh" morai_lidar_bursts:=true lidar_cut_angle:=6.19591884457987 lidar_sensor_x:=1.07 lidar_sensor_y:=-0.01 lidar_sensor_z:=1.33 auto_safety_recovery:=true obstacle_age_stop_enabled:=false merge_enabled:=true merge_simulator_objects:=true speed_sign_highway_enabled:=true emergency_braking_enabled:=true safety_latch_enabled:=true traffic_light_fsm:=true traffic_signal_source:=camera simulator_three_lamp_left_on_green:=false append_goals:=false auto_start:=true gnss_localization:=true "$@" max_speed_kmh:=60.0 lidar_x_max:=90.0 minimum_horizon_m:=45.0 maximum_horizon_m:=150.0 horizon_time_s:=8.0 inspection_only:=false follow_lattice_route:=true lattice_enabled:=true fixed_speed:=true drive_enabled:=true

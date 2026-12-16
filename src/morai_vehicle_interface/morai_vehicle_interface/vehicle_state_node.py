@@ -14,3 +14,4 @@ __all__ = ['VehicleStateNode', 'main', 'parse_status', 'transform_state']
 
 if __name__ == '__main__':
     main()
+    

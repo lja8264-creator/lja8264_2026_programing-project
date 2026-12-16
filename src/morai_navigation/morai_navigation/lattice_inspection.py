@@ -7,8 +7,8 @@ from dataclasses import dataclass,replace
 import math
 import numpy as np
 from .lattice_core import LatticeConfig,projection,vehicle_samples,wrap
-from .lattice_geometry import frenet_curve
-from .candidate_collision import candidate_obstacle_hits
+from .lattice_geometry import frenet_curve,candidate_transition,contact_transition_lengths
+from .candidate_collision import candidate_obstacle_hits,prepare_candidate_collision_context
 
 
 @dataclass
@@ -20,18 +20,39 @@ class InspectionConfig(LatticeConfig):
     maximum_horizon_m: float=35.
     horizon_time_s: float=3.
     switch_improvement: float=.75
+    global_entry_distance_m: float=.5
+    global_entry_heading_rad: float=.25
+    highway_mode: bool=False
+    smooth_global_return_enabled: bool=False
+    return_lateral_acceleration_mps2: float=1.5
+    return_curvature_ratio: float=.98
+    avoidance_continuity_enabled: bool=False
+    avoidance_road_margin_m: float=0.
+    current_body_road_tolerance_m: float=0.
+    outer_candidate_transition_scale: float=1.
 
     def validate(self):
+        if not math.isfinite(self.outer_candidate_transition_scale) or not .75<=self.outer_candidate_transition_scale<=1.:
+            raise ValueError('Invalid outer candidate transition scale')
+        if not math.isfinite(self.avoidance_road_margin_m) or not 0<=self.avoidance_road_margin_m<=1.:
+            raise ValueError('Invalid avoidance road margin')
+        if (not math.isfinite(self.return_lateral_acceleration_mps2)or self.return_lateral_acceleration_mps2<=0
+                or not math.isfinite(self.return_curvature_ratio)or not .5<=self.return_curvature_ratio<=1.):
+            raise ValueError('Invalid smooth global return policy')
         values=(self.candidate_spacing_m,self.minimum_horizon_m,self.maximum_horizon_m,self.horizon_time_s,
                 self.transition,self.step,self.front,self.rear,self.half_width,self.max_curvature)
         if not all(math.isfinite(v) and v>0 for v in values):raise ValueError('Inspection geometry must be positive and finite')
         if not isinstance(self.candidate_count,int) or self.candidate_count<5 or self.candidate_count>21 or self.candidate_count%2!=1:
             raise ValueError('candidate_count must be odd, from 5 to 21')
-        if self.minimum_horizon_m<3 or self.maximum_horizon_m<self.minimum_horizon_m or self.maximum_horizon_m>100:
-            raise ValueError('Expected 3 <= minimum horizon <= maximum horizon <=100m')
+        maximum=450. if self.highway_mode else 200.
+        if self.minimum_horizon_m<3 or self.maximum_horizon_m<self.minimum_horizon_m or self.maximum_horizon_m>maximum:
+            raise ValueError('Invalid inspection horizon for road mode')
         if self.step>.5 or self.step<.05:raise ValueError('sample step must be 0.05..0.5m')
         if not math.isfinite(self.margin) or self.margin<0 or not math.isfinite(self.switch_improvement) or self.switch_improvement<0:
             raise ValueError('Invalid safety margin or switch threshold')
+        if not (math.isfinite(self.global_entry_distance_m) and 0<self.global_entry_distance_m<=1.
+                and math.isfinite(self.global_entry_heading_rad) and 0<self.global_entry_heading_rad<=.4):
+            raise ValueError('Invalid global entry tracking tolerance')
         self.route_curvature_limit
 
 
@@ -102,12 +123,11 @@ def inspect_candidates(pose,obstacles,cfg=None,global_path=None,road=None,previo
                     avoidance_required=False,avoidance_available=False,candidate_available=False,safe_path_exists=False,
                     road_check_performed=False,validation_complete=False,selection_provisional=False)
     count=cfg.candidate_count;center=count//2;offsets=(np.arange(count)-center)*cfg.candidate_spacing_m
-    transition=min(cfg.transition,reference['horizon_m'])
     reference_curvature=float(np.gradient(reference['yaw'],reference['samples'])[0])
     slope=math.tan(float(wrap(pose[2]-reference['heading'])))*(1-reference_curvature*reference['lateral'])
     current_hits=np.zeros(len(obstacles),bool)
-    paths=[]
-    for index,offset in enumerate(offsets):
+    prepared_ctx=prepare_candidate_collision_context(pose,obstacles,cfg) if obstacles else None
+    def sample(index, offset, transition):
         xy=frenet_curve(reference['samples'],reference['xy'],reference['yaw'],reference['lateral'],slope,offset,transition)
         xy[0]=pose[:2]
         degenerate=False
@@ -122,8 +142,9 @@ def inspect_candidates(pose,obstacles,cfg=None,global_path=None,road=None,previo
         radius=math.hypot(max(cfg.front,cfg.rear),cfg.half_width)
         sweep=.5*(float(np.max(np.diff(arc)))+radius*float(np.max(np.abs(np.diff(yaw)))))
         collision_cfg=replace(cfg,step=max(cfg.step,sweep))
-        hits,initial,sample_hits=candidate_obstacle_hits(xy,yaw,pose,obstacles,collision_cfg,return_mask=True)
-        current_hits|=initial
+        hits,initial,sample_hits=candidate_obstacle_hits(xy,yaw,pose,obstacles,collision_cfg,return_mask=True,
+                                                         prepared_context=prepared_ctx)
+        np.logical_or(current_hits, initial, out=current_hits)
         collision=bool(hits.any());blocking_ids=[int(obstacles[i].get('id',i)) for i in np.flatnonzero(hits)]
         geometry=(not degenerate and abs(float(wrap(yaw[0]-pose[2])))<=.25 and curvature<=min(cfg.max_curvature,cfg.route_curvature_limit))
         onroad=None
@@ -135,13 +156,27 @@ def inspect_candidates(pose,obstacles,cfg=None,global_path=None,road=None,previo
         score=abs(float(offset))+.25*abs(float(offset-reference['lateral']))+2*curvature
         if math.isfinite(clearance):score+=.5/(clearance+.5)
         if previous_selected is not None:score+=.25*abs(index-previous_selected)*cfg.candidate_spacing_m
-        paths.append(dict(index=index,offset_m=float(offset),xy=xy,yaw=yaw,valid=not collision,
+        return dict(index=index,offset_m=float(offset),xy=xy,yaw=yaw,valid=not collision,
+                          transition_m=float(transition),
                           obstacle_blocked=bool(collision),road_valid=onroad,geometry_valid=bool(geometry),
                           reasons=reasons,curvature_max=curvature,clearance_lower_bound_m=clearance,
                           score=score,sweep_padding_m=collision_cfg.step,blocking_obstacle_ids=blocking_ids,
                           first_collision_distance_m=float(arc[np.flatnonzero(sample_hits)[0]]) if sample_hits.any() else None,
-                          initial_overlap_obstacle_ids=[int(obstacles[i].get('id',i)) for i in np.flatnonzero(initial)]))
-    obstacle_conflict=any(p['obstacle_blocked'] for p in paths)
+                          initial_overlap_obstacle_ids=[int(obstacles[i].get('id',i)) for i in np.flatnonzero(initial)])
+    nominal = [min(candidate_transition(cfg, offset, cfg.transition, i), reference['horizon_m'])
+               for i, offset in enumerate(offsets)]
+    paths = [sample(i, offset, nominal[i]) for i, offset in enumerate(offsets)]
+    contact = paths[center]['first_collision_distance_m']
+    for i, path in enumerate(paths):
+        if i == center or not path['obstacle_blocked'] or contact is None:
+            continue
+        for length in contact_transition_lengths(offsets[i] - reference['lateral'], contact,
+                                                nominal[i], min(cfg.max_curvature, cfg.route_curvature_limit)):
+            trial = sample(i, offsets[i], length)
+            if trial['geometry_valid'] and not trial['obstacle_blocked']:
+                trial['nominal_transition_m'] = nominal[i]
+                paths[i] = trial
+                break
     for path in paths:path['state']='RED' if path['obstacle_blocked'] else 'YELLOW'
     valid=[p for p in paths if p['valid']];selected=None
     if paths[center]['valid']:selected=center;reason='CENTER_CLEAR: prefer reference candidate'

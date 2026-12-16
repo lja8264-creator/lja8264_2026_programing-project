@@ -60,7 +60,19 @@ class TrafficStopMap:
                 link_xy=np.asarray(link['points'],float)[:,:2]
                 link_arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(link_xy,axis=0),axis=1))]
                 extent=min(20.,float(link_arc[-1]),float(arc[-1]-station))
-                if extent<2.:raise ValueError('Insufficient route after controlled stop')
+                if extent<2.:
+                    # A destination at a stop line has too little downstream
+                    # geometry to infer its turn, but its approach is valid.
+                    # Retain the stop obligation with unknown permission;
+                    # do not invalidate the whole route far before the line.
+                    old=found.get(passage)
+                    if old is None or old.maneuver=='unknown':
+                        signals=set(self.controlled[link_id])
+                        if old is not None:signals.update(old.signal_ids)
+                        found[passage]=StopTarget(passage,station,node['idx'],link_id,
+                            tuple(sorted(signals)),'unknown')
+                        scores[passage]=float('inf')
+                    continue
                 offsets=np.linspace(0.,extent,21)
                 expected=np.column_stack([np.interp(offsets,link_arc,link_xy[:,j]) for j in (0,1)])
                 actual=np.column_stack([np.interp(station+offsets,arc,xy[:,j]) for j in (0,1)])

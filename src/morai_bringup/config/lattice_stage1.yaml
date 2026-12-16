@@ -7,6 +7,8 @@ lattice_inspector:
     maximum_horizon_m: 35.0
     horizon_time_s: 3.0
     transition: 16.0
+    # Slots 0/6 reach the same lateral targets with a shorter 14.4m transition.
+    outer_candidate_transition_scale: 0.9
     step: 0.25
     margin: 0.25
     max_curvature: 0.13

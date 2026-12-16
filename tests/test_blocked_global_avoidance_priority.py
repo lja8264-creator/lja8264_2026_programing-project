@@ -107,3 +107,42 @@ def test_recorded_npc_scene_prefers_full_checked_refinement_to_zero_global_remai
     assert r['global_path_safety']['blocked'] and output['state']=='FOLLOW_LOCAL'
     assert output['path']['offset']==pytest.approx(3.1)
     assert e.validate(output['path'],pose,objects)==(True,'VALIDATED')
+
+
+def test_nonzero_offset_label_on_straight_braking_prefix_cannot_suppress_avoidance():
+    e,pose,objects=scene()
+    # A truncated old lateral proposal can still carry its original target
+    # offset while its surviving prefix is practically straight.
+    e.active=dict(xy=np.c_[np.arange(9.75,30.01,.25),np.zeros(82)],
+        yaw=np.zeros(82),offset=2.6,end_station=30.,global_follow=False,
+        window_limited=True,braking_prefix=True)
+    report=inspect_candidates(pose,objects,e.cfg,e.reference,reference_source='GLOBAL_PATH')
+    output=e.update(report,pose,objects,1.,1)
+    assert output['path'] is not None
+    assert not output['path'].get('braking_prefix')
+    assert np.max(np.abs(output['path']['xy'][:,1]))>1.
+    assert e.validate(output['path'],pose,objects)==(True,'VALIDATED')
+
+
+def test_replacement_avoidance_is_followed_with_runtime_pursuit_settings():
+    from morai_navigation.follower_core import Follower
+    from morai_common.collision import collides
+    e,pose,objects=scene()
+    e.active=dict(xy=np.c_[np.arange(9.75,30.01,.25),np.zeros(82)],
+        yaw=np.zeros(82),offset=2.6,end_station=30.,global_follow=False,
+        window_limited=True,braking_prefix=True)
+    report=inspect_candidates(pose,objects,e.cfg,e.reference,reference_source='GLOBAL_PATH')
+    output=e.update(report,pose,objects,1.,1);path=output['path']
+    route=np.c_[path['xy'],np.zeros(len(path['xy'])),np.ones(len(path['xy']))]
+    follower=Follower(route,30.,sign=1.,terminal=False,curvature_lookahead=True,
+        steering_rate_per_second=2.,lookahead_base_m=2.,lookahead_time_s=.55,
+        minimum_lookahead_time_s=1.2,maximum_lookahead_m=12.,
+        turn_preview_angle=.35,minimum_lookahead=1.5)
+    for tick in range(180):
+        _,steer,stop=follower.command(pose,1,.05,1.+tick*.05)
+        assert not stop,follower.reason
+        pose[:2]+=pose[3]*np.array([math.cos(pose[2]),math.sin(pose[2])])*.05
+        pose[2]+=pose[3]/2.7*math.tan(steer*math.radians(36.25))*.05
+        assert not collides(pose[None,:2],pose[None,2],objects,e.cfg)
+        if pose[0]>39.:break
+    assert abs(pose[1])>2.3

@@ -85,8 +85,10 @@ def _entry_turn(reference_spline,station,length,pose,road,cfg,settings,deadline)
     return None
 
 
-def fit_turn(reference,pose,road,cfg,progress,horizon,settings):
+def fit_turn(reference,pose,road,cfg,progress,horizon,settings,*,initial_offset_m=0.):
     settings.validate()
+    if not math.isfinite(initial_offset_m) or abs(initial_offset_m)>settings.max_deviation_m:
+        raise ValueError('Invalid turn fit initialization')
     if not settings.enabled or not hasattr(road,'clearance'):return None
     station,lateral,heading,arc=projection(reference,pose,progress,forward_window=12.)
     length=min(horizon+settings.preview_extension_m,float(arc[-1]-station))
@@ -112,7 +114,7 @@ def fit_turn(reference,pose,road,cfg,progress,horizon,settings):
     curvature0=float(direction[0]*acceleration[1]-direction[1]*acceleration[0])/max(speed**3,1e-9)
     slope=speed*(1-lateral*curvature0)*math.tan(float(wrap(pose[2]-heading)))
     if abs(slope)>.8:return None
-    variables=np.zeros(len(knots)-2);origin=np.asarray(pose[:2]);limit=cfg.route_curvature_limit*settings.curvature_ratio
+    variables=np.full(len(knots)-2,initial_offset_m);origin=np.asarray(pose[:2]);limit=cfg.route_curvature_limit*settings.curvature_ratio
     def check_budget():
         if time.monotonic()>deadline:raise _FitTimeout
     for step in (max(cfg.step,.5),cfg.step):
@@ -181,6 +183,15 @@ def bounded_curvature(xy,yaw,limit):
     ds=np.linalg.norm(np.diff(xy,axis=0),axis=1)
     if np.any(ds<1e-5) or ds.max()>1.:return False
     arc=np.r_[0.,np.cumsum(ds)];heading=np.unwrap(yaw)
+    if limit>=.20:
+        step_k=np.max(np.abs(np.diff(heading)/np.maximum(ds,.24)))
+        if arc[-1]>.75:
+            s0=np.linspace(0.,arc[-1]-.75,max(len(heading),int(math.ceil(arc[-1]/.12))+1))
+            grad_k=np.max(np.abs(np.interp(s0+.75,arc,heading)-np.interp(s0,arc,heading))/.75)
+        else:
+            span=min(len(heading)-1,max(1,int(round(.75/max(float(np.median(ds)),1e-5)))))
+            grad_k=np.max(np.abs((heading[span:]-heading[:-span])/np.maximum(arc[span:]-arc[:-span],1e-5)))
+        return bool(grad_k<=limit and step_k<=limit*1.12)
     return bool(max(np.max(np.abs(np.gradient(heading,arc))),np.max(np.abs(np.diff(heading)/ds)))<=limit)
 
 

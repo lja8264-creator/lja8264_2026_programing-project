@@ -1,0 +1,47 @@
+{
+  "profiles": [
+    {
+      "profile": "turn_15_30",
+      "cases": 6,
+      "min_goal_distance_m": 9.56100850593873,
+      "max_goal_distance_m": 11.125359838465906,
+      "min_entrance_body_gap_m": 4.59700338280144
+    },
+    {
+      "profile": "turn_30_60",
+      "cases": 6,
+      "min_goal_distance_m": 9.616342961204023,
+      "max_goal_distance_m": 11.121605341140103,
+      "min_entrance_body_gap_m": 4.5625233217517405
+    },
+    {
+      "profile": "turn_75_105",
+      "cases": 6,
+      "min_goal_distance_m": 9.511264356682057,
+      "max_goal_distance_m": 10.43330404238851,
+      "min_entrance_body_gap_m": 4.306826370922298
+    },
+    {
+      "profile": "aisle_forward",
+      "cases": 6,
+      "min_goal_distance_m": 9.870287330569546,
+      "max_goal_distance_m": 11.039608305696563,
+      "min_entrance_body_gap_m": 3.6088823691549328
+    },
+    {
+      "profile": "aisle_reverse",
+      "cases": 6,
+      "min_goal_distance_m": 9.734835326818219,
+      "max_goal_distance_m": 11.475555468355845,
+      "min_entrance_body_gap_m": 4.665501804339436
+    },
+    {
+      "profile": "front_facing",
+      "cases": 6,
+      "min_goal_distance_m": 9.976570035278947,
+      "max_goal_distance_m": 11.02763819879007,
+      "min_entrance_body_gap_m": 2.64540476956332
+    }
+  ],
+  "path_feasibility": "NOT_YET_ESTABLISHED"
+}

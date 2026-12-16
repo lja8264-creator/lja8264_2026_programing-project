@@ -1,0 +1,719 @@
+{
+  "split": "validation",
+  "cases": [
+    {
+      "name": "v2_p0_s1_b0",
+      "stage": 1,
+      "seed": 6110000,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 0.6278390799559426,
+          "y": 0.041109757390006496,
+          "yaw": 0.008282746544572728,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s1_b1",
+      "stage": 1,
+      "seed": 6110100,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": -5.1781694905082585,
+          "y": -0.0055456334557290946,
+          "yaw": 3.121413588504227,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s1_b2",
+      "stage": 1,
+      "seed": 6110200,
+      "options": {
+        "bay_index": 2,
+        "state": {
+          "x": -0.8378070728990259,
+          "y": -2.5031393222891043,
+          "yaw": 0.006887013634839789,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s1_b3",
+      "stage": 1,
+      "seed": 6110300,
+      "options": {
+        "bay_index": 3,
+        "state": {
+          "x": -6.159385544968708,
+          "y": -2.5028990671864526,
+          "yaw": -3.131157600317976,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s1_b4",
+      "stage": 1,
+      "seed": 6110400,
+      "options": {
+        "bay_index": 4,
+        "state": {
+          "x": -2.8217300239379126,
+          "y": -4.9622854978985345,
+          "yaw": -0.007458293835609808,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s1_b5",
+      "stage": 1,
+      "seed": 6110500,
+      "options": {
+        "bay_index": 5,
+        "state": {
+          "x": -8.438931258610664,
+          "y": -5.108550058065515,
+          "yaw": -3.1301113336372053,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s1_b6",
+      "stage": 1,
+      "seed": 6110600,
+      "options": {
+        "bay_index": 6,
+        "state": {
+          "x": -17.295782024649007,
+          "y": 14.63704895740429,
+          "yaw": -3.1263010144628787,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s1_b7",
+      "stage": 1,
+      "seed": 6110700,
+      "options": {
+        "bay_index": 7,
+        "state": {
+          "x": -19.393559836179676,
+          "y": 12.313392237198443,
+          "yaw": 3.1249958176609383,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s1_b8",
+      "stage": 1,
+      "seed": 6110800,
+      "options": {
+        "bay_index": 8,
+        "state": {
+          "x": -20.327099922695265,
+          "y": 9.93425826789076,
+          "yaw": 3.117341015402763,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s1_b9",
+      "stage": 1,
+      "seed": 6110900,
+      "options": {
+        "bay_index": 9,
+        "state": {
+          "x": -21.180166000915662,
+          "y": 7.67188652244678,
+          "yaw": 3.106569994383989,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s1_b10",
+      "stage": 1,
+      "seed": 6111000,
+      "options": {
+        "bay_index": 10,
+        "state": {
+          "x": -22.92010841348035,
+          "y": 5.359598771982717,
+          "yaw": 3.1372983717267875,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s2_b0",
+      "stage": 2,
+      "seed": 6120000,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 1.5579434374713774,
+          "y": 0.31223546968503163,
+          "yaw": 0.1179255538706272,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s2_b1",
+      "stage": 2,
+      "seed": 6120100,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": -7.460985282196419,
+          "y": 0.393401552251697,
+          "yaw": 3.0801389110406117,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s2_b2",
+      "stage": 2,
+      "seed": 6120200,
+      "options": {
+        "bay_index": 2,
+        "state": {
+          "x": -0.39270697814327704,
+          "y": -2.6784037352525445,
+          "yaw": -0.17774765934474113,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s2_b3",
+      "stage": 2,
+      "seed": 6120300,
+      "options": {
+        "bay_index": 3,
+        "state": {
+          "x": -9.12820098880731,
+          "y": -2.63875517241993,
+          "yaw": -3.068769088250674,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s2_b4",
+      "stage": 2,
+      "seed": 6120400,
+      "options": {
+        "bay_index": 4,
+        "state": {
+          "x": -1.548056307538387,
+          "y": -4.81201698032795,
+          "yaw": 0.24391015178092035,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s2_b5",
+      "stage": 2,
+      "seed": 6120500,
+      "options": {
+        "bay_index": 5,
+        "state": {
+          "x": -8.819980735180597,
+          "y": -5.207068629758571,
+          "yaw": 2.9634971269926353,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s2_b6",
+      "stage": 2,
+      "seed": 6120600,
+      "options": {
+        "bay_index": 6,
+        "state": {
+          "x": -19.3176490001009,
+          "y": 14.946063600531268,
+          "yaw": -3.054839649504189,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s2_b7",
+      "stage": 2,
+      "seed": 6120700,
+      "options": {
+        "bay_index": 7,
+        "state": {
+          "x": -20.826876115060212,
+          "y": 11.894080360476067,
+          "yaw": -2.9130046830079594,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s2_b8",
+      "stage": 2,
+      "seed": 6120800,
+      "options": {
+        "bay_index": 8,
+        "state": {
+          "x": -21.62347223046033,
+          "y": 10.342401309096164,
+          "yaw": -3.1272307035923346,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s2_b9",
+      "stage": 2,
+      "seed": 6120900,
+      "options": {
+        "bay_index": 9,
+        "state": {
+          "x": -22.50072230572133,
+          "y": 7.2739139999948845,
+          "yaw": -3.1364915276340675,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s2_b10",
+      "stage": 2,
+      "seed": 6121000,
+      "options": {
+        "bay_index": 10,
+        "state": {
+          "x": -23.4535554300453,
+          "y": 5.036071356241465,
+          "yaw": -2.9463429597246122,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "curriculum"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b0_g-1",
+      "stage": 3,
+      "seed": 6130001,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 5.044387819501806,
+          "y": -0.1481842501400543,
+          "yaw": -0.002358077152910809,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b1_g-1",
+      "stage": 3,
+      "seed": 6130100,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": -9.035878252439803,
+          "y": 0.23810197919692258,
+          "yaw": 3.110549990258477,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b2_g-1",
+      "stage": 3,
+      "seed": 6130200,
+      "options": {
+        "bay_index": 2,
+        "state": {
+          "x": 3.5581902975012176,
+          "y": -2.6776039888980954,
+          "yaw": -0.05082415915749516,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b3_g-1",
+      "stage": 3,
+      "seed": 6130302,
+      "options": {
+        "bay_index": 3,
+        "state": {
+          "x": -11.207198845767476,
+          "y": -2.3968587366792233,
+          "yaw": -3.1407498587892713,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b4_g-1",
+      "stage": 3,
+      "seed": 6130401,
+      "options": {
+        "bay_index": 4,
+        "state": {
+          "x": 0.8833818321860292,
+          "y": -4.839857356453887,
+          "yaw": -0.0742836812070955,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b6_g-1",
+      "stage": 3,
+      "seed": 6130603,
+      "options": {
+        "bay_index": 6,
+        "state": {
+          "x": -21.39771073942187,
+          "y": 14.522678393745096,
+          "yaw": -3.133876480204098,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b7_g-1",
+      "stage": 3,
+      "seed": 6130701,
+      "options": {
+        "bay_index": 7,
+        "state": {
+          "x": -23.498432461655593,
+          "y": 12.096901629546332,
+          "yaw": 3.0571812295537306,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b8_g-1",
+      "stage": 3,
+      "seed": 6130800,
+      "options": {
+        "bay_index": 8,
+        "state": {
+          "x": -25.15542309237999,
+          "y": 10.272101271438407,
+          "yaw": 3.0443257065853846,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b9_g-1",
+      "stage": 3,
+      "seed": 6130900,
+      "options": {
+        "bay_index": 9,
+        "state": {
+          "x": -25.122773280347666,
+          "y": 7.89289328931141,
+          "yaw": 3.08289006514464,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b10_g-1",
+      "stage": 3,
+      "seed": 6131003,
+      "options": {
+        "bay_index": 10,
+        "state": {
+          "x": -26.755086762065787,
+          "y": 5.143509869485142,
+          "yaw": 3.1129464948965584,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": -1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b0_g1",
+      "stage": 3,
+      "seed": 6150001,
+      "options": {
+        "bay_index": 0,
+        "state": {
+          "x": 4.330154528376435,
+          "y": 0.11394760471441699,
+          "yaw": -0.03699898074746244,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b1_g1",
+      "stage": 3,
+      "seed": 6150100,
+      "options": {
+        "bay_index": 1,
+        "state": {
+          "x": -9.876571913322072,
+          "y": 0.10145399040286955,
+          "yaw": -3.0832241185407625,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b2_g1",
+      "stage": 3,
+      "seed": 6150201,
+      "options": {
+        "bay_index": 2,
+        "state": {
+          "x": 3.6671177194935174,
+          "y": -2.4231315677434253,
+          "yaw": 0.03896688371536339,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b3_g1",
+      "stage": 3,
+      "seed": 6150300,
+      "options": {
+        "bay_index": 3,
+        "state": {
+          "x": -10.385984700490818,
+          "y": -2.507636906345092,
+          "yaw": 3.090880787905439,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b4_g1",
+      "stage": 3,
+      "seed": 6150400,
+      "options": {
+        "bay_index": 4,
+        "state": {
+          "x": 2.15964236500064,
+          "y": -5.069245510363338,
+          "yaw": -0.043315953871772006,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b6_g1",
+      "stage": 3,
+      "seed": 6150601,
+      "options": {
+        "bay_index": 6,
+        "state": {
+          "x": -22.69864127921945,
+          "y": 14.744218787697918,
+          "yaw": -3.1251676811345646,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b7_g1",
+      "stage": 3,
+      "seed": 6150702,
+      "options": {
+        "bay_index": 7,
+        "state": {
+          "x": -22.50018131760787,
+          "y": 12.190560992327791,
+          "yaw": -3.13318079696203,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b8_g1",
+      "stage": 3,
+      "seed": 6150800,
+      "options": {
+        "bay_index": 8,
+        "state": {
+          "x": -24.04397232104295,
+          "y": 9.911728999442,
+          "yaw": 3.1325802472888373,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b9_g1",
+      "stage": 3,
+      "seed": 6150900,
+      "options": {
+        "bay_index": 9,
+        "state": {
+          "x": -26.485913699583318,
+          "y": 7.550952492047553,
+          "yaw": 3.0843535877691295,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "v2_p0_s3_b10_g1",
+      "stage": 3,
+      "seed": 6151001,
+      "options": {
+        "bay_index": 10,
+        "state": {
+          "x": -27.887961795655514,
+          "y": 5.152035707228656,
+          "yaw": 3.0696617404053033,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "start_kind": "aisle"
+      }
+    }
+  ]
+}

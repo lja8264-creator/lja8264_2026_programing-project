@@ -1,0 +1,153 @@
+{
+  "profiles": [
+    {
+      "name": "one_bay_narrow",
+      "target_ids": [
+        "angled_01"
+      ],
+      "start_bank": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/one_bay_narrow/starts.json",
+      "validation": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/one_bay_narrow/validation.json",
+      "held_out": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/one_bay_narrow/held_out.json",
+      "simulation": {
+        "horizon": 180.0
+      }
+    },
+    {
+      "name": "one_bay_wider",
+      "target_ids": [
+        "angled_01"
+      ],
+      "start_bank": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/one_bay_wider/starts.json",
+      "validation": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/one_bay_wider/validation.json",
+      "held_out": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/one_bay_wider/held_out.json",
+      "simulation": {
+        "horizon": 180.0
+      }
+    },
+    {
+      "name": "one_bay_full",
+      "target_ids": [
+        "angled_01"
+      ],
+      "start_bank": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/one_bay_full/starts.json",
+      "validation": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/one_bay_full/validation.json",
+      "held_out": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/one_bay_full/held_out.json",
+      "simulation": {
+        "horizon": 180.0
+      }
+    },
+    {
+      "name": "three_bays",
+      "target_ids": [
+        "angled_01",
+        "angled_02",
+        "angled_03"
+      ],
+      "start_bank": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/three_bays/starts.json",
+      "validation": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/three_bays/validation.json",
+      "held_out": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/three_bays/held_out.json",
+      "simulation": {
+        "horizon": 180.0
+      }
+    },
+    {
+      "name": "eleven_bays",
+      "target_ids": [
+        "angled_01",
+        "angled_02",
+        "angled_03",
+        "angled_04",
+        "angled_05",
+        "angled_06",
+        "angled_07",
+        "angled_08",
+        "angled_09",
+        "angled_10",
+        "angled_11"
+      ],
+      "start_bank": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/eleven_bays/starts.json",
+      "validation": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/eleven_bays/validation.json",
+      "held_out": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/eleven_bays/held_out.json",
+      "simulation": {
+        "horizon": 180.0
+      }
+    },
+    {
+      "name": "all_twenty_one",
+      "target_ids": [
+        "angled_01",
+        "angled_02",
+        "angled_03",
+        "angled_04",
+        "angled_05",
+        "angled_06",
+        "angled_07",
+        "angled_08",
+        "angled_09",
+        "angled_10",
+        "angled_11",
+        "bay_15",
+        "bay_16",
+        "bay_17",
+        "bay_19",
+        "bay_20",
+        "bay_21",
+        "bay_23",
+        "bay_26",
+        "bay_29",
+        "bay_32"
+      ],
+      "start_bank": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/all_twenty_one/starts.json",
+      "validation": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/all_twenty_one/validation.json",
+      "held_out": "/home/a/morai_ws/rear_parking/configs/ppo_parking_curriculum_v6/all_twenty_one/held_out.json",
+      "simulation": {
+        "horizon": 180.0
+      }
+    }
+  ],
+  "initialization": {
+    "source": "/home/a/morai_ws/rear_parking/runs/parking_near_bay_20261110_030231_9ugxvrhx/final",
+    "copied_hidden_parameters": [
+      "mlp_extractor.policy_net.0.weight",
+      "mlp_extractor.policy_net.0.bias",
+      "mlp_extractor.policy_net.2.weight",
+      "mlp_extractor.policy_net.2.bias",
+      "mlp_extractor.value_net.0.weight",
+      "mlp_extractor.value_net.0.bias",
+      "mlp_extractor.value_net.2.weight",
+      "mlp_extractor.value_net.2.bias"
+    ],
+    "reset_parameters": [
+      "action_net.weight",
+      "action_net.bias",
+      "value_net.weight",
+      "value_net.bias",
+      "log_std",
+      "optimizer"
+    ],
+    "observation_statistics": "copied and frozen",
+    "distribution": "gSDE with tanh-bounded actions; noise renewed every 8 decisions",
+    "target_latent_action_std": [
+      0.35,
+      0.45
+    ],
+    "sampled_action_std": [
+      0.3142596185207367,
+      0.38443899154663086
+    ],
+    "old_deterministic_steering_limit_fraction": 1.0,
+    "new_deterministic_steering_limit_fraction": 0.0,
+    "new_stochastic_steering_limit_fraction": 0.0,
+    "max_abs_initial_deterministic_action": 0.014272921718657017,
+    "action_speed_scale": "normalized action times current physical speed cap",
+    "source_timesteps": 785330,
+    "initial_success_not_assumed": true,
+    "commands_sent": false
+  },
+  "source": "/home/a/morai_ws/rear_parking/runs/parking_near_bay_20261110_030231_9ugxvrhx/final",
+  "promotion": "At least 80% success on separate >=100 cases, every target >=80%, two consecutive checks; retain prior profiles",
+  "stop": "Manual STOP; low success and plateau recorded without stopping; unlimited rounds by default",
+  "test_split_reserved": true,
+  "live_deployment_changed": false,
+  "resume_strategy": "latest"
+}

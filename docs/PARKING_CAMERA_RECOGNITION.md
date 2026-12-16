@@ -4,157 +4,136 @@
 
 ```bash
 cd ~/morai_ws
-./run_parking_recognition.sh
+./run_parking_recognition.sh --exclude-camera-id 5 --focus-camera left
 ```
 
-`parking_sensor_last.json`을 MORAI에서 불러온 상태로 실행한다. 기본 파일은
-`/home/a/Applications/MORAI/MoraiLauncher_Lin/MoraiLauncher_Lin_Data/SaveFile/Sensor/26.R1.H3/parking_sensor_last.json`이다.
-다른 설치 경로는 `PARKING_SENSOR_FILE=/path/to/parking_sensor_last.json`으로 지정한다.
-인지 창에서 `Q` 또는 ESC를 누르거나 창을 닫으면 종료한다.
+카메라는 RViz가 아닌 별도 인식 창에 표시한다. Q/ESC 또는 창 닫기로 종료한다.
+기본 실행은 `--pose-fusion`을 사용한다. 차량 제어 명령은 발행하지 않는다.
+화면 없이 저장하려면 `--headless --output-dir verification/parking_live`를 추가한다.
+해당 폴더의 latest.png/latest.json/status.json은 5초마다 덮어쓴다.
 
-기존 카메라 뷰어가 실행 중이면 같은 ROS 영상 토픽을 사용한다. 뷰어가 없으면
-실행 스크립트가 창 없는 수신기를 시작하고 인지 종료 시 자신이 시작한 수신기만 종료한다.
-이미 별도로 실행 중인 카메라 수신기나 차량 제어 노드는 종료하지 않는다.
-카메라 수신기는 `config/parking_cameras.json`의 포트를 사용한다. 현재 last 프리셋과
-동일한 포트다. 프리셋에서 포트를 바꿀 경우 이 파일도 맞춰야 한다.
+현재 센서는 사용자가 MORAI에서 직접 조정한 자동 저장 파일을 읽는다.
+`config/auto_parking.json.sensor_file`과 `config/parking_cameras.json.sensor_file`을
+실제 적용 파일에 맞춘다. 당시 사본은 `config/parking_sensor_user_current.json`이다.
+왼쪽 ID7은 위치 (1.092, 0.902, 0.564)m, 회전 (0,40,90)도, HFOV 105도다.
+예전 left_wide/left_side 프리셋으로 덮어쓰지 않는다. 센서 파일 내용이 바뀌면
+`SENSOR_PRESET_CHANGED_RESTART_RECOGNITION`으로 관측을 비우므로 재시작한다.
+카메라 1/6/7/8만 사용하며 5번은 수신·인지·미션 목표에서 제외한다.
 
-화면 없이 실행하거나 검증 자료를 남길 수 있다.
+별도 카메라 수신기가 없으면 실행기가 창 없는 수신기를 소유한다.
+UDP 9094가 비어 있으면 읽기 전용 차량 상태 수신기도 시작한다.
+이미 수신기가 있으면 재사용한다. 종료 시 자신이 시작한 프로세스만 종료한다.
+`run_navigation.sh`/`run_map_obstacles.sh`는 등록된 독립 상태 수신기를 먼저 종료하고
+포트를 넘겨받는다. 자동 주차 실행기는 `PARKING_POSE_RECEIVER=external`로
+인식기를 실행한다. PID·UID·프로세스 시작 시각·실제 모듈을 확인해 임의 프로세스를 종료하지 않는다.
 
-```bash
-./run_parking_recognition.sh --headless --output-dir ~/morai_ws/verification/parking_live
-```
+## 영상과 위치의 시각 정렬
 
-지정한 디렉터리에 최신 화면 `latest.png`, 후보 `latest.json`, 상태 `status.json`을
-5초마다 덮어쓴다. 자동으로 장시간 영상이나 프레임을 누적 저장하지 않는다.
+카메라 MOR 헤더와 차량 상태 패킷의 원본 sec/nsec 시각을 사용한다.
+영상 디코드가 끝난 시각을 촬영 시각으로 대체하지 않는다. `/parking/camera_timing`의
+원본 시각 증거가 있어야 위치 누적을 허용한다. 원본 시각이 잘못됐으면 대기한다.
+기존 제어용 receipt-stamped `/localization/kinematic_state`와 `/vehicle/state`는 유지하고,
+새 `/localization/source_kinematic_state`만 원본 시각으로 발행한다.
 
-## 검출과 표시
+영상 시각 앞뒤의 실제 위치·자세를 선형 보간/SLERP한다. 0.12초를 넘는 위치 표본 간격이나
+외삽은 허용하지 않는다. 위치 입력이 0.3초 이상 오래되거나 영상이 0.6초 이상 오래되면
+새 관측으로 사용하지 않는다. 짧은 수신 순서 차이는 대기열로 흡수하되 지난 영상 stamp를
+현재 시각으로 바꾸지 않는다. 위치 점프·프레임 변경·시간 역행에는 누적을 초기화한다.
 
-- ID 1/5/6/7/8 전방 두 대·오른쪽·왼쪽·후방 영상을 사용한다. 센서 위치·회전·내부
-  파라미터는 **last 파일**에서 읽는다. 기존 프리셋의 후방 방향을 재사용하지 않는다.
-- 흰색 도색 마스크는 밝기·채도와 주변 노면 대비(31픽셀 top-hat, 차이 25 이상)를
-  함께 사용한다. 밝은 아스팔트 전체가 흰 선으로 연결되는 현상을 줄인다.
-- 지면 평면에 투영한 평행한 두 측선과 끝의 연결선을 찾는다. 연결선이 측선에
-  직각이어야 한다는 조건 대신 양 측선과의 실제 교점을 사용한다. 회전된 직사각형과
-  끝선 자체가 기울어진 평행사변형, 한쪽이 열린 U자형을 지원한다. 30/45/60도와
-  반대 방향 기울기의 테스트를 포함한다. 열린 변은 화면에 점선으로 표시한다.
-- 닫힌 칸은 측선의 끝점 대신 실제 연결선 두 개로 범위를 정한다. 옆 칸과 공유한
-  측선이 칸의 끝선 너머까지 계속 이어져도 검출할 수 있다.
-- 추정 폭 1.5–3.5 m, 길이 2.4–7.5 m, 측선·가로선의 도색 지지율과 내부 도색 비율을
-  검사한다. 이 치수 범위는 현재 투영의 오차를 포함한 **후보 선별값**이다.
-- 노란 사선 구역, 가로선 없는 차선 두 개, 흰색으로 채운 영역과 횡단보도 형태를
-  제외한다. 일반적인 흰 사각 도색과 주차칸을 모든 상황에서 구분하는 의미 분류기는 아니다.
-- 주황색 `CANDIDATE`는 새 후보, 청록색 `MARKING`은 서로 다른 시각의 영상에서
-  3회 이상 관측한 주차선 형태다. 청록색은 빈자리/진입 허가를 뜻하지 않는다.
-- 측선 순서·방향이 뒤집혀도 꼭짓점 대응을 맞춰 같은 ID로 추적한다. 주차선 특징점의
-  KLT 이동을 RANSAC으로 맞춰 현재 지면 영상의 회전·이동을 추정한다. 특징점 개수·분포,
-  역방향 흐름 오차·적합 잔차·스케일이 검증된 경우에만 움직임 보정과 꼭짓점 평활화를 쓴다.
-- 기하 검출이 잠시 빠져도 **새 영상에 이전 칸의 도색이 계속 확인되는 경우에만**
-  `PAINT_RECHECK`로 이어간다. 마지막 기하 검출 후 최대 0.6초이며 관측 횟수를 늘리지 않는다.
-  영상 움직임 추정 실패·도색 소실·카메라 중단 때는 이전 그림을 그대로 남기지 않는다.
-  오래된 영상·미래 시각·시각 역행은 확인 증거를 초기화한다.
-- 끝점이 지면 투영 범위나 영상 경계에 잘린 칸은 보이는 부분만 주황색 `PARTIAL`로
-  표시한다. 여러 번 보여도 완전한 칸으로 승격하지 않는다. `extent_complete=false`,
-  `depth_estimate_m=null`이며 `visible_depth_estimate_m`은 보이는 길이 추정치다.
+위치와 시각 메타데이터는 별도 ROS executor에서 수신해 한정된 대기열로 전달한다.
+YOLO/Qt 처리가 위치 콜백을 막아서 정상 입력을 STALE로 오인하지 않도록 했다.
+상태 추정·누적 지도 변경은 인식 처리 스레드 한 곳에서 수행한다.
 
-보라색은 가까운 **주차선 후보의 선택 미리보기**다. 실제로 주차 가능한 빈자리 확인이나
-주차 목표 승인을 뜻하지 않는다. 기존 `morai_navigation`/lattice와 차량 명령은 사용하지 않는다.
+## 칸 인식과 누적
+
+`parking_core.py`의 강한 흰 도색 마스크와 평행 측선·연결선 기하 검출을 사용한다.
+직각·사선·평행사변형·열린 U자 구획을 지원한다. 노란 사선 구역, 도색으로 채운 영역,
+횡단보도 형태를 거르지만 모든 흰 도형의 의미를 분류하는 모델은 아니다.
+객체 검출에는 로컬 `training/yolo11n.pt`를 사용한다. 주차선 자체는 영상 처리다.
+
+`parking_pose_fusion.py`는 카메라별 고정 월드 XY 격자에 실제로 본 도색을 누적한다.
+해상도 0.04m, 800×800 셀이며 차량 이동에 따라 정수 셀만큼 재중심화한다.
+이전 그림을 프레임마다 광학 흐름으로 반복 변형하지 않는다. 6축 차량 자세로 피치·롤을
+보정한다. 설정 지면 높이 `[0,0,-0.4]`는 고정 기준이며 실시간 지면 측정값은 아니다.
+출력은 `CONFIGURED_REFERENCE_NOT_LIVE_MEASUREMENT`를 명시한다.
+
+도색 정렬은 현재 선과 과거 선의 일치율뿐 아니라 주변 노면의 우연 일치율도 검사한다.
+어두운 희미한 선은 정렬 재확인과 실제 끝점 검증에만 사용하고 새 칸 도색으로 학습하지 않는다.
+정렬이 불확실하면 새 도색을 누적하지 않는다. 이미 확정된 칸은 현재 두 측선 각각이
+0.6m 이상 관측되고 엄격한 국소 정합을 통과할 때만 유지하며, 이때 빈자리 상태는 UNKNOWN이다.
+
+확정 조건은 다음과 같다.
+
+- 닫힌 칸: 네 도색 경계의 반복 관측, 최소 3프레임/0.3초, 실제 시점 이동 0.3m,
+  내부 관측 98% 이상, 현재 영상의 도색 일치가 필요하다. 단일 프레임에서 전체가 보이는
+  닫힌 칸은 기존 반복 검출 경로로 정차 중에도 확정할 수 있다.
+- 열린 U자: 세 실제 도색 경계와 양 측선의 끝점을 확인한다. 끝점 직전 도색과
+  끝점 너머 0.2~0.65m 노면을 각각 반복 관측해야 한다. 끝 너머에 희미한 선이
+  계속되거나 화면 밖/가림/어두운 미관측이면 확정하지 않는다. 굵은 선의 가장자리로
+  Hough 선이 잡혀도 실제 도색 중심을 찾아 그 연장 방향을 검사한다.
+- U자 전체가 현재 화면에서 보이면 이동 없이도 반복 확인으로 확정할 수 있다.
+  여러 부분 영상에 걸쳐 복원하면 실제 0.3m 이동 조건을 유지한다. 없는 네 번째 도색선을
+  만들어내지 않으며 `observed_edges`는 3개, `open_ends_verified=true`로 구분한다.
+- 완전한 형태를 반복 확인한 뒤 월드 기준 ID와 기준 윤곽을 고정한다. 측정의 중심·꼭짓점·
+  폭·길이 변화가 허용치를 벗어나면 같은 칸을 옆 칸으로 조금씩 이동시키지 않는다.
+  이 ID는 카메라별이며 카메라 사이의 공통 ID를 보장하지 않는다.
+
+기하 증거는 최대 12초 보존한다. 이미 확인한 전체 경계를 새 부분 도색으로 재확인하는
+`POSE_PAINT_RECHECK`는 마지막 실제 전체 경계/끝점 관측에서 최대 8초까지다.
+부분 관측으로 보이지 않는 끝점의 시각을 새롭게 만들지 않는다. 현재 도색이 없으면
+저장한 칸을 새로운 관측으로 발행하지 않는다.
+
+화면의 주황색 PARTIAL/CANDIDATE는 미확정, 청록색 MARKING은 현재 완전 검출,
+FUSED는 검증된 누적 관측이다. 보라색은 선택 미리보기이며 주차 실행 승인이 아니다.
+
+## 빈자리와 주차 연결
+
+기하 누적 수명과 빈자리 수명을 분리한다. VISUALLY_CLEAR는 최근 1초 안에 칸 내부의
+98% 이상이 보이고 카메라 객체 검출상 비어 있을 때만 허용한다. 현재 객체는 OCCUPIED,
+가림·미관측·오래된 내부 관측·객체 검출기 부재는 UNKNOWN이다. VISUALLY_CLEAR는
+객체 검출기 기준이며 실제 빈자리의 보증이 아니다.
+
+이 인식기는 `ready_for_planning=false`이고 차량을 움직이지 않는다. 미션은 검출 꼭짓점과
+센서 설정, 현재 LiDAR 지면으로 목표 좌표를 별도 검증한다. LiDAR로 주차칸을 대신 찾지 않는다.
+정적 주차면은 예약구역 제외·연관에만 사용한다. 전후진 기동과 실제 주차 실행은
+[AUTO_PARKING.md](AUTO_PARKING.md)를 참고한다.
 
 ## ROS 인터페이스
 
-ROS domain은 프로젝트 기본값 13, 로컬호스트 검색을 사용한다.
+프로젝트 기본 도메인 13, 로컬호스트 검색을 사용한다.
 
-| 방향 | 토픽 | 형식/의미 |
+| 방향 | 토픽 | 의미 |
 |---|---|---|
-| 입력 | `/parking/camera/{front_original,front,right,left,rear_mount}/image_raw` | `sensor_msgs/Image`, 원본 640×480 BGR 변환 |
-| 출력 | `/parking/slots` | `std_msgs/String` JSON, schema 2, 새 영상으로 확인한 후보와 목표 미리보기 |
-| 출력 | `/parking/target_preview` | `std_msgs/String` JSON, 현재 거리순 후보·안정화한 선택·미확인 조건 |
-| 출력 | `/parking/recognition_status` | `std_msgs/String` JSON, 카메라별 유효 상태·처리 시간 |
-| 출력 | `/parking/recognition/image_raw` | `sensor_msgs/Image`, 구독할 때만 표시용 합성 영상 전송 |
+| 입력 | `/parking/camera/{front_original,right,left,rear_mount}/image_raw` | 원본 시각의 Image, best-effort/depth 1 |
+| 입력 | `/parking/camera_timing` | 원본 패킷 시각·커널 수신·디코드 지연 JSON |
+| 입력 | `/localization/source_kinematic_state` | 원본 차량 시각의 Odometry |
+| 출력 | `/parking/slots` | schema 2, 원본 stamp·카메라별 ID·월드 윤곽·누적 증거·점유 상태 |
+| 출력 | `/parking/recognition_status` | 입력 상태·정합 상태·누적/대기 이유 |
+| 출력 | `/parking/target_preview` | 선택 미리보기 |
+| 출력 | `/parking/recognition/image_raw` | 구독 시에만 합성 표시 영상 |
 
-영상 입력 QoS는 best-effort/depth 1이다. 5 Hz로 카메라별 최신 영상 하나만 처리하고
-같은 stamp를 다시 확인 횟수로 세지 않는다. OpenCV/BLAS 스레드는 하나로 제한한다.
-네트워크 수신이나 프레임 디코딩을 인지 노드에서 중복 수행하지 않는다.
+영상 꼭짓점·미터 단위 추정치와 함께 `pose_stamp_sec`, `world_frame`, `world_corners`,
+`alignment_source`, `open_ends_verified`, `occupancy_fresh_coverage_fraction`을 제공한다.
+좌표의 절대 거리 정확도는 독립 측량으로 검증되지 않았다. 실제 주차 목표는 별도 미션 보정을 거친다.
 
-`slots`의 항목은 카메라별 ID, 원본 stamp, `state`, `occupancy`, 영상 꼭짓점,
-추정 지면 꼭짓점·중심·방향·치수, 도색을 실제로 관측한 변을 포함한다.
-`occupancy`는 항상 `UNKNOWN`이다. 빈자리 확인을 위한 장애물·가시성 검증은 아직 없다.
-`observation_source`는 `DETECTION` 또는 `PAINT_RECHECK`, `geometry_smoothed`는
-움직임 보정 후 평활화 적용 여부다. `prediction_age_sec`는 마지막 기하 검출 후 경과 시간이다.
+## 검증과 재현
 
-## 가까운 칸 선택과 실제 주차 연결
+검사는 실제 도메인과 분리된 189에서 실행한다.
 
-`nearest_observed`는 완전한 형태로 반복 확인한 칸의 **추정 중심 거리** 최솟값이다.
-센서 파일 차량 원점에서의 거리이며 실제 차체 바깥면·칸 입구까지의 거리나 진입 경로 길이가 아니다.
-서로 다른 카메라에 보이는 중복 칸은 추정 지면 다각형 겹침으로 묶는다. 카메라별 보정이
-검증되지 않았으므로 중복 제거와 순위도 잠정 결과다.
+```bash
+ROS_DOMAIN_ID=189 pytest -q tests/test_parking_pose_fusion.py tests/test_parking_source_timing.py tests/test_parking_pose_owner.py
+```
 
-`selected_preview`는 현재 관측이 유효한 동안 유지한다. 다른 칸이 0.5 m 이상 가까운 상태로
-서로 다른 원본 시각에서 3회 확인될 때 전환한다. 선택한 칸이 사라지거나 부분 검출·오래된 관측·
-점유 상태가 되면 유지하지 않는다. 동일 칸의 다른 카메라 영상 때문에 선택 소스를 바꾸지 않는다.
-
-모든 출력은 `ready_for_parking=false`, `parkable_target=null`이다. 현재 구현의 빈자리 상태는
-`UNKNOWN`이므로 보라색 후보로 자동 주행하지 않는다. 실제 주차까지의 연결 순서는 다음과 같다.
-
-1. 실제 카메라 내부 파라미터·장착 좌표·지면 높이를 보정하고 칸 중심·방향·폭·길이를 검증한다.
-2. 카메라와 LiDAR의 장애물·가시성 정보를 결합해 `FREE/OCCUPIED/UNKNOWN`을 판단한다.
-   LiDAR 점이 없거나 카메라에 차량이 안 보인다는 이유만으로 `FREE`로 바꾸지 않는다.
-3. 빈칸 중 차량 크기와 여유 공간이 맞고 입구로 접근 가능한 칸을 고른다. 실제 목표 순위는
-   직선 중심 거리보다 충돌 없는 진입 경로의 길이·전후진 횟수까지 포함하는 편이 낫다.
-4. 칸 입구와 목표 차량 자세를 정하고 최소 회전 반경·차체 외곽을 반영한 전후진 경로를 만든다.
-   Hybrid A*의 Reeds–Shepp 운동 모델처럼 후진을 지원하는 경로 탐색을 사용할 수 있다.
-5. 탐색→목표 선정→접근→후진→완료 상태로 분리하고, 기존 주행 제어와 주차 제어 중 하나만
-   차량 명령을 소유하도록 전환한다. 별도 `parking_mission` 노드와 실행기는
-   [자동 주차 사용법](AUTO_PARKING.md)을 참고한다. 이 카메라 노드의 보라색 미리보기와
-   `ready_for_parking=false` 출력은 실제 주차 명령을 승인하지 않는다. 자동 주차 노드는
-   영상 꼭짓점·센서 설정·새 LiDAR 지면으로 좌표와 빈 공간을 다시 검사한다.
-
-## 좌표와 시간의 한계
-
-`corners_ground_estimate_m` 등은 파일의 센서 원점을 기준으로 x 전방/y 좌측/z 위 방향이며,
-지면 z=0과 저장된 `focalLengthpixel`을 가정한 미터 단위 추정치다.
-파일을 불러왔다고 MORAI의 실제 렌더링 투영·차량 원점 높이·경사까지 검증되는 것은 아니다.
-프레임 이름은 `sensor_config_vehicle_ground_estimate`,
-`geometry_calibration_validated=false`, `ready_for_planning=false`로 명시한다.
-이 좌표를 그대로 주차 목표로 연결하면 안 된다. 실제 기준점/거리로 투영과 원점을 먼저 보정해야 한다.
-
-원본 `input_stamp_sec`는 기존 수신기의 호스트 디코드 시각이며 카메라 노출 시각이 아니다.
-표시 지연은 이 시각부터 인지 처리 시작까지의 경과 시간이다. 센서→화면 전체 지연이나
-노출 시각 기준 지연으로 해석하지 않는다. 카메라별 동시 촬영이나 여러 카메라 후보의
-공통 ID도 보장하지 않는다. 목표 선택기의 중복 묶음 역시 이 보정 한계의 영향을 받는다.
-
-## 검증
+실제 원본 시각 영상과 위치를 함께 기록하고 같은 시간 간격으로 재생한다.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-source ~/morai_ws/install/setup.bash
-ROS_DOMAIN_ID=188 pytest -q tests/test_parking_recognition.py tests/test_parking_tracking_selection.py
+source install/setup.bash
+ROS_DOMAIN_ID=13 python3 tools/record_parking_fusion.py --output verification/my_drive --seconds 120
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv-traffic/bin/python tools/replay_parking_fusion.py verification/my_drive --output verification/my_replay --weights training/yolo11n.pt
 ```
 
-합성 도색으로 닫힌 칸·U자·회전·작은 선 끊김·인접 칸 분리와 혼동 도색 거부를 확인한다.
-시각 중복/오래된 입력/시각 역행/추적 소실과 ROS 어댑터의 표시 제거도 확인한다.
-합성 테스트에는 실제 차량 명령 발행이 없다.
-
-인지·추적·선택 테스트 66개가 통과했다. 격리 도메인 189에서 실제 ROS 영상 발행→인지→JSON
-구독으로 합성 칸의 반복 확인·목표 미리보기 생성과 입력 중단 후 후보·미리보기 제거를 확인했다.
-전체 테스트 2,066개도 격리 도메인 188에서 통과했다. 인지 노드의 SIGTERM 정상 종료도 확인했다.
-
-실제 오른쪽 카메라 영상 81프레임을 동일하게 재생한 비교에서 확인된 칸 개수 변화는
-34회→12회, 움직임 보정 후 꼭짓점 변화량은 평균 0.138 m→0.044 m로 감소했다.
-이는 **추정 지면 좌표에서 표시의 흔들림**을 측정한 것이며 실제 거리 오차를 측정한 결과가 아니다.
-마지막 기하 검출 후 새 영상의 도색으로 확인해 이어간 관측은 35회였다.
-같은 실험의 확인된 칸 ID는 6개→5개였다. 전체 주차장이나 주행 조건에 대한 보장은 아니다.
-로컬 근거는 `verification/parking_stability/replay.json`과 `right_sequence.npz`에 있다.
-
-2026-11-05 실제 수신한 `parking_sensor_last` 영상에서 오른쪽 흰색 칸 형태 3개를 확인했고,
-왼쪽·후방의 노란 사선 구역에는 후보가 출력되지 않았다. 이 정지 장면 확인은 전체
-주차장·조명·가림·경사·주행 조건에서의 인식률이나 빈자리 판정을 보장하지 않는다.
-
-추적 보완 후 실시간 15초/75회 상태 표본에서 다섯 카메라 모두 `LIVE`, 프레임 처리 거부
-0건이었다. 다섯 영상의 한 번 처리 시간은 중앙값 103.2 ms/p95 117.0 ms/최대 157.1 ms였다.
-이는 센서부터 화면까지의 전체 지연이 아니다. 결과는 로컬
-`verification/parking_stability/live_measurement.json`에 저장했다.
-
-대각선 검출 수정 전 저장한 동일 실제 장면에서 전방 ID 5는 0개→2개(완전한 형태 1개·부분 1개),
-전방 ID 1은 0개→1개로 개선됐다. 후방의 닫힌 칸 1개와 기존 오른쪽 직각 칸 3개도
-재검출했다. 서로 다른 카메라의 숫자는 중복을 포함할 수 있다. 가려진 칸이나 12 m
-투영 범위 밖으로 끝선이 잘린 칸까지 모두 검출했다는 의미는 아니다.
+기록은 최대 600초/250MB로 제한한다. 센서 파일·해시·기준 지면·원본 시각을 함께 저장한다.
+재생은 주행 명령을 보내지 않으며 객체 검출기 없이 재생한 점유 상태는 UNKNOWN이다.
+최종 결과와 검증 범위는 `verification/parking_pose_fusion/final_verification.json`에 정리한다.
+이전 KLT 누적의 FUSED 0건 기록은 수정 전 결과다. 현재 기본 모드는 원본 시각 기반 위치 누적이다.

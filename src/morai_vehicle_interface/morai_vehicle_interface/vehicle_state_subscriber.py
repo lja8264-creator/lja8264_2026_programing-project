@@ -4,6 +4,7 @@ import math
 import time
 
 import rclpy
+from morai_common.executor import spin as morai_spin
 from nav_msgs.msg import Odometry
 from rcl_interfaces.msg import ParameterDescriptor
 from rclpy.executors import ExternalShutdownException
@@ -104,7 +105,7 @@ def main(args=None):
     node = None
     try:
         node = VehicleStateSubscriber()
-        rclpy.spin(node)
+        morai_spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:

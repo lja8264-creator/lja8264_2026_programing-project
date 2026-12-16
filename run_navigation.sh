@@ -34,4 +34,5 @@ if [[ "$ROS_AUTOMATIC_DISCOVERY_RANGE" == LOCALHOST ]]; then
 fi
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-13}"
 printf '%s\n' "$$" > "$workspace/.navigation.pid"
+/usr/bin/python3 "$workspace/tools/parking_pose_owner.py" --handoff
 exec ros2 launch morai_bringup navigation.launch.py "$@"

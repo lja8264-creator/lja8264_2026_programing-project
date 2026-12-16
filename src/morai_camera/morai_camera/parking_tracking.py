@@ -19,8 +19,8 @@ def align_polygon(polygon, reference, observed):
     return points,edges
 
 
-def paint_support(mask,polygon,observed):
-    supported=cv2.dilate(mask,np.ones((5,5),np.uint8))
+def paint_support(mask,polygon,observed,dilated=None):
+    supported=cv2.dilate(mask,np.ones((5,5),np.uint8)) if dilated is None else dilated
     scores=[]
     for i,visible in enumerate(observed):
         if not visible:
@@ -35,23 +35,29 @@ def paint_support(mask,polygon,observed):
 
 class GroundMotionTracker:
     """Bounded KLT/RANSAC rigid ground motion; failure disables extrapolation."""
-    def __init__(self):
+    def __init__(self,max_frame_gap=.45):
+        self.max_frame_gap=float(max_frame_gap)
         self.reset()
 
     def reset(self):
         self.gray=self.mask=self.stamp=None
+        self.feature_mask=None
         self.status='NO_PREVIOUS_FRAME'
         self.inliers=0
+        self.metrics={}
 
-    def update(self,bev,mask,stamp):
+    def update(self,bev,mask,stamp,feature_mask=None,image_to_bev=None):
         gray=cv2.cvtColor(bev,cv2.COLOR_BGR2GRAY)
         previous,previous_mask,previous_stamp=self.gray,self.mask,self.stamp
+        previous_features=self.feature_mask
         self.gray,self.mask,self.stamp=gray,mask.copy(),stamp
+        self.feature_mask=(cv2.dilate(mask,np.ones((5,5),np.uint8)) if feature_mask is None else feature_mask.copy())
         self.inliers=0
-        if previous is None or previous.shape!=gray.shape or not 0 < stamp-previous_stamp <= .45:
+        self.metrics={}
+        if previous is None or previous.shape!=gray.shape or not 0 < stamp-previous_stamp <= self.max_frame_gap:
             self.status='NO_CONTINUOUS_FRAME';return None
         features=cv2.goodFeaturesToTrack(previous,maxCorners=100,qualityLevel=.015,minDistance=6,
-            mask=cv2.dilate(previous_mask,np.ones((5,5),np.uint8)),blockSize=5)
+            mask=previous_features,blockSize=5)
         if features is None or len(features)<8:
             self.status='INSUFFICIENT_PAINT_FEATURES';return None
         current,ok,error=cv2.calcOpticalFlowPyrLK(previous,gray,features,None,winSize=(21,21),maxLevel=2)
@@ -63,6 +69,18 @@ class GroundMotionTracker:
         keep=(ok.ravel()>0)&(back_ok.ravel()>0)&(error.ravel()<25)&(
             np.linalg.norm(back.reshape(-1,2)-features.reshape(-1,2),axis=1)<.9)
         p=features.reshape(-1,2)[keep];q=current.reshape(-1,2)[keep]
+        if image_to_bev is not None and len(p):
+            # Flow is measured in original pixels, then fitted in the common
+            # metric ground view. Never fit stretched BEV interpolation texture.
+            height,width=gray.shape
+            rounded=np.rint(q).astype(int)
+            valid=(rounded[:,0]>=0)&(rounded[:,0]<width)&(rounded[:,1]>=0)&(rounded[:,1]<height)
+            safe=rounded.clip([0,0],[width-1,height-1])
+            valid&=self.feature_mask[safe[:,1],safe[:,0]]>0
+            if np.count_nonzero(valid)<8:
+                self.status='INSUFFICIENT_FLOW';return None
+            p=cv2.perspectiveTransform(p[valid].reshape(-1,1,2),image_to_bev).reshape(-1,2)
+            q=cv2.perspectiveTransform(q[valid].reshape(-1,1,2),image_to_bev).reshape(-1,2)
         if len(p)<8:
             self.status='INSUFFICIENT_FLOW';return None
         matrix,inliers=cv2.estimateAffinePartial2D(p,q,method=cv2.RANSAC,ransacReprojThreshold=1.5,
@@ -72,6 +90,8 @@ class GroundMotionTracker:
         good=inliers.ravel()>0;self.inliers=int(good.sum())
         scale=float(np.linalg.norm(matrix[:,0]));angle=math.atan2(matrix[1,0],matrix[0,0])
         spread=cv2.contourArea(cv2.convexHull(p[good])) if self.inliers>=3 else 0.
+        self.metrics=dict(inliers=self.inliers,inlier_ratio=float(good.mean()),spread_px2=float(spread),
+            scale=scale,angle_deg=math.degrees(angle),translation_px=float(np.linalg.norm(matrix[:,2])))
         if (self.inliers<8 or good.mean()<.65 or spread<400 or not .975<=scale<=1.025 or
                 abs(angle)>math.radians(15) or np.linalg.norm(matrix[:,2])>50):
             self.status='UNRELIABLE_MOTION';return None
@@ -140,13 +160,14 @@ class EvidenceTracker:
             state=('PARTIAL_MARKING' if not c.get('extent_complete',True) else
                    'MARKING_CONFIRMED' if hits>=self.confirmations else 'CANDIDATE')
             result.append(dict(c,id=track_id,observations=hits,last_seen_stamp=stamp,
-                last_detection_stamp=stamp,state=state,occupancy='UNKNOWN',
+                last_detection_stamp=stamp,state=state,occupancy=c.get('occupancy','UNKNOWN'),
                 polygon_stamp=stamp,
                 observation_source='DETECTION',geometry_smoothed=smoothed,prediction_age_sec=0.))
         # No frozen displays: a missing hypothesis must be supported by a new
         # image AND reliable ground motion, for at most ttl since full detection.
         if motion is not None and mask is not None:
             for j,t in enumerate(previous):
+                if t.get('evidence_source')=='TEMPORAL_OBSERVED_PAINT':continue
                 if j in used or not t['motion_aligned'] or t['state']!='MARKING_CONFIRMED' or stamp-t['last_detection_stamp']>self.ttl:
                     continue
                 if paint_support(mask,t['polygon_bev'],t['observed_edges'])<.78:

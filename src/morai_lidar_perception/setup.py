@@ -11,4 +11,5 @@ setup(name=name,version='0.1.0',packages=find_packages(exclude=['test']),data_fi
       description='MORAI LiDAR geometric obstacle detection',license='Proprietary',
       entry_points={'console_scripts':['lidar_obstacle_detector = morai_lidar_perception.lidar_obstacle_detector:main',
                                       'map_obstacle_view = morai_lidar_perception.map_obstacle_view:main',
+                                      'obstacle_display = morai_lidar_perception.obstacle_display:main',
                                       'morai_burst_receiver = morai_lidar_perception.morai_burst_receiver:main']})

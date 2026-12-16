@@ -44,7 +44,7 @@ class InspectionRoadMap:
         i,t,distance=self.nearest(pose);seed,a,v,length,station,total=self.segments[i]
         start=a+t*v;row=self.links[seed];xy=np.asarray(row['points'],float)[:,:2]
         arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(xy,axis=0),axis=1))]
-        points=[start,*xy[arc>station+t*length+1e-5]];ids=[seed];visited={seed}
+        points=[start,*xy[arc>station+t*length+1e-5]];ids=[seed];visited={seed} 
         available=float(np.linalg.norm(np.diff(np.asarray(points),axis=0),axis=1).sum());branches=[]
         while available<horizon+2.:
             previous=self.links[ids[-1]];end=np.asarray(points[-1]);direction=end-np.asarray(points[-2]) if len(points)>1 else v

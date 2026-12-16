@@ -36,7 +36,10 @@ class PoseHistory:
         ts=np.array([s[0] for s in samples]);origin=ts[0];relative=ts-origin;query=times-origin
         if query.min()<relative[0]-1e-6 or query.max()>relative[-1]+1e-6:raise ValueError('POSE_COVERAGE')
         query=np.clip(query,relative[0],relative[-1]);right=np.clip(np.searchsorted(relative,query,side='right'),1,len(ts)-1)
-        if np.any(relative[right]-relative[right-1]>self.max_gap):raise ValueError('POSE_GAP')
+        # An exactly observed endpoint does not require interpolation across
+        # its neighbour's gap. Interior queries still reject the same bound.
+        interior=(query-relative[right-1]>1e-6)&(relative[right]-query>1e-6)
+        if np.any((relative[right]-relative[right-1]>self.max_gap)&interior):raise ValueError('POSE_GAP')
         positions=np.array([s[1] for s in samples]);quats=np.array([s[2] for s in samples])
         left=right-1
         alpha=(query-relative[left])/(relative[right]-relative[left])

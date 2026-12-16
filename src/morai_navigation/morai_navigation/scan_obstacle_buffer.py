@@ -8,15 +8,29 @@ from rclpy.time import Time
 from tf2_ros import Buffer
 from scipy.spatial.transform import Rotation
 from .lattice_core import observed_footprint
+from .scan_motion import ScanMotion
 from morai_common.occupancy import stamp_seconds
+
+
+def toll_zone():
+    try:
+        from morai_common.toll_zone import shared_zone
+        return shared_zone()
+    except Exception:
+        return None
+
+
+from morai_common.toll_zone import TOLL_BOOTH_PADDING_M
 
 
 class ScanObstacleBuffer:
     def __init__(self,frame='mgeo_local',base='base_link',cache_geometry=False):
         self.cache_geometry=bool(cache_geometry)
+        self.motion = ScanMotion()
         self.frame=frame;self.base=base;self.buffer=Buffer(cache_time=Duration(seconds=3.));self.last=None;self.gaps=[];self.decoded_key=None;self.decoded_objects=None;self.cache_hits=0;self.cache_misses=0
 
     def clear(self):
+        self.motion.clear()
         self.buffer.clear();self.last=None;self.gaps=[];self.decoded_key=None;self.decoded_objects=None
 
     def add_pose(self,msg):
@@ -38,7 +52,7 @@ class ScanObstacleBuffer:
         t=stamp_seconds(msg.header.stamp)
         if not msg.valid:raise ValueError('Raw obstacle input invalid: '+msg.status)
         if msg.header.frame_id!=self.base:raise ValueError('Raw obstacle frame mismatch')
-        if not 0<=now-t<=max_age:raise ValueError('Raw obstacle input stale')
+        if t<=0 or now<t or (max_age is not None and now-t>max_age):raise ValueError('Raw obstacle input stale')
         if len(msg.objects)>100:raise ValueError('Raw obstacle overload')
         if any(a<t<b for a,b in self.gaps):raise ValueError('Pose telemetry gap at scan time')
         tf=self.buffer.lookup_transform(self.frame,self.base,Time.from_msg(msg.header.stamp));q=tf.transform.rotation;p=tf.transform.translation
@@ -69,8 +83,17 @@ class ScanObstacleBuffer:
             if not np.isfinite(points).all():raise ValueError('Nonfinite raw obstacle support')
             world=rotation.apply(points)+[p.x,p.y,p.z]
             ob=observed_footprint(world,rotation.apply(orientation.apply([1.,0.,0.])))
+            padding=.35 if min(s.x,s.y)<.35 or s.z<.5 else .15
+            zone=toll_zone()
+            if zone is not None:
+                cx,cy=np.asarray(world)[:,:2].mean(axis=0)
+                if zone.booth(float(cx),float(cy)):
+                    # occupied_polygon later adds max(0,.15-min(size)/2) for thin
+                    # footprints; keep the total booth inflation at the approved value.
+                    thin=max(0.,.15-float(np.min(np.asarray(ob['size'],float)[:2]))/2)
+                    padding=max(0.,TOLL_BOOTH_PADDING_M-thin)
             ob.update(id=int(item.id),source_id=int(item.id),velocity=np.zeros(2),velocity_uncertainty=0.,
-                      extra_padding=.35 if min(s.x,s.y)<.35 or s.z<.5 else .15,partial=s.z<.5)
+                      extra_padding=padding,partial=s.z<.5)
             objects.append(ob)
         if self.cache_geometry:
             self.decoded_key=key;self.decoded_objects=deepcopy(objects)

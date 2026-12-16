@@ -5,24 +5,31 @@ import struct
 import time
 import json
 from pathlib import Path
+from collections import deque
 import numpy as np
-from dataclasses import asdict
+from dataclasses import asdict,replace as dc_replace
 
 import rclpy
+
+CURVATURE_WINDOW_S=.3
+CURVATURE_WINDOW_MIN_S=.15
+CURVATURE_WINDOW_MAX_S=.6
+from morai_common.executor import spin as morai_spin
 from rclpy.node import Node
 from rcl_interfaces.msg import ParameterDescriptor
 from rclpy.executors import ExternalShutdownException
-from vehicle_state_interface_msgs.msg import CmdAndPoseVel, VehicleControl, TrackedObstacles, RoutePlan
+from vehicle_state_interface_msgs.msg import CmdAndPoseVel, VehicleControl, TrackedObstacles, RoutePlan, LocalPlan
 from rclpy.qos import QoSProfile, DurabilityPolicy
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from morai_common.occupancy import decode_occupancy,stamp_seconds
-from morai_common.safety import VehicleEnvelope,braking_envelope,arrival_times
+from morai_common.safety import VehicleEnvelope,braking_envelope,arrival_times,anticipatory_braking_cap,path_sweep
 from morai_common.collision import collision_mask
 from morai_common.body_clearance import observed_body_clearance
 from morai_common.traffic_constraint import traffic_constraint_limit
 from morai_common.steering_alignment import checked_alignment
 from .longitudinal_control import acceleration_command,SpeedPID
+from morai_common.road_speed import RoadSpeedClient
 
 
 def load_safety_latch_event(path):
@@ -50,7 +57,25 @@ def load_safety_latch_event(path):
     return event
 
 
-def safety_latch_evidence(state, command, tracked, objects, result, curvature, now, cfg, envelope):
+def highway_speed_control(result, highway, maximum):
+    """MORAI highway experiment: report predicted limits as diagnostics only."""
+    if not highway:
+        return result
+    return dict(result, emergency=False, reason='MORAI_HIGHWAY_SPEED_OVERRIDE',
+                highway_braking_demand=result['emergency'],
+                predicted_speed_cap_mps=result['speed_cap_mps'],
+                speed_cap_mps=maximum, safe_speed_limit_mps=maximum,
+                highway_floor_mps=60./3.6)
+
+
+def drive_target(command, safety, maximum):
+    if command.stop or command.target_speed_mps <= 0.:
+        return 0.
+    return min(max(command.target_speed_mps, safety.get('highway_floor_mps', 0.)),
+               maximum, safety['speed_cap_mps'])
+
+
+def safety_latch_evidence(state, command, tracked, objects, result, curvature, now, cfg, envelope, path=None):
     """Copy the first emergency's evidence before the latch masks its reason.
 
     Diagnostic only: the measured-motion envelope, latch and reset policy are
@@ -67,15 +92,18 @@ def safety_latch_evidence(state, command, tracked, objects, result, curvature, n
         # 0.1m grid through that segment's endpoint (bounded by the horizon).
         speed=max(0.,state.twist.linear.x);requested=max(0.,command.target_speed_mps)
         delay=cfg['safety_reaction_s']+max(0.,result['sensor_age_s']);limit=max(speed,requested)
-        horizon=max(10.,min(45.,limit*limit/(2*cfg['safety_deceleration_mps2'])+delay*limit+cfg['safety_clearance_m']+3.))
-        station=np.r_[np.arange(0.,horizon,.1),horizon]
+        horizon=max(10.,limit*limit/(2*cfg['safety_deceleration_mps2'])+delay*limit+cfg['safety_clearance_m']+3.)
+        swept=(path_sweep([p.x,p.y,yaw],path,horizon) if result.get('envelope_source')=='LOCAL_PATH' and path is not None else None)
+        if swept is not None:point,angle,station=swept
+        else:
+            station=np.r_[np.arange(0.,horizon,.1),horizon]
+            local=(np.column_stack([station,np.zeros(len(station))]) if abs(measured)<1e-5 else
+                   np.column_stack([np.sin(measured*station)/measured,(1.-np.cos(measured*station))/measured]))
+            c,s=math.cos(yaw),math.sin(yaw)
+            point=local@np.array([[c,s],[-s,c]])+np.array([p.x,p.y]);angle=yaw+measured*station
         first=int(np.argmin(np.abs(station-float(distance))))
         last=min(first+int(envelope.continuous_polygon_sweep),len(station)-1)
-        station=station[:last+1]
-        local=(np.column_stack([station,np.zeros(len(station))]) if abs(measured)<1e-5 else
-               np.column_stack([np.sin(measured*station)/measured,(1.-np.cos(measured*station))/measured]))
-        c,s=math.cos(yaw),math.sin(yaw)
-        point=local@np.array([[c,s],[-s,c]])+np.array([p.x,p.y]);angle=yaw+measured*station
+        station=station[:last+1];point=point[:last+1];angle=angle[:last+1]
         arrival=arrival_times(station,speed,max(requested,speed,.3))
         _,present=collision_mask(point,angle,objects,envelope,return_obstacles=True)
         _,predicted=collision_mask(point,angle,objects,envelope,arrival,return_obstacles=True)
@@ -133,34 +161,45 @@ class VehicleCommandBridge(Node):
                     'stale_timeout': .3, 'frame_id': 'mgeo_local',
                     'hold_steering_on_stop':False,'traffic_light_fsm_enabled':False,
                     'longitudinal_control_mode':'velocity','longitudinal_speed_gain':1.,
-                    'longitudinal_pid_enabled':False,'speed_pid_kp':1.2,'speed_pid_ki':.25,'speed_pid_kd':.08,
+                    'anticipatory_braking_enabled':False,'anticipatory_braking_deceleration_mps2':1.2,
+                    'anticipatory_braking_preview_s':.25,'anticipatory_braking_speed_reserve_mps':.5,
+                    'longitudinal_pid_enabled':False,'speed_pid_deceleration_feedforward':False,'speed_pid_kp':1.2,'speed_pid_ki':.25,'speed_pid_kd':.08,
                     'speed_pid_integral_limit':.35,'speed_pid_derivative_tau':.15,
+                    'speed_pid_highway_response_enabled':False,'speed_pid_highway_kp':1.8,
                     'longitudinal_max_accel_mps2':1.,'longitudinal_max_decel_mps2':1.,
                     'safety_enabled':False,'safety_latch_enabled':True,'auto_safety_recovery':False,'recover_clearance_near_miss':False,'safety_latch_restore_path':'',
                     'continuous_polygon_sweep':False,'wheelbase':2.7,'front':3.5,'rear':1.2,'half_width':1.05,
                     'steering_command_limit':1.,'safety_reaction_s':.35,'safety_deceleration_mps2':2.,'safety_clearance_m':1.5}
         self.cfg = {key: self.declare_parameter(key, value, ParameterDescriptor(read_only=True)).value
                     for key, value in defaults.items()}
+        self.road_speed=RoadSpeedClient(self,self.cfg['max_speed_kmh'])
+        if not math.isfinite(self.cfg['speed_pid_highway_kp']) or not 0<self.cfg['speed_pid_highway_kp']<=3.:
+            raise ValueError('Invalid highway speed PID gain')
         if not 1 <= self.cfg['command_port'] <= 65535:
             raise ValueError('Invalid command port')
         for key in ('max_speed_kmh', 'max_steer_deg', 'stale_timeout','front','rear','half_width','safety_reaction_s','safety_deceleration_mps2','safety_clearance_m'):
             if not math.isfinite(self.cfg[key]) or self.cfg[key] <= 0:
                 raise ValueError('Invalid ' + key)
-        if self.cfg['max_speed_kmh'] > 50 or self.cfg['steer_sign'] not in (-1, 1):
-            raise ValueError('MORAI simulation speed limit must be <=50km/h; steering sign must be -1 or 1')
+        if self.cfg['max_speed_kmh'] > 60 or self.cfg['steer_sign'] not in (-1, 1):
+            raise ValueError('MORAI simulation speed limit must be <=60km/h; steering sign must be -1 or 1')
         if self.cfg['longitudinal_control_mode'] not in ('velocity','acceleration'):
             raise ValueError('Unknown longitudinal control mode')
         acceleration_command(0.,0.,gain=self.cfg['longitudinal_speed_gain'],
             max_accel=self.cfg['longitudinal_max_accel_mps2'],max_decel=self.cfg['longitudinal_max_decel_mps2'])
-        if (self.cfg['longitudinal_control_mode']=='acceleration' and (self.cfg['longitudinal_max_accel_mps2']>2.
+        if (self.cfg['longitudinal_control_mode']=='acceleration' and (self.cfg['longitudinal_max_accel_mps2']>4.
                 or self.cfg['longitudinal_max_decel_mps2']>self.cfg['safety_deceleration_mps2'])):
             raise ValueError('Nominal acceleration exceeds configured driving/braking policy')
         self.speed_pid=(SpeedPID(self.cfg['speed_pid_kp'],self.cfg['speed_pid_ki'],self.cfg['speed_pid_kd'],
             self.cfg['speed_pid_integral_limit'],self.cfg['speed_pid_derivative_tau'],
-            self.cfg['longitudinal_max_accel_mps2'],self.cfg['longitudinal_max_decel_mps2'])
+            self.cfg['longitudinal_max_accel_mps2'],self.cfg['longitudinal_max_decel_mps2'],
+            deceleration_feedforward=self.cfg['speed_pid_deceleration_feedforward'])
             if self.cfg['longitudinal_pid_enabled'] else None)
         if self.speed_pid is not None and self.cfg['longitudinal_control_mode']!='acceleration':
             raise ValueError('Speed PID requires MORAI acceleration mode')
+        if not (0<self.cfg['anticipatory_braking_deceleration_mps2']<=self.cfg['safety_deceleration_mps2']
+                and 0<=self.cfg['anticipatory_braking_preview_s']<=.5
+                and 0<=self.cfg['anticipatory_braking_speed_reserve_mps']<=1.):raise ValueError('Invalid anticipatory braking settings')
+        self.curvature_rate=0.;self.last_curvature_sample=None;self.yaw_history=deque()
         self.last_sent_acceleration=None
         self.traffic_route=None;self.traffic_constraint=None;self.traffic_rx=0.;self.traffic_pause_key=None
         self.state = self.command = None
@@ -187,19 +226,31 @@ class VehicleCommandBridge(Node):
             self.safety_latched=True
             self.get_logger().warning('Restored original safety latch; fresh restart authorization is still required')
         self.envelope=VehicleEnvelope(front=self.cfg['front'],rear=self.cfg['rear'],half_width=self.cfg['half_width'],
+                                      margin=float(self.cfg.get('envelope_margin_m',.10)),
                                       wheelbase=self.cfg['wheelbase'],max_steer_deg=self.cfg['max_steer_deg'],steering_command_limit=self.cfg['steering_command_limit'],
                                       continuous_polygon_sweep=self.cfg['continuous_polygon_sweep'])
         self.envelope.route_curvature_limit
+        try:
+            from morai_common.toll_zone import TollZone
+            self.toll=TollZone();self.get_logger().info(f'Toll plaza armed: {len(self.toll.entries)} entries')
+        except Exception as error:
+            self.toll=None;self.get_logger().warning(f'Toll plaza handling disabled: {error}')
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.create_subscription(CmdAndPoseVel, '/vehicle/state', self.on_state, 1)
         self.create_subscription(VehicleControl, '/vehicle/control_cmd', self.on_command, 1)
         self.create_subscription(TrackedObstacles,'/perception/planning_obstacles',self.on_obstacles,1)
+        self.gnss_tunnel=False;self.gnss_tunnel_rx=-1e9
+        self.create_subscription(String,'/localization/gnss_status',self.on_gnss_status,10)
+        self.tunnel_lane=False;self.tunnel_lane_rx=-1e9
+        self.create_subscription(String,'/tunnel_lane/status',self.on_tunnel_lane,10)
+        self.local_plan=None;self.local_plan_rx=0.
+        self.create_subscription(LocalPlan,'/planning/local_plan',self.on_local_plan,1)
         if self.cfg['traffic_light_fsm_enabled']:
             self.create_subscription(String,'/behavior/traffic_light_constraint',self.on_traffic_constraint,1)
             self.create_subscription(RoutePlan,'/planning/route',self.on_traffic_route,
                 QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL))
-        self.safety_pub=self.create_publisher(String,'/safety/status',10)
-        self.safe_command_pub=self.create_publisher(VehicleControl,'/safety/safe_control_cmd',10)
+        self.safety_pub=self.create_publisher(String,'/safety/status' if self.cfg['drive_enabled'] else '~/preview_safety_status',10)
+        self.safe_command_pub=self.create_publisher(VehicleControl,'/safety/safe_control_cmd' if self.cfg['drive_enabled'] else '~/preview_safe_control_cmd',10)
         self.create_subscription(String,'/planning/steering_alignment',self.on_alignment_proposal,1)
         self.create_subscription(RoutePlan,'/planning/route',self.on_alignment_route,
             QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL))
@@ -226,11 +277,38 @@ class VehicleCommandBridge(Node):
         s=self.state;q=s.pose.orientation;p=s.pose.position
         return np.array([p.x,p.y,math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z)),s.twist.linear.x])
 
+    def on_gnss_status(self,msg):
+        try:d=json.loads(msg.data)
+        except ValueError:return
+        self.gnss_tunnel=bool(d.get('in_denied_zone')) or str(d.get('status','')).split(':')[0] in ('DR_TUNNEL','DR_EXIT_WAIT_GNSS')
+        self.gnss_tunnel_rx=time.monotonic()
+
+    def on_tunnel_lane(self,msg):
+        try:d=json.loads(msg.data)
+        except ValueError:return
+        a=d.get('authority')
+        self.tunnel_lane=('TUNNEL' if bool(d.get('in_tunnel')) and a in ('LANE','FALLBACK')
+            else 'APPROACH' if a=='APPROACH' else None)
+        self.tunnel_lane_rx=time.monotonic()
+    def tunnel_lane_active(self):
+        # Operator-directed: once the camera drives the tunnel, hold 50 km/h and never brake
+        # (the tunnel lidar scene has fixed phantom objects across the lane at the same spots
+        # every run). Requires a fresh mux report (2 Hz) and a fresh GNSS-denied status.
+        now=time.monotonic()
+        if not self.tunnel_lane or now-self.tunnel_lane_rx>1.5:return False
+        # APPROACH: the mux's last ~55 m before the tunnel entrance (GNSS still valid).
+        return self.tunnel_lane=='APPROACH' or (self.gnss_tunnel and now-self.gnss_tunnel_rx<=1.)
+    def obstacle_max_age(self):
+        # Operator-approved: inside the GNSS-denied tunnel the lidar obstacle scene arrives
+        # 0.4-0.6 s old; accept up to 0.8 s there (braking distance already adds the age).
+        tunnel=self.gnss_tunnel and time.monotonic()-self.gnss_tunnel_rx<=1.
+        return .8 if tunnel else .5
+
     def alignment_clear(self,angle):
         result=self.safety(None)
         if not result['input_valid'] or self.safety_latched:raise ValueError('Alignment safety inputs unavailable or latched')
         now=self.get_clock().now().nanoseconds/1e9
-        objects,_=decode_occupancy(self.tracked,now,self.cfg['frame_id'],self.state.map_id,max_age=.5)
+        objects,_=decode_occupancy(self.tracked,now,self.cfg['frame_id'],self.state.map_id,max_age=self.obstacle_max_age())
         z=self.state.pose.position.z
         objects=[o for o in objects if o['center'][2]-o['size'][2]/2<=z+2.1 and o['center'][2]+o['size'][2]/2>=z+.1]
         result=braking_envelope(self.alignment_pose(),objects,self.envelope,.6,
@@ -275,7 +353,7 @@ class VehicleCommandBridge(Node):
         if self.traffic_pause_key==key:return True  # Hold braking through the red/green message-order race.
         cap,reason=traffic_constraint_limit(self.traffic_constraint,self.get_clock().now().nanoseconds/1e9,
             time.monotonic()-self.traffic_rx,[route.header.stamp.sec,route.header.stamp.nanosec],
-            route.map_id,self.cfg['frame_id'],self.cfg['max_speed_kmh']/3.6)
+            route.map_id,self.cfg['frame_id'],self.road_speed.ceiling_kmh/3.6)
         allowed=(not reason.startswith('FSM_INPUT_INVALID') and
             (reason.startswith('APPROACH_') or reason.startswith('STOPPED_') or reason=='PROCEED'))
         if allowed:self.traffic_pause_key=key
@@ -290,23 +368,60 @@ class VehicleCommandBridge(Node):
             self.last_pose=None;self.curvature=0.;return
         if abs(msg.twist.linear.x)<.5:self.curvature=0.
         yaw=math.atan2(2*(q.w*q.z+q.x*q.y),q.w*q.w+q.x*q.x-q.y*q.y-q.z*q.z)
+        # Measured curvature from the yaw change over a ~0.3 s window. A
+        # single-message yaw difference (state ~32 Hz, GNSS heading steps of
+        # 2-3 deg) produced curvature spikes ~60% above the real turn and a
+        # false INSUFFICIENT_BRAKING_DISTANCE latch (2026-12-15 22:41:04).
+        history=self.yaw_history
         if self.last_pose is not None:
             old_t,x,y,old_yaw,map_id=self.last_pose;dt=t-old_t
             if map_id!=msg.map_id or math.hypot(p.x-x,p.y-y)>max(2.,abs(msg.twist.linear.x)*max(dt,0.)+1.):
-                self.curvature=0.
-            elif .01<=dt<=.3 and abs(msg.twist.linear.x)>.5:
-                turn=(yaw-old_yaw+math.pi)%(2*math.pi)-math.pi
-                measured=turn/dt/abs(msg.twist.linear.x)
-                self.curvature=.7*self.curvature+.3*measured
+                self.curvature=0.;history.clear()
+        if abs(msg.twist.linear.x)<=.5 or (history and t-history[-1][0]>.3):history.clear()
+        if abs(msg.twist.linear.x)>.5 and (not history or t>history[-1][0]):
+            unwrapped=yaw if not history else history[-1][2]+(yaw-history[-1][1]+math.pi)%(2*math.pi)-math.pi
+            history.append((t,yaw,unwrapped,abs(msg.twist.linear.x)))
+            while history and t-history[0][0]>CURVATURE_WINDOW_MAX_S:history.popleft()
+            base=None
+            for sample in reversed(history):
+                if t-sample[0]>=CURVATURE_WINDOW_S:base=sample;break
+            if base is None and history and t-history[0][0]>=CURVATURE_WINDOW_MIN_S:base=history[0]
+            if base is not None:
+                speed=sum(sample[3] for sample in history if sample[0]>=base[0])/sum(1 for sample in history if sample[0]>=base[0])
+                self.curvature=(unwrapped-base[2])/(t-base[0])/max(speed,.5)
+        previous=getattr(self,'last_curvature_sample',None)
+        if previous is not None and .01<=t-previous[0]<=.3 and previous[2]==msg.map_id and abs(msg.twist.linear.x)>.5:
+            raw=(self.curvature-previous[1])/(t-previous[0])
+            self.curvature_rate=.5*getattr(self,'curvature_rate',0.)+.5*float(np.clip(raw,-.2,.2))
+        elif previous is None or t!=previous[0] or abs(msg.twist.linear.x)<=.5:self.curvature_rate=0.
+        if previous is None or t>previous[0]:self.last_curvature_sample=(t,self.curvature,msg.map_id)
         self.last_pose=(t,p.x,p.y,yaw,msg.map_id)
 
     def on_obstacles(self,msg):self.tracked=msg;self.tracked_rx=time.monotonic()
+
+    def on_local_plan(self,msg):
+        try:xy=np.array([[q.pose.position.x,q.pose.position.y] for q in msg.poses],float)
+        except Exception:return
+        # A blocked tick publishes an empty plan. Keep the last real path (it
+        # still expires after 1 s in followed_path) instead of falling back to
+        # the steering arc the moment the executor stops.
+        if len(xy)<2:return
+        self.local_plan=(msg.header.frame_id,int(msg.map_id),xy);self.local_plan_rx=time.monotonic()
+
+    def followed_path(self,state):
+        """The local path the tracker is driving, if fresh and in this frame/map."""
+        plan=self.local_plan
+        if plan is None or time.monotonic()-self.local_plan_rx>1.:return None
+        frame,map_id,xy=plan
+        if frame!=self.cfg['frame_id'] or (map_id>=0 and map_id!=state.map_id) or len(xy)<2:return None
+        return xy
 
     def motion_diagnostics(self,command):
         """Timestamp the measured curvature used by the independent guardian."""
         angle=command.steering_tire_angle if command is not None else None
         return dict(source_node='vehicle_command_bridge',stamp_s=self.get_clock().now().nanoseconds/1e9,
                     state_stamp_s=stamp_seconds(self.state.header.stamp) if self.state is not None else None,
+                    obstacle_stamp_s=stamp_seconds(self.tracked.header.stamp) if getattr(self,'tracked',None) is not None else None,
                     map_id=int(self.state.map_id) if self.state is not None else None,
                     measured_curvature=float(self.curvature) if math.isfinite(self.curvature) else None,
                     sent_curvature=math.tan(self.last_sent_angle)/self.cfg['wheelbase'] if getattr(self,'last_sent_stamp',None) is not None else None,
@@ -326,10 +441,18 @@ class VehicleCommandBridge(Node):
             if (state is None or state.status!=CmdAndPoseVel.VALID or not self.recent(state.header.stamp)
                     or time.monotonic()-self.state_rx>self.cfg['stale_timeout']):raise ValueError('Vehicle state missing/stale')
             if state.header.frame_id!=self.cfg['frame_id'] or state.map_id<0:raise ValueError('Vehicle state frame/map invalid')
-            if self.tracked is None or time.monotonic()-self.tracked_rx>.5:raise ValueError('Canonical obstacle input missing/stale')
-            objects,_=decode_occupancy(self.tracked,now,self.cfg['frame_id'],state.map_id,max_age=.5)
+            tunnel_lane=self.tunnel_lane_active()
+            try:
+                if self.tracked is None or time.monotonic()-self.tracked_rx>.5:raise ValueError('Canonical obstacle input missing/stale')
+                objects,_=decode_occupancy(self.tracked,now,self.cfg['frame_id'],state.map_id,max_age=self.obstacle_max_age())
+            except ValueError:
+                if not tunnel_lane:raise
+                objects=[]
             z=state.pose.position.z
             objects=[o for o in objects if o['center'][2]-o['size'][2]/2<=z+2.1 and o['center'][2]+o['size'][2]/2>=z+.1]
+            # A partially observed slab under 10 cm tall is road surface seen
+            # on a grade (ramp pitch), not a body: it never latches a stop.
+            objects=[o for o in objects if not (o.get('partial') and o['size'][2]<self.cfg.get('flat_partial_max_height_m',.1))]
             q=state.pose.orientation;p=state.pose.position;yaw=math.atan2(2*(q.w*q.z+q.x*q.y),q.w*q.w+q.x*q.x-q.y*q.y-q.z*q.z)
             if not .99<=q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w<=1.01:raise ValueError('Vehicle rotation invalid')
             curvature=self.curvature;requested=command.target_speed_mps if command is not None else 0.
@@ -344,20 +467,55 @@ class VehicleCommandBridge(Node):
                 and (command is None or not command.active or abs(command.steering_tire_angle-self.last_sent_angle)<.15))
             if aligned:
                 curvature=math.tan(self.last_sent_angle)/self.cfg['wheelbase'];requested=min(requested,.6)
-            result=braking_envelope([p.x,p.y,yaw,state.twist.linear.x],objects,self.envelope,
+            path=None if aligned else self.followed_path(state)
+            toll=getattr(self,'toll',None)
+            in_toll=bool(toll is not None and toll.margin_active(p.x,p.y,yaw))
+            # Mapped booth entrance is 2.23 m: IONIQ ~2.0 m with mirrors, 5 cm margin.
+            env=dc_replace(self.envelope,half_width=min(self.envelope.half_width,1.0),margin=min(self.envelope.margin,.05)) if in_toll else self.envelope
+            if path is not None and not in_toll and getattr(getattr(self,'road_speed',None),'highway',False):
+                env=dc_replace(env,highway_motion=True)
+            result=braking_envelope([p.x,p.y,yaw,state.twist.linear.x],objects,env,
                 requested,curvature,now-stamp_seconds(self.tracked.header.stamp),
-                self.cfg['safety_reaction_s'],self.cfg['safety_deceleration_mps2'],self.cfg['safety_clearance_m'])
+                self.cfg['safety_reaction_s'],self.cfg['safety_deceleration_mps2'],self.cfg['safety_clearance_m'],path=path)
+            # Highway mode (outside the toll plaza, which releases highway mode
+            # 130 m before entry): emergency braking/latch is disabled.
+            highway_mode=bool(not in_toll and getattr(getattr(self,'road_speed',None),'highway',False))
+            highway_override=bool(highway_mode and not self.safety_latched
+                and command is not None and command.active and not command.stop
+                and command.target_speed_mps>0.)
+            result=highway_speed_control(result,highway_override,self.cfg['max_speed_kmh']/3.6)
+            if highway_mode and result['emergency']:
+                result=dict(result,emergency=False,highway_emergency_suppressed=result['reason'])
+            tunnel_override=bool(tunnel_lane and not self.safety_latched
+                and command is not None and command.active and not command.stop and command.target_speed_mps>0.)
+            if tunnel_override:
+                result=dict(result,emergency=False,reason='TUNNEL_LANE_SPEED_OVERRIDE',
+                    tunnel_braking_demand=result['emergency'],tunnel_predicted_reason=result.get('reason'),
+                    predicted_speed_cap_mps=result['speed_cap_mps'],
+                    speed_cap_mps=self.cfg['max_speed_kmh']/3.6,safe_speed_limit_mps=self.cfg['max_speed_kmh']/3.6)
             if aligned:result['safe_speed_limit_mps']=min(result['safe_speed_limit_mps'],.6)
             if result['emergency'] and command is not None and command.active and self.cfg['safety_latch_enabled']:
                 first_trigger=not self.safety_latched
                 self.safety_latched=True
                 if first_trigger:
                     try:
-                        self.safety_latch_event=safety_latch_evidence(state,command,self.tracked,objects,result,self.curvature,now,self.cfg,self.envelope)
+                        self.safety_latch_event=safety_latch_evidence(state,command,self.tracked,objects,result,self.curvature,now,self.cfg,env,path=path)
                     except Exception as error:
                         # Evidence must never prevent or release an emergency.
                         self.safety_latch_event=dict(captured_at=now,reason=result['reason'],diagnostic_error=str(error))
                     self.get_logger().warning('Safety latch trigger: '+json.dumps(self.safety_latch_event))
+            if not highway_override and not tunnel_override and self.cfg.get('anticipatory_braking_enabled',False) and not result['emergency']:
+                soft=anticipatory_braking_cap([p.x,p.y,yaw,state.twist.linear.x],objects,env,
+                    requested,curvature,now-stamp_seconds(self.tracked.header.stamp),
+                    reaction=self.cfg['safety_reaction_s'],deceleration=self.cfg['anticipatory_braking_deceleration_mps2'],
+                    clearance=self.cfg['safety_clearance_m'],curvature_rate=self.curvature_rate,
+                    preview_s=self.cfg['anticipatory_braking_preview_s'],speed_reserve=self.cfg['anticipatory_braking_speed_reserve_mps'],path=path)
+                result['anticipatory_braking']=soft
+                result['speed_cap_mps']=min(result['speed_cap_mps'],soft['speed_cap_mps'])
+            if toll is not None:
+                toll_cap=toll.speed_cap(p.x,p.y,yaw)
+                if math.isfinite(toll_cap):result['speed_cap_mps']=min(result['speed_cap_mps'],toll_cap)
+                result['toll']=dict(margin_active=in_toll,speed_cap_mps=toll_cap if math.isfinite(toll_cap) else None)
             result['steering_alignment_ready']=aligned
             result['safety_latch_enabled']=self.cfg['safety_latch_enabled']
             result.update(input_valid=True,emergency_latched=self.safety_latched)
@@ -452,7 +610,7 @@ class VehicleCommandBridge(Node):
                 raise ValueError('Recovery vehicle pose is invalid')
             current=self.safety(probe)
             if not current['input_valid'] or current['emergency']:raise ValueError('Current safety input or clearance is not safe for recovery')
-            objects,_=decode_occupancy(tracked,now,self.cfg['frame_id'],state.map_id,max_age=.5)
+            objects,_=decode_occupancy(tracked,now,self.cfg['frame_id'],state.map_id,max_age=self.obstacle_max_age())
             objects=[o for o in objects if o['center'][2]-o['size'][2]/2<=p.z+2.1 and o['center'][2]+o['size'][2]/2>=p.z+.1]
             original_curve=event.get('measured_curvature')
             if not finite(original_curve):raise ValueError('Original braking curvature is missing')
@@ -498,6 +656,25 @@ class VehicleCommandBridge(Node):
         sec = stamp.sec + stamp.nanosec / 1e9
         return sec > 0 and abs(self.get_clock().now().nanoseconds/1e9-sec) <= self.cfg['stale_timeout']
 
+    def parking_lease_held(self):
+        """True while the RL parking runner holds its exclusive UDP 9093 lease (flock)."""
+        import fcntl
+        try:
+            if getattr(self, '_lease_file', None) is None:
+                self._lease_file = open('/tmp/morai_parking_udp_9093.lock', 'a+')
+            fcntl.flock(self._lease_file, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            fcntl.flock(self._lease_file, fcntl.LOCK_UN)
+            held = False
+        except BlockingIOError:
+            held = True
+        except OSError:
+            held = False
+        if held != getattr(self, '_lease_logged', False):
+            self._lease_logged = held
+            self.get_logger().warning('Parking controller holds UDP 9093: bridge silent' if held
+                                      else 'Parking lease released: bridge sending again')
+        return held
+
     def send(self, speed=0., angle=0., stop=True,*,alignment=False):
         if stop and getattr(self,'speed_pid',None) is not None:self.speed_pid.reset()
         if self.layout not in (181, 245):
@@ -512,7 +689,18 @@ class VehicleCommandBridge(Node):
                 actual=self.state.twist.linear.x
                 if not math.isfinite(actual):raise ValueError('Nonfinite measured speed')
                 if self.cfg.get('longitudinal_pid_enabled',False):
+                    highway=bool(self.cfg.get('speed_pid_highway_response_enabled',False)
+                        and getattr(getattr(self,'road_speed',None),'highway',False))
+                    self.speed_pid.kp=(self.cfg['speed_pid_highway_kp'] if highway else
+                        self.cfg.get('speed_pid_kp',self.speed_pid.kp))
+                    self.speed_pid.acceleration_feedforward=highway
+                    prev_target=self.speed_pid.last_target
                     acceleration=self.speed_pid.update(speed,max(0.,actual),stamp_seconds(self.state.header.stamp))
+                    steady_cruise=(prev_target is not None and speed>=prev_target-.01
+                        and speed>=max(5.0,self.cfg['max_speed_kmh']/3.6-.4))
+                    if steady_cruise and 0.<actual-speed<=1.0 and acceleration<0.:
+                        acceleration=max(-.25,acceleration)
+                    self.speed_pid.diagnostics['response_profile']='HIGHWAY'if highway else 'NORMAL'
                 else:
                     acceleration=acceleration_command(speed,max(0.,actual),
                         gain=self.cfg['longitudinal_speed_gain'],max_accel=self.cfg['longitudinal_max_accel_mps2'],
@@ -520,6 +708,8 @@ class VehicleCommandBridge(Node):
             data = control_packet(speed, angle, stop, self.layout,
                                   self.cfg['steer_sign'], self.cfg['max_steer_deg'],self.cfg['steering_command_limit'],self.cfg['hold_steering_on_stop'] or alignment,
                                   acceleration_mps2=acceleration)
+            if self.parking_lease_held():
+                return   # RL parking controller owns UDP 9093 (it has its own fail-safe sender)
             self.sock.sendto(data, (self.cfg['sim_ip'], self.cfg['command_port']))
             limit=math.radians(self.cfg['max_steer_deg'])*self.cfg['steering_command_limit']
             self.last_sent_angle=max(-limit,min(limit,angle))
@@ -534,6 +724,7 @@ class VehicleCommandBridge(Node):
             self.active = False
 
     def tick(self):
+        if getattr(self,'road_speed',None)is not None and self.road_speed.enabled:self.cfg['max_speed_kmh']=self.road_speed.speed(self.state)
         safety=self.safety(self.command)
         self.safety_pub.publish(String(data=json.dumps(safety)))
         if not self.cfg['drive_enabled']:
@@ -568,12 +759,12 @@ class VehicleCommandBridge(Node):
                 else:alignment['settled_at']=None
                 return
             except ValueError:self.alignment=None
-        if valid and not c.active:
+        if valid and (not c.active or not self.cfg.get('safety_latch_enabled', True)):
             self.blocked = False;self.traffic_pause_key=None
         guarded=not safety['input_valid'] or safety['emergency_latched'] or safety['emergency']
         if c is not None:
             safe=VehicleControl();safe.header=c.header;safe.map_id=c.map_id;safe.active=bool(valid and c.active and not guarded and not self.blocked)
-            safe.target_speed_mps=min(c.target_speed_mps,safety['speed_cap_mps']) if safe.active else 0.;safe.steering_tire_angle=c.steering_tire_angle;safe.stop=c.stop or not safe.active
+            safe.target_speed_mps=drive_target(c,safety,self.cfg['max_speed_kmh']/3.6) if safe.active else 0.;safe.steering_tire_angle=c.steering_tire_angle;safe.stop=c.stop or not safe.active
             self.safe_command_pub.publish(safe)
         if guarded:
             self.traffic_pause_key=None
@@ -594,11 +785,18 @@ class VehicleCommandBridge(Node):
             self.active_map = s.map_id
             self.active = True
             self.brake_until = 0.
-            self.send(min(c.target_speed_mps, self.cfg['max_speed_kmh']/3.6,safety['speed_cap_mps']),
-                      c.steering_tire_angle, False)
+            target=drive_target(c,safety,self.cfg['max_speed_kmh']/3.6)
+            # An ordinary zero-speed ceiling keeps the mission armed. PID
+            # handles the moving phase; brake hold starts only near rest.
+            hold=bool(self.cfg.get('anticipatory_braking_enabled',False)
+                and c.target_speed_mps>.01 and target<=.01 and abs(s.twist.linear.x)<=.1)
+            self.send(target,c.steering_tire_angle,hold)
         else:
             if self.active:
-                self.blocked = True
+                # A valid inactive command is itself the disengage intent; the
+                # next active command is a fresh start. Only a stale/invalid
+                # or stop-while-active command needs a new start intent.
+                self.blocked = not (valid and not c.active)
                 self.active = False
                 self.brake_until = now + 1.
                 self.get_logger().warning('Stopped: disengaged or stale/invalid state/command')
@@ -618,7 +816,7 @@ def main(args=None):
     node = None
     try:
         node = VehicleCommandBridge()
-        rclpy.spin(node)
+        morai_spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:

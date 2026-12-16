@@ -1,0 +1,29 @@
+{
+  "tag": "reward_avg",
+  "window": 50,
+  "source": "/home/a/morai_ws/rear_parking/runs/parking_parallel_compact_ongoing",
+  "streams": {
+    "train": {
+      "real_episodes": 8,
+      "points": 8,
+      "first_step": 18125,
+      "last_step": 18429,
+      "last_reward_avg": 7.248774874999998,
+      "source_rewards_verified": true,
+      "last_50_verified": true,
+      "monotonic_steps": true,
+      "event_values_verified": true
+    },
+    "eval": {
+      "real_episodes": 24,
+      "points": 1,
+      "first_step": 18093,
+      "last_step": 18093,
+      "last_reward_avg": -14.029332631896514,
+      "source_rewards_verified": true,
+      "last_50_verified": true,
+      "monotonic_steps": true,
+      "event_values_verified": true
+    }
+  }
+}

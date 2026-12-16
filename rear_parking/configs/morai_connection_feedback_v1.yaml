@@ -1,0 +1,13 @@
+scene_config: rear_parking/reports/morai_commissioning_v1/candidate_connection.yaml
+rear_model: rear_parking/deployments/morai_rear_candidate_v1/policy
+start_contract: rear_parking/configs/front_tracking_v3/config.yaml
+plan: rear_parking/configs/front_tracking_v3/approach_plan.json
+bank: rear_parking/reports/hierarchy_v1/certificate_v3/bank.json
+handoff_grid: rear_parking/reports/morai_commissioning_v1/candidate_handoff_grid.json
+cases: rear_parking/configs/front_tracking_v3/validation.json
+reference_speed_mps: 0.15
+stopping_proxy_gain: 3.4
+reference_feedback:
+  stop_hold_s: 1.0
+  heading_gain: 1.2
+  cross_track_gain: 0.3

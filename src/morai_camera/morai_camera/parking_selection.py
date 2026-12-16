@@ -4,6 +4,20 @@ import cv2
 import numpy as np
 
 
+def visual_slot_occupancy(polygon,detections,image_shape):
+    """Image-only evidence, not a guarantee that an object-free bay is empty."""
+    p=np.asarray(polygon,np.float32);height,width=image_shape[:2]
+    if (p.shape!=(4,2) or not np.isfinite(p).all() or cv2.contourArea(p)<500 or
+            np.any(p[:,0]<2) or np.any(p[:,0]>=width-2) or np.any(p[:,1]<2) or np.any(p[:,1]>=height-2)):
+        return 'UNKNOWN'
+    area=max(1.,cv2.contourArea(p))
+    for x1,y1,x2,y2 in detections:
+        box=np.array([[x1,y1],[x2,y1],[x2,y2],[x1,y2]],np.float32)
+        overlap,_=cv2.intersectConvexConvex(cv2.convexHull(p),box)
+        if overlap/area>.08 or cv2.pointPolygonTest(p,((x1+x2)/2,y2),False)>=0:return 'OCCUPIED'
+    return 'VISUALLY_CLEAR'
+
+
 def polygon_overlap(a,b):
     try:
         a=cv2.convexHull(np.asarray(a,np.float32)).reshape(-1,2)

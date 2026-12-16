@@ -92,12 +92,12 @@ def test_probe_is_inactive_stop_and_preserves_actuator_memory(tracker):
     assert n.last_emitted_steer==before and not n.recovery_client.calls
 
 
-@pytest.mark.parametrize('fault',['disabled','manual_mode','moving','stale_feedback','invalid_feedback',
+@pytest.mark.parametrize('fault',['disabled','preview','moving','stale_feedback','invalid_feedback',
                                  'near_contact','bad_plan','different_map','old_scan','fault'])
 def test_invalid_or_unrequested_restart_never_requests_reset(tracker,fault):
     n=tracker;t=time.monotonic()
     if fault=='disabled':n.auto_safety_recovery=False
-    if fault=='manual_mode':n.auto_start=False
+    if fault=='preview':n.auto_start=False;n.started=False
     if fault=='moving':n.state.twist.linear.x=.2
     if fault=='stale_feedback':n.safety_rx=t-1.
     if fault=='invalid_feedback':n.safety_status['input_valid']=False
@@ -191,18 +191,19 @@ def test_malformed_original_event_cannot_prepare_restart(tracker,value):
 
 
 
-def test_explicit_start_can_queue_recovery_of_an_existing_latch(tracker):
+@pytest.mark.parametrize('automatic', [True, False])
+def test_explicit_start_can_queue_recovery_of_an_existing_latch(tracker, automatic):
+    tracker.auto_start=automatic
     n=tracker;n.cancel_recovery();n.started=False
     result=n.start(Trigger.Request(),Trigger.Response())
     assert result.success and n.started and n.recovery_armed and not n.active
     request_reset(n)
 
 
-@pytest.mark.parametrize('fault',['disabled','manual_mode','contact','moving','stale','blocked'])
+@pytest.mark.parametrize('fault',['disabled','contact','moving','stale','blocked'])
 def test_start_cannot_queue_ineligible_latch(tracker,fault):
     n=tracker;n.cancel_recovery();n.started=False
     if fault=='disabled':n.auto_safety_recovery=False
-    if fault=='manual_mode':n.auto_start=False
     if fault=='contact':n.safety_status['latch_trigger']['trigger']='CLEARANCE_ENVELOPE'
     if fault=='moving':n.state.twist.linear.x=.5
     if fault=='stale':n.safety_rx=time.monotonic()-1.
@@ -282,3 +283,29 @@ def test_explicit_new_start_can_arm_recovery_for_a_cleared_near_miss(tracker):
     assert result.success and n.recovery_armed and not n.active
     future=request_reset(n);approve(n,future);n.prepare_safety_recovery(time.monotonic())
     assert n.active and n.recovery_successes==1
+
+def test_waypoint_preview_and_manual_start_with_recovery(tracker):
+    n = tracker
+    n.auto_start = False
+    n.stop(Trigger.Request(), Trigger.Response())
+    route = copy.deepcopy(n.route)
+    local = copy.deepcopy(n.local)
+    for _ in range(2):
+        route.header.stamp = n.get_clock().now().to_msg()
+        n.on_route(copy.deepcopy(route))
+        n.prepare_safety_recovery(time.monotonic())
+        assert not n.active and not n.started and not n.recovery_armed
+    local.route_header = copy.deepcopy(route.header)
+    local.header.stamp = n.get_clock().now().to_msg()
+    n.on_local(local)
+    n.safety_status['emergency_latched'] = False
+    assert n.start(Trigger.Request(), Trigger.Response()).success
+    assert n.active and not n.auto_start
+    n.active = False
+    n.safety_status['emergency_latched'] = True
+    future = request_reset(n)
+    approve(n, future)
+    n.prepare_safety_recovery(time.monotonic())
+    assert n.active and n.recovery_state == 'RESUMED'
+    n.stop(Trigger.Request(), Trigger.Response())
+    assert not n.recovery_armed and not n.started

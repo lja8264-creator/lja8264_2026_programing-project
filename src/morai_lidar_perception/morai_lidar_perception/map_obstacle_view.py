@@ -14,8 +14,9 @@ from geometry_msgs.msg import Point, TransformStamped, Vector3
 from nav_msgs.msg import Odometry
 from rcl_interfaces.msg import ParameterDescriptor
 import rclpy
+from morai_common.executor import make_single_executor
 from rclpy.duration import Duration
-from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
+from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor, SingleThreadedExecutor
 from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, DurabilityPolicy
@@ -32,7 +33,7 @@ from .obstacle_tracking import ObstacleTracker
 from .canonical_occupancy import estimated_box,occupied_geometry
 from .static_walls import StaticWalls
 from .route_display import intersects_route
-from .structure_outline import wall_segments, ground_surface_patch
+from .structure_outline import wall_segments, ground_surface_patch, far_flat_sheet
 from .road_mask import RoadMask
 from .target_motion import forecast
 
@@ -114,10 +115,10 @@ class MapObstacleView(Node):
         self.canonical_pub=self.create_publisher(TrackedObstacles,'/perception/planning_obstacles',latch)
         self.canonical_message=None
         self.create_subscription(CmdAndPoseVel,'/vehicle/state',self.on_state,1,callback_group=self.state_group)
-        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_odom,1,callback_group=self.odom_group)
+        self.create_subscription(Odometry,'/localization/kinematic_state',self.on_odom,256,callback_group=self.odom_group)
         self.create_subscription(LidarObstacles,'/perception/lidar_obstacles',self.on_objects,1,callback_group=self.objects_group)
         self.create_subscription(RoutePlan,'/planning/route',self.on_route,latch)
-        self.create_timer(.1,self.tick)
+        self.create_timer(.05,self.tick)
 
     def on_route(self,msg):
         # Missing/cleared/invalid route means show all structures, never assume
@@ -188,6 +189,9 @@ class MapObstacleView(Node):
 
     def on_objects(self,msg):
         self.objects=msg;self.objects_rx=time.monotonic();self.objects_snapshot=(msg,self.objects_rx)
+        requested=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
+        if msg.valid and self.last_pose_time is not None and 0<requested<=self.last_pose_time:
+            self.tick()
 
     def clear(self,topic):
         array=MarkerArray();marker=Marker();marker.header.frame_id=self.frame;marker.action=Marker.DELETEALL
@@ -207,7 +211,7 @@ class MapObstacleView(Node):
             world=None;display_suppressed=False;ground_only=False
             if len(obj.support_points)>=2:
                 local=np.array([[p.x,p.y,p.z] for p in obj.support_points],float)
-                if self.suppress_low and ground_surface_patch(local,getattr(self,'surface_ceiling',.1)):
+                if self.suppress_low and (ground_surface_patch(local,getattr(self,'surface_ceiling',.1)) or far_flat_sheet(local)):
                     display_suppressed=True;ground_only=True
                     if not retain_all:self.suppressed_count+=1;continue
                 t,r=transform.transform.translation,transform.transform.rotation
@@ -222,7 +226,8 @@ class MapObstacleView(Node):
             # compact low objects and the unchanged raw perception message.
             extended_flat = (obj.low_surface_candidate and size[2] <= .16
                              and (size[0] >= 3. or size[0]*size[1] >= 2.))
-            outside_road = (self.road_mask is not None and world is not None
+            outside_road = (self.suppress_low and obj.low_surface_candidate and not extended_flat
+                            and self.road_mask is not None and world is not None
                             and not self.road_mask.intersects(world))
             if self.suppress_low and obj.low_surface_candidate and (extended_flat or outside_road):
                 display_suppressed=True
@@ -291,7 +296,7 @@ class MapObstacleView(Node):
             if (route is not None and (track.get('structure') or kind=='structure')
                     and not intersects_route(center,size,yaw,route[1],self.route_half_width)):
                 self.hidden_offroute_structures+=1;continue
-            if track.get('surface_only') and track.get('support_points') is not None:
+            if track.get('surface_only') and not track.get('motion_verified') and track.get('support_points') is not None:
                 # Low surfaces retain actual returns without inventing occupied
                 # rectangular area across triangular/concave pavement corners.
                 m=marker(track,Marker.POINTS,4,'low_surface_returns')
@@ -323,7 +328,7 @@ class MapObstacleView(Node):
                 m=marker(track,Marker.CYLINDER if kind=='pillar' else Marker.CUBE,0,'tracked_obstacles')
                 m.pose.position=Point(x=float(center[0]),y=float(center[1]),z=float(center[2]))
                 m.pose.orientation.z=0. if kind=='pillar' else math.sin(yaw/2);m.pose.orientation.w=1. if kind=='pillar' else math.cos(yaw/2)
-                m.scale=Vector3(x=max(.05,float(size[0])),y=max(.05,float(size[1])),z=max(.25 if track.get('partial_observation') else .05,float(size[2])))
+                m.scale=Vector3(x=max(.05,float(size[0])),y=max(.05,float(size[1])),z=max(.25 if track.get('partial_observation') or track.get('motion_verified') else .05,float(size[2])))
                 if kind=='pillar':
                     diameter=max(.1,float(np.hypot(size[0],size[1])))
                     m.scale.x=m.scale.y=diameter
@@ -447,7 +452,7 @@ def main(args=None):
     try:
         stopping=[]
         old_handler=signal.signal(signal.SIGINT,lambda *_:stopping.append(True))
-        node=MapObstacleView();executor=MultiThreadedExecutor(num_threads=4);executor.add_node(node)
+        node=MapObstacleView();executor=make_single_executor();executor.add_node(node)
         try:
             while rclpy.ok() and not stopping:executor.spin_once(timeout_sec=.1)
         finally:signal.signal(signal.SIGINT,old_handler)

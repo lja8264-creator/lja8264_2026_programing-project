@@ -45,6 +45,36 @@ def add_wall(objects):
     objects.objects=[item]
 
 
+def test_slow_alternative_preparation_drains_new_inputs_before_authorizing(node,monkeypatch):
+    n,state,objects,route=node
+    n.candidate_handoff_enabled=True;n.guard_preview_enabled=False
+    n.cfg.polyline_local_paths=True;n.cfg.distance_candidate_selection_enabled=True
+    n.on_route(copy.deepcopy(route))
+    state.header.stamp=n.get_clock().now().to_msg();objects.header=copy.deepcopy(state.header)
+    item=TrackedObstacle();item.id=11;item.pose.position=Point(x=8.5,z=1.);item.pose.orientation.w=1.
+    item.size=Vector3(x=2.,y=.15,z=1.5);item.last_observed_stamp=objects.header.stamp
+    item.occupied_footprint=[Point(x=x,y=y)for x,y in [(7.5,-.075),(9.5,-.075),(9.5,.075),(7.5,.075)]]
+    objects.objects=[item];n.on_state(state);n.on_obstacles(objects)
+    original=n.checked_alternatives;newest={};bundles=[]
+    class BundleOutput:
+        def publish(self,msg):bundles.append(msg)
+    n.candidates_pub=BundleOutput()
+    def delayed(*args):
+        proposals=original(*args);assert proposals
+        time.sleep(.35)
+        fresh=copy.deepcopy(state);fresh.header.stamp=n.get_clock().now().to_msg()
+        current=copy.deepcopy(objects);current.header=copy.deepcopy(fresh.header)
+        for obj in current.objects:obj.last_observed_stamp=current.header.stamp
+        n.input_mailbox.put('state',fresh);n.input_mailbox.put('objects',current)
+        newest['stamp']=current.header.stamp
+        return proposals
+    monkeypatch.setattr(n,'checked_alternatives',delayed);n.tick()
+    assert n.output.message.valid and not n.output.message.blocked,n.output.message.status
+    assert n.output.message.obstacle_stamp==newest['stamp']
+    assert bundles and len(bundles[-1].plans)>=2
+    assert all(plan.obstacle_stamp==objects.header.stamp for plan in bundles[-1].plans[1:])
+
+
 @pytest.mark.parametrize('arrival',['clear','obstacle','entry','invalid','missing','new_route','map'])
 def test_slow_preview_rechecks_latest_inputs_without_reselecting(monkeypatch,node,arrival):
     n,state,objects,route=node;old_stamp=copy.deepcopy(objects.header.stamp)

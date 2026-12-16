@@ -23,13 +23,22 @@ def test_advisory_counts_precede_execution_overlay_and_do_not_stop_safe_global(m
     def stale_flags(*args,**kwargs):
         result=original(*args,**kwargs)
         for index in (0,1,3):
-            result['paths'][index].update(state='RED',obstacle_blocked=True,blocking_obstacle_ids=[999])
+            result['paths'][index].update(state='RED',obstacle_blocked=True,blocking_obstacle_ids=[999],
+                body_sweep_blocked=True,body_sweep_blocking_ids=[999])
         return result
     monkeypatch.setattr(inspection,'inspect_candidates',stale_flags)
     n.tick()
     assert n.output.message.valid and not n.output.message.blocked
     trace=n.last_report['stage2_selection']
-    assert trace['advisory_red_count']==3 and n.last_report['red_count']==2
+    assert trace['advisory_red_count']==3 and n.last_report['red_count']==0
+    # Stale full-body flags without actual line/outline contact no longer
+    # paint the visible candidates red. Preserve them as planning diagnostics.
+    for index in (0,1):
+        item=n.last_report['candidates'][index]
+        assert item['state']=='YELLOW' and item['classification_state']=='RED'
+        assert item['full_body_obstacle_blocked']
+        assert item['full_body_blocking_obstacle_ids']==[999]
+        assert not item['blocking_obstacle_ids']
     assert trace['tracking_path']=='GLOBAL' and not trace['global_path_safety']['blocked']
     assert trace['target_speed_mps']==30/3.6 and not trace['planner_stop_requested']
     assert trace['fsm_stop_input'] is None

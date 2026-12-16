@@ -1,0 +1,10 @@
+# Read-only diagnostics. These values never enable actuation.
+frame: mgeo_local
+expected_map_id: 1  # observed map ID; does not certify map alignment
+state_topic: /vehicle/state
+telemetry_topic: /vehicle/parking_telemetry
+period_s: 0.5  # selected policy simulation.dt; constructor rejects a mismatch
+stale_s: 0.3
+max_stamp_skew_s: 0.1
+gear_timeout_s: 1.5
+raw_front_steer_sign: 1  # component_fit_002 and measured yaw-response evidence

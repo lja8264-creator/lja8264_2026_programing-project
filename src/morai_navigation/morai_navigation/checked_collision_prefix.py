@@ -128,8 +128,11 @@ def checked_collision_prefix(path, pose, objects, cfg, validate, finite_prefix_s
             # cruise coverage, including 0.25 s motion uncertainty. A moving
             # crossing in a distant tail does not invalidate its clear entry.
             from morai_common.safety import arrival_times
-            curvature=float(np.max(np.abs(np.gradient(yaw,arc))))
-            target=min(getattr(cfg,'cruise_mps',30./3.6),np.sqrt(1.5/max(curvature,1e-6)))
+            if getattr(cfg,'highway_mode',False):
+                target=getattr(cfg,'cruise_mps',30./3.6)
+            else:
+                curvature=float(np.max(np.abs(np.gradient(yaw,arc))))
+                target=min(getattr(cfg,'cruise_mps',30./3.6),np.sqrt(1.5/max(curvature,1e-6)))
             targets=[target]
             if getattr(cfg,'fixed_cruise_speed',False):targets.append(getattr(cfg,'cruise_mps',30./3.6))
             for target in targets:

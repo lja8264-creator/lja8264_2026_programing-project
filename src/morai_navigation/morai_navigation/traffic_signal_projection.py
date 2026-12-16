@@ -33,7 +33,7 @@ class CameraCalibration:
 
 
 def associate_signal(detections, signal_ids, all_signals, calibration, position, quaternion, maneuver,
-                     minimum_confidence=.5, height_uncertainty_m=0.):
+                     minimum_confidence=.5, height_uncertainty_m=0., left_on_green=False):
     """Match against all visible mapped car heads, not a generic image ROI.
 
     Ambiguous projections never provide a green release. Red takes precedence
@@ -61,14 +61,18 @@ def associate_signal(detections, signal_ids, all_signals, calibration, position,
             raise ValueError('Invalid traffic detection')
         size = box[2:]-box[:2]
         if np.any(size <= 0):raise ValueError('Invalid traffic bounds')
-        if confidence < minimum_confidence:continue
+        eff_min_conf = max(.34, minimum_confidence-.15) if cls in (3, 4) else minimum_confidence
+        if confidence < eff_min_conf:continue
         center = (box[:2]+box[2:])/2
         ranked = sorted((float(np.hypot(uv[0]-center[0],
             max(intervals[key][0]-center[1], center[1]-intervals[key][1], 0.))), key)
             for key, uv in projected.items())
-        gate = max(8., min(30., .75*float(np.max(size))))
+        # Pixel thresholds were tuned at width 640. Preserve their angular
+        # meaning at other resolutions (focal length scales with width).
+        scale = calibration.width/640.
+        gate = max(8.*scale, min(30.*scale, .75*float(np.max(size))))
         if not ranked or ranked[0][0] > gate:continue
-        if len(ranked) > 1 and ranked[1][0]-ranked[0][0] < max(3., .15*float(np.max(size))):continue
+        if len(ranked) > 1 and ranked[1][0]-ranked[0][0] < max(3.*scale, .15*float(np.max(size))):continue
         key = ranked[0][1]
         if key in signal_ids:matched.append(dict(signal_id=key, name=NAMES[cls], confidence=confidence, pixel_error=ranked[0][0],
             center_error_px=float(np.linalg.norm(projected[key]-center)), height_uncertainty_m=height_uncertainty_m))
@@ -79,6 +83,10 @@ def associate_signal(detections, signal_ids, all_signals, calibration, position,
     elif 'left' in maneuver and 'unprotected' not in maneuver:
         color = 'GO' if names & {'left_only', 'left_and_green'} else 'STOP'
         permission_reason = 'LEFT_ARROW_CONFIRMED' if color == 'GO' else 'WAIT_LEFT_ARROW'
+        # Opt-in: the detector flips one lit head between 'green' and
+        # 'left_and_green'; a plain green (no red/yellow) also permits a left.
+        if left_on_green and color == 'STOP' and 'green' in names:
+            color = 'GO';permission_reason = 'LEFT_ON_GREEN'
     else:
         color = 'GO' if names & {'green', 'left_and_green'} else 'STOP'
         permission_reason = 'GREEN_CONFIRMED' if color == 'GO' else 'WAIT_GREEN'

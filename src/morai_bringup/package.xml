@@ -12,6 +12,7 @@
   <exec_depend>rviz2</exec_depend>
   <exec_depend>morai_camera</exec_depend>
   <exec_depend>morai_navigation</exec_depend>
+  <exec_depend>morai_merge</exec_depend>
   <exec_depend>morai_vehicle_interface</exec_depend>
   <export><build_type>ament_python</build_type></export>
   <exec_depend>morai_lidar_perception</exec_depend>

@@ -37,7 +37,7 @@ def start(context):
     nodes.append(Node(package='morai_lidar_perception',executable='lidar_obstacle_detector',
                       additional_env={'OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1'},
                       parameters=[str(share/'config/lidar.yaml'),
-                                  {'input_topic':value('input_topic'),'target_frame':value('target_frame'),'x_max':float(value('x_max')),
+                                  {'input_topic':value('input_topic'),'target_frame':value('target_frame'),'x_max':float(value('x_max')),'x_min':float(value('x_min')),
                                    'deskew_enabled':flag('deskew_enabled')}],output='screen'))
     if flag('rviz'):
         nodes.append(Node(package='rviz2',executable='rviz2',name='lidar_obstacle_rviz',
@@ -46,7 +46,7 @@ def start(context):
 
 
 def generate_launch_description():
-    defaults={'x_max':'50.0','deskew_enabled':'true','start_driver':'false','publish_sensor_tf':'true','rviz':'true',
+    defaults={'x_min':'-35.0','x_max':'50.0','deskew_enabled':'true','start_driver':'false','publish_sensor_tf':'true','rviz':'true',
               'input_topic':'/velodyne_points','target_frame':'base_link','sensor_frame':'velodyne',
               'device_ip':'127.0.0.1','port':'2368','cut_angle':'-1.0','morai_bursts':'false','sensor_x':'1.07','sensor_y':'-0.01','sensor_z':'1.38',
               'sensor_roll':'0.0','sensor_pitch':'0.0','sensor_yaw':'0.0'}

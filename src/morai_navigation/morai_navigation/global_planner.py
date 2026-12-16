@@ -17,6 +17,7 @@ from vehicle_state_interface_msgs.msg import CmdAndPoseVel, RoutePlan
 from .common import fresh_state, parameter, run
 from .planner_core import Planner
 from .route_regularization import regularize_route
+from .tight_bend_widening import widen_tight_bends
 from .lattice_road import LatticeRoad
 from .lattice_inspection import InspectionConfig
 
@@ -30,6 +31,9 @@ class GlobalPlanner(Node):
                              lane_change_length=parameter(self,'lane_change_length',20.0))
         self.frame=parameter(self,'frame_id','mgeo_local')
         self.route_regularization_sigma=parameter(self,'route_regularization_sigma_m',0.)
+        self.tight_bend_widening=bool(parameter(self,'tight_bend_widening_enabled',False))
+        self.tight_bend_min_radius=parameter(self,'tight_bend_min_radius_m',8.)
+        self.tight_bend_target_radius=parameter(self,'tight_bend_target_radius_m',10.)
         if not math.isfinite(self.route_regularization_sigma) or self.route_regularization_sigma<0:
             raise ValueError('Invalid route regularization scale')
         self.route_geometry=InspectionConfig(**{k:parameter(self,k,v) for k,v in dict(
@@ -58,9 +62,27 @@ class GlobalPlanner(Node):
         self.publish_path()
 
     def on_state(self,msg):
+        prev=self.state;prev_rx=getattr(self,'rx',0.)
         self.state=msg;self.rx=time.monotonic()
         if self.plan_map is not None and (msg.map_id!=self.plan_map or msg.status==CmdAndPoseVel.MAP_CHANGED):
-            self.reset('Map changed: route cleared')
+            self.reset('Map changed: route cleared');return
+        if (self.waypoints and prev is not None
+                and msg.status==CmdAndPoseVel.VALID and prev.status==CmdAndPoseVel.VALID):
+            dt=max(0.,self.rx-prev_rx)
+            p0,p1=prev.pose.position,msg.pose.position
+            jump=math.hypot(p1.x-p0.x,p1.y-p0.y)
+            max_v=max(abs(prev.twist.linear.x),abs(msg.twist.linear.x))
+            if dt<2.5 and jump>max(6.0,max_v*(dt+.3)+4.0):
+                # Node mode re-chains every waypoint from the new pose, exactly as
+                # single-goal mode replans to its goal.
+                targets=list(self.waypoints) if self.append_goals else [self.waypoints[-1]]
+                self.get_logger().info(f'Pose reset detected (jump={jump:.1f}m); auto-replanning to active goal')
+                if self.append_goals:self.reset('Pose reset: re-chaining waypoints')
+                for tx,ty,tyaw in targets:
+                    g=PoseStamped();g.header.frame_id=self.frame;g.header.stamp=msg.header.stamp
+                    g.pose.position.x=float(tx);g.pose.position.y=float(ty)
+                    g.pose.orientation.z=math.sin(tyaw/2.);g.pose.orientation.w=math.cos(tyaw/2.)
+                    self.goal(g)
 
     def on_controller(self,msg):
         try:
@@ -75,7 +97,7 @@ class GlobalPlanner(Node):
     def goal(self,msg):
         try:
             pose=fresh_state(self,self.state,self.rx,self.frame)
-            if self.active or (self.started and (abs(pose[3])>.1 or self.append_goals)):
+            if self.append_goals and (self.active or (self.started and abs(pose[3])>.1)):
                 raise ValueError('Stop before changing destinations')
             if msg.header.frame_id!=self.frame:raise ValueError('Goal frame must be '+self.frame)
             p,q=msg.pose.position,msg.pose.orientation
@@ -85,7 +107,7 @@ class GlobalPlanner(Node):
             if norm<1e-6:raise ValueError('Goal orientation missing')
             x,y,z,w=[v/norm for v in (q.x,q.y,q.z,q.w)]
             target=[p.x,p.y,math.atan2(2*(w*z+x*y),1-2*(y*y+z*z))]
-            if self.started:self.reset('Stopped mission replaced by new goal')
+            if self.started or self.active:self.reset('Mission replaced by new goal')
             # Keep user-selected waypoints in order; replacement remains an opt-out mode.
             previous_waypoints=self.waypoints if self.append_goals else []
             previous_points=self.points if self.append_goals else None
@@ -103,6 +125,15 @@ class GlobalPlanner(Node):
                 road=LatticeRoad(list(self.planner.links.values()),ids,self.planner.allow_lane_changes)
                 segment,conditioning=regularize_route(segment,road,self.route_geometry,
                     sigma_m=self.route_regularization_sigma)
+            widening=dict(enabled=False)
+            if getattr(self,'tight_bend_widening',False):
+                # Wider arc only where a non-intersection bend is tighter than the car can track.
+                road=LatticeRoad(list(self.planner.links.values()),ids,self.planner.allow_lane_changes)
+                segment,widening=widen_tight_bends(segment,ids,self.planner.links,road,self.route_geometry,
+                    min_radius_m=self.tight_bend_min_radius,target_radius_m=self.tight_bend_target_radius)
+                for bend in widening.get('bends',[]):
+                    if bend.get('widened'):
+                        self.get_logger().info(f"tight bend widened at {bend['at']}: R {bend['radius_m']} -> {bend['new_radius_m']} m, shift {bend['max_shift_m']} m")
             points=segment if previous_points is None else np.vstack([previous_points,segment[1:]])
             points=points[np.r_[True,np.linalg.norm(np.diff(points,axis=0),axis=1)>.001]]
             links=previous_links+ids
@@ -117,6 +148,7 @@ class GlobalPlanner(Node):
                      'waypoint_lane_tolerance_m':self.waypoint_lane_tolerance,
                      'lane_changes':previous_changes+self.planner.last_lane_changes,
                      'reference_conditioning':conditioning,
+                     'tight_bend_widening':widening,
                      'length_m':float(np.linalg.norm(np.diff(points,axis=0),axis=1).sum())}
             self.save_path.parent.mkdir(parents=True,exist_ok=True)
             temp=self.save_path.with_suffix('.tmp');temp.write_text(json.dumps(payload,indent=2));temp.replace(self.save_path)

@@ -43,3 +43,18 @@ def test_ros_input_callback_is_not_blocked_by_busy_planning_group():
     finally:
         release.set();n.destroy_timer(timer);executor.shutdown(timeout_sec=3.);thread.join(timeout=3.)
         n.destroy_node();sender.destroy_node();rclpy.shutdown()
+
+
+def test_configured_scan_history_keeps_scan_needed_by_lagging_canonical_input():
+    box=LatestInputs(pose_history=6,history_keys=('pose','raw'))
+    box.put('raw','scan_a',1.)
+    box.put('pose','pose_a',1.01)
+    box.put('raw','scan_b',1.1)
+    box.put('pose','pose_b',1.11)
+    box.put('state','old_state',1.12)
+    box.put('raw','scan_c',1.2)
+    box.put('state','latest_state',1.21)
+    rows=box.take()
+    assert [(key,msg)for _,key,msg,_ in rows]==[
+        ('raw','scan_a'),('pose','pose_a'),('raw','scan_b'),('pose','pose_b'),
+        ('raw','scan_c'),('state','latest_state')]

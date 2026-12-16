@@ -8,6 +8,7 @@ import time
 from threading import Event,Lock,Thread
 
 import rclpy
+from morai_common.executor import spin as morai_spin
 from rcl_interfaces.msg import ParameterDescriptor
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -103,7 +104,7 @@ class MoraiBurstReceiver(Node):
 
 def main():
     rclpy.init();node=None
-    try:node=MoraiBurstReceiver();rclpy.spin(node)
+    try:node=MoraiBurstReceiver();morai_spin(node)
     except (KeyboardInterrupt,ExternalShutdownException):pass
     finally:
         if node is not None:node.destroy_node()

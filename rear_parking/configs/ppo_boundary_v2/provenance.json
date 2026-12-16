@@ -1,0 +1,32 @@
+{
+  "source": "rear_parking/runs/parking_direct_ppo_v1/final",
+  "targets": [
+    "angled_01",
+    "angled_02",
+    "angled_03",
+    "angled_04",
+    "angled_05",
+    "angled_06",
+    "angled_07",
+    "angled_08",
+    "angled_09",
+    "angled_10",
+    "angled_11"
+  ],
+  "training_starts": 352,
+  "validation_starts": 44,
+  "held_out_starts": 44,
+  "old_inputs": 45,
+  "new_inputs": 61,
+  "first45_weights_and_statistics_copied": true,
+  "new_input_weights_initially_zero": true,
+  "reward_unchanged": true,
+  "vehicle_unchanged": true,
+  "normalization": "Frozen: first45 copied, new16 mean0/variance1 for distances/12",
+  "optimizer_reset": true,
+  "command_speed_cap_mps": 0.25,
+  "exclude_other_bays": true,
+  "shared_body_margin_m": 0.12,
+  "route_following": false,
+  "commands_sent": false
+}

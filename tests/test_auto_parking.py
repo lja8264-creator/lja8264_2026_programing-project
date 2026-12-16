@@ -174,7 +174,7 @@ def test_parking_packet_layout_and_gear_are_explicit(gear,layout):
     assert packet[30]==2 and packet[31]==gear
     assert valid_road_packet(packet)==(gear==4)
     if gear==2:
-        assert struct.unpack_from('<f',packet,33)[0]>0  # Positive magnitude with R gear.
+        assert struct.unpack_from('<f',packet,33)[0]<0  # MORAI R velocity target is signed.
 
 
 def test_parking_codec_keeps_existing_forward_protocol_identical():
@@ -332,6 +332,8 @@ def test_single_writer_ignores_road_intent_after_handoff_and_brakes_on_exit(tmp_
         node.proxy_packet=parking_packet(.5,0,4,False,245);node.proxy_seen=time.monotonic()
         node.tick();assert capture.packets==[]  # No verified proxy, no authority.
         node.bridge_verified=True;node.tick()
+        assert capture.packets[-1]!=node.proxy_packet  # No newly authorized road mission.
+        node.road_authorized=True;node.goal_stop_confirmed=True;node.tick()
         assert capture.packets[-1]==node.proxy_packet
         node.mission.phase='ENTRY_BRAKE';node.tick()
         assert capture.packets[-1][32]==1  # Full brake replaces road velocity.
@@ -341,3 +343,153 @@ def test_single_writer_ignores_road_intent_after_handoff_and_brakes_on_exit(tmp_
     finally:
         if node is not None:node.destroy_node()
         rclpy.shutdown()
+
+
+def test_exact_pose_observation_after_history_gap():
+    from collections import deque
+    from types import SimpleNamespace
+    from morai_camera.parking_mission_node import ParkingMissionNode
+
+    latest = np.array([2., 3., .4])
+    node = SimpleNamespace(history=deque([
+        (1., np.zeros(3), 1), (2., latest, 1)]))
+    result = ParkingMissionNode.pose_at(node, 2.)
+    np.testing.assert_array_equal(result, latest)
+    assert result is not latest
+    with pytest.raises(ValueError, match='POSE_HISTORY_GAP'):
+        ParkingMissionNode.pose_at(node, 1.5)
+
+
+def test_locked_slot_survives_failed_plan_and_rejects_replacement():
+    mission=ParkingMission(ParkingVehicle());mission.phase='SEARCH'
+    candidate=dict(id='locked',corners=np.array([[-7,-2],[-1,-2],[-1,2],[-7,2]]),goal=np.array([-5,0,0]))
+    epoch=mission.begin_plan(candidate)
+    assert not mission.accept_plan(None,epoch,np.zeros(3),free_grid())
+    assert mission.target is candidate and mission.phase=='SEARCH'
+    assert mission.begin_plan(dict(candidate,id='different')) is None
+    assert mission.target is candidate
+    assert mission.begin_plan(candidate) is not None
+
+
+def test_partial_adjustment_replans_same_bay_without_engaging_park(monkeypatch):
+    import morai_camera.parking_planner as planner
+    monkeypatch.setattr(planner,'reverse_connections',lambda *args:iter(()))
+    grid=free_grid();vehicle=ParkingVehicle()
+    path=planner.hybrid_parking([0,0,0],[-5,0,0],grid,vehicle,max_expansions=8,allow_partial=True)
+    assert path is not None and not path.complete
+    assert np.linalg.norm(path.poses[-1,:2]-[-5,0])<5.
+    mission=ParkingMission(vehicle);mission.phase='SEARCH'
+    candidate=dict(id='locked',corners=np.array([[-7,-2],[-1,-2],[-1,2],[-7,2]]),goal=np.array([-5,0,0]))
+    epoch=mission.begin_plan(candidate)
+    assert mission.accept_plan(path,epoch,np.zeros(3),grid)
+    mission.follower.index=len(path.poses)-1
+    result=mission.command(path.poses[-1],0.,2,grid,1.,1,'mgeo_local')
+    assert result['stop'] and result['gear']==2
+    assert mission.phase=='SEARCH' and mission.target is candidate
+    assert mission.reason=='REPLAN_SAME_SLOT_AFTER_ADJUSTMENT'
+
+
+def test_narrow_aisle_parking_can_drive_forward_then_reverse_to_exact_goal():
+    grid=ParkingGrid(np.zeros((200,300),np.int8),[-10,-10],.1,1.,1)
+    grid=grid.within_boundary([[-2,-1.6],[12,-1.6],[12,1.6],[-2,1.6]])
+    vehicle=ParkingVehicle();goal=np.array([5.,0.,0.])
+    path=hybrid_parking(np.zeros(3),goal,grid,vehicle,max_seconds=4.,allow_partial=True)
+    assert path is not None and path.complete
+    assert set(path.directions)=={1,-1} and path.directions[-1]==-1
+    assert np.linalg.norm(path.poses[-1,:2]-goal[:2])<.03
+    assert grid.sweep_clear(path.poses,vehicle)
+    follower=ParkingFollower(path,vehicle);pose=np.zeros(3);speed=0.;gear=4
+    for i in range(1800):
+        result=follower.command(pose,speed,gear,1+i*.05)
+        if result['gear']!=gear:assert abs(speed)<.05
+        gear=result['gear'];speed=0. if result['stop'] else result['speed_mps']*(1 if gear==4 else -1)
+        if result['done']:break
+        pose=integrate(pose,result['steering_rad'],speed*.05,vehicle.wheelbase)[-1]
+    assert result['done'] and gear==1
+
+
+def test_locked_bay_unknown_goal_only_allows_observed_adjustment():
+    vehicle=ParkingVehicle();grid=free_grid()
+    goal=np.array([-8.,0.,0.]);cell=grid.pixels([[-8.,0.]])[0]
+    grid.data[cell[1],cell[0]]=-1
+    path=hybrid_parking(np.zeros(3),goal,grid,vehicle,max_expansions=20,allow_partial=True)
+    assert path is not None and not path.complete and grid.sweep_clear(path.poses,vehicle)
+    grid.data[cell[1],cell[0]]=100
+    assert hybrid_parking(np.zeros(3),goal,grid,vehicle,max_expansions=20,allow_partial=True) is None
+
+
+def test_camera_selected_slot_does_not_use_lidar_vacancy(tmp_path):
+    _,path,data=calibration_profile(tmp_path);calib=CameraParkingCalibration(path);grid=free_grid()
+    grid.ground_plane=np.array([0,0,-.4]);grid.data[:]=-1
+    slot=dict(id='camera_bay',camera='right',polygon_image_px=[[0,0],[550,0],[550,300],[0,300]],
+        state='MARKING_CONFIRMED',extent_complete=True,input_stamp_sec=1.,observed_edges=[True]*4,
+        occupancy='VISUALLY_CLEAR',occupancy_source='CAMERA_OBJECT_DETECTOR')
+    payload=dict(sensor_sha256=data['sensor_sha256'],slots=[slot])
+    candidates,_=calibrated_free_slots(payload,calib,lambda stamp:np.zeros(3),grid,ParkingVehicle(),1.1,camera_only=True)
+    assert candidates and all(c['source']=='CAMERA_MARKINGS_AND_VISUAL_OCCUPANCY' for c in candidates)
+    # Selection does not grant motion through an unobserved collision grid.
+    assert not grid.pose_clear(candidates[0]['goal'],ParkingVehicle())
+    for occupancy in ['UNKNOWN','OCCUPIED']:
+        slot['occupancy']=occupancy
+        assert not calibrated_free_slots(payload,calib,lambda stamp:np.zeros(3),grid,ParkingVehicle(),1.1,camera_only=True)[0]
+
+
+def test_camera_five_observations_cannot_reach_parking_selection():
+    from types import SimpleNamespace
+    from std_msgs.msg import String
+    from morai_camera.parking_mission_node import ParkingMissionNode
+    node=SimpleNamespace(excluded_cameras={'front'},slots={})
+    message=String(data=json.dumps(dict(slots=[dict(id='5:a',camera='front'),dict(id='6:a',camera='right')])) )
+    ParkingMissionNode.on_slots(node,message)
+    assert [s['camera'] for s in node.slots['slots']]==['right']
+
+
+def test_reverse_depth_overshoot_brakes_then_replans_same_slot():
+    vehicle=ParkingVehicle();grid=free_grid();mission=ParkingMission(vehicle);mission.phase='SEARCH'
+    candidate=dict(id='locked',corners=np.array([[-7.5,-2],[-.5,-2],[-.5,2],[-7.5,2]]),goal=np.array([-5.,0.,0.]))
+    epoch=mission.begin_plan(candidate)
+    path=hybrid_parking([0,0,0],candidate['goal'],grid,vehicle)
+    assert mission.accept_plan(path,epoch,np.zeros(3),grid)
+    command=mission.command(np.array([-5.3,0.,0.]),-.2,2,grid,1.,1,'mgeo_local')
+    assert command['stop'] and command['reason']=='STOP_PARKING_DEPTH_OVERSHOOT'
+    command=mission.command(np.array([-5.3,0.,0.]),0.,2,grid,1.,1,'mgeo_local')
+    assert command['stop'] and mission.phase=='SEARCH' and mission.target is candidate
+    epoch=mission.begin_plan(candidate)
+    recovery=hybrid_parking([-5.3,0,0],candidate['goal'],grid,vehicle,max_seconds=4,allow_partial=True)
+    assert recovery is not None and 1 in recovery.directions
+
+
+def test_parked_car_returns_clear_only_space_before_first_hit():
+    vehicle=ParkingVehicle();angle=np.linspace(-np.pi,np.pi,1440,endpoint=False)
+    # Ground exists elsewhere, but parked-car occlusion removes it to the right.
+    use=np.abs(angle+np.pi/2)>.3
+    ground=np.column_stack((12*np.cos(angle[use]),12*np.sin(angle[use]),np.full(use.sum(),-.4)))
+    beam=np.linspace(-np.pi/2-.2,-np.pi/2+.2,100)
+    obstacles=np.repeat(np.column_stack((5*np.cos(beam),5*np.sin(beam),np.full(100,.5))),2,axis=0)
+    grid=observed_grid(ground,obstacles,np.zeros(3),[0,0],vehicle,1.,1,resolution=.1,
+        obstacle_padding_m=.1,occlusion_clearance_m=.1,obstacle_ray_carving=True)
+    assert grid.classify([[-.2,-2],[.2,-2],[.2,-3],[-.2,-3]])=='FREE'
+    assert grid.classify([[-.2,-6],[.2,-6],[.2,-7],[-.2,-7]])=='UNKNOWN'
+    assert grid.classify([[-.2,-4.8],[.2,-4.8],[.2,-5.2],[-.2,-5.2]])=='OCCUPIED'
+
+
+def test_final_pose_near_goal_but_body_outside_requests_same_slot_correction():
+    vehicle=ParkingVehicle();grid=free_grid();mission=ParkingMission(vehicle);mission.phase='SEARCH'
+    target=dict(id='narrow',corners=np.array([[-6.4,-1.07],[-.9,-1.07],[-.9,1.07],[-6.4,1.07]]),goal=np.array([-5.,0.,0.]))
+    epoch=mission.begin_plan(target);path=hybrid_parking([0,0,0],target['goal'],grid,vehicle)
+    assert mission.accept_plan(path,epoch,np.zeros(3),grid)
+    mission.follower.index=len(path.poses)-1
+    command=mission.command(np.array([-5.,.04,math.radians(3.5)]),0.,2,grid,1.,1,'mgeo_local')
+    assert command['stop'] and not command['done'] and command['gear']==2
+    assert mission.phase=='SEARCH' and mission.target is target
+
+
+@pytest.mark.parametrize('handler',['on_entrance','on_entrance_pose'])
+def test_new_rviz_click_cannot_replace_locked_active_parking(handler):
+    from types import SimpleNamespace
+    from morai_camera.parking_mission_node import ParkingMissionNode
+    target=dict(id='camera:angled_06')
+    node=SimpleNamespace(mission=SimpleNamespace(phase='FOLLOW',target=target),status_reason='')
+    getattr(ParkingMissionNode,handler)(node,None)
+    assert node.mission.target is target and node.mission.phase=='FOLLOW'
+    assert node.status_reason=='CANCEL_CURRENT_PARKING_BEFORE_NEW_ENTRANCE'

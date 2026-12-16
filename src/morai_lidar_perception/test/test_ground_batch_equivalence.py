@@ -124,3 +124,4 @@ def test_complete_recorded_detection_matches_original_ground_policy(monkeypatch,
     for a,b in zip(actual.objects,expected.objects):
         assert a.keys()==b.keys()
         for key in a:np.testing.assert_array_equal(a[key],b[key])
+

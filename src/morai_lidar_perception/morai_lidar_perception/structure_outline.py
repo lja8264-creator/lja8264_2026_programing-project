@@ -1,4 +1,5 @@
 """Extract observed wall segments; no filled rectangle across a building corner."""
+import math
 import numpy as np
 
 
@@ -39,6 +40,26 @@ def wall_segments(points, distance=.16, min_span=1., max_lines=4):
             segments.append((start,end,float(full[:,2].min()),float(full[:,2].max())))
         remaining=remaining[~best]
     return segments
+
+
+def far_flat_sheet(points, min_distance=25., max_thickness=.05, min_extent=1.):
+    """Distant horizontal sheet: several rings on one flat surface, no height.
+
+    Vehicle frame. A vehicle or person hit by two or more rings always has
+    vertical extent; a >=1 m x 1 m patch thinner than 5 cm at >=25 m is road
+    seen through pitch/grade, not an obstacle. Closer patches stay obstacles.
+    """
+    points=np.asarray(points,float)
+    if len(points)<3:return False
+    if float(np.min(np.hypot(points[:,0],points[:,1])))<min_distance:return False
+    extent=np.ptp(points,axis=0)
+    if min(extent[0],extent[1])<min_extent:return False
+    # Plane z=a*x+b*y+c tolerates body pitch and road grade (<=10 %), but a
+    # vertical face (rings stacked at the same x,y) cannot fit it.
+    A=np.column_stack([points[:,0],points[:,1],np.ones(len(points))])
+    coef=np.linalg.lstsq(A,points[:,2],rcond=None)[0]
+    if math.hypot(coef[0],coef[1])>.1:return False
+    return bool(np.max(np.abs(A@coef-points[:,2]))<=max_thickness/2)
 
 
 def ground_surface_patch(points, ceiling=.1):

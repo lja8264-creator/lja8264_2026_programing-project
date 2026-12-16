@@ -1,0 +1,39 @@
+# Test plan only. This file does not transmit controls or claim clearance.
+status: waiting_for_clear_area_and_single_controller
+verified_ros_domain_id: 13
+record_period_goal_s: 0.02
+maximum_target_speed_mps: 1.0
+required_control_mode: velocity
+maximum_front_steer_rad: 0.45
+confirmed_dimensions_m:
+  length: 4.47
+  width: 1.82
+  wheelbase: 2.70
+  front_overhang: 0.88
+  rear_overhang: 0.89
+source_pose_to_rear_axle_offset_m: null
+actual_steering_sign: null
+sessions:
+  - name: straight_train
+    gear: D
+    targets_mps: [0.0, 0.3, 0.7, 1.0, 0.0]
+    duration_each_s: [2, 4, 4, 4, 5]
+    front_steer_rad: 0.0
+  - name: left_right_train
+    gear: D
+    front_steer_targets_rad: [0.15, -0.15, 0.30, -0.30]
+    target_speed_mps: 0.5
+    drive_each_s: 6
+    stop_and_settle_between: true
+  - name: reverse_train
+    gear: R
+    front_steer_targets_rad: [0.0, 0.15, -0.15]
+    target_speed_mps: -0.4
+    drive_each_s: 5
+    require_measured_gear_ack: true
+    stop_and_settle_between: true
+  - name: held_out_validation
+    gear: D_and_R_separately
+    front_steer_targets_rad: [0.22, -0.22, 0.38, -0.38]
+    speed_magnitudes_mps: [0.4, 0.8]
+    use_for_fit: false

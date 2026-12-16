@@ -34,3 +34,33 @@ def test_dynamic_and_invalid_occupancy_still_takes_current_checks():
         for times in (None,x/5.):
             np.testing.assert_array_equal(collision_mask(xy,yaw,objects,cfg,times),collision_mask(xy,yaw,prepare_static_obstacles(objects),cfg,times))
     with pytest.raises(ValueError):prepare_static_obstacles([dict(static,polygon=np.array([[float('nan'),0.]]))])
+
+
+def test_bounded_sweep_distances_and_prepared_candidate_context_are_exact():
+    from morai_common.continuous_collision import _sweep_distances2
+    from morai_navigation.candidate_collision import candidate_obstacle_hits,prepare_candidate_collision_context
+    from morai_navigation.lattice_inspection import InspectionConfig
+    rng=np.random.default_rng(123)
+    for _ in range(30):
+        pts=rng.uniform(-4.,4.,(24,8,2))
+        ang=np.linspace(0.,2*np.pi,10,endpoint=False)
+        poly=np.c_[np.cos(ang),np.sin(ang)]*rng.uniform(.3,2.,2)
+        thresh2=rng.uniform(0.,.4,24)**2+1e-18
+        np.testing.assert_array_equal(_sweep_distances2(pts,poly)<=thresh2,
+                                      _sweep_distances2(pts,poly,max_distance2=thresh2)<=thresh2)
+    cfg=InspectionConfig(step=.25,continuous_polygon_sweep=True)
+    pose=np.array([0.,0.,0.,4.])
+    obstacles=[dict(id=k,center=np.array([dx,dy,.5]),size=np.array([.8,.6,1.2]),yaw=.1,
+                    polygon=np.array([[dx-.4,dy-.3],[dx+.4,dy-.3],[dx+.4,dy+.3],[dx-.4,dy+.3]]),
+                    velocity=np.zeros(2),velocity_uncertainty=.3,extra_padding=.15)
+               for k,(dx,dy) in enumerate([(1.2,1.55),(-1.35,0.),(8.,0.),(15.,25.),(-20.,-18.)])]
+    ctx=prepare_candidate_collision_context(pose,obstacles,cfg)
+    assert ctx is not None
+    for turn in (-.08,0.,.08):
+        s=np.arange(0.,12.25,.25)
+        yaw=turn*s/3.
+        xy=np.c_[s,turn*s*s/6.]
+        expected=candidate_obstacle_hits(xy,yaw,pose,obstacles,cfg,return_mask=True)
+        actual=candidate_obstacle_hits(xy,yaw,pose,obstacles,cfg,return_mask=True,prepared_context=ctx)
+        for a,b in zip(actual,expected):
+            np.testing.assert_array_equal(a,b)

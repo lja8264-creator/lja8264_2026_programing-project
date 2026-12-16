@@ -90,6 +90,23 @@ def test_unmatched_downstream_route_does_not_remove_stop_obligation():
         m.route_targets(ref,['cross'])
 
 
+def test_destination_at_stop_line_keeps_a_valid_approach_and_unknown_permission():
+    from types import SimpleNamespace
+    from morai_navigation.traffic_light_fsm import TrafficLightFSM
+    from morai_navigation.traffic_light_fsm_node import TrafficLightFsmNode
+    m=map_scene();ref=np.c_[np.arange(0.,61.01,.25),np.zeros(245)]
+    targets=m.route_targets(ref,['cross'])
+    assert len(targets)==1 and targets[0].station_m==60.
+    assert targets[0].maneuver=='unknown'
+    node=SimpleNamespace(fsm=TrafficLightFSM(),signal_source='simulator_udp')
+    node.fsm.set_target(targets[0].key)
+    node.fsm.observe('GO',10.,10.);node.fsm.observe('GO',10.2,10.2)
+    TrafficLightFsmNode.observe_target(node,targets[0],10.3)
+    assert node.fsm.color=='UNKNOWN' and not node.fsm.green_ready
+    assert node.fsm.update(60.,0.,10.3,50/3.6)['speed_limit_mps']>0.
+    assert node.fsm.update(4.5,0.,10.3,50/3.6)['stop']
+
+
 def test_plain_green_and_left_arrow_have_distinct_permission_diagnostics():
     m=map_scene();c=CameraCalibration();p=np.zeros(3);q=[0,0,0,1]
     uv=c.project(m.signals['ours']['point'],p,q)
@@ -98,3 +115,20 @@ def test_plain_green_and_left_arrow_have_distinct_permission_diagnostics():
     assert audit['permission_reason']=='WAIT_LEFT_ARROW'
     color,audit=associate_signal([detection_at(uv,'left_and_green')],['ours'],m.signals,c,p,q,'left')
     assert color=='GO' and audit['permission_reason']=='LEFT_ARROW_CONFIRMED'
+
+
+def test_signal_association_thresholds_scale_with_image_resolution():
+    from dataclasses import replace
+    m=map_scene();p=np.zeros(3);q=[0,0,0,1]
+    for scale in (1,2,3):
+        c=CameraCalibration(width=640*scale,height=360*scale)
+        uv=c.project(m.signals['ours']['point'],p,q)
+        for offset,expected in ((20.,'GO'),(40.,'UNKNOWN')):
+            # Offset away from the neighboring signal, same angular box/error.
+            center=uv-np.array([offset*scale,0.])
+            d=detection_at(center,'green')
+            d['xyxy']=[center[0]-40*scale,center[1]-8*scale,center[0]+40*scale,center[1]+8*scale]
+            assert associate_signal([d],['ours'],m.signals,c,p,q,'straight')[0]==expected
+        ambiguous=dict(m.signals,duplicate=dict(m.signals['ours']))
+        d=detection_at(uv,'green')
+        assert associate_signal([d],['ours'],ambiguous,c,p,q,'straight')[0]=='UNKNOWN'

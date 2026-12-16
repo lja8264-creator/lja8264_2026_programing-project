@@ -113,3 +113,20 @@ def test_user_stop_and_route_change_keep_braking_steering_policy(tracker, hold):
     assert not node.active and node.sent.steering_tire_angle == pytest.approx(expected * math.radians(node.max_steer))
     node.on_route(copy.deepcopy(route)); node.tick()
     assert not node.active and node.sent.steering_tire_angle == pytest.approx(expected * math.radians(node.max_steer))
+
+
+def test_identical_geometry_refresh_applies_new_speed_and_block(tracker):
+    node, route = tracker
+    node.on_local(refreshed(node, route))
+    follower, _ = node.ready_local()
+    msg = refreshed(node, route)
+    msg.target_speed_mps = 1.25
+    node.on_local(msg)
+    same, cap = node.ready_local()
+    assert same is follower and cap == pytest.approx(4.5)
+    blocked = refreshed(node, route)
+    blocked.blocked = True
+    blocked.status = 'BLOCKED: NEW_REAR_TRACK'
+    node.on_local(blocked)
+    with pytest.raises(ValueError, match='NEW_REAR_TRACK'):
+        node.ready_local()

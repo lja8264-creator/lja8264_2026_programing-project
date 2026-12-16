@@ -1,0 +1,142 @@
+{
+  "split": "validation",
+  "scope": "Single certified angled_10 setup; front-start distance near 9.8..10.7m with a straight positioning prefix. Wider lateral/headings need new plans.",
+  "cases": [
+    {
+      "name": "front_setup_0",
+      "seed": 101000000,
+      "stage": 3,
+      "options": {
+        "state": {
+          "x": -29.925707801403036,
+          "y": 8.243257541007491,
+          "yaw": -0.018391102706624807,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "bay_index": 9,
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "front_setup_1",
+      "seed": 101000001,
+      "stage": 3,
+      "options": {
+        "state": {
+          "x": -30.62062055916117,
+          "y": 8.253419261896738,
+          "yaw": -0.01836440955730234,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "bay_index": 9,
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "front_setup_2",
+      "seed": 101000002,
+      "stage": 3,
+      "options": {
+        "state": {
+          "x": -30.289916606955533,
+          "y": 8.248034080072797,
+          "yaw": -0.0193442960259107,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "bay_index": 9,
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "front_setup_3",
+      "seed": 101000003,
+      "stage": 3,
+      "options": {
+        "state": {
+          "x": -30.291372839002136,
+          "y": 8.250785971528863,
+          "yaw": -0.01918158238234069,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "bay_index": 9,
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "front_setup_4",
+      "seed": 101000004,
+      "stage": 3,
+      "options": {
+        "state": {
+          "x": -30.068714025199135,
+          "y": 8.244105095547496,
+          "yaw": -0.01857507457228058,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "bay_index": 9,
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "front_setup_5",
+      "seed": 101000005,
+      "stage": 3,
+      "options": {
+        "state": {
+          "x": -29.98243009308975,
+          "y": 8.248880783936478,
+          "yaw": -0.018828516680890584,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "bay_index": 9,
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "front_setup_6",
+      "seed": 101000006,
+      "stage": 3,
+      "options": {
+        "state": {
+          "x": -29.94276739166331,
+          "y": 8.240613152852713,
+          "yaw": -0.018667140810154415,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "bay_index": 9,
+        "start_kind": "aisle"
+      }
+    },
+    {
+      "name": "front_setup_7",
+      "seed": 101000007,
+      "stage": 3,
+      "options": {
+        "state": {
+          "x": -30.580324851718196,
+          "y": 8.253924447716543,
+          "yaw": -0.018705320861011288,
+          "speed": 0.0,
+          "steer": 0.0,
+          "gear": 1
+        },
+        "bay_index": 9,
+        "start_kind": "aisle"
+      }
+    }
+  ]
+}

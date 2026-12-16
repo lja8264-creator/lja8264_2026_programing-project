@@ -46,8 +46,49 @@ def test_only_fresh_matching_simulator_signal_can_confirm_go(fsm_node):
     assert n.fsm.green_ready and n.fsm.color=='GO'
     n.simulator_status=dict(signal_id='other',light_type=0,status=16)
     n.observe_target(target,now+.01)
-    assert n.fsm.color=='UNKNOWN' and not n.fsm.green_ready
+    assert n.fsm.color=='GO' and n.fsm.green_ready
+    assert n.fsm.update(40.,8.,now+.01,60/3.6)['state']=='PROCEED'
+    # Unrelated packets cannot renew the original route-head observation.
+    n.simulator_status_stamp=now+.6;n.simulator_status_rx=time.monotonic()
+    n.observe_target(target,now+.6)
+    assert n.fsm.update(40.,8.,now+.6,60/3.6)['state']=='APPROACH_UNKNOWN'
     n.simulator_status=dict(signal_id='ours',light_type=0,status=16)
     n.simulator_status_rx=time.monotonic()-1.
     n.observe_target(target,now+.02)
     assert n.fsm.color=='UNKNOWN' and not n.fsm.green_ready
+
+
+def test_unrelated_head_cannot_grant_go_or_override_route_red(fsm_node):
+    n=fsm_node;n.signal_source='simulator_udp'
+    target=SimpleNamespace(signal_ids=('ours',),maneuver='straight')
+    now=n.get_clock().now().nanoseconds/1e9
+    n.simulator_status_rx=time.monotonic();n.simulator_status_stamp=now
+    n.simulator_status=dict(signal_id='other',light_type=2,status=16)
+    n.observe_target(target,now)
+    assert not n.fsm.green_ready
+    n.simulator_status=dict(signal_id='ours',light_type=2,status=1)
+    n.observe_target(target,now)
+    assert n.fsm.color=='STOP'
+    n.simulator_status=dict(signal_id='other',light_type=2,status=16)
+    n.simulator_status_stamp=now+.1;n.observe_target(target,now+.1)
+    assert n.fsm.color=='STOP' and not n.fsm.green_ready
+
+
+def test_matching_go_returns_without_reconfirmation_but_yellow_stops(fsm_node):
+    n=fsm_node;n.signal_source='simulator_udp'
+    target=SimpleNamespace(signal_ids=('ours',),maneuver='straight')
+    now=n.get_clock().now().nanoseconds/1e9
+    def see(key,flags,dt):
+        n.simulator_status=dict(signal_id=key,light_type=2,status=flags)
+        n.simulator_status_rx=time.monotonic();n.simulator_status_stamp=now+dt
+        n.observe_target(target,now+dt)
+    see('ours',16,0.);see('ours',16,.2)
+    assert n.fsm.green_ready
+    observed=n.fsm.observed_at
+    see('other',1,.25)
+    assert n.fsm.green_ready and n.fsm.observed_at==observed
+    see('ours',16,.3)
+    assert n.fsm.update(40.,8.,now+.3,60/3.6)['state']=='PROCEED'
+    see('ours',4,.35)
+    assert not n.fsm.green_ready
+    assert n.fsm.update(40.,8.,now+.35,60/3.6)['state']=='APPROACH_RED'
