@@ -2,6 +2,14 @@
 
 기본 실행은 **1단계 수동 주행 검사 모드**이며, 별도 실행 스크립트로 실험 중인 2단계 추종 코드를 보존했습니다. MORAI 차량 상태와 LiDAR 장애물을 MGeo 지도에 표시하고, 전방 Lattice 후보의 장애물 충돌과 선택 결과를 RViz에서 확인합니다. Ubuntu 24.04·ROS 2 Jazzy·Python 3.12 환경입니다.
 
+## 후면주차 SAC 모델
+
+MORAI 후면주차 실행기가 기본으로 불러오는 모델은 300만 스텝을 학습한 SAC Model C(seed 105)입니다.
+
+- [학습된 모델 파일 (.zip)](rear_parking/saved_releases/v18_pure_sac_net512_3000k_20261215/checkpoints/pure_sac_model_C_net512_3.00M_seed_105.zip)
+- [릴리스 설명](rear_parking/saved_releases/v18_pure_sac_net512_3000k_20261215/MANIFEST_README.md) · [설정](rear_parking/saved_releases/v18_pure_sac_net512_3000k_20261215/configs) · [평가 결과](rear_parking/saved_releases/v18_pure_sac_net512_3000k_20261215/reports)
+- [MORAI 실행 스크립트](rear_parking/scripts/start_morai_v18_sac.sh) · [정책 실행 코드](rear_parking/tools/run_morai_v18_sac.py)
+
 ## 카메라 신호등 검출
 
 사용자 라벨 데이터로 6종 신호등 모델을 학습하고 OpenCV 화면에 검출 결과를 표시하는 별도 기능을 추가했습니다. [학습·실행·검증 범위](docs/TRAFFIC_6CLASS_CAMERA.md)를 확인하세요.
