@@ -1,0 +1,146 @@
+# 자율 후진주차 강화학습 시스템 최종 개발 지시서 v1.8 — 기준 설정 파일
+meta:
+  spec_version: "1.8"
+  env_version: "parking_v18_env_0.1.0"
+  vehicle_version: "morai_sedan_candidate_v18_0.1.0"
+  obs_schema_version: "v18_obs_218_plus_3Lq"
+  reward_version: "v18_pbrs_default_0.1.0"
+  seed: 20261212
+
+vehicle:
+  # MORAI active_002 / validation_002 및 auto_parking.json에서 확인된 외형 치수
+  length_m: 4.47
+  width_m: 1.82
+  wheelbase_m: 2.70
+  front_overhang_m: 0.88       # 후륜 중심 -> 전방 범퍼 = 2.70 + 0.88 = 3.58 m
+  rear_overhang_m: 0.89        # 후륜 중심 -> 후방 범퍼 = 0.89 m
+  max_forward_speed_mps: 1.5   # v1.8 5.1절 / 10.1절 초기 후보
+  max_reverse_speed_mps: 1.0   # v1.8 5.1절 / 10.1절 초기 후보
+
+  # 아래 동역학·조향 한계값은 초기 후보값이며 MORAI 전 범위 실측 후 확정 필요
+  max_steer_rad: 0.7853981633974483   # 45.0 deg (초기 후보; auto_parking.json 36.25 deg와 MORAI 전 범위 실측 대조 필요)
+  max_accel_mps2: 1.5                 # 초기 후보 (MORAI 2차 근사 적합 후보 4.98 m/s^2와 별도 실측 대조 필요)
+  max_decel_mps2: 2.5                 # 초기 후보 (MORAI 제동 응답 실측 후 확정)
+  steer_rate_rad_s: 1.5707963267948966 # 90 deg/s (0 -> 45 deg 0.50s, 초기 후보)
+  allow_static_steering: true         # v1.8 6.2절 초기 후보 (MORAI ±0.15 rad 정지 조향 확인, 전 범위 추가 확인 필요)
+  steer_rate_static_rad_s: 1.5707963267948966 # 초기 후보: 주행 시 조향 변화율과 동일
+
+  # 미확인/확인 제원 구분 메타데이터 (Step 1 제원 오보고 방지용)
+  verification_status:
+    exterior_dimensions: "confirmed_morai_udp"
+    wheelbase: "confirmed_morai_udp"
+    rear_axle_pose_origin: "candidate_unverified_15mm_offset_audit"
+    max_steer_full_range: "candidate_unverified_low_angle_only"
+    manufacturer_min_turning_radius_ref_point: "unverified"
+    accel_decel_limits: "candidate_unverified"
+    steer_rate_dynamic_and_static: "candidate_unverified"
+    static_steering_supported_low_angle: "confirmed_morai_udp_0p15rad"
+    gear_shift_duration: "candidate_unverified"
+
+control:
+  policy_hz: 10
+  policy_dt_s: 0.10
+  physics_hz: 100
+  physics_dt_s: 0.01
+  substeps_per_policy_step: 10
+  max_policy_time_s: 90.0
+  max_policy_steps: 900
+  max_normal_physics_steps: 9000
+  completion_hold_max_extra_time_s: 2.0
+  max_total_physics_steps: 9200
+
+gear_fsm:
+  command_deadzone: 0.05          # |a_v| < 0.05 -> 정지 요청
+  physical_stop_speed_mps: 0.05   # |v| <= 0.05 m/s -> 물리 정지 범위 초기 후보
+  reverse_intent_hold_s: 0.30     # 정지 범위 내 반대 명령 연속 유지시간
+  shift_duration_s: 0.35          # 변속 소요시간 초기 후보
+
+geometry:
+  layout_path: "morai_lot_main.json"
+  epsilon_m: 1.0e-6
+  paint_line_width_m: 0.09
+
+observation:
+  base_dim: 207
+  extended_dim: 9
+  delay_header_dim: 2
+  max_queue_len_Lq: 0             # Step 6 전 MORAI 지연 측정 후 확정; 총 차원 = 218 + 3 * L_q
+  center_ray_count: 48
+  center_ray_max_m: 6.0
+  contour_sensor_count: 8
+  contour_sensor_max_m: 1.5
+  scales:
+    position_m: 15.0
+    max_forward_speed_mps: 1.5
+    max_steer_rad: 0.7853981633974483
+    stopped_time_cap_s: 5.0
+    estimated_hold_ref_s: 0.50
+  use_vec_normalize_obs: false
+  use_vec_normalize_reward: false
+
+success:
+  min_boundary_clearance_m: 0.05
+  max_position_error_m: 0.10
+  max_heading_error_deg: 3.0
+  max_speed_mps: 0.05
+  hold_duration_s: 0.50
+  completion_sequence_verify_hold_s: 0.50
+  completion_sequence_max_s: 2.00
+
+reward:
+  gamma: 0.999                    # PBRS 및 RL 알고리즘 단일 공유 키
+  use_pbrs: true
+  time_penalty_per_s: -0.20       # 0.1초 스텝당 -0.02
+  terminal:
+    success: 100.0
+    obstacle_collision: -100.0
+    other_bay_intrusion: -100.0
+    out_of_drivable: -100.0
+    forbidden_zone_intrusion: -100.0
+    false_completion: -30.0
+    completion_hold_failure: -30.0
+    timeout: 0.0
+  pbrs:
+    position_weight: 0.8
+    heading_weight: 2.0
+    potential_cap: 10.0
+
+curriculum:
+  split_ratios:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  mixed_sampling_weights:
+    easy_learned: 0.20            # 이미 학습한 쉬운 자세 20%
+    current_focus: 0.35           # 현재 집중 난이도 35%
+    next_harder: 0.20             # 다음 단계 고난도 20%
+    verified_recovery: 0.15       # 검증된 회복 자세 15%
+    handover_region: 0.10         # 상위 모듈 인계 자세 10%
+  promotion_thresholds:
+    basic_reverse_success_rate: 0.95
+    multipoint_and_recovery_success_rate: 0.90
+  regression_drop_threshold: 0.05 # 기존 난이도 5%p 이상 하락 시 비중 상향
+  regression_boost_factor: 1.75
+
+training:
+  gamma: 0.999                    # reward.gamma와 반드시 일치 (불일치 시 예외 발생)
+  net_arch: [256, 256]
+  learning_rate: 3.0e-4
+  batch_size: 256
+  num_envs: 8
+  ppo:
+    n_steps: 1024
+    gae_lambda: 0.98
+    n_epochs: 10
+    clip_range: 0.2
+    ent_coef: 0.01
+    vf_coef: 0.5
+    max_grad_norm: 0.5
+  sac:
+    buffer_size: 1000000
+    learning_starts: 10000
+    batch_size: 256
+    tau: 0.005
+    ent_coef: "auto"
+    train_freq_steps: 1
+    gradient_steps: -1

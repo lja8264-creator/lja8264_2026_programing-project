@@ -1,0 +1,58 @@
+{
+  "spec_version": "1.8",
+  "env_version": "parking_v18_env_0.1.0",
+  "vehicle_version": "morai_sedan_candidate_v18_0.1.0",
+  "obs_schema_version": "v18_obs_218_plus_3Lq",
+  "reward_version": "v18_pbrs_default_0.1.0",
+  "config_sha256": "af6abc8f123d8cae583dffe8ba83a577581175d783f0002b9ce4af20c9e11d5a",
+  "algorithm": "SAC",
+  "seed": 105,
+  "total_timesteps": 3000000,
+  "dataset_split_info": {
+    "campaign": "v18_autonomous_campaign_20261213",
+    "arm": "scratch_net512_3000k",
+    "bc_used": false,
+    "expert_actions_used": false,
+    "eval_leakage": false,
+    "waypoint_prob": 0.15,
+    "hold_steps": 16,
+    "p_idle": 0.0111
+  },
+  "algorithm_config": {
+    "gamma": 0.999,
+    "net_arch": [
+      256,
+      256
+    ],
+    "learning_rate": 0.0003,
+    "batch_size": 256,
+    "num_envs": 8,
+    "use_pbrs": true,
+    "use_vec_normalize_obs": false,
+    "use_vec_normalize_reward": false,
+    "algo_specific": {
+      "buffer_size": 1000000,
+      "learning_starts": 10000,
+      "batch_size": 256,
+      "tau": 0.005,
+      "ent_coef": "auto",
+      "train_freq_steps": 2,
+      "gradient_steps": 4,
+      "learning_rate": 5e-05
+    }
+  },
+  "library_versions": {
+    "python": "3.12.3",
+    "gymnasium": "1.2.2",
+    "stable_baselines3": "2.7.1",
+    "torch": "2.7.1+cpu",
+    "numpy": "1.26.4",
+    "shapely": "2.2.0",
+    "pyyaml": "6.0.1"
+  },
+  "extra": {
+    "wall_s": 3935.8,
+    "lr": 5e-05,
+    "added_steps": 500000
+  }
+}

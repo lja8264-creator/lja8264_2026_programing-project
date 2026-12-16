@@ -1,0 +1,287 @@
+{
+  "schema_version": "v18_obs_218_plus_3Lq",
+  "max_queue_len_Lq": 0,
+  "total_dim": 218,
+  "fields": [
+    {
+      "name": "target_rel_pos_xy",
+      "start": 0,
+      "end": 2,
+      "dim": 2,
+      "low": -3.0,
+      "high": 3.0,
+      "section": "base_207",
+      "description": "목표 상대 위치 dx, dy (/15m)"
+    },
+    {
+      "name": "target_rel_heading_sincos",
+      "start": 2,
+      "end": 4,
+      "dim": 2,
+      "low": -1.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "목표 상대 방향 sin, cos"
+    },
+    {
+      "name": "target_bay_corners_rel_xy",
+      "start": 4,
+      "end": 12,
+      "dim": 8,
+      "low": -3.0,
+      "high": 3.0,
+      "section": "base_207",
+      "description": "목표 주차칸 네 꼭짓점 [EL, RL, RR, ER] 상대 좌표 (/15m)"
+    },
+    {
+      "name": "actual_speed_and_steer",
+      "start": 12,
+      "end": 14,
+      "dim": 2,
+      "low": -1.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "실제 속도(/1.5m/s) 및 조향각(/max_steer)"
+    },
+    {
+      "name": "engaged_gear_onehot",
+      "start": 14,
+      "end": 16,
+      "dim": 2,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "현재 체결 기어 One-hot [D(+1), R(-1)]"
+    },
+    {
+      "name": "requested_gear_onehot",
+      "start": 16,
+      "end": 19,
+      "dim": 3,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "요청 기어 One-hot [D(+1), Stop(0), R(-1)]"
+    },
+    {
+      "name": "gear_fsm_state_onehot",
+      "start": 19,
+      "end": 24,
+      "dim": 5,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "기어 FSM 5상태 One-hot"
+    },
+    {
+      "name": "shift_remaining_time",
+      "start": 24,
+      "end": 25,
+      "dim": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "변속 잔여시간 (/shift_duration)"
+    },
+    {
+      "name": "opposite_cmd_hold_time",
+      "start": 25,
+      "end": 26,
+      "dim": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "반대 명령 유지시간 (/reverse_intent_hold)"
+    },
+    {
+      "name": "stopped_cumulative_time",
+      "start": 26,
+      "end": 27,
+      "dim": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "정지 누적시간 (/5.0s 상한)"
+    },
+    {
+      "name": "estimated_success_hold_time",
+      "start": 27,
+      "end": 28,
+      "dim": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "추정 성공 유지시간 (/0.50s)"
+    },
+    {
+      "name": "action_history_5steps",
+      "start": 28,
+      "end": 38,
+      "dim": 10,
+      "low": -1.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "최근 5스텝 정책 명령 (a_v, a_delta) x 5"
+    },
+    {
+      "name": "target_tracking_valid",
+      "start": 38,
+      "end": 39,
+      "dim": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "목표칸 추적 유효성"
+    },
+    {
+      "name": "center_obstacle_rays",
+      "start": 39,
+      "end": 87,
+      "dim": 48,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "중심 장애물 거리 레이 48개 (/max_range)"
+    },
+    {
+      "name": "center_obstacle_validity",
+      "start": 87,
+      "end": 135,
+      "dim": 48,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "중심 장애물 유효성 마스크 48개"
+    },
+    {
+      "name": "center_forbidden_rays",
+      "start": 135,
+      "end": 183,
+      "dim": 48,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "중심 지도 기반 금지 영역 레이 48개 (/max_range)"
+    },
+    {
+      "name": "contour_obstacle_sensors",
+      "start": 183,
+      "end": 191,
+      "dim": 8,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "외곽 장애물 거리 센서 8개 (/max_range)"
+    },
+    {
+      "name": "contour_obstacle_validity",
+      "start": 191,
+      "end": 199,
+      "dim": 8,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "외곽 장애물 유효성 마스크 8개"
+    },
+    {
+      "name": "contour_forbidden_sensors",
+      "start": 199,
+      "end": 207,
+      "dim": 8,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "base_207",
+      "description": "외곽 지도 기반 금지 영역 센서 8개 (/max_range)"
+    },
+    {
+      "name": "time_since_last_target_obs",
+      "start": 207,
+      "end": 208,
+      "dim": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "extended_9",
+      "description": "마지막 목표칸 관측 이후 경과시간 (/5.0s)"
+    },
+    {
+      "name": "target_pos_uncertainty_xy",
+      "start": 208,
+      "end": 210,
+      "dim": 2,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "extended_9",
+      "description": "목표칸 상대 위치 X, Y 추정 불확실성 (/1.0m)"
+    },
+    {
+      "name": "target_heading_uncertainty",
+      "start": 210,
+      "end": 211,
+      "dim": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "extended_9",
+      "description": "목표칸 방향 추정 불확실성 (/30deg)"
+    },
+    {
+      "name": "uncertainty_valid",
+      "start": 211,
+      "end": 212,
+      "dim": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "extended_9",
+      "description": "불확실성 추정 유효성"
+    },
+    {
+      "name": "applied_speed_and_steer_cmd",
+      "start": 212,
+      "end": 214,
+      "dim": 2,
+      "low": -1.0,
+      "high": 1.0,
+      "section": "extended_9",
+      "description": "실제 적용 속도 및 조향 명령"
+    },
+    {
+      "name": "prev_safety_intervened",
+      "start": 214,
+      "end": 215,
+      "dim": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "extended_9",
+      "description": "직전 Safety Monitor 개입 여부"
+    },
+    {
+      "name": "continuous_safety_time",
+      "start": 215,
+      "end": 216,
+      "dim": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "extended_9",
+      "description": "연속 안전 개입 시간 (/5.0s)"
+    },
+    {
+      "name": "obstacle_localization_age",
+      "start": 216,
+      "end": 217,
+      "dim": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "delay_ext",
+      "description": "장애물 및 측위 센서 데이터 경과시간 (/1.0s)"
+    },
+    {
+      "name": "control_feedback_age",
+      "start": 217,
+      "end": 218,
+      "dim": 1,
+      "low": 0.0,
+      "high": 1.0,
+      "section": "delay_ext",
+      "description": "차량 제어 피드백 경과시간 (/1.0s)"
+    }
+  ]
+}
